@@ -787,9 +787,26 @@ SELECT * FROM employees WHERE dept_id IN (1, 2, 3);
 -- BETWEEN: inclusive range
 SELECT * FROM employees WHERE salary BETWEEN 80000 AND 120000;
 
--- LIKE: pattern matching (% = wildcard)
-SELECT * FROM employees WHERE name LIKE 'A%';  -- starts with A
-SELECT * FROM employees WHERE name LIKE '%a%'; -- contains a</code></pre>
+-- SQLite LIKE ignores case for ASCII letters. % matches zero or more characters.
+SELECT * FROM employees WHERE name LIKE 'A%';  -- starts with A or a
+SELECT * FROM employees WHERE name LIKE '%a%'; -- contains A or a
+
+-- SQLite GLOB matches case. * matches zero or more characters.
+SELECT * FROM employees WHERE name GLOB 'A*';   -- starts with uppercase A
+SELECT * FROM employees WHERE name GLOB '*a*';  -- contains lowercase a</code></pre>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- IN: matches any in list
+SELECT * FROM employees WHERE dept_id IN (1, 2, 3);
+
+-- BETWEEN: inclusive range
+SELECT * FROM employees WHERE salary BETWEEN 80000 AND 120000;
+
+-- ILIKE matches case-insensitively.
+SELECT * FROM employees WHERE name ILIKE 'A%';
+SELECT * FROM employees WHERE name ILIKE '%a%';
+
+-- LIKE matches case under the default UTF8_BINARY collation.
+SELECT * FROM employees WHERE name LIKE 'A%';
+SELECT * FROM employees WHERE name LIKE '%a%';</code></pre></details><p>SQLite <code>LIKE</code> ignores case for ASCII by default. Databricks <code>LIKE</code> is case-sensitive under the default <code>UTF8_BINARY</code> collation, so <code>'Alice' LIKE '%a%'</code> would not match. Use <code>ILIKE</code> for case-insensitive matching. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ilike" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 
             <h3>NULL Checks</h3>
             <pre><code>-- Employees without a department
