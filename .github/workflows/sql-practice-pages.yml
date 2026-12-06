@@ -1,0 +1,53 @@
+name: Publish SQL practice
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - help/sql/**
+      - .github/workflows/sql-practice-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify SQL practice files
+        shell: bash
+        run: |
+          shopt -s dotglob nullglob
+          files=(help/sql/*)
+          if [[ ${#files[@]} -ne 2 ]]; then
+            echo "::error::help/sql must contain exactly index.html and sql_practice.db."
+            exit 1
+          fi
+
+          for file in help/sql/index.html help/sql/sql_practice.db; do
+            if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
+              echo "::error::Missing or invalid file: $file"
+              exit 1
+            fi
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: help/sql
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
