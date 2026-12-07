@@ -1435,6 +1435,9 @@ WITH RECURSIVE boss_chain AS (
   SELECT e.emp_id, e.name, e.manager_id, bc.level + 1
   FROM employees e
   JOIN boss_chain bc ON e.manager_id = bc.emp_id
+  -- Roots start at level 1. A parent at level 99 can produce a child at level 100.
+  -- Keep the filter here to stop expansion. An outer WHERE only filters the result.
+  WHERE bc.level &lt; 100
 )
 SELECT * FROM boss_chain;</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Employee hierarchy (boss chain)
@@ -1447,8 +1450,11 @@ WITH RECURSIVE boss_chain AS (
   SELECT e.emp_id, e.name, e.manager_id, bc.level + 1
   FROM employees e
   JOIN boss_chain bc ON e.manager_id = bc.emp_id
+  -- Roots start at level 1. A parent at level 99 can produce a child at level 100.
+  -- Keep the filter here to stop expansion. An outer WHERE only filters the result.
+  WHERE bc.level &lt; 100
 )
-SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 
             <div class="note" style="background: #f0fdf4; border-left: 5px solid #16a34a; margin-top: 15px; padding: 12px; border-radius: 4px;">
                 <strong>💡 Recursive CTEs:</strong> Use RECURSIVE when you have <strong>hierarchical/tree data</strong> (employee managers, file systems, org charts). The structure is: <strong>Anchor query</strong> (base case: SELECT top-level employees), <strong>UNION ALL</strong>, <strong>Recursive query</strong> (self-join: each level finds children). The result builds up level by level. Without recursion, you'd need to manually JOIN tables multiple times. Perfect for org hierarchies!.
@@ -1541,6 +1547,35 @@ ORDER BY salary DESC, emp_id;</code></pre>
                 <p><strong>Two orderings:</strong> Inside OVER sets the numbers; the final ORDER BY only sorts the displayed rows. All three functions restart for each PARTITION BY group.</p>
             </div>
 
+            <h3>PERCENT_RANK and CUME_DIST</h3>
+            <p>Both functions report relative position on a 0-to-1 scale. With <code>ORDER BY time</code>, the fastest runners come first. These functions answer different questions when finish times tie.</p>
+            <ul>
+                <li><code>PERCENT_RANK()</code> uses the first rank of a tie group. Its formula is <code>(RANK() - 1) / (row count - 1)</code>. A one-row partition returns 0.</li>
+                <li><code>CUME_DIST()</code> uses the last position in the tie group. Here it is the fraction of runners who finished at the same time or faster.</li>
+            </ul>
+            <pre id="sql-runner-relative-rank"><code>WITH runners(name, time_seconds) AS (
+  VALUES ('Andy', 101), ('Bob', 103), ('Cedric', 104),
+         ('Dave', 108), ('Eric', 104)
+)
+SELECT name, time_seconds,
+  RANK() OVER (ORDER BY time_seconds) AS finish_rank,
+  PERCENT_RANK() OVER (ORDER BY time_seconds) AS percent_rank,
+  CUME_DIST() OVER (ORDER BY time_seconds) AS cume_dist
+FROM runners
+ORDER BY time_seconds, name;</code></pre>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col">Runner</th><th scope="col">Seconds</th><th scope="col">Rank</th><th scope="col">Percent rank</th><th scope="col">Cumulative distribution</th></tr></thead>
+                <tbody>
+                    <tr><td>Andy</td><td>101</td><td>1</td><td>0</td><td>0.2</td></tr>
+                    <tr><td>Bob</td><td>103</td><td>2</td><td>0.25</td><td>0.4</td></tr>
+                    <tr><td>Cedric</td><td>104</td><td>3</td><td>0.5</td><td>0.8</td></tr>
+                    <tr><td>Eric</td><td>104</td><td>3</td><td>0.5</td><td>0.8</td></tr>
+                    <tr><td>Dave</td><td>108</td><td>5</td><td>1</td><td>1</td></tr>
+                </tbody>
+            </table></div>
+            <p>Cedric and Eric share rank 3, so their percent rank is <code>(3 - 1) / (5 - 1) = 0.5</code>. Four of the five runners finish in 104 seconds or less, so both get a cumulative distribution of <code>4 / 5 = 0.8</code>. The final <code>ORDER BY</code> uses name to display them consistently while the windows preserve the tie. The same query runs in SQLite and Databricks SQL. <a href="https://www.sqlite.org/windowfunctions.html" target="_blank" rel="noopener noreferrer">SQLite window functions</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/percent_rank" target="_blank" rel="noopener noreferrer">Databricks PERCENT_RANK</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/cume_dist" target="_blank" rel="noopener noreferrer">Databricks CUME_DIST</a>.</p>
+
+
             <h3>Top-N Per Group</h3>
             <pre><code>-- One highest-paid employee per department (lowest ID breaks ties)
 SELECT * FROM (
@@ -1606,6 +1641,45 @@ ORDER BY sale_date, sale_id;</code></pre>
                 <p>For the same three sales, product_running_total is <strong>100, 50, 130</strong>: Widget B starts its own total, while Widget A continues from 100 to 130. Each sale still has its own output row.</p>
                 <p><strong>Remember:</strong> PARTITION BY decides which rows share a total; the window ORDER BY decides the sequence; ROWS defines how much of that sequence to sum. The final ORDER BY only controls display order. If you add WHERE, the running total uses only rows that pass that filter.</p>
             </div>
+
+            <h3>Overall, Group, and Running Averages</h3>
+            <p><code>GROUP BY country</code> returns one row per country. A window average keeps every runner row. Changing the <code>OVER</code> clause changes which weights contribute to the average on each row. This example runs in SQLite and Databricks SQL.</p>
+            <pre id="sql-runner-averages"><code>WITH runners(name, weight, country) AS (
+  VALUES ('Andy', 50, 'UK'), ('Bob', 100, 'UK'),
+         ('Cedric', 50, 'France'), ('Dave', 70, 'Germany'),
+         ('Eric', 70, 'France')
+)
+SELECT name, country, weight,
+  AVG(weight) OVER () AS overall_avg,
+  AVG(weight) OVER (PARTITION BY country) AS country_avg,
+  ROUND(AVG(weight) OVER (
+    ORDER BY name
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ), 2) AS running_avg,
+  AVG(weight) OVER (
+    PARTITION BY country
+    ORDER BY name
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS running_country_avg
+FROM runners
+ORDER BY name;</code></pre>
+            <p><code>overall_avg</code> is 68 for every runner. Andy's <code>country_avg</code> is 75 because it includes Bob. Andy's <code>running_country_avg</code> is 50 because only Andy has been reached in the UK's alphabetical order. France's running average is 50 for Cedric and 60 for Eric. Dave belongs to Germany, so his position between them in the displayed rows has no effect on France's average.</p>
+
+            <h3>Sliding Window with PRECEDING and FOLLOWING</h3>
+            <p>To find the lowest weight among a runner and their immediate neighbors in alphabetical order, use a frame that includes one row on either side. The first and last runners have only one neighbor.</p>
+            <pre id="sql-runner-neighbors"><code>WITH runners(name, weight) AS (
+  VALUES ('Andy', 50), ('Bob', 100), ('Cedric', 50),
+         ('Dave', 70), ('Eric', 70)
+)
+SELECT name, weight,
+  MIN(weight) OVER (
+    ORDER BY name
+    ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+  ) AS neighborhood_min
+FROM runners
+ORDER BY name;</code></pre>
+            <p>Bob's frame contains Andy, Bob, and Cedric, so the minimum is 50. Eric's frame contains only Dave and Eric, so the minimum is 70. To calculate the average in the same frame, replace <code>MIN(weight)</code> with <code>AVG(weight)</code>. The query uses the same syntax in SQLite and Databricks SQL.</p>
+
 
             <h3>LAG / LEAD - Compare Rows</h3>
             <pre><code>-- Compare each sale to previous
@@ -2338,6 +2412,45 @@ WHERE salary > 120000;</code></pre>
   hire_date STRING,
   dept_id INTEGER REFERENCES departments(dept_id)
 ) USING DELTA;</code></pre></details><p>Use <code>STRING</code> for <code>name</code>, <code>DOUBLE</code> for <code>salary</code>, and <code>DATE</code> or <code>STRING</code> for <code>hire_date</code>. Declare primary and foreign keys only on an eligible Unity Catalog Delta table. They are informational. <a href="https://docs.databricks.com/aws/en/tables/constraints" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+
+            <h3>Table Defaults and Adding a Column</h3>
+            <p><code>CREATE TABLE IF NOT EXISTS</code> creates the table when the name is available and skips creation when that table already exists. Use <code>ALTER TABLE ADD COLUMN</code> to change an existing table's schema. An <code>INSERT</code> that omits a column uses its default.</p>
+            <pre id="sql-runner-table"><code>BEGIN;
+CREATE TEMP TABLE IF NOT EXISTS workbook_runner_columns (
+  name TEXT NOT NULL,
+  country TEXT DEFAULT 'Unknown'
+);
+INSERT INTO temp.workbook_runner_columns (name) VALUES ('Andy');
+
+ALTER TABLE temp.workbook_runner_columns ADD COLUMN time_seconds INTEGER;
+INSERT INTO temp.workbook_runner_columns (name, country, time_seconds)
+VALUES ('Bob', 'UK', 103);
+
+SELECT name, country, time_seconds
+FROM temp.workbook_runner_columns ORDER BY name;
+ROLLBACK;</code></pre>
+            <div class="databricks-note">
+                <details>
+                    <summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+                    <pre class="databricks-query"><code>-- Use an unused table name in a scratch schema.
+CREATE TABLE IF NOT EXISTS workbook_runner_columns (
+  name STRING NOT NULL,
+  country STRING DEFAULT 'Unknown'
+) USING DELTA
+TBLPROPERTIES ('delta.feature.allowColumnDefaults' = 'supported');
+
+INSERT INTO workbook_runner_columns (name) VALUES ('Andy');
+ALTER TABLE workbook_runner_columns ADD COLUMNS (time_seconds INT);
+INSERT INTO workbook_runner_columns (name, country, time_seconds)
+VALUES ('Bob', 'UK', 103);
+
+SELECT name, country, time_seconds
+FROM workbook_runner_columns ORDER BY name;</code></pre>
+                </details>
+                <p>The Databricks example creates a Delta table in your current schema. Use a scratch schema. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table" target="_blank" rel="noopener noreferrer">Databricks ALTER TABLE reference</a>.</p>
+            </div>
+            <p>Andy gets <code>Unknown</code> because his insert skips <code>country</code>. His time is <code>NULL</code> because the column was added later without a default. Bob gets <code>UK</code> and <code>103</code>. The SQLite block rolls back the practice table at the end so you can rerun it.</p>
+
 
             <h3>CREATE Table AS SELECT</h3>
             <pre><code>-- Create table from query result
@@ -4020,6 +4133,40 @@ FROM neighbors
 ORDER BY temperature_id;</code></pre></details><p>In a CTE, find the earlier and later values with <code>LAG(temperature_value) IGNORE NULLS</code> and <code>LEAD(temperature_value) IGNORE NULLS</code> over <code>ORDER BY temperature_id</code>. In the outer query, use <code>COALESCE(temperature_value, CASE WHEN prev_value IS NOT NULL AND next_value IS NOT NULL THEN GREATEST(prev_value, next_value) END)</code> to preserve the original edge behavior. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/lag" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 </div><div class="content-section" id="advanced-recursive"><h1>Recursive CTEs</h1><p>Hierarchies, graphs, numbers tables, and row-by-row state.</p>
+<details id="databricks-recursion-limits">
+    <summary>Databricks SQL recursion limits</summary>
+    <p>The anchor runs once. The recursive part takes the previous round's rows and tries to produce the next round. As soon as a round produces zero rows, the CTE finishes. The default depth limit is 100. If there is still work beyond that limit, Databricks raises <code>RECURSION_LEVEL_LIMIT_EXCEEDED</code>. You won't get a successful partial result just because the query reached the limit.</p>
+    <p>Run this in a Databricks SQL warehouse that supports recursive CTEs, or on Databricks Runtime 17.0 or later. It uses its own starting value and needs no tables. Run the whole statement so the final aggregate has to consume all the rows.</p>
+    <pre class="databricks-query"><code>WITH RECURSIVE counter(n) AS (
+  VALUES (1)
+  UNION ALL
+  SELECT n + 1 FROM counter WHERE n &lt; 100
+)
+SELECT COUNT(*) AS row_count, MAX(n) AS last_n
+FROM counter;</code></pre>
+    <div class="result-scroll">
+        <table>
+            <thead><tr><th scope="col">Recursive condition</th><th scope="col">Expected outcome</th></tr></thead>
+            <tbody>
+                <tr><td><code>n &lt; 5</code></td><td>Finishes early. <code>row_count = 5</code>, <code>last_n = 5</code>.</td></tr>
+                <tr><td><code>n &lt; 100</code></td><td>Finishes at the boundary. <code>row_count = 100</code>, <code>last_n = 100</code>.</td></tr>
+                <tr><td><code>n &lt; 101</code></td><td>Expected to raise <code>RECURSION_LEVEL_LIMIT_EXCEEDED</code> under the default limit.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>In this counter, <code>1</code> is the anchor and <code>2</code> through <code>100</code> come from 99 recursive rounds that produce rows. A final round finds that <code>100 &lt; 100</code> is false and produces zero rows. A hierarchy can produce many employees in one round, so use a depth column to count levels.</p>
+    <p><strong>When the data legitimately goes deeper</strong>, raise the cap on the CTE and keep the condition that ends the recursion. The cap must be a positive integer literal. This example should return 101 rows with <code>last_n = 101</code>.</p>
+    <pre class="databricks-query"><code>WITH RECURSIVE counter(n) MAX RECURSION LEVEL 200 AS (
+  VALUES (1)
+  UNION ALL
+  SELECT n + 1 FROM counter WHERE n &lt; 101
+)
+SELECT COUNT(*) AS row_count, MAX(n) AS last_n
+FROM counter;</code></pre>
+    <p><strong>When you want to stop on purpose</strong>, put a depth condition in the recursive part, such as <code>WHERE parent.depth &lt; 20</code> with an anchor at depth 0. If you expected the full hierarchy, check for cycles or a join that keeps repeating the same nodes before raising the cap.</p>
+    <p><strong>When you want a preview</strong>, a plain outer <code>LIMIT 10</code> can let the engine stop once it has ten rows. <code>ORDER BY ... LIMIT 10</code> can still require walking the full hierarchy. Databricks also has a 1,000,000-row safeguard. On Runtime 17.2 and later, <code>LIMIT ALL</code> lifts that row safeguard while the depth cap still applies.</p>
+    <p>The exact counter boundary above follows the Apache Spark 4.1 implementation Databricks contributed. Run the counter on your warehouse to verify its behavior. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks CTE reference</a> · <a href="https://github.com/apache/spark/blob/v4.1.0/sql/core/src/main/scala/org/apache/spark/sql/execution/UnionLoopExec.scala#L164-L252" target="_blank" rel="noopener noreferrer">Apache Spark 4.1 recursion loop</a>.</p>
+</details>
 <article class="puzzle" id="advanced-puzzle-2">
 <h2><span class="pnum">#2</span> Managers and Employees</h2>
 <p>Report every employee's depth below the CEO, where the CEO has depth 0.</p>
@@ -4051,7 +4198,7 @@ SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre>
   FROM p02_employees e
   JOIN tree t ON e.manager_id = t.employee_id
 )
-SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-11">
 <h2><span class="pnum">#11</span> Permutations</h2>
@@ -4086,7 +4233,7 @@ ORDER BY path;</code></pre>
 SELECT path AS test_cases
 FROM perm
 WHERE depth = (SELECT COUNT(*) FROM p11_test_cases)
-ORDER BY path;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY path;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-17">
 <h2><span class="pnum">#17</span> De-Grouping</h2>
@@ -4110,7 +4257,7 @@ SELECT product, 1 AS quantity FROM units;</code></pre>
   UNION ALL
   SELECT product, remaining - 1 FROM units WHERE remaining &gt; 1
 )
-SELECT product, 1 AS quantity FROM units;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT product, 1 AS quantity FROM units;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 <h3>Join to a numbers table</h3><pre><code>WITH RECURSIVE numbers(n) AS (
   SELECT 1 UNION ALL
   SELECT n + 1 FROM numbers WHERE n &lt; (SELECT MAX(quantity) FROM p17_ungroup)
@@ -4165,7 +4312,7 @@ ORDER BY total_cost;</code></pre>
 SELECT path AS route_path, total_cost
 FROM trips
 WHERE city = 'Des Moines'
-ORDER BY total_cost;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY total_cost;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-41">
 <h2><span class="pnum">#41</span> Associate IDs</h2>
@@ -4322,7 +4469,7 @@ walk(group_id, id) AS (
 SELECT group_id, id FROM walk
 UNION ALL
 SELECT group_id, (SELECT id FROM root) FROM branches
-ORDER BY 1, 2;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY 1, 2;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 </div><div class="content-section" id="advanced-strings"><h1>Strings</h1><p>Concatenating, splitting, and parsing text in SQLite.</p>
 <article class="puzzle" id="advanced-puzzle-15">
@@ -4360,7 +4507,7 @@ SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre>
   SELECT d.sequence_number, b.syntax || ' ' || d.string
   FROM build b JOIN p15_dml_table d ON d.sequence_number = b.seq + 1
 )
-SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 <h3>ORDER BY inside the aggregate (SQLite 3.44+)</h3><pre><code>SELECT GROUP_CONCAT(string, ' ' ORDER BY sequence_number) AS syntax
 FROM p15_dml_table;</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT LISTAGG(string, ' ') OVER (
@@ -4470,7 +4617,7 @@ ORDER BY equation;</code></pre>
 SELECT equation AS permutation, total + sign * term AS sum
 FROM scan
 WHERE pos = length(equation) + 1
-ORDER BY equation;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY equation;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-59">
 <h2><span class="pnum">#59</span> Balanced String</h2>
@@ -4507,7 +4654,7 @@ SELECT id, string,
        CASE WHEN MIN(length(rest)) = 0 THEN 'Balanced' ELSE 'Unbalanced' END AS outcome
 FROM strip
 GROUP BY id, string
-ORDER BY id;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY id;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-64">
 <h2><span class="pnum">#64</span> Between Quotes</h2>
@@ -4779,7 +4926,7 @@ SELECT number, factorial FROM f;</code></pre>
   UNION ALL
   SELECT number + 1, factorial * (number + 1) FROM f WHERE number &lt; 10
 )
-SELECT number, factorial FROM f;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT number, factorial FROM f;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-2">
 <h2><span class="pnum">Part II #2</span> All Permutations</h2>
@@ -4961,7 +5108,7 @@ bits(s) AS (
 SELECT s AS permutation
 FROM bits
 WHERE length(s) = (SELECT n FROM params)
-ORDER BY s;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY s;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-7">
 <h2><span class="pnum">Part II #7</span> Permutations 1 through n</h2>
@@ -5259,7 +5406,7 @@ j(m, pos) AS (
 )
 SELECT n, k, pos + 1 AS survivor
 FROM j, params
-WHERE m = n;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+WHERE m = n;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-22">
 <h2><span class="pnum">Part II #22</span> Non-Overlapping Sets</h2>
@@ -6133,6 +6280,16 @@ for (const panel of document.querySelectorAll('.track')) {
             button.setAttribute('aria-expanded', String(!answer.hidden));
             button.textContent = answer.hidden ? 'Answer' : 'Hide answer';
         }
+    });
+}
+
+for (const button of document.querySelectorAll('[data-recursion-limits]')) {
+    button.addEventListener('click', () => {
+        if (activePanel.id !== 'advanced-panel') activateTab(byId('advanced-tab'));
+        activePanel.querySelector('.nav-item[data-section="advanced-recursive"]').click();
+        const lesson = byId('databricks-recursion-limits');
+        lesson.open = true;
+        lesson.querySelector('summary').focus();
     });
 }
 
