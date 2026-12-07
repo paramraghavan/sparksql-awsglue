@@ -2,7 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19243e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SQL Practice">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC5klEQVR42u3b2U3DQBRA0WmDf+pIbZRBi+SLDgAJCaEokMgZj99ypFuAn3MULzMeT88naXPDKRBAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASQBJIAEkAASQBJAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASSAJIAEkAASQBJAAkgACSAJIAG0a+f3jw05b+0AbYMCVmtAa9C0xTSggQmg0G5qSxrckNQXUF46ZRgNdDBqB6ienryGBj0MdQFUm05SRgAB1ANQHz25DA16GAIIIIAAAggggAACCCCAALro5fWtm56vkQECCKAwgFoZ+p4XoMmAmhj6GRag+YDKG/o9KUC7ACps6GJMgPYCVI/R1QEB2hdQDUb/jAbQCkB5Gd0cCqB1gBJJun8WgA4AFFbShhEAOhLQ4Z4eP2aAAgFa4Gn6QQIUnVHYbKoHCCCG6Kl0D9TE0NWRAZrzx1Pe0F/zAjTtylX1cnZzWICm3foUuyu6f1KApt07F7i/3jwmQNMevjI+qU0ZEKBpT+/xn/z3ng6gCa9/4rxMOnYugB79yYu9DgXosBfQpgBo2kXHkQN0SrTSZDtH3zXUvMcDkEV4gAACCCCAAAIIIIAAwsieaIAAsqmeHoBsqgfIpnqb6iMBqr2pHqBFX2WU3FTvq4xjNtUXowPQ7g9fSZ/UZs0I0KJN9Skey72JzrSpPtRbHEsZdqHbVG9TvSkAivwbWI2vswTmaAEKtH5pVRUgy/IAAQQQQAABBBBAAAEEEEAAAQQQQAzR47swegACCCCMqn5VmBJQh+/CAGKohZ7EgCoxSv0T5AZU7LswgDBqRKcgoOCSSp7qmoDiYCp/eusDWkmq4cnsCKj816IACSABJAEkgASQAJIAEkACSABJAAkgASSABJAEkAASQAJIAkgACSABJAEkgASQAJIAEkACSAAJIAkgASSABJAEkAASQAJIAkgACSABJAEkgASQAJIAEkACSACpZZ93MqKNyCkrVwAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC5klEQVR42u3b2U3DQBRA0WmDf+pIbZRBi+SLDgAJCaEokMgZj99ypFuAn3MULzMeT88naXPDKRBAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASQBJIAEkAASQBJAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASSAJIAEkAASQBJAAkgACSAJIAG0a+f3jw05b+0AbYMCVmtAa9C0xTSggQmg0G5qSxrckNQXUF46ZRgNdDBqB6ienryGBj0MdQFUm05SRgAB1ANQHz25DA16GAIIIIAAAggggAACCCCAALro5fWtm56vkQECCKAwgFoZ+p4XoMmAmhj6GRag+YDKG/o9KUC7ACps6GJMgPYCVI/R1QEB2hdQDUb/jAbQCkB5Gd0cCqB1gBJJun8WgA4AFFbShhEAOhLQ4Z4eP2aAAgFa4Gn6QQIUnVHYbKoHCCCG6Kl0D9TE0NWRAZrzx1Pe0F/zAjTtylX1cnZzWICm3foUuyu6f1KApt07F7i/3jwmQNMevjI+qU0ZEKBpT+/xn/z3ng6gCa9/4rxMOnYugB79yYu9DgXosBfQpgBo2kXHkQN0SrTSZDtH3zXUvMcDkEV4gAACCCCAAAIIIIAAwsieaIAAsqmeHoBsqgfIpnqb6iMBqr2pHqBFX2WU3FTvq4xjNtUXowPQ7g9fSZ/UZs0I0KJN9Skey72JzrSpPtRbHEsZdqHbVG9TvSkAivwbWI2vswTmaAEKtH5pVRUgy/IAAQQQQAABBBBAAAEEEEAAAQQQQAzR47swegACCCCMqn5VmBJQh+/CAGKohZ7EgCoxSv0T5AZU7LswgDBqRKcgoOCSSp7qmoDiYCp/eusDWkmq4cnsCKj816IACSABJAEkgASQAJIAEkACSABJAAkgASSABJAEkAASQAJIAkgACSABJAEkgASQAJIAEkACSAAJIAkgASSABJAEkAASQAJIAkgACSABJAEkgASQAJIAEkACSACpZZ93MqKNyCkrVwAAAABJRU5ErkJggg==">
+<link rel="manifest" id="app-manifest">
+<script>
+(() => {
+    if (!isSecureContext || !/^https?:$/.test(location.protocol)) return;
+    const home = new URL('./', location.href);
+    const manifest = {
+        id: home.href,
+        name: 'Databricks SQL Interview Practice',
+        short_name: 'SQL Practice',
+        start_url: home.href,
+        scope: home.href,
+        display: 'standalone',
+        theme_color: '#19243e',
+        background_color: '#f2f4f8',
+        icons: [
+            { src: document.querySelector('link[rel="apple-touch-icon"]').href, sizes: '192x192', type: 'image/png' },
+            { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAKfUlEQVR42u3dy3HUahSFUafBnDgcG2GQIozIwCYFt3Xeq2rNr2np3x/FdUtvP36+A3DQm48AQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAB8CgACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAC4FMAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAB4wN9/H0F8tggAbFt2nUAAwNALAwIAtl4VEAAw95KAAIDF1wMEAIy+GCAAYJrFAAHA7qMECABGHzFAALD7KAECgN1HCRAATD8ygABg91ECBADTjwwgAJh+ZAABwO6jBAgA1h8NQAAw/cgAAoDpRwYQAEw/MoAAYP3RAATA9IMMIADWHzQAAbD+oAECgPUHDRAATD/IgABg/UEDBADrDxogAAgAAuDQCQDWHw1AALD+aAACgPVHAxAABAABQACw/mgAAoAAIAAIANYfDUAAEAAEAAFAABAABADrjwYgAAgAAoAACIDFQQAQAAEAAUAABAAEAAEQABAABEAAQAAQAAEAAUAAZvv1+4/FoY//N6RTKQAIAAKAACAACAACQEQANIA+6y8AAoAAIAAIACkB0ACarL8ACAACgAAgAGQFQAPosP4CIADUBEADKF9/ARAABAABQADIDYAGULv+AiAAVAZAAyhcfwEQAIoDoAFUrb8ACAD1AdAAStZfAASAFgGQAZKnXwAEgF4B0AAy118ABIBeAdAA0tZfAASAdgGQARKmXwAEgL4B0ACi118ABIC+AZAB4qZfAASAAQHQAILWXwAEgAEBkAEen34BEAAmBUAGeHD6BUAAmBcAGeDBG8mpFADmBUAGTL8ACACnA6AEdl8ABIDrAZAB0y8AAsDpACiB3RcAAeB6AJTA7guAAHA9AEpg9wVAALgeACWw+wIgAFwPgBgYfQEQAARACe7uvgAIAAKgB+cWXwAEAAHQg6OLLwACgADowdHFFwABQAAk4eLcC4AAoAfCcG7oLb4AIACnI+HTFgABQAAQAAQADcD6IwDkzL0A0CcAkiAAVAZAAyj8678ACAACgAAgAKT8i78G0GT9BUAAqA+ABpD//34FQACo+Z0fDaDD+guAANAlABpA2u99CoAAUPlb/xpA+foLgABQ9rUvXxAj/wtfvhomAHQPgAYQ9HVfARAAujz4wbMiyHzSg4dDCAC9nvzjkUHkPOTH04EEgI6PfvPkOKKf7+bxcAJA0wB86RyaPB68Z5xKAaA+ADJA8vQLgADQKwAvHEhraPcz7zcEgMAAvHwm7aPdT7vZEABiNzrnv8K+t3d5R5gAMD4A3z+cNvTgWxu9JFIAWBKAB4+oYV3/ql5vCRYAFgbg8VNqcPe9n73Jj4EAELW8DX8kpl9Bp1IAmBGAhBNro/sv/qDbCQEgZF4n/szm/vKNhAAIwNTFUYWtn7xTKQCM3831f8BrQ3/tzkEABODEYTbu7hkEQACcatwqCIBT7XjjDkEAHG/n3I3hxkAAnHMH3v3gfkAAHHiH3z3gHkAAHH5D4Lq77gLgUzAERsG1dq0FAKNgI1xcF1cAsBEmw9V0NQUAk2FHXDgBEADsiH1xgQRAALAvZwfIpy0AAoAAgAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgABgbhAABEAAQAAQAD0Ai48ACAAIAAIgACAACIAGgPVHAAQABAABmDr3AkCfAEiCAFAZAA2g8K//AiAAFAdAA6j6xx8BEACy/8VfA2iy/gIgALQIgAaQ/D9+BUAAqPmdHw2gw/oLgABQ80ufGkD5+guAANArABpA9K/8C4AAUP+1L98RI//bXr4aJgB0+d6vBlC4/gIgABQ/+MHjIsh5zIOHQwgAHZ/846lBRD/hx9OBBIC+j37z8DjiHu7m8XACQOsAfPUo2j67n3/XIQBEBeCF02gKTX/yLYcAEBWAl8+kZbT7aTcbAsB76Ewn/CdY/P4Wr4gRAAYH4PuH03refG+Xd4QJAEsC8NT5NKlHXtboJZECwKoAPHtK7ezWl/R6S7AAsDYAQWfV/i54LbvXxAsAJwIQfWKt84jFn3I7IQBELeysn9biX76REABCJnX6z2/ur91CCIAAbDvDht7NgwBQOZQ3/9Q+QAEQAARg55H2Z3e3IACOtLPtJnGTIADOtkPu3nBvCAAOudPulnBLCABOu5PvNnAbCABOvglw9V19AcAEmANX3BUXAMyBdXCJXWIBwDoYC9fUNRUAjIX5cAURAMyHWXGlEADMyoHRcRUEQAAwOggAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIgABYHAQAARAAEAAEQABAABAAAQABQAAEAAQAARAAEAAEQABAAATARyAAIAACgAaA9RcABAAEQAAQABAAAUADwPoLAAIAAiAAaADWHwFAA7D+CAACgAAgAGgA1h8BQAOw/ggAGoD1RwDQAKw/AoAGYP0RADQA648AIAOYfgQADcD6IwBoANYfAUAGMP0IADKA6UcA0ACsPwKADGD6EQBkANOPACADph8BAGto9xEAZADTjwCgBNh9BAAZwPQjACgBdh8BQAmw+wgAYoDRRwBQAuw+AoAeYPERAMQAo48AoAdYfAQASTD3IACwuAquKQIAm9vg6iAAsCQYPj0EAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABABAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABABAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAEAAABAEAAABAAALb5BHrIjDfcqSqpAAAAAElFTkSuQmCC', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+    };
+    document.getElementById('app-manifest').href =
+        'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+})();
+</script>
 <title>Databricks SQL Interview Practice</title>
 <style>
 
@@ -285,7 +314,24 @@
         display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
         gap: 12px 24px; padding: 12px clamp(16px, 3vw, 36px); color: #fff; background: #19243e;
     }
+    .site-header {
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-left: max(clamp(16px, 3vw, 36px), env(safe-area-inset-left));
+        padding-right: max(clamp(16px, 3vw, 36px), env(safe-area-inset-right));
+    }
+    .site-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .site-title { font-weight: 700; }
+    #install-app { white-space: nowrap; }
+    .workspace {
+        margin-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+        margin-bottom: env(safe-area-inset-bottom);
+    }
+    #install-help {
+        margin: auto; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 48px);
+        padding: 20px; border: 1px solid #d3daeb; border-radius: 14px; color: inherit;
+    }
+    #install-help::backdrop { background: rgb(15 25 52 / 62%); }
+    #install-help li { margin-block: 8px; }
     .header-actions, .tabs, .editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .control, .tab {
         display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent;
@@ -375,7 +421,12 @@
     }
     @media (max-width: 450px) {
         .site-header { gap: 8px; }
+        .site-brand { width: 100%; }
         .site-header .control, .tab { padding-inline: 8px; }
+    }
+    @media (pointer: coarse) {
+        .control, .tab, .nav-item { min-height: 44px; }
+        #query { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
         .nav-item, .content-section.active { transition: none; animation: none; }
@@ -384,7 +435,10 @@
 </head>
 <body>
 <header class="site-header">
-    <div class="site-title">Databricks SQL Interview Practice</div>
+    <div class="site-brand">
+        <div class="site-title">Databricks SQL Interview Practice</div>
+        <button class="control" id="install-app" type="button" hidden>Install app</button>
+    </div>
     <div class="header-actions">
         <div class="tabs" role="tablist" aria-label="Practice tracks">
             <button class="tab" type="button" role="tab" id="sql-tab" aria-selected="true" aria-controls="sql-panel">SQL</button>
@@ -394,6 +448,18 @@
         <button class="control primary" id="open-editor" type="button">Practice SQL</button>
     </div>
 </header>
+<dialog id="install-help" aria-labelledby="install-title">
+    <div class="editor-heading">
+        <h2 id="install-title">Install SQL Practice</h2>
+        <form method="dialog"><button class="control" type="submit">Close</button></form>
+    </div>
+    <ul>
+        <li><strong>iPhone or iPad</strong> · In Safari, use Share → Add to Home Screen. Turn on Open as Web App if available.</li>
+        <li><strong>Android</strong> · In Chrome, open the menu and choose Add to Home screen or Install.</li>
+        <li><strong>Desktop</strong> · Use the install icon or app option in Chrome or Edge. In Safari on Mac, choose File → Add to Dock.</li>
+    </ul>
+    <p>To start a session offline on desktop, <a id="download-offline-page" download="sql-practice.html">download this page</a> and open it in your browser. It includes SQLite and the sample database. Export any database changes before closing.</p>
+</dialog>
 <div class="workspace">
 <section class="track" id="sql-panel" role="tabpanel" aria-labelledby="sql-tab">
 <nav class="sidebar" id="sql-topics" aria-label="SQL topics">
@@ -5612,7 +5678,7 @@ SELECT AVG(CAST(success AS INT)) AS success_rate FROM outcomes;</code></pre></de
         <label id="query-label" for="query">SQL query</label>
         <span id="query-shortcuts">Ctrl/⌘ + / to comment · Ctrl/⌘ + Z to undo</span>
     </div>
-    <textarea id="query" rows="8" spellcheck="false" autocapitalize="off" placeholder="Write a SQLite query…" aria-describedby="query-shortcuts" autofocus>SELECT * FROM employees ORDER BY emp_id;</textarea>
+    <textarea id="query" rows="8" spellcheck="false" autocapitalize="off" placeholder="Write a SQLite query…" aria-describedby="query-shortcuts">SELECT * FROM employees ORDER BY emp_id;</textarea>
     <div class="editor-actions">
         <button class="control primary" id="run-query" type="button" disabled>Run SQL</button>
         <button class="control" id="show-tables" type="button" disabled>Show tables</button>
@@ -6070,6 +6136,49 @@ for (const panel of document.querySelectorAll('.track')) {
     });
 }
 
+const installButton = byId('install-app');
+const installHelp = byId('install-help');
+const standalone = matchMedia('(display-mode: standalone)');
+let installPrompt;
+let installed = false;
+
+function syncInstallButton() {
+    installButton.hidden = !byId('app-manifest').hasAttribute('href') ||
+        installed || standalone.matches || navigator.standalone === true;
+}
+
+addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+});
+addEventListener('appinstalled', () => {
+    installed = true;
+    installPrompt = undefined;
+    syncInstallButton();
+});
+standalone.addEventListener('change', syncInstallButton);
+byId('download-offline-page').href = location.pathname;
+syncInstallButton();
+
+installButton.addEventListener('click', async () => {
+    if (!installPrompt) {
+        installHelp.showModal();
+        return;
+    }
+    const prompt = installPrompt;
+    installPrompt = undefined;
+    installButton.disabled = true;
+    try {
+        const choice = await prompt.prompt();
+        if (choice.outcome === 'accepted') installed = true;
+    } catch {
+        installHelp.showModal();
+    } finally {
+        installButton.disabled = false;
+        syncInstallButton();
+    }
+});
+
 const editor = byId('editor');
 const query = byId('query');
 const fileInput = byId('local-file');
@@ -6098,7 +6207,7 @@ function showEditor() {
     useDock(docked);
     if (docked) editor.show();
     else editor.showModal();
-    query.focus({ preventScroll: true });
+    if (!matchMedia('(pointer: coarse)').matches) query.focus({ preventScroll: true });
 }
 
 function closeEditor() {
@@ -6108,8 +6217,8 @@ function closeEditor() {
 
 function openEditor() {
     if (!queryDraftStarted) query.value = activePanel.id === 'sql-panel' ? query.defaultValue : '';
-    if (editor.open) query.focus();
-    else showEditor();
+    if (!editor.open) showEditor();
+    else if (!matchMedia('(pointer: coarse)').matches) query.focus();
     if (!currentName && !loadSample.disabled) loadSampleDatabase();
 }
 
