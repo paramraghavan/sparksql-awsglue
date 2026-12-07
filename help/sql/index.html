@@ -427,6 +427,7 @@
             <button type="button" class="nav-item" data-section="sql-subqueries">Subqueries & EXISTS</button>
             <button type="button" class="nav-item" data-section="sql-ctes">CTEs</button>
             <button type="button" class="nav-item" data-section="sql-window">Window Functions</button>
+            <button type="button" class="nav-item" data-section="sql-explain">Explain Query Plans</button>
         </div>
 
         <div class="nav-section">
@@ -703,7 +704,7 @@ LIMIT 3;                                                    -- 9</code></pre>
                     <tr><td><code>ORDER BY total_salary</code></td><td>Works everywhere</td><td>ORDER BY (8) runs after SELECT creates the alias</td><td>Nothing to fix</td></tr>
                     <tr><td><code>LIMIT 3</code> without ORDER BY</td><td>Any 3 rows</td><td>Nothing defined their order</td><td>Always add ORDER BY</td></tr>
                 </tbody></table></div>
-                <div class="note"><strong>SQLite is more lenient than other databases:</strong> it accepts a SELECT alias for a plain expression in WHERE (<code>SELECT salary * 2 AS dbl FROM employees WHERE dbl &gt; 260000</code> runs) and aggregate aliases in HAVING (<code>HAVING total &gt; 300000</code>). PostgreSQL, SQL Server and Spark reject the WHERE version. For portable SQL, repeat the expression or move the calculation into a CTE.</div>
+                <div class="note"><strong>SQLite is more lenient than other databases:</strong> it accepts a SELECT alias for a plain expression in WHERE (<code>SELECT salary * 2 AS dbl FROM employees WHERE dbl &gt; 260000</code> runs) and aggregate aliases in HAVING (<code>HAVING total &gt; 300000</code>). For portable SQL, repeat the expression or move the calculation into a CTE.</div>
 
                 <h3>Writing a Query in This Order</h3>
                 <ol style="margin-left: 20px; line-height: 1.8;">
@@ -815,7 +816,27 @@ SELECT * FROM employees WHERE dept_id IS NULL;
 -- Employees with a manager
 SELECT * FROM employees WHERE manager_id IS NOT NULL;</code></pre>
 <h3>NULL, Counts, and Missing Matches</h3><p>Use IS NULL, not = NULL. COUNT(*) counts rows; COUNT(column) counts non-NULL values; AVG ignores missing values. COALESCE supplies a deliberate default, and NULLIF can protect a zero denominator.</p><pre><code>SELECT COUNT(*) AS employees, COUNT(manager_id) AS employees_with_manager
-FROM employees;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">employees</th><th scope="col">employees_with_manager</th></tr></thead><tbody><tr><td>8</td><td>3</td></tr></tbody></table></div></div><p><strong>Common trap:</strong> NOT IN can become UNKNOWN if its input includes NULL. For missing related records, prefer NOT EXISTS; see the subquery examples.</p>
+FROM employees;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">employees</th><th scope="col">employees_with_manager</th></tr></thead><tbody><tr><td>8</td><td>3</td></tr></tbody></table></div></div><h3>Common trap: NOT IN with NULL</h3>
+<p>Find employees who have no one reporting to them. In the sample data, some employees have a <code>NULL</code> <code>manager_id</code>.</p>
+<pre><code>SELECT name
+FROM employees
+WHERE emp_id NOT IN (SELECT manager_id FROM employees)
+ORDER BY name;</code></pre>
+<p><strong>This returns no rows.</strong> For an employee ID missing from the manager list, the <code>NULL</code> makes <code>NOT IN</code> unknown. <code>WHERE</code> only keeps rows where the condition is true.</p>
+<pre><code>SELECT e.name
+FROM employees e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM employees report
+    WHERE report.manager_id = e.emp_id
+)
+ORDER BY e.name;</code></pre>
+<p><code>NOT EXISTS</code> checks whether anyone actually reports to the employee. A <code>NULL</code> manager ID never equals an employee ID in this comparison.</p>
+<div class="expected"><strong>Employees with no direct reports</strong>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">name</th></tr></thead>
+<tbody><tr><td>Bob</td></tr><tr><td>Dave</td></tr><tr><td>Frank</td></tr><tr><td>Grace</td></tr><tr><td>Hank</td></tr></tbody>
+</table></div></div>
 <h3>Date Ranges in SQLite</h3><p>The sample dates are ISO text (YYYY-MM-DD). Their consistent format makes chronological text comparisons valid. Use an inclusive start and exclusive end for a whole month:</p><pre><code>SELECT sale_id, amount, sale_date FROM sales
 WHERE sale_date &gt;= &#x27;2024-01-01&#x27; AND sale_date &lt; &#x27;2024-02-01&#x27;
 ORDER BY sale_date, sale_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>1</td><td>15000.0</td><td>2024-01-10</td></tr><tr><td>3</td><td>8000.0</td><td>2024-01-22</td></tr></tbody></table></div></div><p>For this format, strftime('%Y', hire_date) extracts a year as text. Avoid comparing inconsistent date strings. For timestamps, agree on timezone and boundaries before filtering.</p>
@@ -1004,7 +1025,45 @@ ORDER BY total_sales DESC;</code></pre>
             <div class="note" style="background: #f0fdf4; border-left: 5px solid #16a34a; margin-top: 15px; padding: 12px; border-radius: 4px;">
                 <strong>💡 GROUP BY with Multiple Columns:</strong> <strong>GROUP BY e.emp_id, e.name, d.dept_name</strong> groups rows by the unique combination of all three columns. Every non-aggregated column in SELECT must appear in GROUP BY (e.emp_id, e.name, d.dept_name are all in GROUP BY). The <strong>COALESCE(SUM(s.amount), 0)</strong> handles the LEFT JOINs gracefully — if an employee has no sales, it returns 0 instead of NULL.
             </div>
-<div class="note"><strong>Two common mistakes:</strong> SUM(e.salary) after joining sales can count an employee salary repeatedly. Aggregate sales to one row per employee first when combining employee-level metrics. A WHERE filter on the right-hand table can remove NULL-extended rows from a LEFT JOIN; put matching restrictions in ON when unmatched left rows must remain.</div><p>The starting data has a department for every employee, so INNER JOIN and LEFT JOIN to departments both return eight rows. Joining employees to sales shows unmatched employees: six employees have no sales. RIGHT/FULL JOIN needs SQLite 3.39 or later; a LEFT JOIN is sufficient for these lessons.</p>
+            <h3>Common JOIN mistakes</h3>
+            <h4>Counting a salary once per sale</h4>
+            <p>Calculate total payroll and total sales for all employees. After this join, Eve and Hank each appear twice because each has two sales. <code>SUM(e.salary)</code> adds their salaries once for each joined row.</p>
+            <pre id="join-payroll-repeated"><code>SELECT
+  SUM(e.salary) AS total_payroll,
+  SUM(s.amount) AS total_sales
+FROM employees e
+LEFT JOIN sales s ON s.emp_id = e.emp_id;</code></pre>
+            <p>With the original sample data, this reports payroll of <strong>1,014,000</strong> and sales of <strong>58,000</strong>.</p>
+            <p>Group sales by employee before joining. Now each employee contributes one row to the payroll sum.</p>
+            <pre id="join-payroll-corrected"><code>WITH sales_per_employee AS (
+  SELECT emp_id, SUM(amount) AS total_sales
+  FROM sales
+  GROUP BY emp_id
+)
+SELECT
+  SUM(e.salary) AS total_payroll,
+  COALESCE(SUM(s.total_sales), 0) AS total_sales
+FROM employees e
+LEFT JOIN sales_per_employee s ON s.emp_id = e.emp_id;</code></pre>
+            <p>Payroll is now <strong>848,000</strong> and sales still total <strong>58,000</strong>. The payroll difference of 166,000 is one extra copy of Eve's and Hank's salaries.</p>
+
+            <h4>Dropping employees with a WHERE filter after a LEFT JOIN</h4>
+            <p>List every employee and any sale of at least 20,000. With the amount filter in <code>WHERE</code>, employees with no sales have a <code>NULL</code> amount, and <code>NULL &gt;= 20000</code> is unknown. <code>WHERE</code> keeps only true comparisons. It also drops Eve because both her sales are below the threshold.</p>
+            <pre id="join-sales-where"><code>SELECT e.name, s.amount AS sale_amount
+FROM employees e
+LEFT JOIN sales s ON s.emp_id = e.emp_id
+WHERE s.amount &gt;= 20000
+ORDER BY e.emp_id, s.sale_id;</code></pre>
+            <p>Only Hank appears, with a sale of <strong>23,000</strong>.</p>
+            <p>Put the amount filter in <code>ON</code> so it determines which sales match each employee. A <code>LEFT JOIN</code> then keeps employees who have no qualifying sale.</p>
+            <pre id="join-sales-on"><code>SELECT e.name, s.amount AS sale_amount
+FROM employees e
+LEFT JOIN sales s
+  ON s.emp_id = e.emp_id
+ AND s.amount &gt;= 20000
+ORDER BY e.emp_id, s.sale_id;</code></pre>
+            <p>All <strong>eight employees</strong> appear. Hank still shows 23,000, and the other seven employees show <code>NULL</code> for the sale amount.</p>
+            <p>The starting data has a department for every employee, so INNER JOIN and LEFT JOIN to departments both return eight rows. Joining employees to sales shows unmatched employees: six employees have no sales. RIGHT/FULL JOIN needs SQLite 3.39 or later; a LEFT JOIN is sufficient for these lessons.</p>
         </div>
 
         <!-- AGGREGATION -->
@@ -1145,30 +1204,11 @@ ORDER BY e.name;</code></pre>
 FROM employees e
 JOIN sales s ON s.emp_id = e.emp_id
 GROUP BY e.emp_id, e.name
-ORDER BY e.name;</code></pre></details><p>Replace <code>GROUP_CONCAT(s.product, ', ')</code> with <code>LISTAGG(s.product, ', ')</code>. Add <code>WITHIN GROUP (ORDER BY s.product)</code> for a deterministic alphabetical list. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/listagg" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">products</th></tr></thead><tbody><tr><td>Eve</td><td>Widget A, Widget C</td></tr><tr><td>Hank</td><td>Widget A, Widget B</td></tr></tbody></table></div></div><p>When the set of values is unknown or open-ended, a delimited list is often more practical than one column per value. The order inside the list is not guaranteed in SQLite. Equivalents: <code>STRING_AGG</code> (PostgreSQL, SQL Server), <code>LISTAGG</code> (Snowflake, Oracle).</p>
+ORDER BY e.name;</code></pre></details><p>Replace <code>GROUP_CONCAT(s.product, ', ')</code> with <code>LISTAGG(s.product, ', ')</code>. Add <code>WITHIN GROUP (ORDER BY s.product)</code> for a deterministic alphabetical list. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/listagg" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">products</th></tr></thead><tbody><tr><td>Eve</td><td>Widget A, Widget C</td></tr><tr><td>Hank</td><td>Widget A, Widget B</td></tr></tbody></table></div></div><p>When the set of values is unknown or open-ended, a delimited list is often more practical than one column per value. The order inside the list is not guaranteed in SQLite. In Databricks, use <code>LISTAGG</code>.</p>
 
-            <details><summary>Native PIVOT / UNPIVOT syntax in other engines</summary>
-            <p>Several engines provide shorthand for the same conditional aggregation. These do <strong>not</strong> run in SQLite.</p>
-            <pre><code>-- SQL Server / Snowflake / Oracle
-SELECT *
-FROM (SELECT e.name, s.product, s.amount
-      FROM sales s JOIN employees e ON e.emp_id = s.emp_id) src
-PIVOT (SUM(amount) FOR product IN ('Widget A', 'Widget B', 'Widget C')) p;
-
--- DuckDB (can discover the columns itself)
-PIVOT sales ON product USING SUM(amount) GROUP BY emp_id;
-
--- DuckDB unpivot
-UNPIVOT dept_pivot ON under_90k, k90_to_120k, k120_plus
-  INTO NAME salary_band VALUE employees;
-
--- SQL Server / Snowflake / Oracle unpivot
-SELECT dept_name, salary_band, employees
-FROM dept_pivot
-UNPIVOT (employees FOR salary_band IN (under_90k, k90_to_120k, k120_plus)) u;
-
--- PostgreSQL: SUM(amount) FILTER (WHERE product = 'Widget A') AS widget_a</code></pre>
-<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT *
+            <details><summary>Show Databricks PIVOT and UNPIVOT SQL</summary>
+            
+            <pre class="databricks-query"><code>SELECT *
 FROM (
   SELECT e.name, s.product, s.amount
   FROM sales s JOIN employees e ON e.emp_id = s.emp_id
@@ -1187,7 +1227,7 @@ WITH dept_pivot AS (
 )
 SELECT dept_name, salary_band, employees
 FROM dept_pivot
-UNPIVOT (employees FOR salary_band IN (under_90k, k90_to_120k, k120_plus));</code></pre></details><p>Use <code>FROM (...) src PIVOT (SUM(amount) FOR product IN ('Widget A' AS widget_a, 'Widget B' AS widget_b, 'Widget C' AS widget_c))</code> without the final <code>p</code> alias. For the UNPIVOT example, use <code>UNPIVOT (employees FOR salary_band IN (under_90k, k90_to_120k, k120_plus))</code> after <code>FROM dept_pivot</code>. Keep the preceding CTE in the same statement. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-pivot" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+UNPIVOT (employees FOR salary_band IN (under_90k, k90_to_120k, k120_plus));</code></pre><p>Databricks <code>PIVOT</code> lists the output values and aliases in its <code>IN</code> list. <code>UNPIVOT</code> turns the salary-band columns into rows. Keep the <code>dept_pivot</code> CTE and <code>UNPIVOT</code> in one statement. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-pivot" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p>
             <p><strong>Dynamic pivot:</strong> plain SQL needs the output columns fixed at write time. When product names change, either generate the SQL in application code (query <code>SELECT DISTINCT product</code> first), use an engine with dynamic PIVOT, or return the long format and pivot in the reporting tool.</p>
             </details>
 
@@ -1527,7 +1567,188 @@ GROUP BY product;</code></pre>
         </div>
 
         <!-- PRACTICE -->
-        <div class="content-section" id="sql-practice"><h1>Interview Practice</h1><p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data:</strong> Questions 1–10 add temporary test rows to the supplied database inside a savepoint. Questions 11–13 create temporary sample tables. Start from the original data, run one question at a time, and always run its rollback cleanup before moving on. Baseline result tables describe the original data; additional result tables show the inserted test cases.</div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
+        <div class="content-section" id="sql-explain">
+<h1>Explain Query Plans</h1>
+<p>An explain plan shows how the database intends to read, join, sort, and aggregate data. Use it when a query is slow, reads more data than expected, or returns unexpectedly many rows.</p>
+<ol>
+    <li>Pick one symptom, such as a wide scan or a join that multiplies rows.</li>
+    <li>Find the operator doing that work. Read its filter, join keys, or index.</li>
+    <li>Change one thing, check that the results still match, then compare the plan and runtime.</li>
+</ol>
+
+<h2>SQLite</h2>
+<h3>Start with a scan and an index search</h3>
+<p>Copy and run the whole block. It shows the same January sales query twice. The script adds the index inside a savepoint and rolls it back at the end.</p>
+<pre><code>-- Plan before the index
+EXPLAIN QUERY PLAN
+SELECT sale_id, amount
+FROM sales
+WHERE sale_date &gt;= '2024-01-01' AND sale_date &lt; '2024-02-01';
+
+SAVEPOINT workbook_plan_demo;
+CREATE INDEX workbook_demo_sales_date_idx ON sales(sale_date);
+
+-- Plan after the index
+EXPLAIN QUERY PLAN
+SELECT sale_id, amount
+FROM sales
+WHERE sale_date &gt;= '2024-01-01' AND sale_date &lt; '2024-02-01';
+
+ROLLBACK TO workbook_plan_demo;
+RELEASE workbook_plan_demo;</code></pre>
+<p>In the first result, <code>detail</code> says <code>SCAN sales</code>. SQLite visits all sales and checks the dates. In the second, it says <code>SEARCH sales USING INDEX workbook_demo_sales_date_idx (sale_date&gt;? AND sale_date&lt;?)</code>. SQLite can go straight to the date range. The question marks stand for the query’s two bounds. This shows a change in access strategy. Use a larger dataset to measure the speed difference.</p>
+
+<h3>Read a plan with more than one row</h3>
+<pre><code>EXPLAIN QUERY PLAN
+SELECT e.name,
+       (SELECT SUM(s.amount)
+        FROM sales s
+        WHERE s.emp_id = e.emp_id) AS total_sales
+FROM employees e;</code></pre>
+<p>Here is the browser’s plan on the original sample data. The <code>notused</code> column is omitted below.</p>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">id</th><th scope="col">parent</th><th scope="col">detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td><code>SCAN e</code></td></tr>
+<tr><td>6</td><td>0</td><td><code>CORRELATED SCALAR SUBQUERY 1</code></td></tr>
+<tr><td>11</td><td>6</td><td><code>SCAN s</code></td></tr>
+</tbody></table></div>
+<p><code>id</code> names a row in the plan. <code>parent</code> points to the row that contains that operation. Here, <code>parent = 0</code> marks top-level operations. Row 11 has <code>parent = 6</code>, so <code>SCAN s</code> is inside the correlated subquery. That scan can happen for each employee. An index on <code>sales(emp_id)</code> lets SQLite search for that employee’s sales. The node IDs may change when the plan changes.</p>
+
+<h3>Common SQLite plan output and fixes</h3>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try</th></tr></thead>
+<tbody>
+<tr><td><code>SCAN</code> or <code>SCAN ... USING INDEX</code></td><td>SQLite walks all rows or index entries. An index scan can still avoid sorting.</td><td>For a large table and a filter that matches few rows, check for an index starting with the filtered column. Compare a plain range on <code>sale_date</code> with a filter on <code>date(sale_date)</code> if the stored dates are already normalized.</td></tr>
+<tr><td><code>SEARCH ... USING INDEX</code></td><td>SQLite visits a subset. The expressions in parentheses show which predicates drive the lookup.</td><td>If a key predicate is missing, check the index’s column order. For <code>emp_id = ...</code> plus a date range, compare an index on <code>(emp_id, sale_date)</code>.</td></tr>
+<tr><td><code>USING COVERING INDEX</code></td><td>The index contains everything that step needs, so SQLite can skip fetching rows from the table.</td><td>Compare the columns being returned with the index columns. Select only the columns the caller needs before considering a wider index.</td></tr>
+<tr><td><code>USE TEMP B-TREE FOR ORDER BY</code>, <code>GROUP BY</code>, or <code>DISTINCT</code></td><td>SQLite builds a temporary structure to order, group, or deduplicate rows.</td><td>For a frequently run query, check whether an index supports the required order. For example, compare <code>ORDER BY name</code> with and without an index on <code>employees(name)</code>.</td></tr>
+<tr><td><code>SCAN</code> under <code>CORRELATED SCALAR SUBQUERY</code></td><td>The same scan can repeat for each outer row.</td><td>Index the inner lookup key. If the query needs a summary for many outer rows, compare with aggregating sales once and joining the summary back to employees.</td></tr>
+</tbody></table></div>
+<p><a href="https://www.sqlite.org/eqp.html" target="_blank" rel="noopener noreferrer">SQLite query plan guide</a></p>
+
+<h2>Databricks SQL</h2>
+<p>Run these examples in a Databricks SQL warehouse. Use the plan to see how Databricks intends to process the query, then use the profile to find where the actual run spent time.</p>
+<h3>Choose the right way to inspect the query</h3>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">Use this</th><th scope="col">To answer this question</th></tr></thead>
+<tbody>
+<tr><td><code>EXPLAIN FORMATTED</code></td><td>Which tables does it read, where are filters applied, and which joins, sorts, and exchanges does it plan? Start here. The outline shows the tree and the numbered details show the columns, keys, or conditions for a node.</td></tr>
+<tr><td><code>EXPLAIN EXTENDED</code></td><td>How did Databricks interpret and rewrite the SQL? Compare the analyzed plan, where names and types are resolved, with the optimized plan, where filters and other expressions may move.</td></tr>
+<tr><td><code>EXPLAIN COST</code></td><td>How large does the optimizer think the tables or intermediate results are? Look for estimates such as <code>sizeInBytes</code> or <code>rowCount</code> where statistics are available. These estimates help explain a join choice.</td></tr>
+<tr><td><strong>Query Profile</strong></td><td>Which operators ran, how much data did they process, and where did the time go? Run the query itself first.</td></tr>
+</tbody></table></div>
+<p><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-explain" target="_blank" rel="noopener noreferrer">Databricks EXPLAIN reference</a></p>
+
+<h3>Follow the rows from the scan to the result</h3>
+<p>This query totals three inline sales rows by customer. Without <code>EXPLAIN FORMATTED</code>, it returns 30 for customer 1 and 15 for customer 2.</p>
+<details>
+<summary>Show Databricks SQL</summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+SELECT customer_id, SUM(amount) AS total_amount
+FROM VALUES (1, 10), (1, 20), (2, 15) AS sales_demo(customer_id, amount)
+GROUP BY customer_id;</code></pre>
+</details>
+<p>Read this representative plan from the deepest node up. The numbers identify the nodes, so look up node 3 in the details to see its partitioning key. Your exact node names and numbers may differ.</p>
+<pre class="plan-output"><code>HashAggregate (4)        final SUM by customer_id
+└─ Exchange (3)          hashpartitioning(customer_id, ...)
+   └─ HashAggregate (2)  partial SUM by customer_id
+      └─ LocalTableScan (1)</code></pre>
+<ol>
+    <li><code>LocalTableScan</code> reads the rows from <code>VALUES</code>.</li>
+    <li>The first aggregate adds amounts for each customer within a worker’s input. Customer 1 can still have a partial total on more than one worker.</li>
+    <li>The <code>Exchange</code> shuffles the summaries by <code>customer_id</code>. All the partial totals for customer 1 are sent to the same partition.</li>
+    <li>The final aggregate combines the partial totals into one row per customer.</li>
+</ol>
+<p>Here, the exchange is necessary for combining summaries across workers. On real data, check how much data moves before trying to change it. The partitions created by a shuffle are groups of rows for execution. Table partitions are how a table’s data is laid out in storage.</p>
+
+<h3>Did the scan use the partition filter?</h3>
+<p>Use a real table partitioned on a <code>DATE</code> column named <code>sale_date</code> to try this version. Replace <code>sales_by_day</code> with your table name. The inline <code>VALUES</code> example has no files or partitions to prune.</p>
+<details>
+<summary>Show Databricks partition filter SQL</summary>
+<pre class="databricks-query"><code>-- First, check partitionColumns.
+DESCRIBE DETAIL sales_by_day;
+
+-- Compare the scan for this month filter and the typed range below.
+EXPLAIN FORMATTED
+SELECT SUM(amount) AS january_sales
+FROM sales_by_day
+WHERE date_format(sale_date, 'yyyy-MM') = '2024-01';
+
+EXPLAIN FORMATTED
+SELECT SUM(amount) AS january_sales
+FROM sales_by_day
+WHERE sale_date &gt;= DATE '2024-01-01'
+  AND sale_date &lt;  DATE '2024-02-01';</code></pre>
+</details>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">Scan detail</th><th scope="col">What it tells you</th></tr></thead>
+<tbody>
+<tr><td><code>PartitionFilters: [sale_date &gt;= ..., sale_date &lt; ...]</code></td><td>The scan uses the January range when selecting partitions. A list that contains only <code>isnotnull(sale_date)</code> does not show that the January range was applied.</td></tr>
+<tr><td><code>PartitionFilters: []</code></td><td>The scan shows no partition predicate. Check that <code>partitionColumns</code> contains <code>sale_date</code>. The optimizer can sometimes prune on an expression such as <code>date_format</code>. Compare both plans and metrics before deciding whether the rewrite helps.</td></tr>
+<tr><td><code>PushedFilters</code>, <code>DataFilters</code>, or a separate <code>Filter</code></td><td>A pushed filter can be handled by the data source. A data filter is on row values, and a filter above the scan can remove rows after they’re read. Look at the scan metrics to see whether files were skipped.</td></tr>
+</tbody></table></div>
+<p>If a table uses liquid clustering or the scan uses different labels, check file pruning and bytes read in Query Profile. Data skipping on a clustered table does not require directory partitions. <a href="https://docs.databricks.com/aws/en/tables/operations/table-details" target="_blank" rel="noopener noreferrer">DESCRIBE DETAIL</a> · <a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/DataSourceScanExec.scala" target="_blank" rel="noopener noreferrer">Spark scan fields</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/performance-insights" target="_blank" rel="noopener noreferrer">Databricks performance insights</a></p>
+
+<h3>Which join did Databricks choose?</h3>
+<p>If you’ve loaded the workbook tables into Databricks, try explaining this join. Find the join node, then follow its two inputs to see what preparation each side needs.</p>
+<details>
+<summary>Show Databricks join plan SQL</summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+SELECT e.name, SUM(s.amount) AS total_sales
+FROM sales s
+JOIN employees e ON e.emp_id = s.emp_id
+GROUP BY e.emp_id, e.name;</code></pre>
+</details>
+<p>Two possible join shapes are shown below. For this join, <code>sales</code> is the left input and <code>employees</code> is the right input.</p>
+<pre class="plan-output"><code>BroadcastHashJoin, Inner, BuildRight
+├─ Scan sales
+└─ BroadcastExchange
+   └─ Scan employees
+
+SortMergeJoin, Inner
+├─ Sort by emp_id
+│  └─ Exchange by emp_id
+│     └─ Scan sales
+└─ Sort by emp_id
+   └─ Exchange by emp_id
+      └─ Scan employees</code></pre>
+<p>In the first shape, Databricks prepares a hash lookup from the right input and broadcasts it so workers can match sales locally. In the second, matching keys must be brought together and sorted before the merge. The amount of data each side sends through its exchange matters more than the operator name alone.</p>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try if it is slow</th></tr></thead>
+<tbody>
+<tr><td><code>BroadcastHashJoin</code> with <code>BroadcastExchange</code></td><td>A hash relation from one input is sent to workers. <code>BuildRight</code> means it comes from the right input.</td><td>Check that the build side is small after filtering. If broadcast is missing and the build input is small enough, check table statistics and join type first. Test <code>/*+ BROADCAST(e) */</code> only when the <code>e</code> input really fits in memory.</td></tr>
+<tr><td><code>SortMergeJoin</code>, often with <code>Exchange</code> and <code>Sort</code> on both inputs</td><td>Both sides are arranged by join key and sorted so they can be merged. This is a reasonable plan for two large inputs.</td><td>Look at shuffle bytes and spill. Filter earlier or aggregate first where doing so preserves the result. If one input is small after filtering, check the final profile for an adaptive switch to broadcast.</td></tr>
+<tr><td><code>ShuffledHashJoin</code></td><td>Rows are shuffled by join key. Each worker builds a hash table for its part of one input, so the join does not need the sort used by sort-merge.</td><td>If a few partitions dominate runtime or memory, count rows by join key to find skew. Check the final plan and profile before forcing a strategy.</td></tr>
+<tr><td><code>BroadcastNestedLoopJoin</code> or <code>CartesianProduct</code></td><td>These plans can evaluate many row pairs. They can be legitimate for a cross join or a condition without an equality key.</td><td>For an unexpected plan, check for a missing join condition or an omitted equality key. For an intentional interval join, check whether Databricks range join optimization applies.</td></tr>
+<tr><td>Join output is much larger than expected</td><td>Duplicate keys on both sides can turn each match into many rows, even with an efficient join operator.</td><td>Check the data grain with <code>GROUP BY join_key HAVING COUNT(*) &gt; 1</code> on each input. Use the full key or aggregate to the intended grain before joining when that matches the requirement.</td></tr>
+</tbody></table></div>
+<p>Databricks may show Photon-prefixed names or different labels in Query Profile. If estimates are missing and you manage the table, refresh optimizer statistics with <code>ANALYZE TABLE employees COMPUTE STATISTICS</code>. <a href="https://docs.databricks.com/aws/en/transform/optimize-joins" target="_blank" rel="noopener noreferrer">Databricks join tuning</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-hints" target="_blank" rel="noopener noreferrer">Join hints</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-analyze-compute-statistics" target="_blank" rel="noopener noreferrer">Table statistics</a> · <a href="https://docs.databricks.com/aws/en/optimizations/range-join" target="_blank" rel="noopener noreferrer">Range joins</a></p>
+
+<h3>Try a fix and measure the result</h3>
+<p>If a profile shows that the join handles many sales rows but the result needs only one total per employee, compare with aggregating sales before the join. This rewrite assumes one row per employee in <code>employees</code>. Check that both queries return the same employee totals. On the workbook data, the totals are 20,000 for Eve and 38,000 for Hank.</p>
+<details>
+<summary>Show Databricks SQL for aggregating before the join</summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+WITH sales_per_employee AS (
+    SELECT emp_id, SUM(amount) AS total_sales
+    FROM sales
+    GROUP BY emp_id
+)
+SELECT e.name, s.total_sales
+FROM sales_per_employee s
+JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
+</details>
+<ol>
+    <li>Compare the plans. In the rewrite, look for an aggregate on the sales branch before the join. The aggregate itself can require shuffle, so less join input does not guarantee a faster query.</li>
+    <li>Run both queries without <code>EXPLAIN</code> on the same warehouse and input data. In <strong>Query History → See query profile</strong>, open <strong>Top operators</strong> and inspect the scans, exchanges, and joins. A result served from the query cache may have no profile.</li>
+    <li>Compare scan bytes and files, rows into and out of the join, and the exchange’s data volume where shown. Check execution time as well. Wall-clock duration includes scheduling, and total task time can exceed it because tasks run in parallel.</li>
+    <li>If <code>EXPLAIN</code> shows <code>AdaptiveSparkPlan isFinalPlan=false</code>, you are looking at the initial plan. Query Profile shows the work of the actual run. A planned sort-merge join may become a broadcast hash join after the optimizer learns the real input sizes.</li>
+</ol>
+<p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
+</div>
+
+<div class="content-section" id="sql-practice"><h1>Interview Practice</h1><p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data:</strong> Questions 1–10 add temporary test rows to the supplied database inside a savepoint. Questions 11–13 create temporary sample tables. Start from the original data, run one question at a time, and always run its rollback cleanup before moving on. Baseline result tables describe the original data; additional result tables show the inserted test cases.</div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary, hire_date)
 VALUES (901, &#x27;Iris&#x27;, 1, 140000, &#x27;2024-01-01&#x27;);</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run the exercise queries against practice_employees in this session.
@@ -2107,7 +2328,7 @@ DELETE FROM employees;</code></pre>
 <nav class="sidebar" id="advanced-topics" aria-label="Advanced SQL topics">
         <div class="sidebar-title">🧩 Advanced SQL</div>
         <div class="sidebar-subtitle">101 Puzzles for SQLite</div>
-        <div class="nav-section"><div class="nav-label">Getting started</div><button type="button" class="nav-item active" aria-current="true" data-section="advanced-setup">Start here</button><button type="button" class="nav-item" data-section="advanced-translate">T-SQL to SQLite</button><button type="button" class="nav-item" data-section="advanced-index">All Puzzles</button></div><div class="nav-section"><div class="nav-label">Part I: Thinking in sets</div><button type="button" class="nav-item" data-section="advanced-joins">Sets, Filters &amp; Joins (13)</button><button type="button" class="nav-item" data-section="advanced-agg">Aggregation &amp; Pivoting (16)</button><button type="button" class="nav-item" data-section="advanced-rank">Ranking &amp; Top-N (12)</button><button type="button" class="nav-item" data-section="advanced-running">Running Totals &amp; LAG/LEAD (11)</button><button type="button" class="nav-item" data-section="advanced-gaps">Gaps, Islands &amp; Intervals (7)</button><button type="button" class="nav-item" data-section="advanced-recursive">Recursive CTEs (8)</button><button type="button" class="nav-item" data-section="advanced-strings">Strings (5)</button><button type="button" class="nav-item" data-section="advanced-ddl">Constraints &amp; DDL (6)</button></div><div class="nav-section"><div class="nav-label">Part II: Sequences &amp; random</div><button type="button" class="nav-item" data-section="advanced-sequences">Permutations &amp; Sequences (16)</button><button type="button" class="nav-item" data-section="advanced-simulations">Random Simulations (7)</button></div>
+        <div class="nav-section"><div class="nav-label">Getting started</div><button type="button" class="nav-item active" aria-current="true" data-section="advanced-setup">Start here</button><button type="button" class="nav-item" data-section="advanced-index">All Puzzles</button></div><div class="nav-section"><div class="nav-label">Part I: Thinking in sets</div><button type="button" class="nav-item" data-section="advanced-joins">Sets, Filters &amp; Joins (13)</button><button type="button" class="nav-item" data-section="advanced-agg">Aggregation &amp; Pivoting (16)</button><button type="button" class="nav-item" data-section="advanced-rank">Ranking &amp; Top-N (12)</button><button type="button" class="nav-item" data-section="advanced-running">Running Totals &amp; LAG/LEAD (11)</button><button type="button" class="nav-item" data-section="advanced-gaps">Gaps, Islands &amp; Intervals (7)</button><button type="button" class="nav-item" data-section="advanced-recursive">Recursive CTEs (8)</button><button type="button" class="nav-item" data-section="advanced-strings">Strings (5)</button><button type="button" class="nav-item" data-section="advanced-ddl">Constraints &amp; DDL (6)</button></div><div class="nav-section"><div class="nav-label">Part II: Sequences &amp; random</div><button type="button" class="nav-item" data-section="advanced-sequences">Permutations &amp; Sequences (16)</button><button type="button" class="nav-item" data-section="advanced-simulations">Random Simulations (7)</button></div>
     <div class="nav-section"><button type="button" class="nav-item" data-section="advanced-patterns">Advanced Patterns</button></div>
 </nav>
     <div class="main-container">
@@ -2120,7 +2341,7 @@ DELETE FROM employees;</code></pre>
     <li>Click <strong>Answer</strong> to check your solution. If the answer has several statements, run the whole block.</li>
 </ol>
 <p><button type="button" class="index-link" id="advanced-open-sql-setup">Database setup and local practice</button></p>
-<details><summary>Puzzle credits</summary><p><strong>Source repository:</strong> <a href="https://github.com/smpetersgithub/AdvancedSQLPuzzles" target="_blank" rel="noopener noreferrer">smpetersgithub/AdvancedSQLPuzzles</a> by Scott Peters (<a href="https://advancedsqlpuzzles.com" target="_blank" rel="noopener noreferrer">advancedsqlpuzzles.com</a>). The sample data and expected results come from its <a href="https://github.com/smpetersgithub/AdvancedSQLPuzzles/blob/main/Advanced%20SQL%20Puzzles/Advanced%20SQL%20Puzzles%20Markdown.md" target="_blank" rel="noopener noreferrer">puzzle document</a>. The Part I techniques follow its <a href="https://github.com/smpetersgithub/AdvancedSQLPuzzles/blob/main/Advanced%20SQL%20Puzzles/Advanced%20SQL%20Puzzles%20Solutions.sql" target="_blank" rel="noopener noreferrer">T-SQL solutions</a>, rewritten here for SQLite. The prompts are reworded, and the Part II answers were written for this cheatsheet because that solutions file only covers Part I.</p></details>
+<details><summary>Puzzle credits</summary><p><strong>Source repository:</strong> <a href="https://github.com/smpetersgithub/AdvancedSQLPuzzles" target="_blank" rel="noopener noreferrer">smpetersgithub/AdvancedSQLPuzzles</a> by Scott Peters (<a href="https://advancedsqlpuzzles.com" target="_blank" rel="noopener noreferrer">advancedsqlpuzzles.com</a>). The sample data and expected results come from its <a href="https://github.com/smpetersgithub/AdvancedSQLPuzzles/blob/main/Advanced%20SQL%20Puzzles/Advanced%20SQL%20Puzzles%20Markdown.md" target="_blank" rel="noopener noreferrer">puzzle document</a>. The Part I solutions are adapted for SQLite. The Part II solutions were written for this workbook.</p></details>
 </div>
 
 <div class="content-section" id="advanced-patterns">
@@ -2132,12 +2353,6 @@ DELETE FROM employees;</code></pre>
 <div class="result-scroll pattern-table" tabindex="0" role="region" aria-labelledby="advanced-patterns-specialized"><table aria-labelledby="advanced-patterns-specialized"><thead><tr><th scope="col">Problem</th><th scope="col">Idiom</th><th scope="col">Explanation</th><th scope="col">Puzzles</th></tr></thead><tbody><tr><td>Normalize unordered pairs</td><td>Two-argument <code>MIN(a,b)</code> and <code>MAX(a,b)</code></td><td>Give pairs like (7, 3) and (3, 7) the same key by putting the smaller value first and the larger one second. Group on that key when the original order is irrelevant.</td><td><button type="button" class="index-link" data-section="advanced-agg" data-puzzle="advanced-puzzle-16">#16</button> <button type="button" class="index-link" data-section="advanced-rank" data-puzzle="advanced-puzzle-53">#53</button> <button type="button" class="index-link" data-section="advanced-running" data-puzzle="advanced-puzzle-74">#74</button></td></tr><tr><td>Interval slices</td><td>Union the boundaries, <code>LEAD</code> the next, then join the covering rows</td><td>Cut the timeline wherever any interval starts or ends. Between two adjacent boundaries the covering intervals stay the same, so each slice can be joined to the activity that covers it.</td><td><button type="button" class="index-link" data-section="advanced-gaps" data-puzzle="advanced-puzzle-47">#47</button></td></tr><tr><td>Graph paths with a cycle guard</td><td>Carry the path, and only extend with <code>instr(path, next) = 0</code></td><td>Walk from one node to the next while carrying the nodes already visited on the current path. Skip a candidate if it is already on that path. When storing visits as text, match whole tokens to avoid partial-name collisions.</td><td><button type="button" class="index-link" data-section="advanced-recursive" data-puzzle="advanced-puzzle-36">#36</button></td></tr><tr><td>Numbers table</td><td><code>WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i &lt; 10)</code></td><td>Start with a seed row, then add 1 on each recursive step until the upper bound. The generated rows can stand in for missing calendar positions or repeat each input row a specified number of times.</td><td><button type="button" class="index-link" data-section="advanced-recursive" data-puzzle="advanced-puzzle-56">#56</button> <button type="button" class="index-link" data-section="advanced-recursive" data-puzzle="advanced-puzzle-17">#17</button></td></tr><tr><td>Split a string</td><td>Recursive <code>instr</code> and <code>substr</code>, or <code>json_each</code></td><td>Produce one row per token. The recursive version finds the next delimiter, emits the text before it, and continues with the rest. When the input is already a JSON array, <code>json_each</code> expands its elements directly.</td><td><button type="button" class="index-link" data-section="advanced-strings" data-puzzle="advanced-puzzle-57">#57</button> <button type="button" class="index-link" data-section="advanced-strings" data-puzzle="advanced-puzzle-58">#58</button></td></tr></tbody></table></div>
 <h2 id="advanced-patterns-challenges">SQL challenges (3)</h2>
 <div class="result-scroll pattern-table" tabindex="0" role="region" aria-labelledby="advanced-patterns-challenges"><table aria-labelledby="advanced-patterns-challenges"><thead><tr><th scope="col">Problem</th><th scope="col">Idiom</th><th scope="col">Explanation</th><th scope="col">Puzzles</th></tr></thead><tbody><tr><td>Permutations</td><td>Recursive path plus a used-values list</td><td>Build each ordering one choice at a time. Track what has already been used in each branch so a choice cannot be reused in that ordering. Return paths once they reach the requested length.</td><td><button type="button" class="index-link" data-section="advanced-recursive" data-puzzle="advanced-puzzle-11">#11</button> <button type="button" class="index-link" data-section="advanced-sequences" data-puzzle="advanced-puzzle-ii-2">Part II #2</button> <button type="button" class="index-link" data-section="advanced-sequences" data-puzzle="advanced-puzzle-ii-4">Part II #4</button></td></tr><tr><td>Loop until stable</td><td>Recursive CTE with <code>WHERE new &lt;&gt; old</code></td><td>Apply the same transformation repeatedly, such as removing matched brackets. Recurse only when the next value differs from the current one. The process stops once the transformation makes no further change.</td><td><button type="button" class="index-link" data-section="advanced-strings" data-puzzle="advanced-puzzle-59">#59</button></td></tr><tr><td>Random simulation</td><td>Store <code>random()</code> in recursive CTE columns so each row keeps its values</td><td>Generate the random choices once for each trial and carry them in columns. Later expressions can then compare the same choices, such as the prize door and the player’s pick.</td><td><button type="button" class="index-link" data-section="advanced-simulations" data-puzzle="advanced-puzzle-ii-16">Part II #16</button> <button type="button" class="index-link" data-section="advanced-simulations" data-puzzle="advanced-puzzle-ii-18">Part II #18</button></td></tr></tbody></table></div>
-</div>
-
-<div class="content-section" id="advanced-translate">
-<h1>T-SQL to SQLite</h1>
-<p>The source solutions target SQL Server. Use this table to translate them, and any other T-SQL you come across, to SQLite.</p>
-<div class="result-scroll"><table><thead><tr><th scope="col">SQL Server</th><th scope="col">SQLite</th></tr></thead><tbody><tr><td><code>#temp</code>, <code>SELECT ... INTO</code></td><td><code>CREATE TEMP TABLE t AS SELECT ...</code></td></tr><tr><td><code>TOP n</code>, <code>OFFSET ... FETCH</code></td><td><code>LIMIT n OFFSET m</code></td></tr><tr><td><code>CROSS APPLY</code>, <code>OUTER APPLY</code></td><td>Correlated subquery, or a <code>json_each</code> join</td></tr><tr><td><code>STRING_SPLIT</code></td><td>Recursive CTE, or <code>json_each</code></td></tr><tr><td><code>STRING_AGG ... WITHIN GROUP</code></td><td><code>GROUP_CONCAT</code> as a window, or with <code>ORDER BY</code> on 3.44+</td></tr><tr><td><code>ISNULL(a, b)</code></td><td><code>COALESCE(a, b)</code> or <code>IFNULL(a, b)</code></td></tr><tr><td><code>LEAST</code>, <code>GREATEST</code></td><td>Scalar <code>MIN(a, b)</code>, <code>MAX(a, b)</code></td></tr><tr><td><code>DATEDIFF(DAY, a, b)</code></td><td><code>julianday(b) - julianday(a)</code></td></tr><tr><td><code>DATEADD(DAY, -1, d)</code></td><td><code>date(d, '-1 day')</code></td></tr><tr><td><code>CHARINDEX(x, s)</code>, <code>LEN</code></td><td><code>instr(s, x)</code>, <code>length</code></td></tr><tr><td><code>LAG ... IGNORE NULLS</code></td><td>Running-count groups, or a correlated subquery</td></tr><tr><td><code>PERCENTILE_CONT</code></td><td>Average the middle <code>ROW_NUMBER</code> values</td></tr><tr><td><code>HASHBYTES</code>, <code>CHECKSUM</code></td><td>Not built in: use a delimited key</td></tr><tr><td><code>RAISERROR</code> in a trigger</td><td><code>SELECT RAISE(ABORT, 'message')</code></td></tr><tr><td><code>WHILE</code>, cursors, dynamic SQL</td><td>Not available: use a recursive CTE</td></tr><tr><td><code>x &gt; ALL (subquery)</code></td><td><code>NOT EXISTS</code>, or compare with <code>MAX</code></td></tr><tr><td><code>GENERATE_SERIES</code></td><td>Recursive CTE</td></tr></tbody></table></div>
 </div>
 
 <div class="content-section" id="advanced-index">
@@ -2323,7 +2538,7 @@ FROM p42_friends f;</code></pre></details><p>Replace scalar <code>MIN(friend1, f
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-46">Answer</button>
 <div class="answer" id="advanced-ans-46" hidden>
-<div class="note"><strong>Key idea:</strong> The source lists 12 approaches. Its <code>&gt;= ALL</code> and <code>OUTER APPLY</code> versions have no SQLite syntax, and the correlated versions here replace them.</div>
+<div class="note"><strong>Key idea:</strong> Each approach tests whether an account ever had a positive balance.</div>
 <h3>HAVING MAX</h3><pre><code>SELECT account_id FROM p46_account_balances GROUP BY account_id HAVING MAX(balance) &lt;= 0;</code></pre>
 <h3>EXCEPT</h3><pre><code>SELECT account_id FROM p46_account_balances
 EXCEPT
@@ -3240,7 +3455,7 @@ ORDER BY grouping_id, box_id;</code></pre></details><p>Replace the three-argumen
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-12">Answer</button>
 <div class="answer" id="advanced-ans-12" hidden>
-<div class="note"><strong>Key idea:</strong> Use <code>julianday()</code> for date arithmetic. The expected output truncates, like integer <code>AVG</code> in SQL Server, so cast the result to INTEGER.</div>
+<div class="note"><strong>Key idea:</strong> Use <code>julianday()</code> for date arithmetic. Cast the average to <code>INTEGER</code> to match the whole-day result shown here.</div>
 <h3>LAG + julianday</h3><pre><code>WITH gaps AS (
   SELECT workflow,
          julianday(execution_date)
@@ -3691,7 +3906,7 @@ ORDER BY s.schedule_id, s.start_time;</code></pre>
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-76">Answer</button>
 <div class="answer" id="advanced-ans-76" hidden>
-<div class="note"><strong>Key idea:</strong> SQLite has no <code>CROSS APPLY</code>. A correlated scalar subquery covers this use.</div>
+<div class="note"><strong>Key idea:</strong> The correlated subquery finds the first non-NULL value in the current row or earlier rows, ordered from most recent to oldest.</div>
 <h3>Join + MIN</h3><pre><code>SELECT s.batch, s.batch_start, MIN(l.line) AS batch_end
 FROM p76_batch_starts s
 JOIN p76_batch_lines l
@@ -4043,7 +4258,7 @@ UNION ALL
 SELECT group_id, (SELECT id FROM root) FROM branches
 ORDER BY 1, 2;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default limit is 100 recursive steps. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
-</div><div class="content-section" id="advanced-strings"><h1>Strings</h1><p>Concatenating, splitting, and parsing text without STRING_SPLIT.</p>
+</div><div class="content-section" id="advanced-strings"><h1>Strings</h1><p>Concatenating, splitting, and parsing text in SQLite.</p>
 <article class="puzzle" id="advanced-puzzle-15">
 <h2><span class="pnum">#15</span> Group Concatenation</h2>
 <p>Join the fragments into a single statement, in sequence order.</p>
@@ -4101,7 +4316,7 @@ LIMIT 1;</code></pre></details><p>Use the full-frame window from the first answe
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-57">Answer</button>
 <div class="answer" id="advanced-ans-57" hidden>
-<div class="note"><strong>Key idea:</strong> SQLite has no <code>STRING_SPLIT</code>. A recursive CTE works through the remaining text one word at a time and tracks the character position, so repeated words get the right offset.</div>
+<div class="note"><strong>Key idea:</strong> A recursive CTE works through the remaining text one word at a time and tracks the character position, so repeated words get the right offset.</div>
 <h3>Recursive split</h3><pre><code>WITH RECURSIVE split(row_number, quote_id, string, starts, word, rest) AS (
   SELECT 0, quote_id, string, 1, NULL, string || ' '
   FROM p57_strings
@@ -4315,7 +4530,7 @@ SELECT * FROM practice_pay_record;</code></pre></details><p>Use a scratch Delta 
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-27">Answer</button>
 <div class="answer" id="advanced-ans-27" hidden>
-<div class="note"><strong>Key idea:</strong> SQLite can't delete through a CTE as SQL Server can, but every ordinary table has a hidden <code>rowid</code> that tells identical rows apart. This answer works on a TEMP copy to leave the practice table unchanged.</div>
+<div class="note"><strong>Key idea:</strong> On an ordinary SQLite table, <code>rowid</code> distinguishes otherwise identical rows. This answer works on a TEMP copy to leave the practice table unchanged.</div>
 <h3>Keep the lowest rowid</h3><pre><code>DROP TABLE IF EXISTS temp.dedupe;
 CREATE TEMP TABLE dedupe AS SELECT * FROM p27_sample_data;
 
@@ -4335,7 +4550,7 @@ ORDER BY integer_value;</code></pre></details><p>Replace the <code>rowid</code> 
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-30">Answer</button>
 <div class="answer" id="advanced-ans-30" hidden>
-<div class="note"><strong>Key idea:</strong> SQL Server's trick is a computed column of <code>0/0</code>. That doesn't work in SQLite, where <code>1/0</code> returns NULL. A generated column that overflows does raise an error when read (SQLite 3.31+). There's a catch: SQLite also evaluates it on <code>INSERT</code>, so new rows fail too. This is a puzzle trick, not something for a live table.</div>
+<div class="note"><strong>Key idea:</strong> In SQLite, a generated column that overflows raises an error when read (SQLite 3.31+). There's a catch: SQLite also evaluates it on <code>INSERT</code>, so new rows fail too. This is a puzzle trick, not something for a live table.</div>
 <h3>Generated column that errors when read</h3><pre><code>DROP TABLE IF EXISTS temp.products;
 CREATE TEMP TABLE products AS SELECT * FROM p30_products;
 
@@ -4352,13 +4567,13 @@ FROM p30_products;</code></pre></details><p>Skip the SQLite virtual-column demon
 </div></article>
 <article class="puzzle" id="advanced-puzzle-51">
 <h2><span class="pnum">#51</span> Primary Key Creation</h2>
-<p>Build a single, unique, repeatable key column from the natural key of assembly ID and part. The source uses <code>HASHBYTES</code> and <code>CHECKSUM</code>.</p>
+<p>Build a single, unique, repeatable key column from the natural key of assembly ID and part.</p>
 <div class="datatable"><strong><code>p51_assembly</code></strong>
 <div class="result-scroll"><table><thead><tr><th scope="col">assembly_id</th><th scope="col">part</th></tr></thead><tbody><tr><td>1001</td><td>Bolt</td></tr><tr><td>1001</td><td>Screw</td></tr><tr><td>2002</td><td>Nut</td></tr><tr><td>2002</td><td>Washer</td></tr><tr><td>3003</td><td>Toggle</td></tr><tr><td>3003</td><td>Bolt</td></tr></tbody></table></div>
 </div>
 <button type="button" class="answer-btn" aria-expanded="false" aria-controls="advanced-ans-51">Answer</button>
 <div class="answer" id="advanced-ans-51" hidden>
-<div class="note"><strong>Key idea:</strong> SQLite has neither function, and its SHA extensions aren't part of a standard build. A delimited key is exact and readable. A delimiter stops values from running together, so (1, '23') and (12, '3') stay distinct. The checksum-style hash below is only a demonstration, because it can collide.</div>
+<div class="note"><strong>Key idea:</strong> This sample uses a delimited key to combine the assembly ID and part. A delimiter stops values from running together, so (1, '23') and (12, '3') stay distinct. The checksum-style hash below is only a demonstration, because it can collide.</div>
 <h3>Delimited key, hex-encoded</h3><pre><code>SELECT hex(assembly_id || '|' || part) AS unique_key, assembly_id, part
 FROM p51_assembly;</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT hex(CAST(assembly_id AS STRING) || '|' || part) AS unique_key, assembly_id, part
