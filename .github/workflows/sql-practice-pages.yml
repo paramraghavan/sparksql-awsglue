@@ -23,17 +23,19 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Verify SQL practice files
+      - name: Verify practice workbook files
         shell: bash
         run: |
+          expected=(index.html sql.html pyspark-101.html pyspark-101-examples.md sql_practice.db)
           shopt -s dotglob nullglob
           files=(help/sql/*)
-          if [[ ${#files[@]} -ne 2 ]]; then
-            echo "::error::help/sql must contain exactly index.html and sql_practice.db."
+          if [[ ${#files[@]} -ne ${#expected[@]} ]]; then
+            echo "::error::help/sql must contain only the workbook files: ${expected[*]}"
             exit 1
           fi
 
-          for file in help/sql/index.html help/sql/sql_practice.db; do
+          for name in "${expected[@]}"; do
+            file="help/sql/$name"
             if [[ ! -f "$file" || ! -s "$file" || -L "$file" ]]; then
               echo "::error::Missing or invalid file: $file"
               exit 1
