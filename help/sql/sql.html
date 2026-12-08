@@ -875,6 +875,8 @@ SELECT * FROM employees WHERE name ILIKE '%a%';
 SELECT * FROM employees WHERE name LIKE 'A%';
 SELECT * FROM employees WHERE name LIKE '%a%';</code></pre></details><p>SQLite <code>LIKE</code> ignores case for ASCII by default. Databricks <code>LIKE</code> is case-sensitive under the default <code>UTF8_BINARY</code> collation, so <code>'Alice' LIKE '%a%'</code> would not match. Use <code>ILIKE</code> for case-insensitive matching. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ilike" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 
+            <p>Use a regular expression when your text filter needs a stricter format, such as a prefix followed by exactly five digits. <button type="button" id="sql-where-regex-link" class="index-link" data-section="sql-strings" data-puzzle="sql-regex">See the regex examples</button>.</p>
+
             <h3>NULL Checks</h3>
             <pre><code>-- Employees without a department
 SELECT * FROM employees WHERE dept_id IS NULL;
@@ -1021,6 +1023,40 @@ WHERE LOWER(name) LIKE '%a%' OR LOWER(name) LIKE '%e%'
    OR LOWER(name) LIKE '%u%'
 ORDER BY emp_id;</code></pre>
 <p>SQLite LIKE uses <code>%</code> for any sequence and <code>_</code> for one character. Bracket classes such as <code>[aeiou]</code> are not LIKE wildcards in SQLite. LOWER makes the case rule explicit for these ASCII sample names. Concatenation with NULL returns NULL; use COALESCE when a fallback is intended.</p>
+            <h3 id="sql-regex">Regular Expressions (Regex)</h3>
+            <p>Use regex to validate a format, extract part of a string, or clean up text. For a simple prefix filter, use <code>LIKE 'ORD-%'</code>. That filter accepts <code>ORD-42</code> as well as <code>ORD-00123</code>.</p>
+            <p>The browser's SQLite editor uses <code>GLOB</code> for this fixed pattern. Each <code>[0-9]</code> matches one digit, and the uppercase prefix is case-sensitive. General <code>REGEXP</code> matching requires a regex function registered by the SQLite application. <a href="https://www.sqlite.org/lang_expr.html#the_like_glob_regexp_match_and_extract_operators" target="_blank" rel="noopener noreferrer">SQLite pattern matching</a>.</p>
+            <pre id="sql-regex-demo"><code>WITH codes(seq, code) AS (
+  VALUES (1, 'ORD-00123'), (2, 'ORD-42'), (3, 'ord-54321'), (4, NULL)
+), checked AS (
+  SELECT seq, code,
+    code GLOB 'ORD-[0-9][0-9][0-9][0-9][0-9]' AS valid_code
+  FROM codes
+)
+SELECT code, valid_code,
+  CASE WHEN valid_code THEN SUBSTR(code, 5) END AS order_number
+FROM checked
+ORDER BY seq;</code></pre>
+            <div class="databricks-note">
+                <details>
+                    <summary><span class="show-databricks">Show Databricks SQL regex examples</span><span class="hide-databricks">Hide Databricks SQL regex examples</span></summary>
+                    <pre class="databricks-query"><code>-- Validate an order code and extract its five digits.
+WITH codes(seq, code) AS (
+  VALUES (1, 'ORD-00123'), (2, 'ORD-42'), (3, 'ord-54321'), (4, NULL)
+)
+SELECT code,
+  code RLIKE r'^ORD-[0-9]{5}$' AS valid_code,
+  NULLIF(regexp_extract(code, r'^ORD-([0-9]{5})$', 1), '') AS order_number
+FROM codes
+ORDER BY seq;
+
+-- Strip characters outside 0–9 from this sample phone number.
+SELECT regexp_replace('(212) 555-0199', r'[^0-9]+', '') AS digits_only;</code></pre>
+                </details>
+                <p><code>RLIKE</code> tests the pattern. The anchors <code>^</code> and <code>$</code> bound the match, and <code>{5}</code> requires five digits. Use <code>WHERE code RLIKE r'^ORD-[0-9]{5}$'</code> to keep valid codes.</p>
+                <p>The parentheses in <code>regexp_extract</code> capture the five digits, and <code>1</code> selects that group. <code>NULLIF</code> turns the empty string returned for a failed match into <code>NULL</code>. <code>regexp_replace</code> removes all nondigits from the sample phone number and returns <code>2125550199</code>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/rlike" target="_blank" rel="noopener noreferrer">Databricks RLIKE</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/regexp_extract" target="_blank" rel="noopener noreferrer">Databricks regexp_extract</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/regexp_replace" target="_blank" rel="noopener noreferrer">Databricks regexp_replace</a>.</p>
+            </div>
+            <p>Only <code>ORD-00123</code> matches. The extracted value is text, so it keeps its leading zeros. SQLite displays successful and failed checks as <code>1</code> and <code>0</code>. A <code>NULL</code> code yields <code>NULL</code>.</p>
         </div>
 
         <!-- JOINS -->
