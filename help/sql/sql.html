@@ -2004,7 +2004,7 @@ JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
 <p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
 </div>
 
-<div class="content-section" id="sql-practice"><h1>Interview Practice</h1><p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data:</strong> Questions 1–10 add temporary test rows to the supplied database inside a savepoint. Questions 11–13 create temporary sample tables. Start from the original data, run one question at a time, and always run its rollback cleanup before moving on. Baseline result tables describe the original data; additional result tables show the inserted test cases.</div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
+<div class="content-section" id="sql-practice"><h1>Interview Practice</h1><p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data</strong><p>Open <strong>Practice SQL</strong> to load the sample database. Start each question with the original data. Questions 1–9 and 11–13 have temporary setup and rollback instructions. Question 10 starts with the original data and has an optional insert. Run the cleanup before moving to the next question.</p><p><a href="#sql-practice-14">Jump to the topic review questions</a>.</p></div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary, hire_date)
 VALUES (901, &#x27;Iris&#x27;, 1, 140000, &#x27;2024-01-01&#x27;);</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run the exercise queries against practice_employees in this session.
@@ -2012,7 +2012,7 @@ DROP TEMP TABLE IF EXISTS practice_employees;
 CREATE TEMP TABLE practice_employees AS SELECT * FROM employees;
 
 INSERT INTO practice_employees (emp_id, name, dept_id, salary, hire_date)
-VALUES (901, 'Iris', 1, 140000, '2024-01-01');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1 — All maximum-salary ties:</strong></p><pre><code>SELECT e.dept_id, e.name, e.salary
+VALUES (901, 'Iris', 1, 140000, '2024-01-01');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1 — All maximum-salary ties:</strong></p><pre><code>SELECT e.dept_id, e.name, e.salary
 FROM employees e
 JOIN (
   SELECT dept_id, MAX(salary) AS max_salary
@@ -2026,8 +2026,13 @@ ORDER BY e.dept_id, e.emp_id;</code></pre><p>MAX finds the salary; joining it ba
     ) AS rn
   FROM employees
 )
-SELECT dept_id, name, salary FROM ranked WHERE rn = 1 ORDER BY dept_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div></div><p><strong>Why:</strong> The inner step preserves employees and assigns positions within each department. The outer query filters those positions.</p><p><strong>Follow-up:</strong> Return every employee tied for highest salary: replace ROW_NUMBER with RANK and rank by salary alone.</p><div class="expected"><strong>After inserts — Step 1 (all ties):</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>1</td><td>Iris</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div><strong>After inserts — Step 2 (one row):</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div></div></details><h3>2. Employees with no sales</h3>
-<p>Step 1: Find employees with no sales using NOT EXISTS. Step 2: Rewrite with LEFT JOIN and check why a NULL sale amount does not mean a missing sale.</p><p><strong>Output grain:</strong> One employee with no matching sale.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris has no sales. Alice has a sale whose amount is NULL: she must not count as having no sales.</p><pre><code>SAVEPOINT practice_case;
+SELECT dept_id, name, salary FROM ranked WHERE rn = 1 ORDER BY dept_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div></div><p><strong>Why:</strong> The inner step preserves employees and assigns positions within each department. The outer query filters those positions.</p><p><strong>Follow-up:</strong> Return every employee tied for highest salary: replace ROW_NUMBER with RANK and rank by salary alone.</p><div class="expected"><strong>After inserts — Step 1 (all ties):</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>1</td><td>Iris</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div><strong>After inserts — Step 2 (one row):</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_id</th><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>1</td><td>Grace</td><td>140000.0</td></tr><tr><td>2</td><td>Carol</td><td>130000.0</td></tr><tr><td>3</td><td>Eve</td><td>88000.0</td></tr><tr><td>4</td><td>Hank</td><td>78000.0</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
+<h3>2. Employees with no sales</h3>
+<p>Step 1: Find employees with no sales using NOT EXISTS. Step 2: Rewrite with LEFT JOIN and check why a NULL sale amount does not mean a missing sale.</p><p><strong>Output grain:</strong> One employee with no matching sale.</p><p><strong>Interview variation:</strong> Use the same logic to find customers who have never ordered.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris has no sales. Alice has a sale whose amount is NULL: she must not count as having no sales.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary)
 VALUES (901, &#x27;Iris&#x27;, 1, 90000);
 INSERT INTO sales (sale_id, emp_id, amount, sale_date, product)
@@ -2042,13 +2047,18 @@ CREATE TEMP TABLE practice_sales AS SELECT * FROM sales;
 INSERT INTO practice_employees (emp_id, name, dept_id, salary)
 VALUES (901, 'Iris', 1, 90000);
 INSERT INTO practice_sales (sale_id, emp_id, amount, sale_date, product)
-VALUES (901, 1, NULL, '2024-04-01', 'Widget A');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1:</strong></p><pre><code>SELECT e.name FROM employees e
+VALUES (901, 1, NULL, '2024-04-01', 'Widget A');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1:</strong></p><pre><code>SELECT e.name FROM employees e
 WHERE NOT EXISTS (SELECT 1 FROM sales s WHERE s.emp_id = e.emp_id)
 ORDER BY e.emp_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Alice</td></tr><tr><td>Bob</td></tr><tr><td>Carol</td></tr><tr><td>Dave</td></tr><tr><td>Frank</td></tr><tr><td>Grace</td></tr></tbody></table></div></div><p><strong>Why:</strong> NOT EXISTS tests absence without duplicating employees.</p><p><strong>Follow-up:</strong> Rewrite using LEFT JOIN and WHERE s.sale_id IS NULL. Why is testing amount IS NULL less reliable?</p><div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Bob</td></tr><tr><td>Carol</td></tr><tr><td>Dave</td></tr><tr><td>Frank</td></tr><tr><td>Grace</td></tr><tr><td>Iris</td></tr></tbody></table></div></div><p><strong>Step 2 — Equivalent LEFT JOIN solution:</strong></p><pre><code>SELECT e.name
 FROM employees e
 LEFT JOIN sales s ON s.emp_id = e.emp_id
 WHERE s.sale_id IS NULL
-ORDER BY e.emp_id;</code></pre><div class="expected"><strong>Result after setup:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Bob</td></tr><tr><td>Carol</td></tr><tr><td>Dave</td></tr><tr><td>Frank</td></tr><tr><td>Grace</td></tr><tr><td>Iris</td></tr></tbody></table></div></div><p>Both solutions return the same employees. Alice is excluded because her inserted sale exists, even though its amount is NULL. Testing s.amount IS NULL would incorrectly include her.</p></details><h3>3. Second-highest distinct salary</h3>
+ORDER BY e.emp_id;</code></pre><div class="expected"><strong>Result after setup:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Bob</td></tr><tr><td>Carol</td></tr><tr><td>Dave</td></tr><tr><td>Frank</td></tr><tr><td>Grace</td></tr><tr><td>Iris</td></tr></tbody></table></div></div><p>Both solutions return the same employees. Alice is excluded because her inserted sale exists, even though its amount is NULL. Testing s.amount IS NULL would incorrectly include her.</p></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
+<h3>3. Second-highest distinct salary</h3>
 <p>Step 1: Find the second-highest distinct known salary as a single value. Step 2: Return every employee earning that salary, including ties. Ignore NULL salaries.</p><p><strong>Output grain:</strong> Step 1: one salary value; step 2: one employee in the second salary band.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Carol for the second-highest salary; Jack has an unknown salary.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary)
 VALUES (901, &#x27;Iris&#x27;, 2, 130000),
@@ -2059,14 +2069,19 @@ CREATE TEMP TABLE practice_employees AS SELECT * FROM employees;
 
 INSERT INTO practice_employees (emp_id, name, dept_id, salary)
 VALUES (901, 'Iris', 2, 130000),
-       (902, 'Jack', 2, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Find the salary value:</strong></p><pre><code>SELECT MAX(salary) AS second_highest_salary
+       (902, 'Jack', 2, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Find the salary value:</strong></p><pre><code>SELECT MAX(salary) AS second_highest_salary
 FROM employees
 WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre><div class="expected"><strong>Step 1 result after setup:</strong><div class="result-scroll"><table><thead><tr><th scope="col">second_highest_salary</th></tr></thead><tbody><tr><td>130000.0</td></tr></tbody></table></div></div><p>The scalar query returns 130000 once; the employee query returns both Carol and Iris after the setup inserts. With fewer than two distinct known salaries, step 1 returns NULL and step 2 returns no rows.</p><p><strong>Step 2 — Return all employees at that salary:</strong></p><pre><code>WITH ranked AS (
   SELECT emp_id, name, salary,
     DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_band
   FROM employees WHERE salary IS NOT NULL
 )
-SELECT name, salary FROM ranked WHERE salary_band = 2 ORDER BY emp_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>Carol</td><td>130000.0</td></tr></tbody></table></div></div><p><strong>Why:</strong> DENSE_RANK identifies salary values rather than an arbitrary second row.</p><p><strong>Follow-up:</strong> Explain the answer if two employees tie for the second-highest salary or only one distinct salary exists.</p><div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>Carol</td><td>130000.0</td></tr><tr><td>Iris</td><td>130000.0</td></tr></tbody></table></div></div></details><h3>4. Departments with at least two high earners</h3><p>Find departments with at least two employees earning 100000 or more.</p><p><strong>Output grain:</strong> One qualifying department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris earns exactly the threshold, giving Data Science its second high earner.</p><pre><code>SAVEPOINT practice_case;
+SELECT name, salary FROM ranked WHERE salary_band = 2 ORDER BY emp_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>Carol</td><td>130000.0</td></tr></tbody></table></div></div><p><strong>Why:</strong> DENSE_RANK identifies salary values rather than an arbitrary second row.</p><p><strong>Follow-up:</strong> Explain the answer if two employees tie for the second-highest salary or only one distinct salary exists.</p><div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">salary</th></tr></thead><tbody><tr><td>Carol</td><td>130000.0</td></tr><tr><td>Iris</td><td>130000.0</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
+<h3>4. Departments with at least two high earners</h3><p>Find departments with at least two employees earning 100000 or more.</p><p><strong>Output grain:</strong> One qualifying department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris earns exactly the threshold, giving Data Science its second high earner.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary)
 VALUES (901, &#x27;Iris&#x27;, 2, 100000);</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run the exercise queries against practice_employees in this session.
@@ -2074,12 +2089,17 @@ DROP TEMP TABLE IF EXISTS practice_employees;
 CREATE TEMP TABLE practice_employees AS SELECT * FROM employees;
 
 INSERT INTO practice_employees (emp_id, name, dept_id, salary)
-VALUES (901, 'Iris', 2, 100000);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><pre><code>SELECT d.dept_name, COUNT(*) AS high_earners
+VALUES (901, 'Iris', 2, 100000);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><pre><code>SELECT d.dept_name, COUNT(*) AS high_earners
 FROM departments d JOIN employees e ON e.dept_id = d.dept_id
 WHERE e.salary &gt;= 100000
 GROUP BY d.dept_id, d.dept_name
 HAVING COUNT(*) &gt;= 2
-ORDER BY d.dept_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_name</th><th scope="col">high_earners</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td></tr></tbody></table></div></div><p><strong>Why:</strong> WHERE chooses qualifying employees; HAVING chooses groups after counting.</p><p><strong>Follow-up:</strong> How would the question change if it asked for departments with average salary above 100000?</p><div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_name</th><th scope="col">high_earners</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td></tr><tr><td>Data Science</td><td>2</td></tr></tbody></table></div></div></details><h3>5. Latest sale per employee</h3><p>Step 1: Return all sales on each employee’s latest sale date. Step 2: Keep one latest sale, breaking equal dates with the largest sale_id.</p><p><strong>Output grain:</strong> One sale per employee with sales.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Eve now has two sales on her latest date. First return all latest-date ties; then select the largest sale_id.</p><pre><code>SAVEPOINT practice_case;
+ORDER BY d.dept_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_name</th><th scope="col">high_earners</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td></tr></tbody></table></div></div><p><strong>Why:</strong> WHERE chooses qualifying employees; HAVING chooses groups after counting.</p><p><strong>Follow-up:</strong> How would the question change if it asked for departments with average salary above 100000?</p><div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_name</th><th scope="col">high_earners</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td></tr><tr><td>Data Science</td><td>2</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
+<h3>5. Latest sale per employee</h3><p>Step 1: Return all sales on each employee’s latest sale date. Step 2: Keep one latest sale, breaking equal dates with the largest sale_id.</p><p><strong>Output grain:</strong> Step 1 keeps every sale on each employee’s latest date. Step 2 keeps one sale per employee with sales.</p><p><strong>Interview variation:</strong> For the latest trip per traveler, which column belongs in <code>PARTITION BY</code> and how would you break a tie on the trip date?</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Eve now has two sales on her latest date. First return all latest-date ties; then select the largest sale_id.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO sales (sale_id, emp_id, amount, sale_date, product)
 VALUES (901, 5, 16000, &#x27;2024-03-05&#x27;, &#x27;Widget B&#x27;);</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run the exercise queries against practice_sales in this session.
@@ -2087,7 +2107,7 @@ DROP TEMP TABLE IF EXISTS practice_sales;
 CREATE TEMP TABLE practice_sales AS SELECT * FROM sales;
 
 INSERT INTO practice_sales (sale_id, emp_id, amount, sale_date, product)
-VALUES (901, 5, 16000, '2024-03-05', 'Widget B');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Keep latest-date ties:</strong></p><pre><code>WITH latest AS (
+VALUES (901, 5, 16000, '2024-03-05', 'Widget B');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Keep latest-date ties:</strong></p><pre><code>WITH latest AS (
   SELECT emp_id, MAX(sale_date) AS latest_date
   FROM sales GROUP BY emp_id
 )
@@ -2103,6 +2123,10 @@ ORDER BY s.emp_id, s.sale_id;</code></pre><p><strong>Step 2 — Largest sale ID 
 )
 SELECT emp_id, sale_id, amount, sale_date
 FROM ranked WHERE rn = 1 ORDER BY emp_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">emp_id</th><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>5</td><td>4</td><td>12000.0</td><td>2024-03-05</td></tr><tr><td>8</td><td>2</td><td>23000.0</td><td>2024-02-14</td></tr></tbody></table></div></div><p><strong>Why:</strong> Ordering by date and a unique key selects one complete, deterministic sale row. MAX(sale_date) alone does not identify its amount.</p><p><strong>Follow-up:</strong> Include employees with no sales. Put rn = 1 in the LEFT JOIN condition to preserve them.</p><div class="expected"><strong>After inserts — Step 1 (all ties):</strong><div class="result-scroll"><table><thead><tr><th scope="col">emp_id</th><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>5</td><td>4</td><td>12000.0</td><td>2024-03-05</td></tr><tr><td>5</td><td>901</td><td>16000.0</td><td>2024-03-05</td></tr><tr><td>8</td><td>2</td><td>23000.0</td><td>2024-02-14</td></tr></tbody></table></div><strong>After inserts — Step 2 (one row):</strong><div class="result-scroll"><table><thead><tr><th scope="col">emp_id</th><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>5</td><td>901</td><td>16000.0</td><td>2024-03-05</td></tr><tr><td>8</td><td>2</td><td>23000.0</td><td>2024-02-14</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>6. Employees earning above their department average</h3>
 <p>Step 1: Return employees earning strictly above their department average. Step 2: Include employees earning exactly the average as well. Ignore unknown salaries when calculating the average.</p>
 <p><strong>Output grain:</strong> One qualifying employee.</p>
@@ -2116,7 +2140,7 @@ CREATE TEMP TABLE practice_employees AS SELECT * FROM employees;
 
 INSERT INTO practice_employees (emp_id, name, dept_id, salary)
 VALUES (901, 'Iris', 3, 85000),
-       (902, 'Jack', 3, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1:</strong></p>
+       (902, 'Jack', 3, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1:</strong></p>
 <pre><code>WITH compared AS (
   SELECT emp_id, name, dept_id, salary,
     AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg
@@ -2138,6 +2162,10 @@ SELECT name, dept_id, salary, ROUND(dept_avg, 2) AS dept_avg
 FROM compared
 WHERE salary &gt;= dept_avg
 ORDER BY dept_id, emp_id;</code></pre><div class="expected"><strong>Result after setup:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">dept_id</th><th scope="col">salary</th><th scope="col">dept_avg</th></tr></thead><tbody><tr><td>Alice</td><td>1</td><td>125000.0</td><td>125000.0</td></tr><tr><td>Grace</td><td>1</td><td>140000.0</td><td>125000.0</td></tr><tr><td>Carol</td><td>2</td><td>130000.0</td><td>112500.0</td></tr><tr><td>Eve</td><td>3</td><td>88000.0</td><td>85000.0</td></tr><tr><td>Iris</td><td>3</td><td>85000.0</td><td>85000.0</td></tr><tr><td>Hank</td><td>4</td><td>78000.0</td><td>78000.0</td></tr></tbody></table></div></div><p>Changing &gt; to &gt;= also includes Alice, Hank, and the inserted Iris on this sample. Jack remains excluded because his salary is NULL. AVG ignores Jack rather than treating his salary as zero.</p></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>7. Employees earning more than their manager</h3>
 <p>Use manager_id to return employees who earn more than their direct manager. Include both names and salaries.</p>
 <p><strong>Output grain:</strong> One employee-manager pair.</p>
@@ -2153,7 +2181,7 @@ CREATE TEMP TABLE practice_employees AS SELECT * FROM employees;
 INSERT INTO practice_employees (emp_id, name, dept_id, salary, manager_id)
 VALUES (901, 'Iris', 1, 150000, 1),
        (902, 'Jack', 1, 125000, 1),
-       (903, 'Kate', 1, 160000, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary>
+       (903, 'Kate', 1, 160000, NULL);</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary>
 <pre><code>SELECT e.name AS employee, e.salary AS employee_salary,
        m.name AS manager, m.salary AS manager_salary
 FROM employees e
@@ -2164,6 +2192,10 @@ ORDER BY e.emp_id;</code></pre>
 <p><strong>Why:</strong> A self-join gives the employees table two roles. The inner join excludes employees with no matching manager. NULL salaries do not satisfy the comparison. No sample employees qualify; an empty result is correct.</p>
 <p><strong>Follow-up:</strong> How would you list every employee, including those with no manager?</p>
 <div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">employee</th><th scope="col">employee_salary</th><th scope="col">manager</th><th scope="col">manager_salary</th></tr></thead><tbody><tr><td>Iris</td><td>150000.0</td><td>Alice</td><td>125000.0</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>8. Department headcount and sales without double counting</h3>
 <p>Return every department with its employee count, total payroll, and total sales. Include departments with no employees or sales as zero.</p>
 <p><strong>Output grain:</strong> One department.</p>
@@ -2187,7 +2219,7 @@ INSERT INTO practice_departments (dept_id, dept_name) VALUES (901, 'Research');
 INSERT INTO practice_employees (emp_id, name, dept_id, salary)
 VALUES (901, 'Iris', 4, 78000);
 INSERT INTO practice_sales (sale_id, emp_id, amount, sale_date, product)
-VALUES (901, 8, 5000, '2024-04-01', 'Widget A');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary>
+VALUES (901, 8, 5000, '2024-04-01', 'Widget A');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary>
 <pre><code>WITH staff AS (
   SELECT dept_id, COUNT(*) AS employee_count,
          SUM(salary) AS payroll
@@ -2211,6 +2243,10 @@ ORDER BY d.dept_id;</code></pre>
 <p><strong>Why:</strong> Aggregate staff and sales separately before joining. Joining employees directly to multiple sales would repeat their salaries and inflate payroll. COALESCE presents missing totals as zero; this report also treats all-NULL totals as zero.</p>
 <p><strong>Follow-up:</strong> Why would SUM(DISTINCT salary) also be wrong when two employees have equal salaries?</p>
 <div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">dept_name</th><th scope="col">employee_count</th><th scope="col">payroll</th><th scope="col">total_sales</th></tr></thead><tbody><tr><td>Engineering</td><td>3</td><td>375000.0</td><td>0</td></tr><tr><td>Data Science</td><td>2</td><td>225000.0</td><td>0</td></tr><tr><td>Marketing</td><td>2</td><td>170000.0</td><td>20000.0</td></tr><tr><td>Sales</td><td>2</td><td>156000.0</td><td>43000.0</td></tr><tr><td>Research</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>9. Conditional aggregation: sales by employee</h3>
 <p>For every employee, show sale count, total sales, and count of sales worth at least 15000. Include employees with no sales.</p>
 <p><strong>Output grain:</strong> One employee.</p>
@@ -2231,7 +2267,7 @@ INSERT INTO practice_employees (emp_id, name, dept_id, salary)
 VALUES (901, 'Iris', 1, 90000);
 INSERT INTO practice_sales (sale_id, emp_id, amount, sale_date, product)
 VALUES (901, 1, 15000, '2024-04-01', 'Widget A'),
-       (902, 1, NULL, '2024-04-02', 'Widget B');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary>
+       (902, 1, NULL, '2024-04-02', 'Widget B');</code></pre></details><p>Replace <code>SAVEPOINT</code> with session-local temporary copies. Run the inserts and exercise queries against those copies, then use the cleanup statements below the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary>
 <pre><code>SELECT e.name,
        COUNT(s.sale_id) AS sale_count,
        COALESCE(SUM(s.amount), 0) AS total_sales,
@@ -2244,6 +2280,10 @@ ORDER BY e.emp_id;</code></pre>
 <p><strong>Why:</strong> LEFT JOIN preserves employees without sales. COUNT(s.sale_id) counts only matches; COUNT(*) would count the unmatched placeholder row. CASE counts qualifying sales, and NULL amounts do not qualify.</p>
 <p><strong>Follow-up:</strong> How would you keep only employees with at least two large sales?</p>
 <div class="expected"><strong>Expected result after this question’s inserts:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">sale_count</th><th scope="col">total_sales</th><th scope="col">large_sales</th></tr></thead><tbody><tr><td>Alice</td><td>2</td><td>15000.0</td><td>1</td></tr><tr><td>Bob</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Carol</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Dave</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Eve</td><td>2</td><td>20000.0</td><td>0</td></tr><tr><td>Frank</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Grace</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Hank</td><td>2</td><td>38000.0</td><td>2</td></tr><tr><td>Iris</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>10. Monthly revenue and month-over-month change</h3>
 <p><strong>Step 1:</strong> Total sales by month and show the previous available month's revenue. <strong>Step 2:</strong> Calculate the percentage change. Start with the original sales data; no inserts are needed.</p>
 <p><strong>Output grain:</strong> One row per month that has sales. An optional extension below includes zero-sales months.</p>
@@ -2376,7 +2416,7 @@ INSERT INTO practice_contacts VALUES
   (1, 'asha@example.com', '2024-01-01'),
   (2, 'asha@example.com', '2024-02-01'),
   (3, 'ben@example.com', '2024-01-15'),
-  (4, 'asha@example.com', '2024-02-01');</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_contacts</code> as an unqualified temporary table with <code>STRING</code> for email and the ISO date and an <code>INT</code> record ID. Drop it after the exercise. A scratch Delta table works on compute without temporary table support. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary>
+  (4, 'asha@example.com', '2024-02-01');</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_contacts</code> as an unqualified temporary table with <code>STRING</code> for email and the ISO date and an <code>INT</code> record ID. Drop it after the exercise. A scratch Delta table works on compute without temporary table support. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary>
 <pre><code>SELECT email, COUNT(*) AS record_count
 FROM practice_contacts
 GROUP BY email HAVING COUNT(*) &gt; 1
@@ -2395,6 +2435,10 @@ FROM ranked WHERE rn = 1 ORDER BY email;</code></pre>
 <p><strong>Why:</strong> GROUP BY finds duplicate business keys. ROW_NUMBER selects one complete latest record, resolving the timestamp tie with a unique ID. These queries read the temporary sample table; they do not delete rows. The sample has no NULL emails; define a policy for NULL or normalized emails before applying this to real data.</p>
 <p><strong>Follow-up:</strong> Why does SELECT DISTINCT email, updated_at not necessarily keep only one row per email?</p>
 </details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>12. Top two distinct salary levels per department, including ties</h3>
 <p>Step 1: Return exactly two employees per department (or all if fewer exist), breaking salary ties with the smallest emp_id. Step 2: Return all employees in the top two distinct salary levels, including ties. Exclude unknown salaries.</p>
 <p><strong>Output grain:</strong> Step 1: at most two employees per department; step 2: all employees in two salary levels.</p>
@@ -2409,7 +2453,7 @@ CREATE TEMP TABLE practice_staff (emp_id INT, name STRING, dept_id INTEGER, sala
 INSERT INTO practice_staff VALUES
   (101, 'Asha', 1, 120000), (102, 'Ben', 1, 120000),
   (103, 'Clara', 1, 100000), (104, 'Diego', 1, 90000),
-  (105, 'Emma', 2, 110000), (106, 'Finn', 2, 95000);</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_staff</code> with <code>STRING</code> for name and <code>DOUBLE</code> or <code>DECIMAL(p,s)</code> for salary, and use a plain <code>INT</code> employee ID for the temporary table. Drop it after the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1 — At most two employees per department:</strong></p><pre><code>WITH ranked AS (
+  (105, 'Emma', 2, 110000), (106, 'Finn', 2, 95000);</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_staff</code> with <code>STRING</code> for name and <code>DOUBLE</code> or <code>DECIMAL(p,s)</code> for salary, and use a plain <code>INT</code> employee ID for the temporary table. Drop it after the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1 — At most two employees per department:</strong></p><pre><code>WITH ranked AS (
   SELECT emp_id, name, dept_id, salary,
     ROW_NUMBER() OVER (
       PARTITION BY dept_id ORDER BY salary DESC, emp_id
@@ -2434,6 +2478,10 @@ ORDER BY dept_id, salary DESC, emp_id;</code></pre>
 <p><strong>Why:</strong> DENSE_RANK counts distinct salaries without gaps. Department 1 returns Asha, Ben, and Clara. RANK &lt;= 2 would miss Clara after the top-salary tie; ROW_NUMBER &lt;= 2 would return exactly two employees there.</p>
 <p><strong>Follow-up:</strong> How would you return exactly two employees instead, with a deterministic tie-breaker?</p>
 </details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
 <h3>13. Consecutive login days: gaps and islands</h3>
 <p>Step 1: Count distinct login days per user. Step 2: Find streaks of at least three consecutive calendar days. Explain why three distinct days are not necessarily consecutive.</p>
 <p><strong>Output grain:</strong> One qualifying user streak.</p>
@@ -2452,7 +2500,7 @@ INSERT INTO practice_logins VALUES
   (1, '2024-01-02'), (1, '2024-01-03'),
   (1, '2024-01-05'), (1, '2024-01-06'),
   (2, '2024-01-02'), (2, '2024-01-03'),
-  (2, '2024-01-04');</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_logins</code> with <code>STRING</code> or <code>DATE</code> for <code>login_date</code>, and drop it after the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><p>After testing, run <code>ROLLBACK TO practice_case; RELEASE practice_case;</code> before starting another question.</p><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Count distinct days (not streaks):</strong></p><pre><code>SELECT user_id, COUNT(DISTINCT login_date) AS distinct_days
+  (2, '2024-01-04');</code></pre></details><p>Omit <code>SAVEPOINT</code>, create <code>practice_logins</code> with <code>STRING</code> or <code>DATE</code> for <code>login_date</code>, and drop it after the exercise. <a href="https://docs.databricks.com/aws/en/tables/temporary-tables" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><details><summary>Show solution and expected result</summary><p><strong>Step 1 — Count distinct days (not streaks):</strong></p><pre><code>SELECT user_id, COUNT(DISTINCT login_date) AS distinct_days
 FROM practice_logins
 GROUP BY user_id
 ORDER BY user_id;</code></pre><div class="expected"><strong>Result after setup:</strong><div class="result-scroll"><table><thead><tr><th scope="col">user_id</th><th scope="col">distinct_days</th></tr></thead><tbody><tr><td>1</td><td>5</td></tr><tr><td>2</td><td>3</td></tr></tbody></table></div></div><p>User 1 has five distinct days but a longest streak of three days: January 1–3. January 5–6 form a separate two-day streak. Counting days alone does not detect gaps.</p><p><strong>Step 2 — Find consecutive-day streaks:</strong></p>
@@ -2489,6 +2537,266 @@ ORDER BY user_id, streak_start;</code></pre></details><p>For the streak key, rep
 <div class="expected"><strong>Expected result after the setup below:</strong><div class="result-scroll"><table><thead><tr><th scope="col">user_id</th><th scope="col">streak_start</th><th scope="col">streak_end</th><th scope="col">days_in_streak</th></tr></thead><tbody><tr><td>1</td><td>2024-01-01</td><td>2024-01-03</td><td>3</td></tr><tr><td>2</td><td>2024-01-02</td><td>2024-01-04</td><td>3</td></tr></tbody></table></div></div>
 <p><strong>Why:</strong> For consecutive dates, both the day number and row number increase by one, so their difference stays constant. A gap changes that key. Deduplicate dates first so multiple logins cannot inflate a streak. julianday is SQLite-specific date arithmetic.</p>
 <p><strong>Follow-up:</strong> How would you return only the longest streak per user, retaining ties?</p>
+</details>
+<p><strong>SQLite cleanup.</strong> Run this after you finish the question and before starting another.</p>
+<pre><code>ROLLBACK TO practice_case;
+RELEASE practice_case;</code></pre>
+
+<h2>Practice by Topic</h2>
+<p>Questions 14–20 use the original sample data or rows defined inside the query. For questions 21–22, run the whole solution block so the final cleanup runs.</p>
+
+<h3 id="sql-practice-14">14. Pick the top product after filtering and grouping</h3>
+<p>Use only sales from January and February 2024. Total sales per product, keep products with revenue of at least 23,000, then show one winner. If revenues tie, choose the product that sorts first alphabetically. Explain which conditions go in <code>WHERE</code> and <code>HAVING</code>.</p>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-14-query"><code>SELECT product, SUM(amount) AS revenue
+FROM sales
+WHERE sale_date &gt;= '2024-01-01'
+  AND sale_date &lt; '2024-03-01'
+GROUP BY product
+HAVING SUM(amount) &gt;= 23000
+ORDER BY revenue DESC, product
+LIMIT 1;</code></pre>
+<p><strong>Expected:</strong> Widget A, 23,000. Widget B also totals 23,000. <code>WHERE</code> selects the source sales, <code>HAVING</code> checks each product’s total, and <code>ORDER BY</code> breaks the tie before <code>LIMIT</code>.</p>
+</details>
+
+<h3 id="sql-practice-15">15. Flag large sales and missing amounts in a date range</h3>
+<p>From the rows below, return February bookings of at least 15,000 and February bookings whose amount is unknown. Label them <strong>Large</strong> or <strong>Unknown</strong>. Include February 29 and exclude March 1.</p>
+<pre><code>WITH bookings(booking_id, booked_at, amount) AS (
+  VALUES (1, '2024-01-31 23:59:59', 20000),
+         (2, '2024-02-01 00:00:00', 15000),
+         (3, '2024-02-29 23:59:59', NULL),
+         (4, '2024-03-01 00:00:00', 30000),
+         (5, '2024-02-20 12:00:00', 14000)
+)
+SELECT * FROM bookings ORDER BY booking_id;</code></pre>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-15-query"><code>WITH bookings(booking_id, booked_at, amount) AS (
+  VALUES (1, '2024-01-31 23:59:59', 20000),
+         (2, '2024-02-01 00:00:00', 15000),
+         (3, '2024-02-29 23:59:59', NULL),
+         (4, '2024-03-01 00:00:00', 30000),
+         (5, '2024-02-20 12:00:00', 14000)
+)
+SELECT booking_id, amount,
+  CASE WHEN amount IS NULL THEN 'Unknown' ELSE 'Large' END AS amount_status
+FROM bookings
+WHERE booked_at &gt;= '2024-02-01 00:00:00'
+  AND booked_at &lt; '2024-03-01 00:00:00'
+  AND (amount &gt;= 15000 OR amount IS NULL)
+ORDER BY booking_id;</code></pre>
+<p><strong>Expected:</strong> Booking 2 is Large and booking 3 is Unknown. The timestamps have a fixed sortable text format. The half-open range includes the entire last day of February. The explicit <code>IS NULL</code> branch keeps booking 3.</p>
+</details>
+
+<h3 id="sql-practice-16">16. Clean an order code before validating it</h3>
+<p>Trim spaces and convert the strings <code>' ord-00123 '</code>, <code>'ORD-45678'</code>, <code>'ORD-42'</code>, <code>'ORD-12A45'</code>, and <code>NULL</code> to uppercase. Keep only the codes with <code>ORD-</code> followed by five digits. Extract the digits as text so leading zeros survive.</p>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-16-query"><code>WITH raw_codes(seq, code) AS (
+  VALUES (1, ' ord-00123 '), (2, 'ORD-45678'),
+         (3, 'ORD-42'), (4, 'ORD-12A45'), (5, NULL)
+), cleaned AS (
+  SELECT seq, UPPER(TRIM(code)) AS code
+  FROM raw_codes
+)
+SELECT code, SUBSTR(code, 5) AS order_number
+FROM cleaned
+WHERE code GLOB 'ORD-[0-9][0-9][0-9][0-9][0-9]'
+ORDER BY seq;</code></pre>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+<pre class="databricks-query"><code>WITH raw_codes(seq, code) AS (
+  VALUES (1, ' ord-00123 '), (2, 'ORD-45678'),
+         (3, 'ORD-42'), (4, 'ORD-12A45'), (5, NULL)
+), cleaned AS (
+  SELECT seq, UPPER(TRIM(code)) AS code
+  FROM raw_codes
+)
+SELECT code, regexp_extract(code, r'^ORD-([0-9]{5})\z', 1) AS order_number
+FROM cleaned
+WHERE code RLIKE r'^ORD-[0-9]{5}\z'
+ORDER BY seq;</code></pre>
+</details><p>Use <code>RLIKE</code> to validate the code and <code>regexp_extract</code> to capture the digits. <code>\z</code> anchors the match at the exact end of the string. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/regexp_extract" target="_blank" rel="noopener noreferrer">Databricks regex reference</a>.</p></div>
+<p><strong>Expected:</strong> <code>ORD-00123 → 00123</code> and <code>ORD-45678 → 45678</code>. A prefix check with <code>LIKE 'ORD-%'</code> would also accept the two malformed IDs.</p>
+</details>
+
+<h3 id="sql-practice-17">17. Pivot sales into columns and unpivot them back</h3>
+<p>For each employee with a sale, return three amount columns for Widget A, Widget B, and Widget C. Use zero where there was no sale. Then turn those columns back into rows and keep only nonzero amounts.</p>
+<details><summary>Show solutions and expected results</summary>
+<pre id="sql-practice-17-pivot"><code>SELECT emp_id,
+  SUM(CASE WHEN product = 'Widget A' THEN amount ELSE 0 END) AS widget_a,
+  SUM(CASE WHEN product = 'Widget B' THEN amount ELSE 0 END) AS widget_b,
+  SUM(CASE WHEN product = 'Widget C' THEN amount ELSE 0 END) AS widget_c
+FROM sales
+GROUP BY emp_id
+ORDER BY emp_id;</code></pre>
+<p><strong>Expected pivot:</strong> Employee 5 has 8,000 / 0 / 12,000. Employee 8 has 15,000 / 23,000 / 0.</p>
+<pre id="sql-practice-17-unpivot"><code>WITH by_employee(emp_id, widget_a, widget_b, widget_c) AS (
+  VALUES (5, 8000, 0, 12000), (8, 15000, 23000, 0)
+), long_sales AS (
+  SELECT emp_id, 'Widget A' AS product, widget_a AS amount FROM by_employee
+  UNION ALL
+  SELECT emp_id, 'Widget B', widget_b FROM by_employee
+  UNION ALL
+  SELECT emp_id, 'Widget C', widget_c FROM by_employee
+)
+SELECT emp_id, product, amount
+FROM long_sales
+WHERE amount &lt;&gt; 0
+ORDER BY emp_id, product;</code></pre>
+<p><strong>Expected unpivot:</strong> Four employee–product rows. These portable patterns also run in Databricks SQL. Unpivoting the totals gives one row per employee and product. It cannot recover individual sales that were summed into those totals.</p>
+</details>
+
+<h3 id="sql-practice-18">18. Compare two months with set operations</h3>
+<p>Find employees who sold in both January and February 2024, and employees who sold in January only. Use <code>INTERSECT</code> and <code>EXCEPT</code>, then combine the two reports with a label on each row.</p>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-18-query"><code>WITH jan AS (
+  SELECT emp_id FROM sales
+  WHERE sale_date &gt;= '2024-01-01' AND sale_date &lt; '2024-02-01'
+), feb AS (
+  SELECT emp_id FROM sales
+  WHERE sale_date &gt;= '2024-02-01' AND sale_date &lt; '2024-03-01'
+), both_months AS (
+  SELECT emp_id FROM jan
+  INTERSECT
+  SELECT emp_id FROM feb
+), january_only AS (
+  SELECT emp_id FROM jan
+  EXCEPT
+  SELECT emp_id FROM feb
+)
+SELECT emp_id, 'Both months' AS activity FROM both_months
+UNION ALL
+SELECT emp_id, 'January only' FROM january_only
+ORDER BY activity, emp_id;</code></pre>
+<p><strong>Expected:</strong> Employee 8 sold in both months. Employee 5 sold in January only. The operands contain only the employee ID so the set operations compare the intended key. Add labels after the comparisons.</p>
+</details>
+
+<h3 id="sql-practice-19">19. Walk a hierarchy and stop at level two</h3>
+<p>Asha manages Ben and Cara. Ben manages Dev, and Dev manages Eli. Use a recursive CTE to return only levels 1 and 2, with Asha at level 1. Put the stopping condition where it prevents deeper expansion.</p>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-19-query"><code>WITH RECURSIVE staff(emp_id, name, manager_id) AS (
+  VALUES (1, 'Asha', NULL), (2, 'Ben', 1), (3, 'Cara', 1),
+         (4, 'Dev', 2), (5, 'Eli', 4)
+), hierarchy AS (
+  SELECT emp_id, name, 1 AS depth
+  FROM staff
+  WHERE manager_id IS NULL
+  UNION ALL
+  SELECT s.emp_id, s.name, h.depth + 1
+  FROM staff s
+  JOIN hierarchy h ON s.manager_id = h.emp_id
+  WHERE h.depth &lt; 2
+)
+SELECT name, depth
+FROM hierarchy
+ORDER BY depth, emp_id;</code></pre>
+<p><strong>Expected:</strong> Asha at level 1, then Ben and Cara at level 2. <code>h.depth &lt; 2</code> lets Asha produce children and stops Ben and Cara from producing another level. An outer filter would hide deeper rows after traversing them. The same query runs on Databricks SQL with recursive CTE support.</p>
+</details>
+
+<h3 id="sql-practice-20">20. Compare each sale with the previous and final sale</h3>
+<p>For each customer, return every sale with its previous sale amount, its running total, and that customer’s final sale amount. Use the sale ID to break ties on the same date. Explain which calculations need a frame.</p>
+<pre><code>WITH events(customer_id, sale_id, sale_date, amount) AS (
+  VALUES (1, 11, '2024-02-01', 10),
+         (1, 12, '2024-02-01', 20),
+         (1, 13, '2024-02-02', 5),
+         (2, 21, '2024-02-01', 7)
+)
+SELECT * FROM events ORDER BY customer_id, sale_date, sale_id;</code></pre>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-20-query"><code>WITH events(customer_id, sale_id, sale_date, amount) AS (
+  VALUES (1, 11, '2024-02-01', 10),
+         (1, 12, '2024-02-01', 20),
+         (1, 13, '2024-02-02', 5),
+         (2, 21, '2024-02-01', 7)
+)
+SELECT customer_id, sale_id, amount,
+  LAG(amount) OVER (
+    PARTITION BY customer_id ORDER BY sale_date, sale_id
+  ) AS previous_amount,
+  SUM(amount) OVER (
+    PARTITION BY customer_id ORDER BY sale_date, sale_id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS running_total,
+  LAST_VALUE(amount) OVER (
+    PARTITION BY customer_id ORDER BY sale_date, sale_id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+  ) AS last_amount
+FROM events
+ORDER BY customer_id, sale_date, sale_id;</code></pre>
+<p><strong>Expected:</strong> Customer 1 has previous amounts NULL / 10 / 20, running totals 10 / 30 / 35, and a final amount of 5 on each row. Customer 2 starts a new partition with previous amount NULL and both totals 7. <code>LAG</code> moves by row offset. The running sum stops at the current row, and <code>LAST_VALUE</code> reads through the end of the partition.</p>
+</details>
+
+<h3 id="sql-practice-21">21. Read a plan before and after an index</h3>
+<p>Find February sales in <code>sales</code>. Compare the SQLite plan before and after indexing <code>sale_date</code>. Name the plan detail that tells you whether SQLite can search by the date range.</p>
+<details><summary>Show solution and expected plan</summary>
+<pre id="sql-practice-21-query"><code>SAVEPOINT workbook_practice_plan;
+
+EXPLAIN QUERY PLAN
+SELECT * FROM sales
+WHERE sale_date &gt;= '2024-02-01' AND sale_date &lt; '2024-03-01';
+
+CREATE INDEX workbook_practice_sales_date_idx ON sales(sale_date);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM sales
+WHERE sale_date &gt;= '2024-02-01' AND sale_date &lt; '2024-03-01';
+
+ROLLBACK TO workbook_practice_plan;
+RELEASE workbook_practice_plan;</code></pre>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+<pre class="databricks-query"><code>-- Use the Databricks copy of the workbook sales table.
+EXPLAIN FORMATTED
+SELECT * FROM sales
+WHERE sale_date &gt;= '2024-02-01' AND sale_date &lt; '2024-03-01';</code></pre>
+</details><p>In a scan plan that shows <code>PartitionFilters</code>, look for the date range there if the table is partitioned by <code>sale_date</code>. An unpartitioned table can still benefit from file skipping. Use Query Profile to check what was actually read. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-explain" target="_blank" rel="noopener noreferrer">Databricks EXPLAIN</a>.</p></div>
+<p><strong>Expected in SQLite:</strong> Look for <code>SCAN sales</code> first and <code>SEARCH sales USING INDEX workbook_practice_sales_date_idx</code> second on the original data. The index changes the access path. The rollback removes the practice index.</p>
+</details>
+
+<h3 id="sql-practice-22">22. Create, insert, update, and delete in a scratch table</h3>
+<p>Create an orders table with a default status of <code>NEW</code>. Insert order 1 without a status and order 2 as <code>CANCELLED</code>. Add a channel column, mark order 1 <code>COMPLETE</code> with channel <code>web</code>, and delete cancelled orders. Check the remaining rows before cleaning up.</p>
+<details><summary>Show solution and expected result</summary>
+<pre id="sql-practice-22-query"><code>SAVEPOINT workbook_practice_dml;
+
+CREATE TEMP TABLE workbook_practice_orders (
+  order_id INTEGER PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'NEW'
+);
+INSERT INTO temp.workbook_practice_orders (order_id) VALUES (1);
+INSERT INTO temp.workbook_practice_orders (order_id, status)
+VALUES (2, 'CANCELLED');
+SELECT status AS initial_status FROM temp.workbook_practice_orders WHERE order_id = 1;
+
+ALTER TABLE temp.workbook_practice_orders ADD COLUMN channel TEXT;
+UPDATE temp.workbook_practice_orders
+SET status = 'COMPLETE', channel = 'web'
+WHERE order_id = 1;
+DELETE FROM temp.workbook_practice_orders
+WHERE status = 'CANCELLED';
+
+SELECT order_id, status, channel FROM temp.workbook_practice_orders;
+
+ROLLBACK TO workbook_practice_dml;
+RELEASE workbook_practice_dml;</code></pre>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+<pre class="databricks-query"><code>-- Select a scratch schema and use an unused table name.
+CREATE TABLE workbook_practice_orders (
+  order_id INT NOT NULL,
+  status STRING NOT NULL DEFAULT 'NEW'
+) USING DELTA
+TBLPROPERTIES ('delta.feature.allowColumnDefaults' = 'supported');
+
+INSERT INTO workbook_practice_orders (order_id) VALUES (1);
+INSERT INTO workbook_practice_orders (order_id, status) VALUES (2, 'CANCELLED');
+SELECT status AS initial_status FROM workbook_practice_orders WHERE order_id = 1;
+ALTER TABLE workbook_practice_orders ADD COLUMNS (channel STRING);
+UPDATE workbook_practice_orders
+SET status = 'COMPLETE', channel = 'web'
+WHERE order_id = 1;
+DELETE FROM workbook_practice_orders WHERE status = 'CANCELLED';
+SELECT order_id, status, channel FROM workbook_practice_orders;
+
+-- Clean up the scratch table created by this exercise.
+DROP TABLE workbook_practice_orders;</code></pre>
+</details><p>The Databricks solution uses a scratch Delta table and drops it at the end. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using" target="_blank" rel="noopener noreferrer">Databricks CREATE TABLE</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table" target="_blank" rel="noopener noreferrer">ALTER TABLE</a>.</p></div>
+<p><strong>Expected:</strong> The first query shows NEW, the default. The final query shows only order 1 with status COMPLETE and channel web. Without the <code>WHERE</code> clause, an <code>UPDATE</code> or <code>DELETE</code> would apply to every row.</p>
 </details>
 </div>
         <!-- INSERT -->
@@ -6554,7 +6862,7 @@ for (const puzzle of byId('advanced-panel').querySelectorAll('.puzzle')) {
 
 document.querySelectorAll('.track pre:not(.databricks-query) > code').forEach((code) => {
     const sql = code.textContent.trim();
-    if (!/^(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*(SELECT|WITH|CREATE|DROP|ALTER|INSERT|UPDATE|DELETE|PRAGMA|BEGIN|ROLLBACK|EXPLAIN)\b/i.test(sql)) return;
+    if (!/^(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*(SELECT|WITH|CREATE|DROP|ALTER|INSERT|UPDATE|DELETE|PRAGMA|BEGIN|SAVEPOINT|RELEASE|ROLLBACK|EXPLAIN)\b/i.test(sql)) return;
     const button = document.createElement('button');
     button.className = 'control example-editor';
     button.type = 'button';
