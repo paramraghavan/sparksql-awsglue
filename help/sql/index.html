@@ -346,7 +346,7 @@
     .tab { color: #fff; background: transparent; }
     .tab:hover { background: #354261; }
     .tab[aria-selected="true"] { background: #eaf0ff; color: #23365f; }
-    .workspace { display: flex; flex: 1; min-height: 0; }
+    .workspace { position: relative; display: flex; flex: 1; min-height: 0; }
     .track { display: grid; grid-template-columns: 275px minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; }
     .track h1 { font-size: clamp(25px, 5vw, 36px); }
     .content-section { max-width: 1250px; margin-inline: auto; overflow-wrap: anywhere; }
@@ -372,16 +372,15 @@
     .databricks-note details[open] .hide-databricks { display: inline; }
     .close-topics { display: none; }
     #editor {
-        margin: auto; width: min(960px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
-        padding: clamp(14px, 3vw, 28px); border: 1px solid #d3daeb; border-radius: 14px;
-        color: inherit; box-shadow: 0 18px 75px #141d4066;
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        margin: 0; padding: clamp(14px, 3vw, 28px); overflow: auto;
+        color: inherit; background: #fff; border: 0;
     }
-    #editor::backdrop { background: rgb(15 25 52 / 62%); }
+    .workspace:has(#editor[open]:not(.docked)) .track { visibility: hidden; }
     #editor.docked {
         position: relative; inset: auto; flex: 0 0 clamp(365px, 40vw, 610px);
-        align-self: stretch; width: auto; max-height: none; margin: 0; padding: 20px;
-        overflow: auto; border-width: 0 0 0 1px; border-radius: 0; box-shadow: none;
-        background: #fff;
+        align-self: stretch; width: auto; height: auto; padding: 20px;
+        border-left: 1px solid #d3daeb;
     }
     .editor-docked .main-container { padding: 22px 16px; }
     .editor-docked .content-section { padding: 24px 18px; }
@@ -440,12 +439,12 @@
         <button class="control" id="install-app" type="button" hidden>Install app</button>
     </div>
     <div class="header-actions">
-        <div class="tabs" role="tablist" aria-label="Practice tracks">
+        <div class="tabs" id="practice-tabs" role="tablist" aria-label="Practice tracks" hidden>
             <button class="tab" type="button" role="tab" id="sql-tab" aria-selected="true" aria-controls="sql-panel">SQL</button>
-            <button class="tab" type="button" role="tab" id="advanced-tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">Advanced SQL</button>
+            <button class="tab" type="button" role="tab" id="advanced-tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1" hidden>Advanced SQL</button>
         </div>
         <button class="control" id="topics" type="button" aria-expanded="true" aria-controls="sql-topics">Hide topics</button>
-        <button class="control primary" id="open-editor" type="button">Practice SQL</button>
+        <button class="control primary" id="open-editor" type="button" aria-controls="editor" aria-expanded="false">Practice SQL</button>
     </div>
 </header>
 <dialog id="install-help" aria-labelledby="install-title">
@@ -513,7 +512,8 @@
         <!-- SETUP -->
         <div class="content-section active" id="sql-setup">
             <h1>Database Setup</h1>
-<p>Work through the SQL topics and interview questions, then switch to <strong>Advanced SQL</strong>.</p>
+<p>Work through the SQL topics and interview questions.</p>
+<p><button class="control" id="toggle-advanced-tab" type="button" aria-controls="advanced-tab">Show Advanced SQL tab</button></p>
 <div class="note">
     <strong>Practice in your browser</strong>
     <p>This page runs SQLite through <strong>WebAssembly</strong> and opens a copy of <code>sql_practice.db</code> in memory. Your queries run against the open database.</p>
@@ -1454,7 +1454,7 @@ WITH RECURSIVE boss_chain AS (
   -- Keep the filter here to stop expansion. An outer WHERE only filters the result.
   WHERE bc.level &lt; 100
 )
-SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 
             <div class="note" style="background: #f0fdf4; border-left: 5px solid #16a34a; margin-top: 15px; padding: 12px; border-radius: 4px;">
                 <strong>💡 Recursive CTEs:</strong> Use RECURSIVE when you have <strong>hierarchical/tree data</strong> (employee managers, file systems, org charts). The structure is: <strong>Anchor query</strong> (base case: SELECT top-level employees), <strong>UNION ALL</strong>, <strong>Recursive query</strong> (self-join: each level finds children). The result builds up level by level. Without recursion, you'd need to manually JOIN tables multiple times. Perfect for org hierarchies!.
@@ -1464,25 +1464,27 @@ SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with 
 
         <!-- WINDOW FUNCTIONS -->
         <div class="content-section" id="sql-window">
-            <h1>Window Functions</h1><p><strong>Three decisions:</strong> PARTITION BY chooses related rows; the window ORDER BY defines their sequence; a frame limits which related rows an aggregate uses. Add a final ORDER BY to guarantee output order. For exactly N rows, use ROW_NUMBER with a tie-breaker; for N distinct salary bands including ties, use DENSE_RANK.</p>
-
-            <div class="note">
-                <strong>Key Idea:</strong> Window functions compute values for each row using a "window" of related rows without collapsing rows like GROUP BY.
-            </div>
+            <h1>Window Functions</h1>
+            <p>A window function adds a result to each input row. For example, <code>GROUP BY dept_id</code> can return one row per department, while <code>AVG(salary) OVER (PARTITION BY dept_id)</code> keeps each employee and adds their department average.</p>
+            <ul>
+                <li><code>PARTITION BY</code> sets which rows belong together. With no partition clause, the window uses one group.</li>
+                <li>The <code>ORDER BY</code> inside <code>OVER</code> sets the calculation order. The final query <code>ORDER BY</code> controls how results are displayed.</li>
+                <li>A <strong>frame</strong> sets which rows within the partition an aggregate or value function can see for the current row. Ranking functions use the ordered partition, and <code>LAG</code> and <code>LEAD</code> use an offset within it.</li>
+            </ul>
 
             <h3>ROW_NUMBER / RANK / DENSE_RANK</h3>
             <p>All three number rows within each department. They differ when salaries tie:</p>
             <ul>
-                <li><strong>ROW_NUMBER:</strong> A unique number for every employee: 1, 2, 3.</li>
+                <li><strong>ROW_NUMBER:</strong> A unique number within each department, starting at 1. Add a unique tie-breaker to make it predictable.</li>
                 <li><strong>RANK:</strong> Equal salaries share a rank; the next rank skips positions: 1, 1, 3.</li>
                 <li><strong>DENSE_RANK:</strong> Equal salaries share a rank; no gaps: 1, 1, 2.</li>
             </ul>
             <pre><code>SELECT name, dept_id, salary,
-  ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn,
+  ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC, emp_id) AS rn,
   RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS salary_rank,
   DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS dense_rank
 FROM employees
-ORDER BY dept_id, salary DESC;</code></pre>
+ORDER BY dept_id, salary DESC, emp_id;</code></pre>
             <h3>Example with Equal Salaries</h3>
             <p>The original employees have no salary ties within departments, so all three functions give the same numbers. Run this query-only sample to see the difference:</p>
             <pre><code>WITH demo_employees (name, dept_id, salary) AS (
@@ -1509,7 +1511,7 @@ ORDER BY salary DESC, name;</code></pre>
             <pre><code>WITH demo_employees (name, id, dept_id, salary) AS (
   VALUES ('Asha', 1, 1, 120000),
          ('Ben', 2, 1, 120000),
-         ('Clara', 2, 1, 100000)
+         ('Clara', 3, 1, 100000)
 )
 SELECT name, salary,
   ROW_NUMBER() OVER (
@@ -1528,7 +1530,6 @@ ORDER BY salary DESC, name;</code></pre>
                 </tbody>
             </table></div>
             <p><strong>Why:</strong> Inside ROW_NUMBER, id DESC puts Ben (ID 2) before Asha (ID 1) when their salaries tie. The final ORDER BY displays Asha before Ben alphabetically, keeping their assigned numbers. RANK and DENSE_RANK still tie them because they order only by salary.</p>
-            <p>Ben and Clara both have ID 2 in this query-only sample. Their different salaries distinguish them here; for predictable numbering in general, use a unique ID as the final tie-breaker.</p>
 
             <div class="note" id="sql-ranking-salary-ties">
                 <strong>Separate Example: Break a Salary Tie with emp_id</strong>
@@ -1548,7 +1549,7 @@ ORDER BY salary DESC, emp_id;</code></pre>
             </div>
 
             <h3>PERCENT_RANK and CUME_DIST</h3>
-            <p>Both functions report relative position on a 0-to-1 scale. With <code>ORDER BY time</code>, the fastest runners come first. These functions answer different questions when finish times tie.</p>
+            <p>Both functions report relative position on a 0-to-1 scale. With <code>ORDER BY time_seconds</code>, the fastest runners come first. These functions answer different questions when finish times tie.</p>
             <ul>
                 <li><code>PERCENT_RANK()</code> uses the first rank of a tie group. Its formula is <code>(RANK() - 1) / (row count - 1)</code>. A one-row partition returns 0.</li>
                 <li><code>CUME_DIST()</code> uses the last position in the tie group. Here it is the fraction of runners who finished at the same time or faster.</li>
@@ -1576,8 +1577,21 @@ ORDER BY time_seconds, name;</code></pre>
             <p>Cedric and Eric share rank 3, so their percent rank is <code>(3 - 1) / (5 - 1) = 0.5</code>. Four of the five runners finish in 104 seconds or less, so both get a cumulative distribution of <code>4 / 5 = 0.8</code>. The final <code>ORDER BY</code> uses name to display them consistently while the windows preserve the tie. The same query runs in SQLite and Databricks SQL. <a href="https://www.sqlite.org/windowfunctions.html" target="_blank" rel="noopener noreferrer">SQLite window functions</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/percent_rank" target="_blank" rel="noopener noreferrer">Databricks PERCENT_RANK</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/cume_dist" target="_blank" rel="noopener noreferrer">Databricks CUME_DIST</a>.</p>
 
 
+            <h3>NTILE - Split Rows into Buckets</h3>
+            <p><code>NTILE(n)</code> numbers buckets from 1 and divides the ordered rows as evenly as possible. Any extra rows go into the earlier buckets. Use it to create equally sized groups by row count, such as four groups of customers ordered by spend.</p>
+            <pre id="sql-window-ntile"><code>WITH runners(name, time_seconds) AS (
+  VALUES ('Andy', 101), ('Bob', 103), ('Cedric', 104),
+         ('Dave', 108), ('Eric', 104)
+)
+SELECT name, time_seconds,
+  NTILE(2) OVER (ORDER BY time_seconds, name) AS speed_group
+FROM runners
+ORDER BY time_seconds, name;</code></pre>
+            <p>Five runners split into groups of three and two. Cedric and Eric both finished in 104 seconds, but the bucket boundary falls between them. The name tie-breaker makes the split predictable. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ntile" target="_blank" rel="noopener noreferrer">Databricks NTILE reference</a>.</p>
+
             <h3>Top-N Per Group</h3>
-            <pre><code>-- One highest-paid employee per department (lowest ID breaks ties)
+            <p>Compute the rank in an inner query and filter it in the outer query. A <code>WHERE</code> in the same query block as the window would run before the rank is calculated. To keep up to three employees per department, change <code>rn = 1</code> to <code>rn &lt;= 3</code>.</p>
+            <pre id="sql-window-top-one"><code>-- One highest-paid employee per department (lowest ID breaks ties)
 SELECT * FROM (
   SELECT
     name, dept_id, salary,
@@ -1588,11 +1602,21 @@ SELECT * FROM (
   FROM employees
 ) ranked
 WHERE rn = 1
-ORDER BY dept_id;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">dept_id</th><th scope="col">salary</th><th scope="col">rn</th></tr></thead><tbody><tr><td>Grace</td><td>1</td><td>140000.0</td><td>1</td></tr><tr><td>Carol</td><td>2</td><td>130000.0</td><td>1</td></tr><tr><td>Eve</td><td>3</td><td>88000.0</td><td>1</td></tr><tr><td>Hank</td><td>4</td><td>78000.0</td><td>1</td></tr></tbody></table></div></div><p>Row order is only guaranteed by a final ORDER BY; compare values if running an unordered example.</p>
-
-            <div class="note" style="background: #eff6ff; border-left: 5px solid #0284c7; margin-top: 15px; padding: 12px; border-radius: 4px;">
-                <strong>💡 Window Functions vs GROUP BY:</strong> Unlike GROUP BY which collapses rows, <strong>ROW_NUMBER() OVER (PARTITION BY dept_id ...)</strong> assigns a rank to each row WITHIN its group WITHOUT collapsing. PARTITION BY creates the groups, ORDER BY determines ranking. Then WHERE rn = 1 filters to the top row per group. This lets you get full row details (name, dept_id, salary) unlike GROUP BY which only returns grouped values.
+ORDER BY dept_id;</code></pre>
+            <div class="databricks-note">
+                <details>
+                    <summary><span class="show-databricks">Show Databricks SQL with QUALIFY</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+                    <pre class="databricks-query"><code>SELECT name, dept_id, salary,
+  ROW_NUMBER() OVER (
+    PARTITION BY dept_id ORDER BY salary DESC, emp_id
+  ) AS rn
+FROM employees
+QUALIFY rn = 1
+ORDER BY dept_id;</code></pre>
+                </details>
+                <p><code>QUALIFY</code> filters after window calculations in Databricks. The outer <code>WHERE</code> in the SQLite query serves the same purpose. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-qualify" target="_blank" rel="noopener noreferrer">Databricks QUALIFY reference</a>.</p>
             </div>
+            <div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">dept_id</th><th scope="col">salary</th><th scope="col">rn</th></tr></thead><tbody><tr><td>Grace</td><td>1</td><td>140000.0</td><td>1</td></tr><tr><td>Carol</td><td>2</td><td>130000.0</td><td>1</td></tr><tr><td>Eve</td><td>3</td><td>88000.0</td><td>1</td></tr><tr><td>Hank</td><td>4</td><td>78000.0</td><td>1</td></tr></tbody></table></div></div>
 
             <div class="note" id="sql-top-earner-ties">
                 <strong>One Highest Earner vs. All Tied Highest Earners</strong>
@@ -1608,7 +1632,7 @@ FROM (
 ) ranked
 WHERE salary_rank = 1
 ORDER BY dept_id, name;</code></pre>
-                <p><strong>Example:</strong> If Asha and Ben share their department's highest salary, ROW_NUMBER with an ID tie-breaker selects one; RANK gives both rank 1 and returns both. DENSE_RANK also works for rank 1. Keep emp_id out of the RANK window ordering so salary ties remain tied.</p>
+                <p><strong>Example:</strong> If Asha and Ben share their department's highest salary, ROW_NUMBER with an ID tie-breaker selects one; RANK gives both rank 1 and returns both. DENSE_RANK also works for rank 1. For the top two distinct salary levels, use DENSE_RANK and keep ranks 1 and 2. RANK can skip 2 when two employees share rank 1. Keep emp_id out of the ranking order to preserve salary ties.</p>
             </div>
 
             <h3>Running Total</h3>
@@ -1642,6 +1666,26 @@ ORDER BY sale_date, sale_id;</code></pre>
                 <p><strong>Remember:</strong> PARTITION BY decides which rows share a total; the window ORDER BY decides the sequence; ROWS defines how much of that sequence to sum. The final ORDER BY only controls display order. If you add WHERE, the running total uses only rows that pass that filter.</p>
             </div>
 
+            <h3>ROWS and RANGE - What Happens When Dates Tie?</h3>
+            <p>Use <code>ROWS</code> with a tie-breaker to report a total after each sale. Use a <code>RANGE</code> frame ordered by date alone to give all sales on the same day the same cumulative total.</p>
+            <pre id="sql-window-frames"><code>WITH demo_sales(sale_id, sale_date, amount) AS (
+  VALUES (1, '2024-01-01', 10),
+         (2, '2024-01-01', 20),
+         (3, '2024-01-02', 5)
+)
+SELECT sale_id, sale_date, amount,
+  SUM(amount) OVER (
+    ORDER BY sale_date, sale_id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS total_after_sale,
+  SUM(amount) OVER (
+    ORDER BY sale_date
+    RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS total_through_date
+FROM demo_sales
+ORDER BY sale_date, sale_id;</code></pre>
+            <p>The per-sale totals are <strong>10, 30, 35</strong>. The per-date totals are <strong>30, 30, 35</strong> because both January 1 rows are included in either January 1 frame. For an ordered aggregate such as <code>SUM</code>, omitting the frame uses this <code>RANGE</code> behavior with the chosen window ordering. <a href="https://www.sqlite.org/windowfunctions.html#frame_specifications" target="_blank" rel="noopener noreferrer">SQLite frame specifications</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-window-functions-frame" target="_blank" rel="noopener noreferrer">Databricks window frames</a>.</p>
+
             <h3>Overall, Group, and Running Averages</h3>
             <p><code>GROUP BY country</code> returns one row per country. A window average keeps every runner row. Changing the <code>OVER</code> clause changes which weights contribute to the average on each row. This example runs in SQLite and Databricks SQL.</p>
             <pre id="sql-runner-averages"><code>WITH runners(name, weight, country) AS (
@@ -1672,38 +1716,74 @@ ORDER BY name;</code></pre>
          ('Dave', 70), ('Eric', 70)
 )
 SELECT name, weight,
-  MIN(weight) OVER (
-    ORDER BY name
-    ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
-  ) AS neighborhood_min
+  MIN(weight) OVER neighbors AS neighborhood_min,
+  MAX(weight) OVER neighbors AS neighborhood_max,
+  COUNT(*) OVER neighbors AS rows_in_frame
 FROM runners
+WINDOW neighbors AS (
+  ORDER BY name
+  ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+)
 ORDER BY name;</code></pre>
-            <p>Bob's frame contains Andy, Bob, and Cedric, so the minimum is 50. Eric's frame contains only Dave and Eric, so the minimum is 70. To calculate the average in the same frame, replace <code>MIN(weight)</code> with <code>AVG(weight)</code>. The query uses the same syntax in SQLite and Databricks SQL.</p>
+            <p>Bob's frame has three rows, with weights from 50 to 100. Eric's frame has two rows, both with weight 70. <code>COUNT(*)</code> counts every row in the frame, while <code>COUNT(weight)</code> counts its non-NULL weights. The named window <code>neighbors</code> applies the same frame to all three functions.</p>
 
 
-            <h3>LAG / LEAD - Compare Rows</h3>
-            <pre><code>-- Compare each sale to previous
-SELECT
-  sale_date,
-  amount,
-  LAG(amount, 1) OVER (ORDER BY sale_date, sale_id) AS prev_amount,
-  amount - LAG(amount, 1) OVER (ORDER BY sale_date, sale_id) AS change
+            <h3>LAG and LEAD - Compare Adjacent Rows</h3>
+            <p><code>LAG</code> looks back and <code>LEAD</code> looks ahead within the ordered partition. Here the partition is one employee, so the comparison never crosses from one employee to another. Use the optional offset and default as in <code>LAG(amount, 1, 0)</code>. The default is used when that neighboring row is missing. A real neighboring row with a <code>NULL</code> amount still returns <code>NULL</code>.</p>
+            <pre id="sql-window-lag-lead"><code>SELECT emp_id, sale_id, sale_date, amount,
+  LAG(amount) OVER sale_order AS previous_amount,
+  LEAD(amount) OVER sale_order AS next_amount,
+  amount - LAG(amount) OVER sale_order AS change_from_previous
 FROM sales
-ORDER BY sale_date, sale_id;</code></pre>
+WINDOW sale_order AS (
+  PARTITION BY emp_id ORDER BY sale_date, sale_id
+)
+ORDER BY emp_id, sale_date, sale_id;</code></pre>
+            <div class="databricks-note">
+                <details>
+                    <summary><span class="show-databricks">Show Databricks SQL with IGNORE NULLS</span><span class="hide-databricks">Hide Databricks SQL</span></summary>
+                    <pre class="databricks-query"><code>WITH readings(id, amount) AS (
+  VALUES (1, 100), (2, NULL), (3, 120)
+)
+SELECT id, amount,
+  LAG(amount) OVER (ORDER BY id) AS previous_row_amount,
+  LAG(amount) IGNORE NULLS OVER (ORDER BY id) AS previous_known_amount
+FROM readings
+ORDER BY id;</code></pre>
+                </details>
+                <p>Databricks supports <code>IGNORE NULLS</code> to skip rows with missing values. At row 3, the ordinary <code>LAG</code> returns <code>NULL</code> and <code>LAG ... IGNORE NULLS</code> returns 100. The browser runs the standard <code>LAG</code> and <code>LEAD</code> query above. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/lag" target="_blank" rel="noopener noreferrer">Databricks LAG reference</a>.</p>
+            </div>
+            <p>In the practice data, Eve's second sale is 12,000. Its previous amount is 8,000, its change is 4,000, and its next amount is <code>NULL</code>. <code>WINDOW sale_order AS (...)</code> shares the same partition and order across all three calculations.</p>
+
+            <h3>FIRST_VALUE, LAST_VALUE, and NTH_VALUE</h3>
+            <p>These functions read values at particular positions in the frame. This example compares each sale with the employee's first, last, and second sales in chronological order. A second sale that does not exist produces <code>NULL</code>.</p>
+            <pre id="sql-window-first-last"><code>SELECT emp_id, sale_id, sale_date, amount,
+  FIRST_VALUE(amount) OVER full_history AS first_amount,
+  LAST_VALUE(amount) OVER full_history AS last_amount,
+  NTH_VALUE(amount, 2) OVER full_history AS second_amount,
+  LAST_VALUE(amount) OVER (
+    PARTITION BY emp_id ORDER BY sale_date, sale_id
+  ) AS last_in_default_frame
+FROM sales
+WINDOW full_history AS (
+  PARTITION BY emp_id ORDER BY sale_date, sale_id
+  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+)
+ORDER BY emp_id, sale_date, sale_id;</code></pre>
+            <p>On Eve's first sale row, <code>last_amount</code> is 12,000 because the full frame includes her later sale. <code>last_in_default_frame</code> is 8,000 because the default ordered frame ends at the current ordering value. Here the unique sale ID makes that the current row. Use <code>UNBOUNDED FOLLOWING</code> when you need the last row of the entire partition.</p>
 
             <h3>Percent of Total</h3>
-            <pre><code>SELECT
+            <pre id="sql-window-percent-total"><code>SELECT
   product,
   SUM(amount) AS total,
   ROUND(
-    100.0 * SUM(amount) / SUM(SUM(amount)) OVER (),
-  1) AS pct_of_total
+    100.0 * SUM(amount) / NULLIF(SUM(SUM(amount)) OVER (), 0),
+    1
+  ) AS pct_of_total
 FROM sales
-GROUP BY product;</code></pre>
-
-            <div class="note" style="background: #eff6ff; border-left: 5px solid #0284c7; margin-top: 15px; padding: 12px; border-radius: 4px;">
-                <strong>💡 Window Functions with GROUP BY:</strong> Here, <strong>GROUP BY product</strong> creates groups, then <strong>SUM(amount)</strong> aggregates per group. The window function <strong>SUM(SUM(amount)) OVER()</strong> calculates the grand total across ALL groups. This combination lets you calculate percentages: each group's sum divided by the overall total.
-            </div>
+GROUP BY product
+ORDER BY product;</code></pre>
+            <p><code>GROUP BY</code> produces one row per product. The outer <code>SUM(... ) OVER ()</code> adds those product totals to get the grand total. <code>NULLIF</code> gives an undefined share as <code>NULL</code> when the grand total is zero. In the practice data, the shares are 39.7%, 39.7%, and 20.7%. Individually rounded shares can add up to slightly more or less than 100%.</p>
         </div>
 
         <!-- PRACTICE -->
@@ -4198,7 +4278,7 @@ SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre>
   FROM p02_employees e
   JOIN tree t ON e.manager_id = t.employee_id
 )
-SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT employee_id, manager_id, job_title, depth FROM tree;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-11">
 <h2><span class="pnum">#11</span> Permutations</h2>
@@ -4233,7 +4313,7 @@ ORDER BY path;</code></pre>
 SELECT path AS test_cases
 FROM perm
 WHERE depth = (SELECT COUNT(*) FROM p11_test_cases)
-ORDER BY path;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY path;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-17">
 <h2><span class="pnum">#17</span> De-Grouping</h2>
@@ -4257,7 +4337,7 @@ SELECT product, 1 AS quantity FROM units;</code></pre>
   UNION ALL
   SELECT product, remaining - 1 FROM units WHERE remaining &gt; 1
 )
-SELECT product, 1 AS quantity FROM units;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT product, 1 AS quantity FROM units;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 <h3>Join to a numbers table</h3><pre><code>WITH RECURSIVE numbers(n) AS (
   SELECT 1 UNION ALL
   SELECT n + 1 FROM numbers WHERE n &lt; (SELECT MAX(quantity) FROM p17_ungroup)
@@ -4312,7 +4392,7 @@ ORDER BY total_cost;</code></pre>
 SELECT path AS route_path, total_cost
 FROM trips
 WHERE city = 'Des Moines'
-ORDER BY total_cost;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY total_cost;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-41">
 <h2><span class="pnum">#41</span> Associate IDs</h2>
@@ -4469,7 +4549,7 @@ walk(group_id, id) AS (
 SELECT group_id, id FROM walk
 UNION ALL
 SELECT group_id, (SELECT id FROM root) FROM branches
-ORDER BY 1, 2;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY 1, 2;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 </div><div class="content-section" id="advanced-strings"><h1>Strings</h1><p>Concatenating, splitting, and parsing text in SQLite.</p>
 <article class="puzzle" id="advanced-puzzle-15">
@@ -4507,7 +4587,7 @@ SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre>
   SELECT d.sequence_number, b.syntax || ' ' || d.string
   FROM build b JOIN p15_dml_table d ON d.sequence_number = b.seq + 1
 )
-SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT syntax FROM build ORDER BY seq DESC LIMIT 1;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 <h3>ORDER BY inside the aggregate (SQLite 3.44+)</h3><pre><code>SELECT GROUP_CONCAT(string, ' ' ORDER BY sequence_number) AS syntax
 FROM p15_dml_table;</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT LISTAGG(string, ' ') OVER (
@@ -4617,7 +4697,7 @@ ORDER BY equation;</code></pre>
 SELECT equation AS permutation, total + sign * term AS sum
 FROM scan
 WHERE pos = length(equation) + 1
-ORDER BY equation;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY equation;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-59">
 <h2><span class="pnum">#59</span> Balanced String</h2>
@@ -4654,7 +4734,7 @@ SELECT id, string,
        CASE WHEN MIN(length(rest)) = 0 THEN 'Balanced' ELSE 'Unbalanced' END AS outcome
 FROM strip
 GROUP BY id, string
-ORDER BY id;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY id;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-64">
 <h2><span class="pnum">#64</span> Between Quotes</h2>
@@ -4926,7 +5006,7 @@ SELECT number, factorial FROM f;</code></pre>
   UNION ALL
   SELECT number + 1, factorial * (number + 1) FROM f WHERE number &lt; 10
 )
-SELECT number, factorial FROM f;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+SELECT number, factorial FROM f;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-2">
 <h2><span class="pnum">Part II #2</span> All Permutations</h2>
@@ -5108,7 +5188,7 @@ bits(s) AS (
 SELECT s AS permutation
 FROM bits
 WHERE length(s) = (SELECT n FROM params)
-ORDER BY s;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+ORDER BY s;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-7">
 <h2><span class="pnum">Part II #7</span> Permutations 1 through n</h2>
@@ -5406,7 +5486,7 @@ j(m, pos) AS (
 )
 SELECT n, k, pos + 1 AS survivor
 FROM j, params
-WHERE m = n;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+WHERE m = n;</code></pre></details><p>Requires Databricks SQL with recursive CTE support or Databricks Runtime 17.0+. The default depth cap is 100. If recursion needs to continue past the cap, the query fails. <button type="button" class="index-link" data-recursion-limits>See the recursion limit examples in Advanced SQL</button>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-cte" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
 </div></article>
 <article class="puzzle" id="advanced-puzzle-ii-22">
 <h2><span class="pnum">Part II #22</span> Non-Overlapping Sets</h2>
@@ -6178,6 +6258,8 @@ self.onmessage = async ({ data }) => {
 <script>
 const byId = (id) => document.getElementById(id);
 const tabs = [...document.querySelectorAll('[role="tab"]')];
+const advancedTab = byId('advanced-tab');
+const advancedToggle = byId('toggle-advanced-tab');
 const topics = byId('topics');
 const narrowTopics = matchMedia('(max-width: 860px)');
 const dockedTopics = matchMedia('(max-width: 1279px)');
@@ -6203,7 +6285,16 @@ function setTopics(open) {
     if (open) activePanel.querySelector('.close-topics').focus();
 }
 
+function setAdvancedTabVisible(visible) {
+    advancedTab.hidden = !visible;
+    byId('practice-tabs').hidden = !visible;
+    advancedToggle.textContent = visible ? 'Hide Advanced SQL tab' : 'Show Advanced SQL tab';
+}
+
+advancedToggle.addEventListener('click', () => setAdvancedTabVisible(advancedTab.hidden));
+
 function activateTab(tab) {
+    if (tab.hidden) return;
     setTopics(false);
     const nextPanel = byId(tab.getAttribute('aria-controls'));
     if (nextPanel !== activePanel && editor.open) closeEditor();
@@ -6229,6 +6320,7 @@ tabs.forEach((tab, index) => {
     });
 });
 topics.addEventListener('click', () => {
+    if (editor.open && !splitScreen.matches) closeEditor();
     if (usesTopicsOverlay()) setTopics(topics.getAttribute('aria-expanded') === 'false');
     else {
         desktopTopicsExpanded = !desktopTopicsExpanded;
@@ -6285,7 +6377,10 @@ for (const panel of document.querySelectorAll('.track')) {
 
 for (const button of document.querySelectorAll('[data-recursion-limits]')) {
     button.addEventListener('click', () => {
-        if (activePanel.id !== 'advanced-panel') activateTab(byId('advanced-tab'));
+        if (activePanel.id !== 'advanced-panel') {
+            setAdvancedTabVisible(true);
+            activateTab(advancedTab);
+        }
         activePanel.querySelector('.nav-item[data-section="advanced-recursive"]').click();
         const lesson = byId('databricks-recursion-limits');
         lesson.open = true;
@@ -6337,6 +6432,7 @@ installButton.addEventListener('click', async () => {
 });
 
 const editor = byId('editor');
+const editorToggle = byId('open-editor');
 const query = byId('query');
 const fileInput = byId('local-file');
 const loadSample = byId('load-sample');
@@ -6359,17 +6455,24 @@ function useDock(docked) {
     setTopics(false);
 }
 
+function syncEditorToggle() {
+    editorToggle.setAttribute('aria-expanded', String(editor.open));
+    editorToggle.textContent = editor.open ? 'Hide editor' : 'Practice SQL';
+}
+
 function showEditor() {
-    const docked = splitScreen.matches;
-    useDock(docked);
-    if (docked) editor.show();
-    else editor.showModal();
+    useDock(splitScreen.matches);
+    editor.show();
+    syncEditorToggle();
     if (!matchMedia('(pointer: coarse)').matches) query.focus({ preventScroll: true });
 }
 
 function closeEditor() {
+    const restoreFocus = editor.contains(document.activeElement);
     editor.close();
     useDock(false);
+    syncEditorToggle();
+    if (restoreFocus) editorToggle.focus();
 }
 
 function openEditor() {
@@ -6388,16 +6491,16 @@ editor.addEventListener('cancel', (event) => {
     closeEditor();
 });
 editor.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && editor.classList.contains('docked')) closeEditor();
+    if (event.key === 'Escape') closeEditor();
 });
 splitScreen.addEventListener('change', () => {
-    if (editor.open) {
-        editor.close();
-        showEditor();
-    }
+    if (editor.open) useDock(splitScreen.matches);
 });
 query.addEventListener('input', () => { queryDraftStarted = true; });
-byId('open-editor').addEventListener('click', openEditor);
+editorToggle.addEventListener('click', () => {
+    if (editor.open) closeEditor();
+    else openEditor();
+});
 
 for (const puzzle of byId('advanced-panel').querySelectorAll('.puzzle')) {
     const button = document.createElement('button');
