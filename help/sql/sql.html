@@ -18,7 +18,7 @@
         id: home.href,
         name: 'Databricks SQL Interview Practice',
         short_name: 'SQL Practice',
-        start_url: new URL('sql.html', home).href,
+        start_url: home.href,
         scope: home.href,
         display: 'standalone',
         theme_color: '#19243e',
@@ -286,7 +286,7 @@
         .result-scroll { overflow-x: auto; }
         details { margin: 15px 0 25px; border-left: 3px solid #667eea; padding: 12px 16px; background: #f8fafc; }
         summary { color: #5946a5; font-weight: 600; cursor: pointer; }
-    
+
         .pnum { color: #764ba2; font-size: 0.75em; font-weight: 700; margin-right: 8px; }
         .puzzle { padding: 10px 0 30px; border-bottom: 1px solid #e5e7eb; scroll-margin-top: 20px; }
         .puzzle:last-child { border-bottom: none; }
@@ -305,7 +305,7 @@
         .answer[hidden] { display: none; }
         .answer h3 { margin-top: 18px; }
         .index-link { cursor: pointer; color: #5946a5; font-weight: 600; text-decoration: underline; background: none; border: none; font: inherit; padding: 0; text-align: left; }
-    
+
     :root { color-scheme: light; accent-color: #4056a3; }
     body { display: flex; flex-direction: column; height: 100dvh; color: #20283a; background: #f2f4f8; }
     [hidden] { display: none !important; }
@@ -502,6 +502,7 @@
 
         <div class="nav-section">
             <div class="nav-label">Modification reference</div>
+            <button type="button" class="nav-item" data-section="sql-design-transactions">Design &amp; Transactions</button>
             <button type="button" class="nav-item" data-section="sql-insert">INSERT & CREATE</button>
             <button type="button" class="nav-item" data-section="sql-update">UPDATE & DELETE</button>
         </div>
@@ -554,7 +555,7 @@ FROM employees;</code></pre>
 FROM employees
 GROUP BY dept_id;</code></pre></details><p><code>dept_id</code> must be grouped or removed. Add <code>GROUP BY dept_id</code> for one average per department, or select only <code>AVG(salary)</code> for the company-wide average. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-groupby" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
                 <p>Here AVG(salary) averages <strong>all employees</strong>, while dept_id comes from an arbitrarily chosen input row. That department does not identify the scope of the average. Most other databases reject this query.</p>
-                
+
                 <p><strong>Use these patterns when practicing:</strong></p>
                 <pre><code>-- One average per department:
 SELECT dept_id, AVG(salary) AS avg_salary
@@ -883,8 +884,8 @@ SELECT * FROM employees WHERE dept_id IS NULL;
 
 -- Employees with a manager
 SELECT * FROM employees WHERE manager_id IS NOT NULL;</code></pre>
-<h3>NULL, Counts, and Missing Matches</h3><p>Use IS NULL, not = NULL. COUNT(*) counts rows; COUNT(column) counts non-NULL values; AVG ignores missing values. COALESCE supplies a deliberate default, and NULLIF can protect a zero denominator.</p><pre><code>SELECT COUNT(*) AS employees, COUNT(manager_id) AS employees_with_manager
-FROM employees;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">employees</th><th scope="col">employees_with_manager</th></tr></thead><tbody><tr><td>8</td><td>3</td></tr></tbody></table></div></div><h3>Common trap: NOT IN with NULL</h3>
+<h3 id="sql-interview-nulls">NULL, Counts, and Missing Matches</h3><p>Use IS NULL, not = NULL. COUNT(*) counts rows; COUNT(column) counts non-NULL values; AVG ignores missing values. COALESCE supplies a deliberate default, and NULLIF can protect a zero denominator.</p><pre><code>SELECT COUNT(*) AS employees, COUNT(manager_id) AS employees_with_manager
+FROM employees;</code></pre><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">employees</th><th scope="col">employees_with_manager</th></tr></thead><tbody><tr><td>8</td><td>3</td></tr></tbody></table></div></div><h3 id="sql-interview-not-in">Common trap: NOT IN with NULL</h3>
 <p>Find employees who have no one reporting to them. In the sample data, some employees have a <code>NULL</code> <code>manager_id</code>.</p>
 <pre><code>SELECT name
 FROM employees
@@ -1104,7 +1105,23 @@ LEFT OUTER JOIN Orders o
             <div class="expected"><strong>Expected result (row order may vary):</strong><div class="result-scroll"><table><thead><tr><th scope="col">CustomerID</th><th scope="col">CustomerName</th><th scope="col">OrderID</th><th scope="col">ProductName</th></tr></thead><tbody><tr><td>1</td><td>Alice</td><td>101</td><td>Laptop</td></tr><tr><td>1</td><td>Alice</td><td>102</td><td>Mouse</td></tr><tr><td>2</td><td>Bob</td><td>103</td><td>Keyboard</td></tr><tr><td>3</td><td>Charlie</td><td>NULL</td><td>NULL</td></tr></tbody></table></div></div>
             <p><strong>Why four rows?</strong> Alice has two matching orders, Bob has one, and Charlie stays in the result with NULL order columns because he has no orders. To guarantee the displayed order, add <code>ORDER BY c.CustomerID, o.OrderID</code> before the final semicolon.</p>
 
-            <h3>Self Join - Employee + Manager</h3>
+            <h3>Predict join counts with duplicates and NULLs</h3>
+            <p>Both sides have two rows with key 1. The equality join produces all four matching pairs for that key. Each side also has two unmatched rows, including one with a NULL key.</p>
+            <pre id="join-duplicate-null-counts"><code>WITH a(k) AS (VALUES (1), (1), (2), (NULL)),
+     b(k) AS (VALUES (1), (1), (3), (NULL))
+SELECT 'inner' AS join_type, COUNT(*) AS row_count FROM a INNER JOIN b ON a.k = b.k
+UNION ALL
+SELECT 'left', COUNT(*) FROM a LEFT JOIN b ON a.k = b.k
+UNION ALL
+SELECT 'right', COUNT(*) FROM a RIGHT JOIN b ON a.k = b.k
+UNION ALL
+SELECT 'full', COUNT(*) FROM a FULL OUTER JOIN b ON a.k = b.k
+UNION ALL
+SELECT 'inner, null-safe', COUNT(*)
+FROM a INNER JOIN b ON a.k IS NOT DISTINCT FROM b.k;</code></pre>
+            <p><strong>Check:</strong> inner 4, left 6, right 6, full 8. Left adds the two unmatched rows from A, right adds the two from B, and full adds all four. The null-safe inner join returns 5 because the two NULL keys form one extra pair. Databricks SQL can express a null-safe match as <code>a.k &lt;=&gt; b.k</code>. Choose null-safe matching only if missing keys should match in your data.</p>
+
+            <h3 id="sql-interview-self-join">Self Join - Employee + Manager</h3>
             <pre><code>SELECT
   e.name AS employee,
   m.name AS manager
@@ -1172,6 +1189,15 @@ ORDER BY e.emp_id, s.sale_id;</code></pre>
         <div class="content-section" id="sql-aggregation">
             <h1>Aggregation - GROUP BY & HAVING</h1><p><strong>Grain:</strong> one row per GROUP BY combination. WHERE filters source rows; HAVING filters groups. Include each selected non-aggregate expression in the grouping for clear, portable SQL. Define whether missing values count before choosing COUNT(*) or COUNT(column).</p>
 
+            <h3>COUNT(*) and COUNT expressions</h3>
+            <pre id="aggregate-count-variants"><code>WITH amounts(amount) AS (VALUES (10), (10), (20), (NULL))
+SELECT COUNT(*) AS row_count,
+       COUNT(1) AS constant_count,
+       COUNT(amount) AS known_amount_count,
+       COUNT(DISTINCT amount) AS distinct_amount_count
+FROM amounts;</code></pre>
+            <p>Expected result is <strong>4, 4, 3, 2</strong>. <code>COUNT(*)</code> counts rows. <code>COUNT(1)</code> counts the non-NULL constant once for each row. <code>COUNT(amount)</code> counts known amounts, and <code>COUNT(DISTINCT amount)</code> counts distinct known amounts.</p>
+
             <h3>Aggregate Functions</h3>
             <pre><code>SELECT
   COUNT(*) AS total_employees,
@@ -1195,7 +1221,7 @@ GROUP BY dept_id;</code></pre>
                 <strong>💡 GROUP BY Basics:</strong> <strong>GROUP BY dept_id</strong> creates one group for each unique dept_id value. For each group, aggregate functions like COUNT(*), AVG(salary), SUM() calculate a single result. Non-aggregated columns in SELECT must be in GROUP BY. The WHERE clause runs BEFORE grouping (filtering rows), while HAVING (next example) runs AFTER grouping (filtering groups).
             </div>
 
-            <h3>HAVING - Filter After Grouping</h3>
+            <h3 id="sql-interview-having">HAVING - Filter After Grouping</h3>
             <pre><code>-- Departments with avg salary > 100k
 SELECT
   dept_id,
@@ -1309,7 +1335,7 @@ GROUP BY e.emp_id, e.name
 ORDER BY e.name;</code></pre></details><p>Replace <code>GROUP_CONCAT(s.product, ', ')</code> with <code>LISTAGG(s.product, ', ')</code>. Add <code>WITHIN GROUP (ORDER BY s.product)</code> for a deterministic alphabetical list. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/listagg" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">products</th></tr></thead><tbody><tr><td>Eve</td><td>Widget A, Widget C</td></tr><tr><td>Hank</td><td>Widget A, Widget B</td></tr></tbody></table></div></div><p>When the set of values is unknown or open-ended, a delimited list is often more practical than one column per value. The order inside the list is not guaranteed in SQLite. In Databricks, use <code>LISTAGG</code>.</p>
 
             <details><summary>Show Databricks PIVOT and UNPIVOT SQL</summary>
-            
+
             <pre class="databricks-query"><code>SELECT *
 FROM (
   SELECT e.name, s.product, s.amount
@@ -1431,6 +1457,9 @@ FROM employees e1;</code></pre>
                 </div>
             </div>
 
+            <h3 id="sql-interview-cte">Subquery, CTE, or temporary table</h3>
+            <p>Use a subquery for a short query nested where it is needed, or a CTE to name intermediate results within a statement. Use a temporary table when you need stored intermediate rows across several statements, such as a staged list of high earners that you will inspect and join. In SQLite, you can index a temp table if repeated lookups justify it. Scope and materialization behavior depend on the engine. <a href="https://www.sqlite.org/lang_createindex.html" target="_blank" rel="noopener noreferrer">SQLite indexes</a> · <a href="https://www.sqlite.org/lang_with.html" target="_blank" rel="noopener noreferrer">SQLite CTEs</a></p>
+
             <h3>Simple CTE</h3>
             <pre><code>WITH high_earners AS (
   SELECT name, salary
@@ -1508,7 +1537,7 @@ SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with 
                 <li>A <strong>frame</strong> sets which rows within the partition an aggregate or value function can see for the current row. Ranking functions use the ordered partition, and <code>LAG</code> and <code>LEAD</code> use an offset within it.</li>
             </ul>
 
-            <h3>ROW_NUMBER / RANK / DENSE_RANK</h3>
+            <h3 id="sql-interview-ranks">ROW_NUMBER / RANK / DENSE_RANK</h3>
             <p>All three number rows within each department. They differ when salaries tie:</p>
             <ul>
                 <li><strong>ROW_NUMBER:</strong> A unique number within each department, starting at 1. Add a unique tie-breaker to make it predictable.</li>
@@ -1833,6 +1862,7 @@ ORDER BY product;</code></pre>
 </ol>
 
 <h2>SQLite</h2>
+<p><strong>When an index is available but the plan scans:</strong> check how much of the table the query needs, then read the actual predicate. For normalized dates, a half-open range on <code>sale_date</code> lets a regular date index support the lookup. A function such as <code>date(sale_date)</code> may require an index on the expression. Compare the same results and look for <code>SEARCH</code> on the intended range. <a href="https://www.sqlite.org/expridx.html" target="_blank" rel="noopener noreferrer">SQLite expression indexes</a></p>
 <h3>Start with a scan and an index search</h3>
 <p>Copy and run the whole block. It shows the same January sales query twice. The script adds the index inside a savepoint and rolls it back at the end.</p>
 <pre><code>-- Plan before the index
@@ -1871,7 +1901,7 @@ FROM employees e;</code></pre>
 </tbody></table></div>
 <p><code>id</code> names a row in the plan. <code>parent</code> points to the row that contains that operation. Here, <code>parent = 0</code> marks top-level operations. Row 11 has <code>parent = 6</code>, so <code>SCAN s</code> is inside the correlated subquery. That scan can happen for each employee. An index on <code>sales(emp_id)</code> lets SQLite search for that employee’s sales. The node IDs may change when the plan changes.</p>
 
-<h3>Common SQLite plan output and fixes</h3>
+<h3 id="sql-interview-plan-fixes">Common SQLite plan output and fixes</h3>
 <div class="result-scroll"><table>
 <thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try</th></tr></thead>
 <tbody>
@@ -2004,7 +2034,159 @@ JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
 <p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
 </div>
 
-<div class="content-section" id="sql-practice"><h1>Interview Practice</h1><p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data</strong><p>Open <strong>Practice SQL</strong> to load the sample database. Start each question with the original data. Questions 1–9 and 11–13 have temporary setup and rollback instructions. Question 10 starts with the original data and has an optional insert. Run the cleanup before moving to the next question.</p><p><a href="#sql-practice-14">Jump to the topic review questions</a>.</p></div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
+<div class="content-section" id="sql-practice"><h1>Interview Practice</h1>
+<div class="note" id="interview-video-review">
+    <h2>25-question video review</h2>
+    <p>Explain each answer and give an example before opening the cheatsheet section. Check the box for each answer you can explain on your own.</p>
+    <p><strong>Score <output id="interview-video-score" aria-live="polite">0 / 25</output></strong></p>
+    <details><summary>Round 1 · SQL Basics</summary>
+        <ol start="1">
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="1"> DELETE, TRUNCATE, and DROP</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=74s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 1 at 1:14">1:14</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-delete" aria-label="Review question 1: DELETE, TRUNCATE, and DROP">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="2"> WHERE and HAVING</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=192s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 2 at 3:12">3:12</a>
+                <button type="button" class="index-link" data-section="sql-aggregation" data-puzzle="sql-interview-having" aria-label="Review question 2: WHERE and HAVING">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="3"> UNION and UNION ALL</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=275s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 3 at 4:35">4:35</a>
+                <button type="button" class="index-link" data-section="sql-unions" aria-label="Review question 3: UNION and UNION ALL">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="4"> Primary, unique, and foreign keys</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=357s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 4 at 5:57">5:57</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-keys" aria-label="Review question 4: Primary, unique, and foreign keys">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="5"> Logical query order</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=461s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 5 at 7:41">7:41</a>
+                <button type="button" class="index-link" data-section="sql-select" aria-label="Review question 5: Logical query order">Review</button>
+            </li>
+        </ol>
+    </details>
+    <details><summary>Round 2 · Joins and Subqueries</summary>
+        <ol start="6">
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="6"> Inner, left, right, and full joins</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=545s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 6 at 9:05">9:05</a>
+                <button type="button" class="index-link" data-section="sql-joins" aria-label="Review question 6: Inner, left, right, and full joins">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="7"> Join row counts with duplicates and NULLs</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=645s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 7 at 10:45">10:45</a>
+                <button type="button" class="index-link" data-section="sql-joins" data-puzzle="join-duplicate-null-counts" aria-label="Review question 7: Join row counts with duplicates and NULLs">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="8"> Self join</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=728s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 8 at 12:08">12:08</a>
+                <button type="button" class="index-link" data-section="sql-joins" data-puzzle="sql-interview-self-join" aria-label="Review question 8: Self join">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="9"> Subquery, CTE, and temporary table</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=803s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 9 at 13:23">13:23</a>
+                <button type="button" class="index-link" data-section="sql-ctes" data-puzzle="sql-interview-cte" aria-label="Review question 9: Subquery, CTE, and temporary table">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="10"> IN, EXISTS, and NOT IN with NULL</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=895s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 10 at 14:55">14:55</a>
+                <button type="button" class="index-link" data-section="sql-where" data-puzzle="sql-interview-not-in" aria-label="Review question 10: IN, EXISTS, and NOT IN with NULL">Review</button>
+            </li>
+        </ol>
+    </details>
+    <details><summary>Round 3 · Aggregations and Windows</summary>
+        <ol start="11">
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="11"> ROW_NUMBER, RANK, and DENSE_RANK</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=996s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 11 at 16:36">16:36</a>
+                <button type="button" class="index-link" data-section="sql-window" data-puzzle="sql-interview-ranks" aria-label="Review question 11: ROW_NUMBER, RANK, and DENSE_RANK">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="12"> GROUP BY and PARTITION BY</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1072s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 12 at 17:52">17:52</a>
+                <button type="button" class="index-link" data-section="sql-window" aria-label="Review question 12: GROUP BY and PARTITION BY">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="13"> COUNT variants</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1159s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 13 at 19:19">19:19</a>
+                <button type="button" class="index-link" data-section="sql-aggregation" data-puzzle="aggregate-count-variants" aria-label="Review question 13: COUNT variants">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="14"> NULL handling</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1225s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 14 at 20:25">20:25</a>
+                <button type="button" class="index-link" data-section="sql-where" data-puzzle="sql-interview-nulls" aria-label="Review question 14: NULL handling">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="15"> ROWS and RANGE frames</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1335s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 15 at 22:15">22:15</a>
+                <button type="button" class="index-link" data-section="sql-window" data-puzzle="sql-window-frames" aria-label="Review question 15: ROWS and RANGE frames">Review</button>
+            </li>
+        </ol>
+    </details>
+    <details><summary>Round 4 · Objects and Design</summary>
+        <ol start="16">
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="16"> View and materialized view</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1427s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 16 at 23:47">23:47</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-view" aria-label="Review question 16: View and materialized view">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="17"> Clustered and nonclustered indexes</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1531s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 17 at 25:31">25:31</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-indexes" aria-label="Review question 17: Clustered and nonclustered indexes">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="18"> Procedure and function</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1618s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 18 at 26:58">26:58</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-routines" aria-label="Review question 18: Procedure and function">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="19"> Normalization and denormalization</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1700s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 19 at 28:20">28:20</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-normalization" aria-label="Review question 19: Normalization and denormalization">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="20"> Triggers</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1798s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 20 at 29:58">29:58</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-trigger" aria-label="Review question 20: Triggers">Review</button>
+            </li>
+        </ol>
+    </details>
+    <details><summary>Round 5 · Transactions and Performance</summary>
+        <ol start="21">
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="21"> ACID properties</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1884s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 21 at 31:24">31:24</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-acid" aria-label="Review question 21: ACID properties">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="22"> Isolation levels and read anomalies</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=1974s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 22 at 32:54">32:54</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-isolation" aria-label="Review question 22: Isolation levels and read anomalies">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="23"> How to tune a slow query</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=2074s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 23 at 34:34">34:34</a>
+                <button type="button" class="index-link" data-section="sql-explain" aria-label="Review question 23: How to tune a slow query">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="24"> Why the plan skips an index</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=2169s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 24 at 36:09">36:09</a>
+                <button type="button" class="index-link" data-section="sql-explain" data-puzzle="sql-interview-plan-fixes" aria-label="Review question 24: Why the plan skips an index">Review</button>
+            </li>
+            <li>
+                <label><input type="checkbox" name="video-review-question" value="25"> Deadlocks</label>
+                <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=2270s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 25 at 37:50">37:50</a>
+                <button type="button" class="index-link" data-section="sql-design-transactions" data-puzzle="sql-interview-deadlock" aria-label="Review question 25: Deadlocks">Review</button>
+            </li>
+        </ol>
+    </details>
+    <p><a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=2351s" target="_blank" rel="noopener noreferrer">Video scorecard at 39:11</a></p>
+</div>
+<p>Use the original sample database. Write your query before opening the answer. For each question, explain the output grain, NULL behavior, tie rule, and why the chosen technique fits.</p><div class="note"><strong>Practice data</strong><p>Open <strong>Practice SQL</strong> to load the sample database. Start each question with the original data. Questions 1–9 and 11–13 have temporary setup and rollback instructions. Question 10 starts with the original data and has an optional insert. Run the cleanup before moving to the next question.</p><p><a href="#sql-practice-by-topic">Skip to Practice by Topic (questions 14–22)</a>.</p></div><h3>1. Highest-paid employee per department</h3><p>Step 1: Return every employee tied for the maximum salary in each department, without an ID tie-breaker. Step 2: Return only one of those employees per department, choosing the smallest emp_id.</p><p><strong>Output grain:</strong> Step 1: all highest earners; step 2: one highest earner per department.</p><p><strong>Try it in two steps:</strong> Run this setup first, then write your answer before expanding the solution. Iris ties with Grace for the highest salary in Engineering.</p><pre><code>SAVEPOINT practice_case;
 INSERT INTO employees (emp_id, name, dept_id, salary, hire_date)
 VALUES (901, &#x27;Iris&#x27;, 1, 140000, &#x27;2024-01-01&#x27;);</code></pre>
 <div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run the exercise queries against practice_employees in this session.
@@ -2542,7 +2724,7 @@ ORDER BY user_id, streak_start;</code></pre></details><p>For the streak key, rep
 <pre><code>ROLLBACK TO practice_case;
 RELEASE practice_case;</code></pre>
 
-<h2>Practice by Topic</h2>
+<h2 id="sql-practice-by-topic">Practice by Topic</h2>
 <p>Questions 14–20 use the original sample data or rows defined inside the query. For questions 21–22, run the whole solution block so the final cleanup runs.</p>
 
 <h3 id="sql-practice-14">14. Pick the top product after filtering and grouping</h3>
@@ -2799,6 +2981,63 @@ DROP TABLE workbook_practice_orders;</code></pre>
 <p><strong>Expected:</strong> The first query shows NEW, the default. The final query shows only order 1 with status COMPLETE and channel web. Without the <code>WHERE</code> clause, an <code>UPDATE</code> or <code>DELETE</code> would apply to every row.</p>
 </details>
 </div>
+        <div class="content-section" id="sql-design-transactions">
+            <h1>Design &amp; Transactions</h1>
+            <p>Use these interview checks to explain what a statement changes, which rules the database enforces, and what happens when two sessions write at the same time.</p>
+
+            <h2 id="sql-interview-delete">DELETE, TRUNCATE, and DROP</h2>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col">Statement</th><th scope="col">What changes</th><th scope="col">Example</th></tr></thead>
+                <tbody>
+                    <tr><td><code>DELETE</code></td><td>Removes matching rows. With no <code>WHERE</code>, it removes every row and leaves the table available.</td><td><code>DELETE FROM staging_orders WHERE status = 'INVALID';</code></td></tr>
+                    <tr><td><code>TRUNCATE TABLE</code></td><td>Clears a table while keeping its definition. Availability, locks, and rollback depend on the database.</td><td><code>TRUNCATE TABLE staging_orders;</code> in a supported Databricks table or PostgreSQL. In SQLite use <code>DELETE FROM staging_orders;</code>.</td></tr>
+                    <tr><td><code>DROP TABLE</code></td><td>Removes the table definition and its availability by that name. The fate of the data depends on the table type and database.</td><td><code>DROP TABLE staging_orders;</code> when the table itself is retired.</td></tr>
+                </tbody>
+            </table></div>
+            <p><strong>Can you roll back a truncate?</strong> In PostgreSQL, a truncate inside an uncommitted transaction can be rolled back. Give the database name before answering about rollback. <a href="https://www.postgresql.org/docs/current/sql-truncate.html" target="_blank" rel="noopener noreferrer">PostgreSQL TRUNCATE</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-truncate-table" target="_blank" rel="noopener noreferrer">Databricks TRUNCATE</a></p>
+
+            <h2 id="sql-interview-keys">Primary, unique, and foreign keys</h2>
+            <p>A <strong>primary key</strong> identifies a row, for example <code>orders.order_id</code>. A <strong>unique constraint</strong> protects a candidate key such as an external order reference. NULL handling for unique keys varies by database. A <strong>foreign key</strong> links an order to a valid customer. Many orders can share a customer ID.</p>
+            <p><strong>Engine detail.</strong> In SQLite, enable foreign-key enforcement with <code>PRAGMA foreign_keys = ON</code> for the connection before opening a transaction. Databricks Unity Catalog primary and foreign keys are informational, so verify uniqueness and referential integrity in your data pipeline. <a href="https://www.sqlite.org/foreignkeys.html" target="_blank" rel="noopener noreferrer">SQLite foreign keys</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints" target="_blank" rel="noopener noreferrer">Databricks constraints</a></p>
+
+            <h2>Views, routines, and table design</h2>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col">Topic</th><th scope="col">Interview answer</th></tr></thead>
+                <tbody>
+                    <tr id="sql-interview-view"><td>View and materialized view</td><td>A view stores a query definition. A materialized view stores query results and refreshes them. Use a materialized daily revenue total when repeated aggregation is costly and its refresh schedule meets the freshness requirement.</td></tr>
+                    <tr id="sql-interview-routines"><td>Function and procedure</td><td>Use a function to return a value or table a query can consume, such as a price conversion. Use a procedure for a reusable sequence of steps, such as validating a batch and updating a target. In Databricks, call a supported SQL procedure with <code>CALL</code>. Check transaction and side-effect rules for your engine.</td></tr>
+                    <tr id="sql-interview-normalization"><td>Normalization and denormalization</td><td>Put individual products in order-line rows (1NF), store order-level attributes with the order rather than its composite line key (2NF), and put customer attributes in the customer table (3NF). An analytics table may copy a customer segment into a published dataset to simplify reporting. Define how those copies are maintained.</td></tr>
+                    <tr id="sql-interview-indexes"><td>Clustered and nonclustered indexes</td><td>In SQL Server, a clustered index contains the table rows at its leaf level, so a table has at most one. A nonclustered index is a separate lookup structure with row locators. In Databricks, liquid clustering helps organize table files for skipping. Use the terminology of the engine you are discussing.</td></tr>
+                    <tr id="sql-interview-trigger"><td>Triggers</td><td>A trigger runs automatically for a configured event. An <code>AFTER UPDATE</code> trigger can add an audit row using the old and new salary. Account for hidden work on writes and document the trigger alongside the table.</td></tr>
+                </tbody>
+            </table></div>
+            <p><a href="https://docs.databricks.com/aws/en/sql/mv-st/materialized" target="_blank" rel="noopener noreferrer">Materialized views</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-procedure" target="_blank" rel="noopener noreferrer">Databricks procedures</a> · <a href="https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described" target="_blank" rel="noopener noreferrer">SQL Server indexes</a> · <a href="https://docs.databricks.com/aws/en/tables/clustering" target="_blank" rel="noopener noreferrer">Liquid clustering</a> · <a href="https://www.sqlite.org/lang_createtrigger.html" target="_blank" rel="noopener noreferrer">SQLite triggers</a></p>
+
+            <h2>Transactions, isolation, and deadlocks</h2>
+            <p id="sql-interview-acid"><strong>ACID in a transfer.</strong> Atomicity means the debit and credit succeed together. Consistency preserves rules such as a nonnegative balance. Isolation controls what concurrent sessions can observe. Durability protects committed changes through a failure.</p>
+            <p>Run this SQLite example in the practice editor. It uses temporary accounts and rolls back the transfer.</p>
+            <pre id="interview-transaction-demo"><code>SAVEPOINT interview_transfer;
+CREATE TEMP TABLE interview_accounts (
+  id INTEGER PRIMARY KEY,
+  balance INTEGER NOT NULL CHECK (balance &gt;= 0)
+);
+INSERT INTO interview_accounts VALUES (1, 100), (2, 50);
+UPDATE interview_accounts SET balance = balance - 25 WHERE id = 1;
+UPDATE interview_accounts SET balance = balance + 25 WHERE id = 2;
+SELECT id, balance FROM interview_accounts ORDER BY id;
+ROLLBACK TO interview_transfer;
+RELEASE interview_transfer;</code></pre>
+            <p>Before rollback, both balances are 75. The total stays 150. The rollback also removes the temporary table created inside the savepoint.</p>
+            <ul>
+                <li><strong>Dirty read.</strong> A session sees another session's uncommitted change.</li>
+                <li><strong>Nonrepeatable read.</strong> A session reads the same row twice and sees a different committed value.</li>
+                <li><strong>Phantom read.</strong> A session runs the same filter twice and sees a different set of qualifying rows.</li>
+            </ul>
+            <p id="sql-interview-isolation"><strong>Isolation levels vary by engine.</strong> In PostgreSQL, Read Committed takes a fresh snapshot per statement. Repeatable Read uses a stable snapshot for the transaction and prevents phantoms. Serializable also checks for results inconsistent with any serial order, so a transaction may need to be retried. Check Databricks transaction support for your tables and compute before transferring this example there.</p>
+            <p id="sql-interview-deadlock"><strong>Deadlock example.</strong> Session A locks account 1 and waits for account 2. Session B locks account 2 and waits for account 1. Each needs a lock held by the other. PostgreSQL breaks the cycle by aborting one transaction. Have both sessions lock accounts in the same order, keep transactions short, and retry the entire aborted transaction when safe.</p>
+            <p><a href="https://www.sqlite.org/lang_savepoint.html" target="_blank" rel="noopener noreferrer">SQLite savepoints</a> · <a href="https://www.postgresql.org/docs/current/transaction-iso.html" target="_blank" rel="noopener noreferrer">PostgreSQL isolation</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-DEADLOCKS" target="_blank" rel="noopener noreferrer">PostgreSQL deadlocks</a> · <a href="https://docs.databricks.com/aws/en/transactions/" target="_blank" rel="noopener noreferrer">Databricks transactions</a></p>
+        </div>
+
         <!-- INSERT -->
         <div class="content-section" id="sql-insert">
             <h1>INSERT & CREATE</h1><div class="note"><strong>Use a copy of the database.</strong> These examples change rows and can change later expected results. Run each example separately. Repeated INSERTs can violate primary keys; foreign-key enforcement can block deleting employees with related sales.</div>
@@ -6601,6 +6840,12 @@ self.onmessage = async ({ data }) => {
 </script>
 <script>
 const byId = (id) => document.getElementById(id);
+const videoReview = byId('interview-video-review');
+videoReview.addEventListener('change', () => {
+    const checked = videoReview.querySelectorAll('input:checked').length;
+    byId('interview-video-score').textContent = `${checked} / 25`;
+});
+
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const advancedTab = byId('advanced-tab');
 const advancedToggle = byId('toggle-advanced-tab');
