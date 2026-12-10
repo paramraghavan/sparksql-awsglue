@@ -472,6 +472,7 @@
         <div class="nav-section">
             <div class="nav-label">Getting started</div>
             <button type="button" class="nav-item active" aria-current="true" data-section="sql-setup">Database Setup</button>
+            <button type="button" class="nav-item" data-section="sql-table-overview">Table Overview</button>
         </div>
 
         <div class="nav-section">
@@ -523,8 +524,8 @@
     <strong>Practice in your browser</strong>
     <p>This page runs SQLite through <strong>WebAssembly</strong> and opens a copy of <code>sql_practice.db</code> in memory. Your queries run against the open database.</p>
     <ol>
-        <li>Click <strong>Practice SQL</strong> and then <strong>Run SQL</strong> to see the sample employee rows.</li>
-        <li>Edit the starter query or click <strong>Copy to editor</strong> under an example to replace the query. Drag the bottom-right corner of the query box to make it taller.</li>
+        <li>Click <strong>Practice SQL</strong> to open a blank editor and load the sample database.</li>
+        <li>Type a query or reveal an SQLite example and click <strong>Copy to editor</strong>. Then click <strong>Run SQL</strong>. Drag the bottom-right corner of the query box to make it taller.</li>
     </ol>
     <p><strong>Save your changes.</strong> Commit any open transaction, then choose <strong>Database options → Export database</strong> before refreshing or closing the page. To resume, use <strong>Open local database</strong> from the same menu.</p>
 </div>
@@ -675,8 +676,62 @@ INSERT INTO sales VALUES
   (2, 8, 23000, '2024-02-14', 'Widget B'),
   (3, 5, 8000,  '2024-01-22', 'Widget A'),
   (4, 5, 12000, '2024-03-05', 'Widget C');</code></pre></details><p>Use <code>STRING</code> for text, <code>DOUBLE</code> or <code>DECIMAL(p,s)</code> for money columns, and <code>USING DELTA</code> for the managed tables. Keep ISO dates as <code>STRING</code> for the later text examples, or use <code>DATE</code> and typed date literals. Unity Catalog primary and foreign keys are informational, so validate uniqueness and references separately. <a href="https://docs.databricks.com/aws/en/tables/constraints" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div></details>
-<div class="note"><strong>Dataset:</strong> 8 employees, 4 departments, and 4 sales. departments → employees is one-to-many; employees → sales is one-to-many. Examples and expected results assume this original data. Use a copy for modification practice.</div><p><strong>How to study:</strong> Read the question, predict the rows, execute the query, then explain why the result is correct. State what one output row represents before writing SQL.</p>
+<div class="note"><strong>Dataset:</strong> See <button type="button" class="index-link" data-section="sql-table-overview">Table Overview</button> for the rows, column meanings, and join keys. Examples and expected results assume this original data. Use a copy for modification practice.</div><p><strong>How to study:</strong> Read the question, predict the rows, execute the query, then explain why the result is correct. State what one output row represents before writing SQL.</p>
             <p><button class="control" id="toggle-advanced-tab" type="button" aria-controls="advanced-tab">Show Advanced SQL tab</button></p>
+        </div>
+
+        <div class="content-section" id="sql-table-overview">
+            <h1>Table Overview</h1>
+            <p>These are all the rows in the three main tables in <code>sql_practice.db</code>. Click <strong>Practice SQL</strong> to query them in the browser.</p>
+
+            <h2><code>departments</code></h2>
+            <p>One row per department (4 rows). <code>dept_id</code> is the primary key. <code>dept_name</code> is the department’s display name.</p>
+            <div class="result-scroll"><table>
+                    <thead><tr><th scope="col">dept_id</th><th scope="col">dept_name</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Engineering</td></tr>
+                        <tr><td>2</td><td>Data Science</td></tr>
+                        <tr><td>3</td><td>Marketing</td></tr>
+                        <tr><td>4</td><td>Sales</td></tr>
+                    </tbody>
+                </table></div>
+
+            <h2><code>employees</code></h2>
+            <p>One row per employee (8 rows). <code>emp_id</code> is the primary key. <code>name</code> identifies the person by name, <code>dept_id</code> links to their department, <code>salary</code> is their annual pay, and <code>hire_date</code> is their start date. <code>manager_id</code> points to another employee’s <code>emp_id</code>. For example, Bob’s <code>manager_id</code> is 1, which points to Alice. <code>NULL</code> means no manager is recorded.</p>
+            <div class="result-scroll"><table>
+                    <thead><tr><th scope="col">emp_id</th><th scope="col">name</th><th scope="col">dept_id</th><th scope="col">salary</th><th scope="col">hire_date</th><th scope="col">manager_id</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Alice</td><td>1</td><td>125,000</td><td>2019-03-15</td><td><code>NULL</code></td></tr>
+                        <tr><td>2</td><td>Bob</td><td>1</td><td>110,000</td><td>2020-07-01</td><td>1</td></tr>
+                        <tr><td>3</td><td>Carol</td><td>2</td><td>130,000</td><td>2018-11-20</td><td><code>NULL</code></td></tr>
+                        <tr><td>4</td><td>Dave</td><td>2</td><td>95,000</td><td>2021-01-10</td><td>3</td></tr>
+                        <tr><td>5</td><td>Eve</td><td>3</td><td>88,000</td><td>2022-06-01</td><td><code>NULL</code></td></tr>
+                        <tr><td>6</td><td>Frank</td><td>3</td><td>82,000</td><td>2023-02-14</td><td>5</td></tr>
+                        <tr><td>7</td><td>Grace</td><td>1</td><td>140,000</td><td>2017-08-30</td><td><code>NULL</code></td></tr>
+                        <tr><td>8</td><td>Hank</td><td>4</td><td>78,000</td><td>2023-09-01</td><td><code>NULL</code></td></tr>
+                    </tbody>
+                </table></div>
+
+            <h2><code>sales</code></h2>
+            <p>One row per sale (4 rows). <code>sale_id</code> is the primary key. <code>emp_id</code> identifies who made the sale. <code>amount</code>, <code>sale_date</code>, and <code>product</code> record its value, date, and product.</p>
+            <div class="result-scroll"><table>
+                    <thead><tr><th scope="col">sale_id</th><th scope="col">emp_id</th><th scope="col">amount</th><th scope="col">sale_date</th><th scope="col">product</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>8</td><td>15,000</td><td>2024-01-10</td><td>Widget A</td></tr>
+                        <tr><td>2</td><td>8</td><td>23,000</td><td>2024-02-14</td><td>Widget B</td></tr>
+                        <tr><td>3</td><td>5</td><td>8,000</td><td>2024-01-22</td><td>Widget A</td></tr>
+                        <tr><td>4</td><td>5</td><td>12,000</td><td>2024-03-05</td><td>Widget C</td></tr>
+                    </tbody>
+                </table></div>
+            <p>In the SQLite sample, <code>hire_date</code> and <code>sale_date</code> are stored as text in <code>YYYY-MM-DD</code> format.</p>
+
+            <h2>How the tables join</h2>
+            <ul>
+                <li><strong>Departments to employees.</strong> Match <code>departments.dept_id</code> to <code>employees.dept_id</code>. Department 1 is Engineering and matches three employees: Alice, Bob, and Grace.</li>
+                <li><strong>Employees to sales.</strong> Match <code>employees.emp_id</code> to <code>sales.emp_id</code>. Hank matches sales 1 and 2, so a join returns two rows for him. Alice has no sales, so an inner join skips her and a left join from employees keeps her with <code>NULL</code> in the sales columns.</li>
+                <li><strong>Employees to managers.</strong> Join <code>employees</code> to itself by matching the employee’s <code>manager_id</code> to the manager’s <code>emp_id</code>.</li>
+            </ul>
+            <p>The Sales department is a row in <code>departments</code>. The <code>sales</code> table records transactions made by employees in any department. Hank is in Sales and Eve is in Marketing, and both have sales records.</p>
         </div>
 
         <!-- SELECT -->
