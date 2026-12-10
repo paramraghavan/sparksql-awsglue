@@ -1362,6 +1362,45 @@ ORDER BY total_sales DESC;</code></pre>
             <div class="note" style="background: #f0fdf4; border-left: 5px solid #16a34a; margin-top: 15px; padding: 12px; border-radius: 4px;">
                 <strong>💡 GROUP BY with Multiple Columns:</strong> <strong>GROUP BY e.emp_id, e.name, d.dept_name</strong> groups rows by the unique combination of all three columns. Every non-aggregated column in SELECT must appear in GROUP BY (e.emp_id, e.name, d.dept_name are all in GROUP BY). The <strong>COALESCE(SUM(s.amount), 0)</strong> handles the LEFT JOINs gracefully — if an employee has no sales, it returns 0 instead of NULL.
             </div>
+            <h3 id="join-composite-partial-key">Three-table join with a composite key</h3>
+            <p>Suppose <code>table1</code> has 1 million rows, <code>table2</code> has 80 million, and <code>table3</code> has 1 million. All three have columns <code>k1</code>, <code>k2</code>, <code>k3</code>, and <code>k4</code>. The first join uses the full composite key <code>(k1, k2, k3, k4)</code>. The second uses only <code>(k1, k2)</code>, the first two columns of that key.</p>
+            <p class="sql-question">Join <code>table1</code> to <code>table2</code> on all four key columns. Join that result to <code>table3</code> on <code>k1</code> and <code>k2</code> only. How many rows match at each step for <code>(k1, k2) = (7, 9)</code>?</p>
+            <p>In this runnable example, the first two tables share ten four-column keys for the pair <code>(7, 9)</code>. <code>table2</code> has one extra row that differs on <code>k4</code>. <code>table3</code> has three rows for the pair, each with a different <code>k3</code>.</p>
+            <details class="sql-solution">
+                <summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+                <pre><code>WITH table1(k1, k2, k3, k4) AS (
+    VALUES (7, 9, 1, 1), (7, 9, 2, 1), (7, 9, 3, 1), (7, 9, 4, 1),
+           (7, 9, 5, 1), (7, 9, 6, 1), (7, 9, 7, 1), (7, 9, 8, 1),
+           (7, 9, 9, 1), (7, 9, 10, 1)
+), table2 AS (
+    SELECT k1, k2, k3, k4 FROM table1
+    UNION ALL
+    SELECT 7, 9, 10, 2
+), table3(k1, k2, k3, k4) AS (
+    VALUES (7, 9, 1, 1), (7, 9, 2, 1), (7, 9, 3, 1)
+), first_join AS (
+    SELECT a.k1, a.k2, a.k3, a.k4
+    FROM table1 AS a
+    JOIN table2 AS b
+      ON a.k1 = b.k1
+     AND a.k2 = b.k2
+     AND a.k3 = b.k3
+     AND a.k4 = b.k4
+), second_join AS (
+    SELECT ab.k1, ab.k2, ab.k3, ab.k4, c.k3 AS table3_k3
+    FROM first_join AS ab
+    JOIN table3 AS c
+      ON ab.k1 = c.k1
+     AND ab.k2 = c.k2
+)
+SELECT (SELECT COUNT(*) FROM first_join) AS first_join_rows,
+       (SELECT COUNT(*) FROM second_join) AS second_join_rows;</code></pre>
+            </details>
+            <p><strong>Expected result.</strong> The first join returns 10 rows because the extra <code>table2</code> row has no match on all four columns. The second join returns 30 rows because each of those 10 rows matches all 3 rows in <code>table3</code> for the pair <code>(7, 9)</code>.</p>
+            <p><strong>Why the row count can shrink, then grow.</strong> Matching all four columns is stricter than matching the first two. In this example, the first join keeps 10 of the 11 rows from <code>table2</code>. It returns one match per <code>table1</code> row, so <code>table1</code> stays at 10 rows. The second join uses the two-column pair, so each of those 10 rows matches 3 rows in <code>table3</code> and the result grows to 30 rows. If some pairs have no match in <code>table3</code>, an inner join drops those rows. If every pair matches at most once, the second join cannot increase the row count.</p>
+            <p>This example shows <strong>more rows</strong>. A result also gets <strong>wider</strong> when you select additional columns, such as <code>table3_k3</code> in the intermediate result.</p>
+            <p><strong>Check the join grain.</strong> The second join is many-to-many for this pair because <code>(k1, k2)</code> repeats on both sides. A unique four-column key can still repeat on its first two columns. To predict row counts for real data, count rows per <code>(k1, k2)</code> on each side and multiply the counts for each matching pair.</p>
+
             <h3>Common JOIN mistakes</h3>
             <h4>Counting a salary once per sale</h4>
             <p>Calculate total payroll and total sales for all employees. After this join, Eve and Hank each appear twice because each has two sales. <code>SUM(e.salary)</code> adds their salaries once for each joined row.</p>
