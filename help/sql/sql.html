@@ -503,6 +503,7 @@
         <div class="nav-section">
             <div class="nav-label">Interview practice</div>
             <button type="button" class="nav-item" data-section="sql-practice">Practice Questions</button>
+            <button type="button" class="nav-item" data-section="sql-postgres-explain">Explain Plan</button>
         </div>
 
         <div class="nav-section">
@@ -2420,7 +2421,836 @@ JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
 <p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
 </div>
 
+<div class="content-section" id="sql-postgres-explain">
+<h1>Explain Plan · PostgreSQL</h1>
+<p>Practice diagnosing slow or incorrect queries from real plans. Each question has a PostgreSQL setup script, a baseline to run, and a hidden answer with the change and both captured plans.</p>
+
+<aside class="example" aria-label="Recommended PostgreSQL reference">
+    <strong><a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL guide to reading EXPLAIN</a></strong>
+    <p>Start here for worked examples of scan types, planner costs, actual row counts, and buffer usage.</p>
+</aside>
+
+<h2>Run a lab in a PostgreSQL query editor</h2>
+<ol>
+    <li>Open a query editor connected to a PostgreSQL practice database where you can create a schema and tables. For example, use pgAdmin Query Tool or a PostgreSQL connection in DBeaver. Paste these blocks into that editor. The browser’s <strong>Practice SQL</strong> editor and DB Browser for SQLite use SQLite.</li>
+    <li>Run the one-time schema setup below. Each lab rebuilds only its named tables in that schema, so rerunning its setup gives you a fresh baseline.</li>
+    <li>Pick a question. Run its <strong>Setup SQL</strong>, then run <strong>Baseline EXPLAIN</strong> separately. Use autocommit for setup. For Lab 7, run <code>VACUUM</code> on its own after the other setup statements if your editor wraps the batch in a transaction.</li>
+    <li>Read the plan and decide what to change. Open <strong>Show answer and plans</strong>, apply the change, and run <strong>After EXPLAIN</strong>. Compare the same scan or join before and after. Check the underlying query returns the same result for a tuning change. Lab 11 intentionally fixes an incorrect count.</li>
+</ol>
+<details>
+    <summary>One-time PostgreSQL schema setup</summary>
+<pre class="postgres-query"><code>CREATE SCHEMA IF NOT EXISTS explain_interview_lab;</code></pre>
+</details>
+<p><strong>EXPLAIN ANALYZE executes the statement.</strong> These labs explain reads. For INSERT, UPDATE, DELETE, or MERGE, use plain <code>EXPLAIN</code> first if you only want to inspect the plan.</p>
+
+<h2>Read the plan in 60 seconds</h2>
+<ol>
+    <li><strong>Find the work.</strong> Follow the indented plan from the scan through joins and sorts. A <code>Seq Scan</code> with many <code>Rows Removed by Filter</code> and few output rows suggests a selective filter worth investigating. A tiny table or a query that needs most rows can do well with a sequential scan.</li>
+    <li><strong>Check estimates and loops.</strong> Compare estimated <code>rows</code> with <code>actual rows</code> on the same node. Actual rows are per loop on average. A child lookup showing 10 rows and 10 loops supplied about 100 rows in total.</li>
+    <li><strong>Check buffers and filters.</strong> <code>shared hit</code> counts accesses satisfied by PostgreSQL’s shared buffer cache. <code>shared read</code> counts blocks brought into it, which the operating system may already have cached. A block can be counted more than once, and a parent’s total includes its children. <code>Index Cond</code> is used by the index to find candidates. <code>Filter</code> tests rows produced by that access step.</li>
+    <li><strong>Verify the change.</strong> Look for fewer buffers, fewer rows examined, a missing sort, less temporary I/O, or a better estimate, depending on the problem. A single elapsed time can be affected by cache and concurrent work. <code>TIMING OFF</code> skips per-node clock measurements while preserving row counts, buffer counters, and total execution time.</li>
+</ol>
+
+<details>
+    <summary>Worked example · Read the same customer lookup before and after adding an index</summary>
+<p>Follow one query from <a href="#postgres-explain-lab-2">Lab 2</a>. You need all orders for customer 417. The table has 120,000 orders, and only 12 belong to this customer.</p>
+
+<h3>1. What did PostgreSQL read?</h3>
+<p>Start with the line that names the table. Before the index, <code>Seq Scan on customer_orders</code> means PostgreSQL read the table directly. It tested each row’s <code>customer_id</code> and kept the matches.</p>
+<pre class="plan-output"><code>Seq Scan on customer_orders  (... rows=12 ...) (actual rows=12.00 loops=1)
+  Filter: (customer_id = 417)
+  Rows Removed by Filter: 119988
+  Buffers: shared hit=1847</code></pre>
+<p><strong>What to try.</strong> PostgreSQL checked 120,000 rows to return 12. For a lookup you run often, try an index on <code>customer_id</code>. A sequential scan can be fine when the table fits on one page or the query needs most rows.</p>
+
+<h3>2. How many rows did it expect and return?</h3>
+<ul>
+    <li><code>rows=12</code> means PostgreSQL expected this step to return 12 rows.</li>
+    <li><code>actual rows=12.00 loops=1</code> means the step ran once and returned 12 rows. The estimate matched what happened.</li>
+    <li>If you see <code>actual rows=10.00 loops=10</code>, the step ran ten times and returned ten rows per run on average, or about 100 rows overall. Compare the estimate with ten on that step. Use 100 to understand the total rows it supplied.</li>
+</ul>
+
+<h3>3. How did the index change the work?</h3>
+<p>After adding the index, read the indented line first. The <code>Bitmap Index Scan</code> looks up customer 417 in the index (<code>Index Cond</code>) and finds the row locations. The <code>Bitmap Heap Scan</code> then visits the relevant table pages to fetch the requested columns.</p>
+<pre class="plan-output"><code>Bitmap Heap Scan on customer_orders  (... rows=12 ...) (actual rows=12.00 loops=1)
+  Heap Blocks: exact=12
+  Buffers: shared hit=12 read=2
+  -&gt; Bitmap Index Scan on customer_orders_customer_idx
+       Index Cond: (customer_id = 417)
+       Buffers: shared read=2</code></pre>
+<p>Think of a page as a block that can hold several rows. Here PostgreSQL visited 12 table pages. It found all 12 in its shared cache (<code>hit=12</code>) and brought two index pages into that cache (<code>read=2</code>). The operating system may already have cached those index pages. The parent count already includes the two reads from the indented index step, so the total is <strong>14 buffer accesses</strong>. In general, buffer counts can include repeat accesses to the same page.</p>
+
+<h3>4. How do I know the change helped?</h3>
+<div class="result-scroll"><table>
+    <thead><tr><th scope="col">What to compare</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody>
+        <tr><td>Orders returned</td><td>12</td><td>12</td></tr>
+        <tr><td>Execution buffer accesses</td><td>1,847</td><td>14</td></tr>
+        <tr><td>Execution time in this run</td><td>3.903 ms</td><td>0.049 ms</td></tr>
+    </tbody>
+</table></div>
+<p>First check that you got the same orders. Then check the execution buffers reported by the outer scan. In this run PostgreSQL returned the same result with far fewer page accesses. Timings can vary with cache and other activity, so repeat the measurement if speed matters. For a query that sorts, you might instead check whether the sort disappeared or stopped writing to disk.</p>
+
+</details>
+
+<details>
+    <summary>How TIMING OFF helps</summary>
+    <p><strong>Both settings run the query.</strong> With <code>TIMING OFF</code>, PostgreSQL still counts rows, loops, and buffers and reports the overall <code>Execution Time</code> at the bottom. It skips checking the clock at each step. That extra clock work can add up when a fast step repeats thousands of times.</p>
+    <p><strong>Use OFF to count the work. Use ON to see where time went.</strong> After running Lab 2’s setup, try both commands below. Run the same setting before and after an index change so the measurements are comparable.</p>
+    <pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT order_id, amount
+FROM explain_interview_lab.customer_orders
+WHERE customer_id = 417;
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING ON)
+SELECT order_id, amount
+FROM explain_interview_lab.customer_orders
+WHERE customer_id = 417;</code></pre>
+    <p>In a sample run with the index, <code>TIMING OFF</code> showed <code>actual rows=12.00 loops=1</code>. <code>TIMING ON</code> also showed <code>actual time=0.008..0.011</code> on the scan. That means the scan produced its first row after about 0.008 ms and finished after about 0.011 ms. When a step repeats, the displayed times are averages per loop. Check the overall <code>Execution Time</code> at the bottom in either mode. A parent step already includes time spent in its child steps.</p>
+    <p><a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL EXPLAIN options</a></p>
+</details>
+<p>The examples show plans captured on PostgreSQL 18.7. PostgreSQL can choose different operators or report different estimates, cache counts, and timings depending on data statistics and settings.</p>
+<h2>Practice questions</h2>
+<ol>
+    <li><a href="#postgres-explain-lab-1">Should a 12-row table use an index?</a></li>
+    <li><a href="#postgres-explain-lab-2">Find a handful of orders by customer</a></li>
+    <li><a href="#postgres-explain-lab-3">Get the ten latest events for a tenant</a></li>
+    <li><a href="#postgres-explain-lab-4">Make a date filter searchable</a></li>
+    <li><a href="#postgres-explain-lab-5">Support a case-insensitive email lookup</a></li>
+    <li><a href="#postgres-explain-lab-6">Index just the jobs still waiting</a></li>
+    <li><a href="#postgres-explain-lab-7">Avoid heap visits for a frequent read</a></li>
+    <li><a href="#postgres-explain-lab-8">Find order lines for one customer</a></li>
+    <li><a href="#postgres-explain-lab-9">Fix an estimate for correlated filters</a></li>
+    <li><a href="#postgres-explain-lab-10">Recognize when a large scan is appropriate</a></li>
+    <li><a href="#postgres-explain-lab-11">Stop a partial-key join from multiplying rows</a></li>
+    <li><a href="#postgres-explain-lab-12">Identify a sort spilling to disk</a></li>
+</ol>
+
+<article class="puzzle" id="postgres-explain-lab-1">
+<h3>1. Should a 12-row table use an index?</h3>
+<p class="sql-question">Find product P-7. Create an index on code, check whether it exists, and predict whether PostgreSQL will use it.</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.tiny_products;
+CREATE TABLE explain_interview_lab.tiny_products (code text NOT NULL, name text NOT NULL);
+INSERT INTO explain_interview_lab.tiny_products
+SELECT 'P-' || n, 'Product ' || n FROM generate_series(1, 12) AS g(n);
+ANALYZE explain_interview_lab.tiny_products;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT name FROM explain_interview_lab.tiny_products WHERE code = 'P-7';</code></pre>
+</details>
+<p>Run this catalog check before and after creating the index. Its result tells you whether the index exists. Compare the actual plans to see whether the query uses it.</p>
+<details>
+    <summary>Check whether the index was created</summary>
+<pre class="postgres-query"><code>SELECT indexname, indexdef
+FROM pg_indexes
+WHERE schemaname = 'explain_interview_lab' AND tablename = 'tiny_products'
+ORDER BY indexname;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p><strong>For this small table, skip the index for lookup speed.</strong> All 12 rows fit on one PostgreSQL table page. A B-tree is a separate structure. An ordinary index lookup would visit the index pages, then fetch the matching table row to read <code>name</code>, which this index does not store. Scanning one cached page can cost less. The index also takes space and adds maintenance work when indexed data changes. If codes must be unique, use a <code>UNIQUE</code> constraint to enforce that rule, even on a small table.</p>
+<h4>Create the index for the experiment</h4>
+<pre class="postgres-query"><code>CREATE INDEX tiny_products_code_idx ON explain_interview_lab.tiny_products (code);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT name FROM explain_interview_lab.tiny_products WHERE code = 'P-7';</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Seq Scan on tiny_products  (cost=0.00..1.15 rows=1 width=10) (actual rows=1.00 loops=1)
+  Filter: (code = 'P-7'::text)
+  Rows Removed by Filter: 11
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=29 read=3
+Planning Time: 0.109 ms
+Execution Time: 0.017 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Seq Scan on tiny_products  (cost=0.00..1.15 rows=1 width=10) (actual rows=1.00 loops=1)
+  Filter: (code = 'P-7'::text)
+  Rows Removed by Filter: 11
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=66 read=1
+Planning Time: 0.127 ms
+Execution Time: 0.017 ms</code></pre>
+<h4>What each line tells you</h4>
+<div class="result-scroll"><table>
+    <thead><tr><th scope="col">Before-plan line</th><th scope="col">How to read it</th></tr></thead>
+    <tbody>
+        <tr><td><code>Seq Scan on tiny_products</code></td><td>PostgreSQL scanned the table directly. After creating an index, look here for a changed operator such as <code>Index Scan</code> or <code>Bitmap Heap Scan</code> with a <code>Bitmap Index Scan</code> below it.</td></tr>
+        <tr><td><code>cost=0.00..1.15</code></td><td>The planner estimates a startup cost of 0.00 and a total cost of 1.15 if the scan runs to completion. These are planner cost units. The runtime appears in milliseconds at the bottom.</td></tr>
+        <tr><td><code>rows=1 width=10</code></td><td>The planner estimates one output row with an average width of 10 bytes. This is the size of the row returned by this node, which outputs <code>name</code>.</td></tr>
+        <tr><td><code>actual rows=1.00 loops=1</code></td><td>The scan ran once and returned one row. Compare the actual row count with the estimated <code>rows=1</code> on the same line. If a node runs many times, <code>actual rows</code> is the average per loop.</td></tr>
+        <tr><td><code>Filter: (code = 'P-7'::text)</code></td><td>The scan checked each row’s code and kept the match. <code>::text</code> shows the type of the comparison value.</td></tr>
+        <tr><td><code>Rows Removed by Filter: 11</code></td><td>Eleven rows failed the filter. Together with the one returned row, that accounts for all 12 rows checked.</td></tr>
+        <tr><td><code>Buffers: shared hit=1</code></td><td>The scan accessed one table page that was already in PostgreSQL’s shared buffer cache. That one page held all 12 rows.</td></tr>
+        <tr><td><code>Planning: Buffers: shared hit=29 read=3</code></td><td>While building the plan, PostgreSQL had 29 shared-cache hits and loaded 3 blocks into shared buffers. The operating system may have cached those blocks. Compare these separately from the scan’s buffer count.</td></tr>
+        <tr><td><code>Planning Time: 0.109 ms</code></td><td>Time spent generating and optimizing the plan.</td></tr>
+        <tr><td><code>Execution Time: 0.017 ms</code></td><td>Total server-side execution time reported by <code>EXPLAIN ANALYZE</code>. Compare repeated runs when timing matters, especially for a query this small.</td></tr>
+    </tbody>
+</table></div>
+<p><strong>Before and after.</strong> The catalog confirms the index exists. Both plans still show <code>Seq Scan</code>, one row returned, 11 rows filtered out, and one cached table-page access. The execution times are both 0.017 ms in this capture. The planning buffers changed, but the lookup itself did the same work. <a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL guide to reading EXPLAIN</a></p>
+
+<h4>Databricks SQL · Small Delta table lookup</h4>
+<p>For the same lookup on a small Delta table, run <code>EXPLAIN FORMATTED</code> to find the scan and where the filter is applied. Then run the query and open <strong>Query Profile</strong> to check scan time, bytes read, and file pruning. A scan can be the cheapest choice if the table has only a few small files and the scan does little work. Consider file layout or data skipping for larger tables when the profile shows that selective filters repeatedly read many files. <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile">Databricks Query Profile</a> · <a href="https://learn.microsoft.com/azure/databricks/delta/data-skipping">Delta data skipping</a></p>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-2">
+<h3>2. Find a handful of orders by customer</h3>
+<p class="sql-question">The support team fetches one customer’s 12 orders from a table of 120,000. Which column should lead the index? Compare the scan’s filter, output rows, and buffers.</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.customer_orders;
+CREATE TABLE explain_interview_lab.customer_orders (
+    order_id integer PRIMARY KEY, customer_id integer NOT NULL, amount integer NOT NULL, note text
+);
+INSERT INTO explain_interview_lab.customer_orders
+SELECT n, (n - 1) % 10000 + 1, n % 200 + 1, repeat('x', 80)
+FROM generate_series(1, 120000) AS g(n);
+ANALYZE explain_interview_lab.customer_orders;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT order_id, amount FROM explain_interview_lab.customer_orders WHERE customer_id = 417;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>The primary key supports lookups by <code>order_id</code>. For this customer lookup, add a B-tree on <code>customer_id</code>. In this run the sequential scan rejected 119,988 rows. The B-tree found the 12 matching row locations, and the bitmap heap scan visited the relevant table pages. <code>Heap Blocks: exact</code> counts table pages with exact row locations. A page can contain several matches. Compare 1,847 shared buffer accesses before with 14 after (12 hits plus 2 reads). The bitmap heap node already includes the index child’s two reads.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX customer_orders_customer_idx ON explain_interview_lab.customer_orders (customer_id);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT order_id, amount FROM explain_interview_lab.customer_orders WHERE customer_id = 417;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Seq Scan on customer_orders  (cost=0.00..3347.00 rows=12 width=8) (actual rows=12.00 loops=1)
+  Filter: (customer_id = 417)
+  Rows Removed by Filter: 119988
+  Buffers: shared hit=1847
+Planning:
+  Buffers: shared hit=63
+Planning Time: 0.138 ms
+Execution Time: 3.903 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Bitmap Heap Scan on customer_orders  (cost=4.39..49.63 rows=12 width=8) (actual rows=12.00 loops=1)
+  Recheck Cond: (customer_id = 417)
+  Heap Blocks: exact=12
+  Buffers: shared hit=12 read=2
+  -&gt;  Bitmap Index Scan on customer_orders_customer_idx  (cost=0.00..4.38 rows=12 width=0) (actual rows=12.00 loops=1)
+        Index Cond: (customer_id = 417)
+        Index Searches: 1
+        Buffers: shared read=2
+Planning:
+  Buffers: shared hit=79 read=1
+Planning Time: 0.175 ms
+Execution Time: 0.049 ms</code></pre>
+<h4>How to tell whether PostgreSQL used an index</h4>
+<p><strong>Before.</strong> <code>Seq Scan on customer_orders</code> means this step reads the table directly without using an index. The <code>Filter</code> checks each row. Here it discarded 119,988 rows and returned 12. A sequential scan can be a good choice for a small table or a query that needs most rows. Judge each scan separately when a plan reads several tables.</p>
+<p><strong>After.</strong> Start with the indented <code>Bitmap Index Scan</code>. It uses the B-tree named <code>customer_orders_customer_idx</code> to find where matching rows are stored. PostgreSQL puts those locations into a temporary bitmap grouped by page. The parent <code>Bitmap Heap Scan</code> uses the bitmap to visit the relevant pages and fetch <code>order_id</code> and <code>amount</code> from the table. The heap is PostgreSQL’s table storage.</p>
+
+<h4>Read the after plan line by line</h4>
+<div class="result-scroll"><table>
+    <thead><tr><th scope="col">Plan line</th><th scope="col">What it tells you</th></tr></thead>
+    <tbody>
+        <tr><td><code>Index Cond: (customer_id = 417)</code></td><td>The B-tree uses this condition to find candidate row locations. <code>Index Searches: 1</code> means PostgreSQL did one search of that index.</td></tr>
+        <tr><td><code>Bitmap Index Scan … width=0</code></td><td>The index step hands the parent a bitmap of row locations. It returns no output columns for the query.</td></tr>
+        <tr><td><code>Bitmap Heap Scan … cost=4.39..49.63</code></td><td><code>4.39</code> is estimated startup cost before the first row, including the bitmap lookup. <code>49.63</code> is estimated total cost if the node runs to completion, including the index lookup and table-page work. These are planner units. The before plan’s total cost was <code>3347.00</code>.</td></tr>
+        <tr><td><code>rows=12 width=8</code> and <code>actual rows=12.00 loops=1</code></td><td>PostgreSQL estimated 12 output rows at an average of 8 bytes each. The node ran once and returned 12 rows. Match estimates and actual counts on the same node.</td></tr>
+        <tr><td><code>Recheck Cond: (customer_id = 417)</code></td><td>This is the index condition the heap scan can verify against rows when the bitmap has only an approximate location. For example, a lossy bitmap can mark a whole page as a candidate, so PostgreSQL must test rows on that page. This plan shows exact row locations and no <code>Rows Removed by Index Recheck</code>. The <code>Recheck Cond</code> line alone does not indicate that rows were rejected.</td></tr>
+        <tr><td><code>Heap Blocks: exact=12</code></td><td>PostgreSQL visited 12 table pages whose matching row locations were tracked exactly. These are pages, and a page can hold multiple matches.</td></tr>
+        <tr><td><code>Buffers: shared hit=12 read=2</code></td><td>The parent reports 14 execution buffer accesses in total. The child’s two index reads are already included. Compare 14 after with 1,847 before, and keep the separate <code>Planning</code> buffers out of that comparison.</td></tr>
+        <tr><td><code>Planning Time: 0.175 ms</code><br><code>Execution Time: 0.049 ms</code></td><td>Execution Time covers running the plan on the server, including executor startup and shutdown. Planning is measured separately. Here the two reported phases add up to 0.224 ms. Full client elapsed time can also include parsing, rewriting, network latency, and normal result transfer.</td></tr>
+    </tbody>
+</table></div>
+<p><strong>What improved.</strong> Both versions returned 12 rows. The indexed plan accessed far fewer buffers and the measured execution time fell from 3.903 ms to 0.049 ms in this run. The buffer difference shows the reduction in work even when timings vary. <a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL guide to reading EXPLAIN</a></p>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-3">
+<h3>3. Get the ten latest events for a tenant</h3>
+<p class="sql-question">One tenant has 1,200 events. The dashboard needs only the newest ten, with the higher event ID winning timestamp ties. Can an index help PostgreSQL stop early?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.tenant_events;
+CREATE TABLE explain_interview_lab.tenant_events (
+    event_id integer PRIMARY KEY, tenant_id integer NOT NULL, event_at timestamp NOT NULL, payload text
+);
+INSERT INTO explain_interview_lab.tenant_events
+SELECT n, (n - 1) % 100 + 1, timestamp '2025-01-01' + (n / 200) * interval '1 minute', repeat('x', 48)
+FROM generate_series(1, 120000) AS g(n);
+ANALYZE explain_interview_lab.tenant_events;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT event_id, event_at, payload
+FROM explain_interview_lab.tenant_events
+WHERE tenant_id = 17
+ORDER BY event_at DESC, event_id DESC
+LIMIT 10;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>Put the equality filter <code>tenant_id</code> first and the required sort keys next. The baseline reads the table and sorts the qualifying rows. The new index delivers rows for one tenant in the requested order. Look for the missing <code>Sort</code> node and an index scan that supplies just ten rows to <code>Limit</code>.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX tenant_events_latest_idx ON explain_interview_lab.tenant_events
+    (tenant_id, event_at DESC, event_id DESC);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT event_id, event_at, payload
+FROM explain_interview_lab.tenant_events
+WHERE tenant_id = 17
+ORDER BY event_at DESC, event_id DESC
+LIMIT 10;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Limit  (cost=3009.49..3009.51 rows=10 width=61) (actual rows=10.00 loops=1)
+  Buffers: shared hit=1488
+  -&gt;  Sort  (cost=3009.49..3012.67 rows=1272 width=61) (actual rows=10.00 loops=1)
+        Sort Key: event_at DESC, event_id DESC
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=1488
+        -&gt;  Seq Scan on tenant_events  (cost=0.00..2982.00 rows=1272 width=61) (actual rows=1200.00 loops=1)
+              Filter: (tenant_id = 17)
+              Rows Removed by Filter: 118800
+              Buffers: shared hit=1482
+Planning:
+  Buffers: shared hit=85 read=1
+Planning Time: 0.154 ms
+Execution Time: 3.825 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Limit  (cost=0.42..28.82 rows=10 width=61) (actual rows=10.00 loops=1)
+  Buffers: shared hit=10 read=3
+  -&gt;  Index Scan using tenant_events_latest_idx on tenant_events  (cost=0.42..3613.59 rows=1272 width=61) (actual rows=10.00 loops=1)
+        Index Cond: (tenant_id = 17)
+        Index Searches: 1
+        Buffers: shared hit=10 read=3
+Planning:
+  Buffers: shared hit=108 read=1
+Planning Time: 0.189 ms
+Execution Time: 0.031 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-4">
+<h3>4. Make a date filter searchable</h3>
+<p class="sql-question">A date report wraps a timestamp in a cast. An index on the timestamp already exists. Can you retrieve the same day’s rows with the existing index?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.deliveries;
+CREATE TABLE explain_interview_lab.deliveries (delivery_id integer, delivered_at timestamp NOT NULL);
+INSERT INTO explain_interview_lab.deliveries
+SELECT n, timestamp '2025-01-01' + n * interval '10 minutes'
+FROM generate_series(1, 120000) AS g(n);
+CREATE INDEX deliveries_time_idx ON explain_interview_lab.deliveries (delivered_at);
+ANALYZE explain_interview_lab.deliveries;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT delivery_id FROM explain_interview_lab.deliveries
+WHERE delivered_at::date = date '2025-03-01';</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>Keep the existing B-tree. Pass an inclusive start and exclusive end on the raw timestamp, so the plan can put both bounds in <code>Index Cond</code>. The two queries return the same 144 IDs here. For <code>timestamptz</code> data, compute the boundaries for the intended business time zone before rewriting a calendar-day filter.</p>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT delivery_id FROM explain_interview_lab.deliveries
+WHERE delivered_at &gt;= timestamp '2025-03-01 00:00:00'
+  AND delivered_at &lt;  timestamp '2025-03-02 00:00:00';</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Seq Scan on deliveries  (cost=0.00..2449.00 rows=600 width=4) (actual rows=144.00 loops=1)
+  Filter: ((delivered_at)::date = '2025-03-01'::date)
+  Rows Removed by Filter: 119856
+  Buffers: shared hit=649
+Planning:
+  Buffers: shared hit=57 read=1
+Planning Time: 0.113 ms
+Execution Time: 4.212 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Index Scan using deliveries_time_idx on deliveries  (cost=0.42..11.22 rows=140 width=4) (actual rows=144.00 loops=1)
+  Index Cond: ((delivered_at &gt;= '2025-03-01 00:00:00'::timestamp without time zone) AND (delivered_at &lt; '2025-03-02 00:00:00'::timestamp without time zone))
+  Index Searches: 1
+  Buffers: shared hit=2 read=3
+Planning:
+  Buffers: shared hit=66
+Planning Time: 0.107 ms
+Execution Time: 0.037 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-5">
+<h3>5. Support a case-insensitive email lookup</h3>
+<p class="sql-question">The application always compares lower(email) with a lowercase email. The table already has a regular index on email. Which index matches the query as written?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.accounts;
+CREATE TABLE explain_interview_lab.accounts (account_id integer PRIMARY KEY, email text NOT NULL);
+INSERT INTO explain_interview_lab.accounts
+SELECT n, 'User' || n || '@example.com' FROM generate_series(1, 100000) AS g(n);
+CREATE INDEX accounts_email_idx ON explain_interview_lab.accounts (email);
+ANALYZE explain_interview_lab.accounts;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT account_id FROM explain_interview_lab.accounts WHERE lower(email) = 'user417@example.com';</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>The second index stores the value of <code>lower(email)</code>, the expression being compared. Find the new <code>Index Cond</code> and compare scan buffers. Use a unique expression index only when emails must be unique regardless of case and the existing data satisfies that rule.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX accounts_email_lower_idx ON explain_interview_lab.accounts (lower(email));
+ANALYZE explain_interview_lab.accounts;</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT account_id FROM explain_interview_lab.accounts WHERE lower(email) = 'user417@example.com';</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Seq Scan on accounts  (cost=0.00..2235.00 rows=500 width=4) (actual rows=1.00 loops=1)
+  Filter: (lower(email) = 'user417@example.com'::text)
+  Rows Removed by Filter: 99999
+  Buffers: shared hit=735
+Planning:
+  Buffers: shared hit=76 read=1
+Planning Time: 0.131 ms
+Execution Time: 7.847 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Index Scan using accounts_email_lower_idx on accounts  (cost=0.42..8.44 rows=1 width=4) (actual rows=1.00 loops=1)
+  Index Cond: (lower(email) = 'user417@example.com'::text)
+  Index Searches: 1
+  Buffers: shared hit=1 read=3
+Planning:
+  Buffers: shared hit=97 read=1
+Planning Time: 0.172 ms
+Execution Time: 0.028 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-6">
+<h3>6. Index just the jobs still waiting</h3>
+<p class="sql-question">Only 1% of jobs are queued. Workers repeatedly ask for the oldest 20 queued jobs. Can one index support this queue without indexing the completed jobs?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.jobs;
+CREATE TABLE explain_interview_lab.jobs (job_id integer PRIMARY KEY, state text NOT NULL, queued_at timestamp NOT NULL);
+INSERT INTO explain_interview_lab.jobs
+SELECT n, CASE WHEN n % 100 = 0 THEN 'queued' ELSE 'done' END,
+       timestamp '2025-01-01' + n * interval '1 minute'
+FROM generate_series(1, 100000) AS g(n);
+ANALYZE explain_interview_lab.jobs;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT job_id, queued_at FROM explain_interview_lab.jobs
+WHERE state = 'queued' ORDER BY queued_at, job_id LIMIT 20;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>A partial B-tree stores just the queued rows, already in the order the worker needs. In the second plan the index can stop after 20 rows with no explicit sort. <code>Index Cond</code> can be absent here because the index itself contains only queued rows and the query starts at the beginning of that index. The planner must be able to prove the query satisfies the partial-index predicate.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX jobs_waiting_idx ON explain_interview_lab.jobs (queued_at, job_id)
+  WHERE state = 'queued';</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT job_id, queued_at FROM explain_interview_lab.jobs
+WHERE state = 'queued' ORDER BY queued_at, job_id LIMIT 20;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Limit  (cost=1913.96..1914.01 rows=20 width=12) (actual rows=20.00 loops=1)
+  Buffers: shared hit=643
+  -&gt;  Sort  (cost=1913.96..1916.49 rows=1013 width=12) (actual rows=20.00 loops=1)
+        Sort Key: queued_at, job_id
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=643
+        -&gt;  Seq Scan on jobs  (cost=0.00..1887.00 rows=1013 width=12) (actual rows=1000.00 loops=1)
+              Filter: (state = 'queued'::text)
+              Rows Removed by Filter: 99000
+              Buffers: shared hit=637
+Planning:
+  Buffers: shared hit=91
+Planning Time: 0.131 ms
+Execution Time: 3.328 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Limit  (cost=0.28..20.68 rows=20 width=12) (actual rows=20.00 loops=1)
+  Buffers: shared hit=13 read=2
+  -&gt;  Index Only Scan using jobs_waiting_idx on jobs  (cost=0.28..1033.78 rows=1013 width=12) (actual rows=20.00 loops=1)
+        Heap Fetches: 20
+        Index Searches: 1
+        Buffers: shared hit=13 read=2
+Planning:
+  Buffers: shared hit=111 read=1
+Planning Time: 0.168 ms
+Execution Time: 0.032 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-7">
+<h3>7. Avoid heap visits for a frequent read</h3>
+<p class="sql-question">The customer lookup already uses an index, but the report reads two extra columns from the table. Can the index supply the entire result? Check Heap Fetches after the change.</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.invoice_totals;
+CREATE TABLE explain_interview_lab.invoice_totals (
+    invoice_id integer PRIMARY KEY, customer_id integer NOT NULL, amount integer NOT NULL, currency text NOT NULL
+);
+INSERT INTO explain_interview_lab.invoice_totals
+SELECT n, (n - 1) % 10000 + 1, n % 1200 + 1, 'USD'
+FROM generate_series(1, 120000) AS g(n);
+CREATE INDEX invoice_customer_idx ON explain_interview_lab.invoice_totals (customer_id);
+VACUUM (ANALYZE) explain_interview_lab.invoice_totals;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT amount, currency FROM explain_interview_lab.invoice_totals WHERE customer_id = 417;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>Use the existing search key and include the two columns the query returns. Look for <code>Index Only Scan</code> and <code>Heap Fetches: 0</code> in this prepared example. The setup ran <code>VACUUM</code> so the table pages can be marked all-visible. On frequently updated tables, some heap visits can still be necessary. Included columns add index storage and write work.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX invoice_customer_cover_idx ON explain_interview_lab.invoice_totals (customer_id)
+  INCLUDE (amount, currency);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT amount, currency FROM explain_interview_lab.invoice_totals WHERE customer_id = 417;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Bitmap Heap Scan on invoice_totals  (cost=4.39..47.64 rows=12 width=8) (actual rows=12.00 loops=1)
+  Recheck Cond: (customer_id = 417)
+  Heap Blocks: exact=12
+  Buffers: shared hit=12 read=2
+  -&gt;  Bitmap Index Scan on invoice_customer_idx  (cost=0.00..4.38 rows=12 width=0) (actual rows=12.00 loops=1)
+        Index Cond: (customer_id = 417)
+        Index Searches: 1
+        Buffers: shared read=2
+Planning:
+  Buffers: shared hit=82
+Planning Time: 0.156 ms
+Execution Time: 0.051 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Index Only Scan using invoice_customer_cover_idx on invoice_totals  (cost=0.42..4.63 rows=12 width=8) (actual rows=12.00 loops=1)
+  Index Cond: (customer_id = 417)
+  Heap Fetches: 0
+  Index Searches: 1
+  Buffers: shared hit=1 read=3
+Planning:
+  Buffers: shared hit=99 read=1
+Planning Time: 0.159 ms
+Execution Time: 0.037 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-8">
+<h3>8. Find order lines for one customer</h3>
+<p class="sql-question">The parent table already has a primary key, and the order-line table has a foreign key. Why does the database still read the full child table for this selective join?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.order_lines;
+DROP TABLE IF EXISTS explain_interview_lab.parent_orders;
+CREATE TABLE explain_interview_lab.parent_orders (order_id integer PRIMARY KEY, customer_id integer NOT NULL);
+CREATE INDEX parent_orders_customer_idx ON explain_interview_lab.parent_orders (customer_id);
+CREATE TABLE explain_interview_lab.order_lines (
+    line_id integer PRIMARY KEY,
+    order_id integer NOT NULL REFERENCES explain_interview_lab.parent_orders (order_id),
+    amount integer NOT NULL
+);
+INSERT INTO explain_interview_lab.parent_orders
+SELECT n, (n - 1) % 1000 + 1 FROM generate_series(1, 10000) AS g(n);
+INSERT INTO explain_interview_lab.order_lines
+SELECT n, (n - 1) % 10000 + 1, n % 900 + 1 FROM generate_series(1, 100000) AS g(n);
+ANALYZE explain_interview_lab.parent_orders;
+ANALYZE explain_interview_lab.order_lines;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT o.order_id, l.line_id, l.amount
+FROM explain_interview_lab.parent_orders AS o
+JOIN explain_interview_lab.order_lines AS l ON l.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>A foreign key enforces valid references. PostgreSQL does not automatically create an index on the referencing columns. The original hash join reads the child table. After adding the child-side index, the selective parent lookup feeds ten orders into a nested loop. Look for ten loops on the child lookup, roughly ten rows per loop, and 100 joined rows overall. Total execution buffer accesses fell from 553 to 132 (122 hits plus 10 reads). A hash join can still suit a query that needs a large share of the child table.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX order_lines_order_idx ON explain_interview_lab.order_lines (order_id);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT o.order_id, l.line_id, l.amount
+FROM explain_interview_lab.parent_orders AS o
+JOIN explain_interview_lab.order_lines AS l ON l.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Hash Join  (cost=28.54..1832.15 rows=100 width=12) (actual rows=100.00 loops=1)
+  Hash Cond: (l.order_id = o.order_id)
+  Buffers: shared hit=553
+  -&gt;  Seq Scan on order_lines l  (cost=0.00..1541.00 rows=100000 width=12) (actual rows=100000.00 loops=1)
+        Buffers: shared hit=541
+  -&gt;  Hash  (cost=28.41..28.41 rows=10 width=4) (actual rows=10.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        Buffers: shared hit=12
+        -&gt;  Bitmap Heap Scan on parent_orders o  (cost=4.36..28.41 rows=10 width=4) (actual rows=10.00 loops=1)
+              Recheck Cond: (customer_id = 417)
+              Heap Blocks: exact=10
+              Buffers: shared hit=12
+              -&gt;  Bitmap Index Scan on parent_orders_customer_idx  (cost=0.00..4.36 rows=10 width=0) (actual rows=10.00 loops=1)
+                    Index Cond: (customer_id = 417)
+                    Index Searches: 1
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=205
+Planning Time: 0.287 ms
+Execution Time: 3.522 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Nested Loop  (cost=8.73..433.58 rows=100 width=12) (actual rows=100.00 loops=1)
+  Buffers: shared hit=122 read=10
+  -&gt;  Bitmap Heap Scan on parent_orders o  (cost=4.36..28.41 rows=10 width=4) (actual rows=10.00 loops=1)
+        Recheck Cond: (customer_id = 417)
+        Heap Blocks: exact=10
+        Buffers: shared hit=12
+        -&gt;  Bitmap Index Scan on parent_orders_customer_idx  (cost=0.00..4.36 rows=10 width=0) (actual rows=10.00 loops=1)
+              Index Cond: (customer_id = 417)
+              Index Searches: 1
+              Buffers: shared hit=2
+  -&gt;  Bitmap Heap Scan on order_lines l  (cost=4.37..40.42 rows=10 width=12) (actual rows=10.00 loops=10)
+        Recheck Cond: (o.order_id = order_id)
+        Heap Blocks: exact=100
+        Buffers: shared hit=110 read=10
+        -&gt;  Bitmap Index Scan on order_lines_order_idx  (cost=0.00..4.37 rows=10 width=0) (actual rows=10.00 loops=10)
+              Index Cond: (order_id = o.order_id)
+              Index Searches: 10
+              Buffers: shared hit=10 read=10
+Planning:
+  Buffers: shared hit=219 read=4
+Planning Time: 0.297 ms
+Execution Time: 0.169 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-9">
+<h3>9. Fix an estimate for correlated filters</h3>
+<p class="sql-question">Region and zone move together in this dataset. Why is the estimated row count much lower than the actual count? Can you correct the estimate without adding an index?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.territories;
+CREATE TABLE explain_interview_lab.territories (region integer NOT NULL, zone integer NOT NULL, payload text);
+INSERT INTO explain_interview_lab.territories
+SELECT n % 100, n % 100, repeat('x', 24) FROM generate_series(1, 100000) AS g(n);
+ANALYZE explain_interview_lab.territories;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT payload FROM explain_interview_lab.territories WHERE region = 7 AND zone = 7;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>Separate column statistics can make the filters look independent. Extended statistics capture how values occur together. Compare estimated <code>rows=</code> before the <code>actual</code> fields with the actual 1,000 rows. The estimate rose from 9 to 960 in this run. The access method and buffers can stay the same. This change improves the row estimate, which can matter when the query is part of a larger join.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE STATISTICS territories_region_zone_stats (dependencies, mcv)
+  ON region, zone FROM explain_interview_lab.territories;
+ANALYZE explain_interview_lab.territories;</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT payload FROM explain_interview_lab.territories WHERE region = 7 AND zone = 7;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Seq Scan on territories  (cost=0.00..2334.00 rows=9 width=25) (actual rows=1000.00 loops=1)
+  Filter: ((region = 7) AND (zone = 7))
+  Rows Removed by Filter: 99000
+  Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=42
+Planning Time: 0.096 ms
+Execution Time: 3.235 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Seq Scan on territories  (cost=0.00..2334.00 rows=960 width=25) (actual rows=1000.00 loops=1)
+  Filter: ((region = 7) AND (zone = 7))
+  Rows Removed by Filter: 99000
+  Buffers: shared hit=834
+Planning:
+  Buffers: shared hit=50
+Planning Time: 0.121 ms
+Execution Time: 2.810 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-10">
+<h3>10. Recognize when a large scan is appropriate</h3>
+<p class="sql-question">A report needs amounts for 90% of payments. Try an index on status. Does PostgreSQL use it, and would using it improve this report?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.payments;
+CREATE TABLE explain_interview_lab.payments (status text NOT NULL, amount integer NOT NULL, payload text);
+INSERT INTO explain_interview_lab.payments
+SELECT CASE WHEN n % 10 = 0 THEN 'failed' ELSE 'paid' END, n % 200, repeat('x', 40)
+FROM generate_series(1, 100000) AS g(n);
+ANALYZE explain_interview_lab.payments;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT SUM(amount) FROM explain_interview_lab.payments WHERE status = 'paid';</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>The scan produces 90,000 input rows for the aggregate in both runs. The query needs <code>amount</code> from nearly every page. A status-only B-tree would still require fetching the table rows. Keep the sequential scan for this report. Evaluate selective workloads separately before deciding whether the index belongs in the schema.</p>
+<h4>Apply this change</h4>
+<pre class="postgres-query"><code>CREATE INDEX payments_status_idx ON explain_interview_lab.payments (status);</code></pre>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT SUM(amount) FROM explain_interview_lab.payments WHERE status = 'paid';</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Aggregate  (cost=2506.06..2506.07 rows=1 width=8) (actual rows=1.00 loops=1)
+  Buffers: shared hit=1031
+  -&gt;  Seq Scan on payments  (cost=0.00..2281.00 rows=90023 width=4) (actual rows=90000.00 loops=1)
+        Filter: (status = 'paid'::text)
+        Rows Removed by Filter: 10000
+        Buffers: shared hit=1031
+Planning:
+  Buffers: shared hit=36 read=2
+Planning Time: 0.096 ms
+Execution Time: 6.407 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Aggregate  (cost=2506.06..2506.07 rows=1 width=8) (actual rows=1.00 loops=1)
+  Buffers: shared hit=1031
+  -&gt;  Seq Scan on payments  (cost=0.00..2281.00 rows=90023 width=4) (actual rows=90000.00 loops=1)
+        Filter: (status = 'paid'::text)
+        Rows Removed by Filter: 10000
+        Buffers: shared hit=1031
+Planning:
+  Buffers: shared hit=72 read=1
+Planning Time: 0.145 ms
+Execution Time: 6.566 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-11">
+<h3>11. Stop a partial-key join from multiplying rows</h3>
+<p class="sql-question">The report should count each matched order once if at least one tag exists for its customer and store. There are three tags per pair. Where does the extra row count come from?</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.order_matches;
+DROP TABLE IF EXISTS explain_interview_lab.customer_tags;
+CREATE TABLE explain_interview_lab.order_matches (
+    order_id integer PRIMARY KEY, customer_id integer NOT NULL, store_id integer NOT NULL
+);
+CREATE TABLE explain_interview_lab.customer_tags (
+    customer_id integer NOT NULL, store_id integer NOT NULL, tag_id integer NOT NULL,
+    PRIMARY KEY (customer_id, store_id, tag_id)
+);
+INSERT INTO explain_interview_lab.order_matches
+SELECT n, (n - 1) % 1000 + 1, (n - 1) % 10 + 1 FROM generate_series(1, 10000) AS g(n);
+INSERT INTO explain_interview_lab.customer_tags
+SELECT n, (n - 1) % 10 + 1, tag_id
+FROM generate_series(1, 1000) AS customers(n) CROSS JOIN generate_series(1, 3) AS tags(tag_id);
+ANALYZE explain_interview_lab.order_matches;
+ANALYZE explain_interview_lab.customer_tags;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT COUNT(*) FROM explain_interview_lab.order_matches AS o
+JOIN explain_interview_lab.customer_tags AS t
+  ON t.customer_id = o.customer_id AND t.store_id = o.store_id;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>The first join produces 30,000 pairs from 10,000 orders. The tag primary key is unique across three columns, but three tags share each two-column join key. <code>EXISTS</code> expresses the requirement directly and passes 10,000 order rows into the count. Look for a semi join or an equivalent plan that deduplicates the right-side keys. An index cannot fix the row-count logic.</p>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT COUNT(*) FROM explain_interview_lab.order_matches AS o
+WHERE EXISTS (
+    SELECT 1 FROM explain_interview_lab.customer_tags AS t
+    WHERE t.customer_id = o.customer_id AND t.store_id = o.store_id
+);</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Aggregate  (cost=409.50..409.51 rows=1 width=8) (actual rows=1.00 loops=1)
+  Buffers: shared hit=72
+  -&gt;  Hash Join  (cost=92.00..402.00 rows=3000 width=0) (actual rows=30000.00 loops=1)
+        Hash Cond: ((o.customer_id = t.customer_id) AND (o.store_id = t.store_id))
+        Buffers: shared hit=72
+        -&gt;  Seq Scan on order_matches o  (cost=0.00..155.00 rows=10000 width=8) (actual rows=10000.00 loops=1)
+              Buffers: shared hit=55
+        -&gt;  Hash  (cost=47.00..47.00 rows=3000 width=8) (actual rows=3000.00 loops=1)
+              Buckets: 4096  Batches: 1  Memory Usage: 150kB
+              Buffers: shared hit=17
+              -&gt;  Seq Scan on customer_tags t  (cost=0.00..47.00 rows=3000 width=8) (actual rows=3000.00 loops=1)
+                    Buffers: shared hit=17
+Planning:
+  Buffers: shared hit=197 read=1
+Planning Time: 0.243 ms
+Execution Time: 2.350 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Aggregate  (cost=442.00..442.01 rows=1 width=8) (actual rows=1.00 loops=1)
+  Buffers: shared hit=72
+  -&gt;  Hash Join  (cost=87.00..417.00 rows=10000 width=0) (actual rows=10000.00 loops=1)
+        Hash Cond: ((o.customer_id = t.customer_id) AND (o.store_id = t.store_id))
+        Buffers: shared hit=72
+        -&gt;  Seq Scan on order_matches o  (cost=0.00..155.00 rows=10000 width=8) (actual rows=10000.00 loops=1)
+              Buffers: shared hit=55
+        -&gt;  Hash  (cost=72.00..72.00 rows=1000 width=8) (actual rows=1000.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 48kB
+              Buffers: shared hit=17
+              -&gt;  HashAggregate  (cost=62.00..72.00 rows=1000 width=8) (actual rows=1000.00 loops=1)
+                    Group Key: t.customer_id, t.store_id
+                    Batches: 1  Memory Usage: 89kB
+                    Buffers: shared hit=17
+                    -&gt;  Seq Scan on customer_tags t  (cost=0.00..47.00 rows=3000 width=8) (actual rows=3000.00 loops=1)
+                          Buffers: shared hit=17
+Planning:
+  Buffers: shared hit=198
+Planning Time: 0.250 ms
+Execution Time: 1.361 ms</code></pre>
+</details>
+</article>
+<article class="puzzle" id="postgres-explain-lab-12">
+<h3>12. Identify a sort spilling to disk</h3>
+<p class="sql-question">The export needs all rows sorted, and the test session has little memory available for sorting. Find the spill in the plan and test a transaction-local memory change.</p>
+<details>
+    <summary>Setup SQL</summary>
+<pre class="postgres-query"><code>DROP TABLE IF EXISTS explain_interview_lab.export_rows;
+CREATE TABLE explain_interview_lab.export_rows (report_key integer NOT NULL, payload text NOT NULL);
+INSERT INTO explain_interview_lab.export_rows
+SELECT (n * 3571) % 100003, repeat('x', 80) FROM generate_series(1, 100000) AS g(n);
+ANALYZE explain_interview_lab.export_rows;</code></pre>
+</details>
+<details>
+    <summary>Baseline EXPLAIN</summary>
+<pre class="postgres-query"><code>BEGIN;
+SET LOCAL work_mem = '64kB';
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT report_key, payload FROM explain_interview_lab.export_rows ORDER BY report_key;
+COMMIT;</code></pre>
+</details>
+<details class="sql-solution">
+    <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
+<p>The first <code>Sort Method</code> reports an external merge sort, with temporary block reads and writes. The second sort fits in memory in this lab, and the temp activity disappears. This is a controlled test for one transaction. In a real workload, each sort or hash operation can consume memory and workers or concurrent queries can add to that total. Check concurrency before raising a server-wide setting.</p>
+<h4>After EXPLAIN</h4>
+<pre class="postgres-query"><code>BEGIN;
+SET LOCAL work_mem = '32MB';
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT report_key, payload FROM explain_interview_lab.export_rows ORDER BY report_key;
+COMMIT;</code></pre>
+<h4>Captured before plan</h4>
+<pre class="plan-output"><code>Sort  (cost=25097.82..25347.82 rows=100000 width=85) (actual rows=100000.00 loops=1)
+  Sort Key: report_key
+  Sort Method: external merge  Disk: 9352kB
+  Buffers: shared hit=1432, temp read=4658 written=4911
+  -&gt;  Seq Scan on export_rows  (cost=0.00..2429.00 rows=100000 width=85) (actual rows=100000.00 loops=1)
+        Buffers: shared hit=1429
+Planning:
+  Buffers: shared hit=36
+Planning Time: 0.097 ms
+Execution Time: 32.904 ms</code></pre>
+<h4>Captured after plan</h4>
+<pre class="plan-output"><code>Sort  (cost=10733.82..10983.82 rows=100000 width=85) (actual rows=100000.00 loops=1)
+  Sort Key: report_key
+  Sort Method: quicksort  Memory: 13229kB
+  Buffers: shared hit=1432
+  -&gt;  Seq Scan on export_rows  (cost=0.00..2429.00 rows=100000 width=85) (actual rows=100000.00 loops=1)
+        Buffers: shared hit=1429
+Planning:
+  Buffers: shared hit=36
+Planning Time: 0.077 ms
+Execution Time: 12.343 ms</code></pre>
+</details>
+</article>
+</div>
 <div class="content-section" id="sql-practice"><h1>Interview Practice</h1>
+<p>For hands-on query tuning, open <button type="button" class="index-link" data-section="sql-postgres-explain">Explain Plan</button> to practice with PostgreSQL.</p>
 <div class="note" id="interview-video-review">
     <h2>25-question video review</h2>
     <p>Explain each answer and give an example before opening the cheatsheet section. Check the box for each answer you can explain on your own.</p>
@@ -7596,7 +8426,7 @@ for (const puzzle of byId('advanced-panel').querySelectorAll('.puzzle')) {
     });
 }
 
-document.querySelectorAll('.track pre:not(.databricks-query) > code').forEach((code) => {
+document.querySelectorAll('.track pre:not(.databricks-query, .postgres-query, .plan-output) > code').forEach((code) => {
     const sql = code.textContent.trim();
     if (!/^(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*(SELECT|WITH|CREATE|DROP|ALTER|INSERT|UPDATE|DELETE|PRAGMA|BEGIN|SAVEPOINT|RELEASE|ROLLBACK|EXPLAIN)\b/i.test(sql)) return;
     const button = document.createElement('button');
