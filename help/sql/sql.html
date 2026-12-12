@@ -471,8 +471,7 @@
 
         <div class="nav-section">
             <div class="nav-label">Getting started</div>
-            <button type="button" class="nav-item active" aria-current="true" data-section="sql-setup">Database Setup</button>
-            <button type="button" class="nav-item" data-section="sql-table-overview">Table Overview</button>
+            <button type="button" class="nav-item active" aria-current="true" data-section="sql-table-overview">Table Overview</button>
         </div>
 
         <div class="nav-section">
@@ -513,175 +512,16 @@
             <button type="button" class="nav-item" data-section="sql-update">UPDATE & DELETE</button>
         </div>
 
+        <div class="nav-section">
+            <div class="nav-label">Misc</div>
+            <button class="nav-item" id="toggle-advanced-tab" type="button" aria-controls="advanced-tab">Show Advanced SQL tab</button>
+            <button type="button" class="nav-item" data-section="sql-setup">Database Setup</button>
+        </div>
+
     </nav>
     <div class="main-container">
 
-        <!-- SETUP -->
-        <div class="content-section active" id="sql-setup">
-            <h1>Database Setup</h1>
-            <p>Use <strong>Practice SQL</strong> to write your own query. Open <strong>Show SQL solution</strong> when you’re ready to compare. For SQLite examples, <strong>Copy to editor</strong> loads the solution so you can run it.</p>
-<p>Work through the SQL topics and interview questions.</p>
-<div class="note">
-    <strong>Practice in your browser</strong>
-    <p>This page runs SQLite through <strong>WebAssembly</strong> and opens a copy of <code>sql_practice.db</code> in memory. Your queries run against the open database.</p>
-    <ol>
-        <li>Click <strong>Practice SQL</strong> to open a blank editor and load the sample database.</li>
-        <li>Type a query or reveal an SQLite example and click <strong>Copy to editor</strong>. Then click <strong>Run SQL</strong>. Drag the bottom-right corner of the query box to make it taller.</li>
-    </ol>
-    <p><strong>Save your changes.</strong> Commit any open transaction, then choose <strong>Database options → Export database</strong> before refreshing or closing the page. To resume, use <strong>Open local database</strong> from the same menu.</p>
-</div>
-<details id="sql-local-practice">
-    <summary>Practice locally with DB Browser for SQLite</summary>
-    <ol>
-        <li><a href="sql_practice.db" download>Download sql_practice.db</a>. This file contains the sample tables for both tabs.</li>
-        <li>Install <strong>DB Browser for SQLite</strong> for your operating system.
-            <ul>
-                <li><strong>macOS.</strong> Download the universal disk image, open it, and drag DB Browser for SQLite into Applications. With Homebrew, you can run <code>brew install --cask db-browser-for-sqlite</code>.</li>
-                <li><strong>Windows.</strong> Download and run the standard installer for your system type.</li>
-                <li><strong>Linux.</strong> Follow the instructions for your distribution in the Linux section.</li>
-            </ul>
-            <a href="https://sqlitebrowser.org/dl/" target="_blank" rel="noopener noreferrer">Official DB Browser for SQLite downloads</a>
-        </li>
-        <li>Open the app, choose <strong>Open Database</strong>, and select <code>sql_practice.db</code>.</li>
-        <li>In <strong>Execute SQL</strong>, enter a query that shows every employee ordered by employee ID and click <strong>Execute all</strong>. You should see eight rows. To save edits to your local copy, use <strong>Write Changes</strong>.
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>SELECT * FROM employees ORDER BY emp_id;</code></pre>
-</details></li>
-    </ol>
-</details>
-<div class="example">
-    <strong>Practicing for Databricks</strong>
-    <p>Click <strong>Show Databricks SQL</strong> below an example to see the full Databricks query and its syntax or runtime notes. Click again to hide it. To run these versions, recreate or load the referenced tables in Databricks and use a SQL warehouse.</p>
-    <a href="https://docs.databricks.com/aws/en/sql/language-manual" target="_blank" rel="noopener noreferrer">Databricks SQL language reference</a>
-</div>
-
-
-            <details id="sql-sqlite-group-by-behavior"><summary>SQLite GROUP BY behavior</summary>
-                <p>SQLite permits an aggregate query to select a column that is neither aggregated nor listed in GROUP BY. For example:</p>
-                <p class="sql-question">What happens in SQLite when you ask for a department ID and the average salary without grouping by department?</p>
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>-- Accepted by SQLite, but the department is arbitrary.
-SELECT dept_id, AVG(salary) AS avg_salary
-FROM employees;</code></pre>
-</details>
-<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT dept_id, AVG(salary) AS avg_salary
-FROM employees
-GROUP BY dept_id;</code></pre></details><p><code>dept_id</code> must be grouped or removed. Add <code>GROUP BY dept_id</code> for one average per department, or select only <code>AVG(salary)</code> for the company-wide average. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-groupby" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
-                <p>Here AVG(salary) averages <strong>all employees</strong>, while dept_id comes from an arbitrarily chosen input row. That department does not identify the scope of the average. Most other databases reject this query.</p>
-
-                <p><strong>Use these patterns when practicing:</strong></p>
-                <p class="sql-question">Show the average salary for each department.</p>
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>-- One average per department:
-SELECT dept_id, AVG(salary) AS avg_salary
-FROM employees
-GROUP BY dept_id;</code></pre>
-</details>
-<p class="sql-question">Show one average salary across all employees.</p>
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>-- One average across all employees:
-SELECT AVG(salary) AS company_avg_salary
-FROM employees;</code></pre>
-</details>
-                <p><strong>Practice rule:</strong> For these aggregate queries, group by each selected non-aggregate column, or remove that column from SELECT.</p>
-                <p>Official documentation: <a href="https://www.sqlite.org/quirks.html#aggregate_queries_can_contain_non_aggregate_result_columns_that_are_not_in_the_group_by_clause" target="_blank" rel="noopener noreferrer">SQLite aggregate-query behavior</a> · <a href="https://www.sqlite.org/stricttables.html" target="_blank" rel="noopener noreferrer">STRICT tables</a>.</p>
-            </details>
-
-            <details><summary>Sample table definitions and data</summary><p>Use these statements when setting up an empty database.</p><pre><code>CREATE TABLE departments (
-  dept_id   INTEGER PRIMARY KEY,
-  dept_name TEXT NOT NULL
-);
-
-CREATE TABLE employees (
-  emp_id     INTEGER PRIMARY KEY,
-  name       TEXT NOT NULL,
-  dept_id    INTEGER,
-  salary     REAL,
-  hire_date  TEXT,
-  manager_id INTEGER,
-  FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
-);
-
-CREATE TABLE sales (
-  sale_id   INTEGER PRIMARY KEY,
-  emp_id    INTEGER,
-  amount    REAL,
-  sale_date TEXT,
-  product   TEXT,
-  FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
-);
-
--- Insert sample data
-INSERT INTO departments VALUES
-  (1, 'Engineering'), (2, 'Data Science'),
-  (3, 'Marketing'),   (4, 'Sales');
-
-INSERT INTO employees VALUES
-  (1, 'Alice',  1, 125000, '2019-03-15', NULL),
-  (2, 'Bob',    1, 110000, '2020-07-01', 1),
-  (3, 'Carol',  2, 130000, '2018-11-20', NULL),
-  (4, 'Dave',   2, 95000,  '2021-01-10', 3),
-  (5, 'Eve',    3, 88000,  '2022-06-01', NULL),
-  (6, 'Frank',  3, 82000,  '2023-02-14', 5),
-  (7, 'Grace',  1, 140000, '2017-08-30', NULL),
-  (8, 'Hank',   4, 78000,  '2023-09-01', NULL);
-
-INSERT INTO sales VALUES
-  (1, 8, 15000, '2024-01-10', 'Widget A'),
-  (2, 8, 23000, '2024-02-14', 'Widget B'),
-  (3, 5, 8000,  '2024-01-22', 'Widget A'),
-  (4, 5, 12000, '2024-03-05', 'Widget C');
-</code></pre>
-<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run in a new Unity Catalog schema.
-CREATE TABLE departments (
-  dept_id   INTEGER PRIMARY KEY,
-  dept_name STRING NOT NULL
-) USING DELTA;
-
-CREATE TABLE employees (
-  emp_id     INTEGER PRIMARY KEY,
-  name       STRING NOT NULL,
-  dept_id    INTEGER,
-  salary     DOUBLE,
-  hire_date  STRING,
-  manager_id INTEGER,
-  FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
-) USING DELTA;
-
-CREATE TABLE sales (
-  sale_id   INTEGER PRIMARY KEY,
-  emp_id    INTEGER,
-  amount    DOUBLE,
-  sale_date STRING,
-  product   STRING,
-  FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
-) USING DELTA;
-
--- Insert sample data
-INSERT INTO departments VALUES
-  (1, 'Engineering'), (2, 'Data Science'),
-  (3, 'Marketing'),   (4, 'Sales');
-
-INSERT INTO employees VALUES
-  (1, 'Alice',  1, 125000, '2019-03-15', NULL),
-  (2, 'Bob',    1, 110000, '2020-07-01', 1),
-  (3, 'Carol',  2, 130000, '2018-11-20', NULL),
-  (4, 'Dave',   2, 95000,  '2021-01-10', 3),
-  (5, 'Eve',    3, 88000,  '2022-06-01', NULL),
-  (6, 'Frank',  3, 82000,  '2023-02-14', 5),
-  (7, 'Grace',  1, 140000, '2017-08-30', NULL),
-  (8, 'Hank',   4, 78000,  '2023-09-01', NULL);
-
-INSERT INTO sales VALUES
-  (1, 8, 15000, '2024-01-10', 'Widget A'),
-  (2, 8, 23000, '2024-02-14', 'Widget B'),
-  (3, 5, 8000,  '2024-01-22', 'Widget A'),
-  (4, 5, 12000, '2024-03-05', 'Widget C');</code></pre></details><p>Use <code>STRING</code> for text, <code>DOUBLE</code> or <code>DECIMAL(p,s)</code> for money columns, and <code>USING DELTA</code> for the managed tables. Keep ISO dates as <code>STRING</code> for the later text examples, or use <code>DATE</code> and typed date literals. Unity Catalog primary and foreign keys are informational, so validate uniqueness and references separately. <a href="https://docs.databricks.com/aws/en/tables/constraints" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div></details>
-<div class="note"><strong>Dataset:</strong> See <button type="button" class="index-link" data-section="sql-table-overview">Table Overview</button> for the rows, column meanings, and join keys. Examples and expected results assume this original data. Use a copy for modification practice.</div><p><strong>How to study:</strong> Read the question, predict the rows, execute the query, then explain why the result is correct. State what one output row represents before writing SQL.</p>
-            <p><button class="control" id="toggle-advanced-tab" type="button" aria-controls="advanced-tab">Show Advanced SQL tab</button></p>
-        </div>
-
-        <div class="content-section" id="sql-table-overview">
+        <div class="content-section active" id="sql-table-overview">
             <h1>Table Overview</h1>
             <p>These are all the rows in the three main tables in <code>sql_practice.db</code>. Click <strong>Practice SQL</strong> to query them in the browser.</p>
 
@@ -4480,6 +4320,170 @@ DELETE FROM employees;</code></pre>
             <div class="note">
                 <strong>Warning:</strong> Always use a WHERE clause with UPDATE and DELETE unless you want to affect all rows!
             </div>
+        </div>
+
+        <!-- SETUP -->
+        <div class="content-section" id="sql-setup">
+            <h1>Database Setup</h1>
+            <p>Use <strong>Practice SQL</strong> to write your own query. Open <strong>Show SQL solution</strong> when you’re ready to compare. For SQLite examples, <strong>Copy to editor</strong> loads the solution so you can run it.</p>
+<p>Work through the SQL topics and interview questions.</p>
+<div class="note">
+    <strong>Practice in your browser</strong>
+    <p>This page runs SQLite through <strong>WebAssembly</strong> and opens a copy of <code>sql_practice.db</code> in memory. Your queries run against the open database.</p>
+    <ol>
+        <li>Click <strong>Practice SQL</strong> to open a blank editor and load the sample database.</li>
+        <li>Type a query or reveal an SQLite example and click <strong>Copy to editor</strong>. Then click <strong>Run SQL</strong>. Drag the bottom-right corner of the query box to make it taller.</li>
+    </ol>
+    <p><strong>Save your changes.</strong> Commit any open transaction, then choose <strong>Database options → Export database</strong> before refreshing or closing the page. To resume, use <strong>Open local database</strong> from the same menu.</p>
+</div>
+<details id="sql-local-practice">
+    <summary>Practice locally with DB Browser for SQLite</summary>
+    <ol>
+        <li><a href="sql_practice.db" download>Download sql_practice.db</a>. This file contains the sample tables for both tabs.</li>
+        <li>Install <strong>DB Browser for SQLite</strong> for your operating system.
+            <ul>
+                <li><strong>macOS.</strong> Download the universal disk image, open it, and drag DB Browser for SQLite into Applications. With Homebrew, you can run <code>brew install --cask db-browser-for-sqlite</code>.</li>
+                <li><strong>Windows.</strong> Download and run the standard installer for your system type.</li>
+                <li><strong>Linux.</strong> Follow the instructions for your distribution in the Linux section.</li>
+            </ul>
+            <a href="https://sqlitebrowser.org/dl/" target="_blank" rel="noopener noreferrer">Official DB Browser for SQLite downloads</a>
+        </li>
+        <li>Open the app, choose <strong>Open Database</strong>, and select <code>sql_practice.db</code>.</li>
+        <li>In <strong>Execute SQL</strong>, enter a query that shows every employee ordered by employee ID and click <strong>Execute all</strong>. You should see eight rows. To save edits to your local copy, use <strong>Write Changes</strong>.
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>SELECT * FROM employees ORDER BY emp_id;</code></pre>
+</details></li>
+    </ol>
+</details>
+<div class="example">
+    <strong>Practicing for Databricks</strong>
+    <p>Click <strong>Show Databricks SQL</strong> below an example to see the full Databricks query and its syntax or runtime notes. Click again to hide it. To run these versions, recreate or load the referenced tables in Databricks and use a SQL warehouse.</p>
+    <a href="https://docs.databricks.com/aws/en/sql/language-manual" target="_blank" rel="noopener noreferrer">Databricks SQL language reference</a>
+</div>
+
+
+            <details id="sql-sqlite-group-by-behavior"><summary>SQLite GROUP BY behavior</summary>
+                <p>SQLite permits an aggregate query to select a column that is neither aggregated nor listed in GROUP BY. For example:</p>
+                <p class="sql-question">What happens in SQLite when you ask for a department ID and the average salary without grouping by department?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>-- Accepted by SQLite, but the department is arbitrary.
+SELECT dept_id, AVG(salary) AS avg_salary
+FROM employees;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT dept_id, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY dept_id;</code></pre></details><p><code>dept_id</code> must be grouped or removed. Add <code>GROUP BY dept_id</code> for one average per department, or select only <code>AVG(salary)</code> for the company-wide average. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-groupby" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div>
+                <p>Here AVG(salary) averages <strong>all employees</strong>, while dept_id comes from an arbitrarily chosen input row. That department does not identify the scope of the average. Most other databases reject this query.</p>
+
+                <p><strong>Use these patterns when practicing:</strong></p>
+                <p class="sql-question">Show the average salary for each department.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>-- One average per department:
+SELECT dept_id, AVG(salary) AS avg_salary
+FROM employees
+GROUP BY dept_id;</code></pre>
+</details>
+<p class="sql-question">Show one average salary across all employees.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>-- One average across all employees:
+SELECT AVG(salary) AS company_avg_salary
+FROM employees;</code></pre>
+</details>
+                <p><strong>Practice rule:</strong> For these aggregate queries, group by each selected non-aggregate column, or remove that column from SELECT.</p>
+                <p>Official documentation: <a href="https://www.sqlite.org/quirks.html#aggregate_queries_can_contain_non_aggregate_result_columns_that_are_not_in_the_group_by_clause" target="_blank" rel="noopener noreferrer">SQLite aggregate-query behavior</a> · <a href="https://www.sqlite.org/stricttables.html" target="_blank" rel="noopener noreferrer">STRICT tables</a>.</p>
+            </details>
+
+            <details><summary>Sample table definitions and data</summary><p>Use these statements when setting up an empty database.</p><pre><code>CREATE TABLE departments (
+  dept_id   INTEGER PRIMARY KEY,
+  dept_name TEXT NOT NULL
+);
+
+CREATE TABLE employees (
+  emp_id     INTEGER PRIMARY KEY,
+  name       TEXT NOT NULL,
+  dept_id    INTEGER,
+  salary     REAL,
+  hire_date  TEXT,
+  manager_id INTEGER,
+  FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+
+CREATE TABLE sales (
+  sale_id   INTEGER PRIMARY KEY,
+  emp_id    INTEGER,
+  amount    REAL,
+  sale_date TEXT,
+  product   TEXT,
+  FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+);
+
+-- Insert sample data
+INSERT INTO departments VALUES
+  (1, 'Engineering'), (2, 'Data Science'),
+  (3, 'Marketing'),   (4, 'Sales');
+
+INSERT INTO employees VALUES
+  (1, 'Alice',  1, 125000, '2019-03-15', NULL),
+  (2, 'Bob',    1, 110000, '2020-07-01', 1),
+  (3, 'Carol',  2, 130000, '2018-11-20', NULL),
+  (4, 'Dave',   2, 95000,  '2021-01-10', 3),
+  (5, 'Eve',    3, 88000,  '2022-06-01', NULL),
+  (6, 'Frank',  3, 82000,  '2023-02-14', 5),
+  (7, 'Grace',  1, 140000, '2017-08-30', NULL),
+  (8, 'Hank',   4, 78000,  '2023-09-01', NULL);
+
+INSERT INTO sales VALUES
+  (1, 8, 15000, '2024-01-10', 'Widget A'),
+  (2, 8, 23000, '2024-02-14', 'Widget B'),
+  (3, 5, 8000,  '2024-01-22', 'Widget A'),
+  (4, 5, 12000, '2024-03-05', 'Widget C');
+</code></pre>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- Run in a new Unity Catalog schema.
+CREATE TABLE departments (
+  dept_id   INTEGER PRIMARY KEY,
+  dept_name STRING NOT NULL
+) USING DELTA;
+
+CREATE TABLE employees (
+  emp_id     INTEGER PRIMARY KEY,
+  name       STRING NOT NULL,
+  dept_id    INTEGER,
+  salary     DOUBLE,
+  hire_date  STRING,
+  manager_id INTEGER,
+  FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+) USING DELTA;
+
+CREATE TABLE sales (
+  sale_id   INTEGER PRIMARY KEY,
+  emp_id    INTEGER,
+  amount    DOUBLE,
+  sale_date STRING,
+  product   STRING,
+  FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+) USING DELTA;
+
+-- Insert sample data
+INSERT INTO departments VALUES
+  (1, 'Engineering'), (2, 'Data Science'),
+  (3, 'Marketing'),   (4, 'Sales');
+
+INSERT INTO employees VALUES
+  (1, 'Alice',  1, 125000, '2019-03-15', NULL),
+  (2, 'Bob',    1, 110000, '2020-07-01', 1),
+  (3, 'Carol',  2, 130000, '2018-11-20', NULL),
+  (4, 'Dave',   2, 95000,  '2021-01-10', 3),
+  (5, 'Eve',    3, 88000,  '2022-06-01', NULL),
+  (6, 'Frank',  3, 82000,  '2023-02-14', 5),
+  (7, 'Grace',  1, 140000, '2017-08-30', NULL),
+  (8, 'Hank',   4, 78000,  '2023-09-01', NULL);
+
+INSERT INTO sales VALUES
+  (1, 8, 15000, '2024-01-10', 'Widget A'),
+  (2, 8, 23000, '2024-02-14', 'Widget B'),
+  (3, 5, 8000,  '2024-01-22', 'Widget A'),
+  (4, 5, 12000, '2024-03-05', 'Widget C');</code></pre></details><p>Use <code>STRING</code> for text, <code>DOUBLE</code> or <code>DECIMAL(p,s)</code> for money columns, and <code>USING DELTA</code> for the managed tables. Keep ISO dates as <code>STRING</code> for the later text examples, or use <code>DATE</code> and typed date literals. Unity Catalog primary and foreign keys are informational, so validate uniqueness and references separately. <a href="https://docs.databricks.com/aws/en/tables/constraints" target="_blank" rel="noopener noreferrer">Databricks reference</a>.</p></div></details>
+<div class="note"><strong>Dataset:</strong> See <button type="button" class="index-link" data-section="sql-table-overview">Table Overview</button> for the rows, column meanings, and join keys. Examples and expected results assume this original data. Use a copy for modification practice.</div><p><strong>How to study:</strong> Read the question, predict the rows, execute the query, then explain why the result is correct. State what one output row represents before writing SQL.</p>
         </div>
 
     </div>
