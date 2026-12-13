@@ -330,6 +330,26 @@
         margin: auto; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 48px);
         padding: 20px; border: 1px solid #d3daeb; border-radius: 14px; color: inherit;
     }
+    #guide-search {
+        margin: auto; width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
+        padding: 20px; border: 1px solid #d3daeb; border-radius: 14px; color: inherit;
+        overflow-y: auto;
+    }
+    #guide-search::backdrop { background: rgb(15 25 52 / 62%); }
+    #guide-search-form { width: min(190px, 100%); }
+    #guide-search-term {
+        width: 100%; min-height: 36px; padding: 7px 10px; border: 1px solid #c5cde0;
+        border-radius: 6px; font: inherit; font-size: 16px; color: #20283a; background: #fff;
+    }
+    #guide-search-input {
+        width: 100%; padding: 10px 12px; margin: 8px 0; font: inherit;
+        border: 1px solid #aab6d1; border-radius: 6px;
+    }
+    #guide-search-status { color: #495470; font-size: 14px; margin: 8px 0; }
+    #guide-search-results { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
+    #guide-search-results li { padding: 10px 0; border-top: 1px solid #d3daeb; }
+    #guide-search-results a { color: #4056a3; font-weight: 700; }
+    #guide-search-results p { margin: 4px 0 0; font-size: 14px; color: #495470; }
     #install-help::backdrop { background: rgb(15 25 52 / 62%); }
     #install-help li { margin-block: 8px; }
     .header-actions, .tabs, .editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -424,11 +444,12 @@
     }
     @media (max-width: 450px) {
         .site-header { gap: 8px; }
-        .site-brand { width: 100%; }
+        .site-brand, .header-actions, #guide-search-form { width: 100%; }
         .site-header .control, .tab { padding-inline: 8px; }
     }
     @media (pointer: coarse) {
         .control, .tab, .nav-item { min-height: 44px; }
+        #guide-search-term { min-height: 44px; }
         #query { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -447,10 +468,22 @@
             <button class="tab" type="button" role="tab" id="sql-tab" aria-selected="true" aria-controls="sql-panel">SQL</button>
             <button class="tab" type="button" role="tab" id="advanced-tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1" hidden>Advanced SQL</button>
         </div>
+        <form id="guide-search-form" role="search">
+            <input id="guide-search-term" type="search" aria-label="Search the SQL guide" aria-controls="guide-search" placeholder="Search SQL guide" enterkeyhint="search" required>
+        </form>
         <button class="control" id="topics" type="button" aria-expanded="true" aria-controls="sql-topics">Hide topics</button>
         <button class="control primary" id="open-editor" type="button" aria-controls="editor" aria-expanded="false">Practice SQL</button>
     </div>
 </header>
+<dialog id="guide-search" aria-labelledby="guide-search-title">
+    <div class="editor-heading">
+        <h2 id="guide-search-title">Search the SQL guide</h2>
+        <form method="dialog"><button class="control" type="submit">Close</button></form>
+    </div>
+    <input id="guide-search-input" type="search" aria-label="Search text" placeholder="e.g. LEFT JOIN" autofocus>
+    <p id="guide-search-status" role="status"></p>
+    <ul id="guide-search-results" aria-label="Search results"></ul>
+</dialog>
 <dialog id="install-help" aria-labelledby="install-title">
     <div class="editor-heading">
         <h2 id="install-title">Install SQL Practice</h2>
@@ -8252,6 +8285,22 @@ byId('advanced-open-sql-setup').addEventListener('click', () => {
     activePanel.querySelector('.nav-item[data-section="sql-setup"]').click();
 });
 
+function showTopic(panel, section, destination = section.querySelector('h1')) {
+    panel.querySelector('.content-section.active').classList.remove('active');
+    section.classList.add('active');
+    const current = panel.querySelector('.nav-item.active');
+    current.classList.remove('active');
+    current.removeAttribute('aria-current');
+    const nav = panel.querySelector(`.nav-item[data-section="${section.id}"]`);
+    nav.classList.add('active');
+    nav.setAttribute('aria-current', 'true');
+    setTopics(false);
+    panel.querySelector('.main-container').scrollTop = 0;
+    destination.tabIndex = -1;
+    destination.focus({ preventScroll: true });
+    if (destination !== section.querySelector('h1')) destination.scrollIntoView({ block: 'start' });
+}
+
 for (const panel of document.querySelectorAll('.track')) {
     const close = document.createElement('button');
     close.className = 'control close-topics';
@@ -8268,20 +8317,7 @@ for (const panel of document.querySelectorAll('.track')) {
     panel.addEventListener('click', (event) => {
         const button = event.target.closest('button');
         if (button?.dataset.section) {
-            const target = byId(button.dataset.section);
-            panel.querySelector('.content-section.active').classList.remove('active');
-            target.classList.add('active');
-            panel.querySelector('.nav-item.active').removeAttribute('aria-current');
-            panel.querySelector('.nav-item.active').classList.remove('active');
-            const nav = panel.querySelector(`.nav-item[data-section="${target.id}"]`);
-            nav.classList.add('active');
-            nav.setAttribute('aria-current', 'true');
-            setTopics(false);
-            panel.querySelector('.main-container').scrollTop = 0;
-            const destination = button.dataset.puzzle ? byId(button.dataset.puzzle) : target.querySelector('h1');
-            destination.tabIndex = -1;
-            destination.focus({ preventScroll: true });
-            if (button.dataset.puzzle) destination.scrollIntoView({ block: 'start' });
+            showTopic(panel, byId(button.dataset.section), button.dataset.puzzle ? byId(button.dataset.puzzle) : undefined);
         }
         if (button?.classList.contains('answer-btn')) {
             const answer = byId(button.getAttribute('aria-controls'));
@@ -8304,6 +8340,124 @@ for (const button of document.querySelectorAll('[data-recursion-limits]')) {
         lesson.querySelector('summary').focus();
     });
 }
+
+const guideSearch = byId('guide-search');
+const guideSearchInput = byId('guide-search-input');
+const guideSearchStatus = byId('guide-search-status');
+const guideSearchResults = byId('guide-search-results');
+const searchResultLimit = 40;
+let guideSearchIndex;
+
+function normalizeSearchText(text) {
+    return text.replace(/\s+/g, ' ').trim();
+}
+
+function buildGuideSearchIndex() {
+    const entries = [];
+    for (const section of document.querySelectorAll('.content-section')) {
+        const topic = normalizeSearchText(section.querySelector('h1').textContent);
+        let entry;
+        for (const block of section.querySelectorAll('h1, h2, h3, h4, .sql-question, summary, p, li, pre, th, td')) {
+            const isSummary = block.tagName === 'SUMMARY';
+            const privateBlock = isSummary
+                ? block.parentElement.parentElement.closest('details, .answer')
+                : block.closest('details, .answer');
+            if (!privateBlock && block.matches('h1, h2, h3, h4, .sql-question')) {
+                const title = normalizeSearchText(block.textContent);
+                if (!block.id) block.id = `sql-find-${entries.length + 1}`;
+                entry = { title, topic, destination: block, section, passages: [] };
+                entries.push(entry);
+            }
+            if (!entry || block.querySelector('h1, h2, h3, h4, p, li, pre, th, td')) continue;
+            const text = normalizeSearchText(block.textContent);
+            if (text) entry.passages.push({ text, searchable: text.toLowerCase(), hidden: Boolean(privateBlock) });
+        }
+    }
+    return entries;
+}
+
+function renderGuideSearch() {
+    const term = normalizeSearchText(guideSearchInput.value).toLowerCase();
+    guideSearchResults.replaceChildren();
+    if (!term) {
+        guideSearchStatus.textContent = 'Search topic names, explanations, and SQL examples.';
+        return;
+    }
+
+    guideSearchIndex ??= buildGuideSearchIndex();
+    const matches = [];
+    for (const entry of guideSearchIndex) {
+        const titleMatch = entry.title.toLowerCase().includes(term);
+        const publicMatch = entry.passages.find(passage => !passage.hidden && passage.searchable.includes(term));
+        const hiddenMatch = entry.passages.some(passage => passage.hidden && passage.searchable.includes(term));
+        if (titleMatch || publicMatch || hiddenMatch) {
+            matches.push({ entry, publicMatch, score: titleMatch ? 0 : publicMatch ? 1 : 2 });
+        }
+    }
+    matches.sort((first, second) => first.score - second.score);
+
+    for (const { entry, publicMatch, score } of matches.slice(0, searchResultLimit)) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${entry.destination.id}`;
+        link.textContent = entry.title;
+        const preview = document.createElement('p');
+        preview.textContent = entry.title === entry.topic ? '' : entry.topic;
+        if (score === 2) {
+            preview.append(preview.textContent ? ' · Match in collapsed content' : 'Match in collapsed content');
+        } else if (publicMatch && publicMatch.text !== entry.title) {
+            const matchStart = publicMatch.searchable.indexOf(term);
+            const start = Math.max(0, matchStart - 55);
+            const end = Math.min(publicMatch.text.length, matchStart + term.length + 65);
+            const excerpt = `${start ? '…' : ''}${publicMatch.text.slice(start, end)}${end < publicMatch.text.length ? '…' : ''}`;
+            preview.append(preview.textContent ? ` · ${excerpt}` : excerpt);
+        }
+        item.append(link);
+        if (preview.textContent) item.append(preview);
+        guideSearchResults.append(item);
+    }
+
+    guideSearchStatus.textContent = !matches.length ? 'No matches.' :
+        matches.length > searchResultLimit ? `Showing ${searchResultLimit} of ${matches.length} matches. Narrow your search to see more.` :
+        `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}.`;
+}
+
+function openGuideSearchResult() {
+    const id = location.hash.slice(1);
+    if (id.startsWith('sql-find-')) guideSearchIndex ??= buildGuideSearchIndex();
+    const destination = byId(id);
+    const section = destination?.closest('.content-section');
+    if (!section) return;
+    const panel = section.closest('.track');
+    if (panel !== activePanel) {
+        if (panel.id === 'advanced-panel') setAdvancedTabVisible(true);
+        activateTab(byId(panel.getAttribute('aria-labelledby')));
+    }
+    showTopic(panel, section, destination === section ? undefined : destination);
+}
+
+const guideSearchTerm = byId('guide-search-term');
+byId('guide-search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const term = normalizeSearchText(guideSearchTerm.value);
+    if (!term) return;
+    guideSearchInput.value = term;
+    renderGuideSearch();
+    guideSearch.showModal();
+    guideSearchInput.select();
+});
+guideSearchInput.addEventListener('input', () => {
+    guideSearchTerm.value = guideSearchInput.value;
+    renderGuideSearch();
+});
+guideSearchResults.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    guideSearch.close();
+    openGuideSearchResult();
+});
 
 const installButton = byId('install-app');
 const installHelp = byId('install-help');
@@ -8641,6 +8795,8 @@ exportButton.addEventListener('click', () => perform('Exporting database…', as
     showFeedback('Database exported. Temporary tables and connection settings were cleared.');
 }));
 
+window.addEventListener('hashchange', openGuideSearchResult);
+if (location.hash) openGuideSearchResult();
 </script>
 </body>
 </html>
