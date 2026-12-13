@@ -505,12 +505,12 @@
 
         <div class="nav-section">
             <div class="nav-label">Getting started</div>
-            <button type="button" class="nav-item active" aria-current="true" data-section="sql-table-overview">Table Overview</button>
+            <button type="button" class="nav-item" data-section="sql-table-overview">Table Overview</button>
         </div>
 
         <div class="nav-section">
             <div class="nav-label">Query fundamentals</div>
-            <button type="button" class="nav-item" data-section="sql-select">SELECT & Query Order</button>
+            <button type="button" class="nav-item active" aria-current="true" data-section="sql-select">SELECT & Query Order</button>
             <button type="button" class="nav-item" data-section="sql-where">WHERE, NULLs & Dates</button>
             <button type="button" class="nav-item" data-section="sql-case">CASE Expressions</button>
             <button type="button" class="nav-item" data-section="sql-sorting">Sorting & Limiting</button>
@@ -555,7 +555,7 @@
     </nav>
     <div class="main-container">
 
-        <div class="content-section active" id="sql-table-overview">
+        <div class="content-section" id="sql-table-overview">
             <h1>Table Overview</h1>
             <p>These are all the rows in the three main tables in <code>sql_practice.db</code>. Click <strong>Practice SQL</strong> to query them in the browser.</p>
 
@@ -610,7 +610,7 @@
         </div>
 
         <!-- SELECT -->
-        <div class="content-section" id="sql-select">
+        <div class="content-section active" id="sql-select">
             <h1>SELECT Basics</h1><div class="note"><strong>Start with the output grain:</strong> “One row per employee” differs from “one row per department.” SELECT chooses columns; WHERE filters rows; GROUP BY combines rows into groups; window functions add context without collapsing rows.</div>
 <p><strong>Reasoning order:</strong> FROM/JOIN → WHERE → GROUP BY → HAVING → window calculations → SELECT output → DISTINCT → ORDER BY → LIMIT. This is a conceptual model, not the database's physical execution plan. It explains why a window alias must be filtered in an outer query.</p>
             <details id="sql-reasoning-order-explained">
