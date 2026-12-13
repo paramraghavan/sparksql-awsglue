@@ -349,6 +349,7 @@
     #guide-search-results { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
     #guide-search-results li { padding: 10px 0; border-top: 1px solid #d3daeb; }
     #guide-search-results a { color: #4056a3; font-weight: 700; }
+    #guide-search-results mark { background: #ffec9f; color: #20283a; }
     #guide-search-results p { margin: 4px 0 0; font-size: 14px; color: #495470; }
     #install-help::backdrop { background: rgb(15 25 52 / 62%); }
     #install-help li { margin-block: 8px; }
@@ -8354,6 +8355,7 @@ function normalizeSearchText(text) {
 
 function buildGuideSearchIndex() {
     const entries = [];
+    let passageNumber = 0;
     for (const section of document.querySelectorAll('.content-section')) {
         const topic = normalizeSearchText(section.querySelector('h1').textContent);
         let entry;
@@ -8365,31 +8367,47 @@ function buildGuideSearchIndex() {
             if (!privateBlock && block.matches('h1, h2, h3, h4, .sql-question')) {
                 const title = normalizeSearchText(block.textContent);
                 if (!block.id) block.id = `sql-find-${entries.length + 1}`;
-                entry = { title, topic, destination: block, section, passages: [] };
+                entry = { title, topic, destination: block, passages: [] };
                 entries.push(entry);
             }
             if (!entry || block.querySelector('h1, h2, h3, h4, p, li, pre, th, td')) continue;
             const text = normalizeSearchText(block.textContent);
-            if (text) entry.passages.push({ text, searchable: text.toLowerCase(), hidden: Boolean(privateBlock) });
+            if (!text || block === entry.destination) continue;
+            // Hidden answers are searchable, but only public text gets a result anchor.
+            if (!privateBlock && !block.id) block.id = `sql-find-text-${++passageNumber}`;
+            entry.passages.push({ text, destination: privateBlock ? null : block });
         }
     }
     return entries;
 }
 
+function appendHighlightedMatch(element, text, pattern) {
+    let start = 0;
+    for (const match of text.matchAll(new RegExp(pattern, 'gi'))) {
+        element.append(text.slice(start, match.index));
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        element.append(mark);
+        start = match.index + match[0].length;
+    }
+    element.append(text.slice(start));
+}
+
 function renderGuideSearch() {
-    const term = normalizeSearchText(guideSearchInput.value).toLowerCase();
+    const term = normalizeSearchText(guideSearchInput.value);
     guideSearchResults.replaceChildren();
     if (!term) {
         guideSearchStatus.textContent = 'Search topic names, explanations, and SQL examples.';
         return;
     }
 
+    const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     guideSearchIndex ??= buildGuideSearchIndex();
     const matches = [];
     for (const entry of guideSearchIndex) {
-        const titleMatch = entry.title.toLowerCase().includes(term);
-        const publicMatch = entry.passages.find(passage => !passage.hidden && passage.searchable.includes(term));
-        const hiddenMatch = entry.passages.some(passage => passage.hidden && passage.searchable.includes(term));
+        const titleMatch = pattern.test(entry.title);
+        const publicMatch = entry.passages.find(passage => passage.destination && pattern.test(passage.text));
+        const hiddenMatch = entry.passages.some(passage => !passage.destination && pattern.test(passage.text));
         if (titleMatch || publicMatch || hiddenMatch) {
             matches.push({ entry, publicMatch, score: titleMatch ? 0 : publicMatch ? 1 : 2 });
         }
@@ -8399,18 +8417,21 @@ function renderGuideSearch() {
     for (const { entry, publicMatch, score } of matches.slice(0, searchResultLimit)) {
         const item = document.createElement('li');
         const link = document.createElement('a');
-        link.href = `#${entry.destination.id}`;
-        link.textContent = entry.title;
+        const destination = score === 1 ? publicMatch.destination : entry.destination;
+        link.href = `#${destination.id}`;
+        appendHighlightedMatch(link, entry.title, pattern);
         const preview = document.createElement('p');
         preview.textContent = entry.title === entry.topic ? '' : entry.topic;
         if (score === 2) {
             preview.append(preview.textContent ? ' · Match in collapsed content' : 'Match in collapsed content');
-        } else if (publicMatch && publicMatch.text !== entry.title) {
-            const matchStart = publicMatch.searchable.indexOf(term);
+        } else if (publicMatch) {
+            const matchStart = publicMatch.text.search(pattern);
             const start = Math.max(0, matchStart - 55);
             const end = Math.min(publicMatch.text.length, matchStart + term.length + 65);
-            const excerpt = `${start ? '…' : ''}${publicMatch.text.slice(start, end)}${end < publicMatch.text.length ? '…' : ''}`;
-            preview.append(preview.textContent ? ` · ${excerpt}` : excerpt);
+            if (preview.textContent) preview.append(' · ');
+            if (start) preview.append('…');
+            appendHighlightedMatch(preview, publicMatch.text.slice(start, end), pattern);
+            if (end < publicMatch.text.length) preview.append('…');
         }
         item.append(link);
         if (preview.textContent) item.append(preview);
