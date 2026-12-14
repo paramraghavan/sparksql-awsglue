@@ -12,13 +12,14 @@
         header { padding: 32px max(20px, calc((100% - 880px) / 2)); background: #19243e; color: #fff; }
         h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; }
         main { max-width: 920px; margin: 0 auto; padding: 28px 20px; }
-        nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         a { display: block; padding: 20px; border: 1px solid #c7d0e2; border-radius: 12px; color: inherit; background: #fff; text-decoration: none; }
         a:hover { border-color: #4056a3; background: #f9faff; }
         a:focus-visible { outline: 3px solid #4056a3; outline-offset: 3px; }
         .name { display: block; color: #2e448e; font-size: 1.25rem; font-weight: 700; }
         .description { display: block; margin-top: 6px; line-height: 1.55; }
         .hint { margin: 16px 0 0; color: #4e596f; font-size: .9rem; }
+        @media (max-width: 760px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 540px) { nav { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -33,6 +34,10 @@
             <a href="./pyspark-101.html" target="_blank" rel="noopener">
                 <span class="name">PySpark 101</span>
                 <span class="description">DataFrame examples for local Spark and Databricks.</span>
+            </a>
+            <a href="./pyspark-dataframe-cheatsheet.html" target="_blank" rel="noopener">
+                <span class="name">PySpark DataFrame Cheatsheet</span>
+                <span class="description">Copyable patterns for file I/O, joins, windows, partitions, and Delta.</span>
             </a>
         </nav>
         <p class="hint" id="tab-hint">Each workbook opens in a new tab.</p>

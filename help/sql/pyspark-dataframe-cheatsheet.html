@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical PySpark DataFrame reference with runnable examples for Jupyter and Databricks.">
+  <meta name="theme-color" content="#19243e">
+  <title>PySpark DataFrame Cheatsheet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20283a;
+      --muted: #495470;
+      --accent: #4056a3;
+      --line: #d3daeb;
+      --paper: #f2f4f8;
+      font: 16px/1.6 system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    h1, h2, h3, p { margin: 0; }
+    :focus-visible { outline: 3px solid #8098e9; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .skip { position: absolute; left: 1rem; top: -6rem; background: #fff; padding: .65rem; }
+    .skip:focus { top: .65rem; }
+    .hero {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: .55rem 1.5rem; padding: .7rem clamp(1rem, 3vw, 2.25rem);
+      background: #19243e; color: #fff;
+    }
+    .hero h1 { font-size: clamp(1.15rem, 3vw, 1.45rem); line-height: 1.25; }
+    .hero nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .hero a, button.copy, .back-to-top {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+      padding: .3rem .75rem; border: 1px solid #c5cde0; border-radius: 6px;
+      background: #fff; color: #283968; text-decoration: none; font: 650 .87rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .hero a:hover, button.copy:hover, .back-to-top:hover { background: #e7ecf9; }
+    .back-to-top {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 1;
+      box-shadow: 0 2px 8px #19243e26;
+    }
+    .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+    aside {
+      position: sticky; top: 0; min-height: calc(100dvh - 58px);
+      padding-block: 1.25rem; background: linear-gradient(155deg, #273a65, #46336a); color: #fff;
+    }
+    aside h2 { font-size: 1.12rem; padding: .25rem 1.3rem .75rem; border-bottom: 1px solid #ffffff40; }
+    aside nav { display: grid; margin-top: .4rem; }
+    aside a {
+      padding: .55rem 1.3rem; color: #fff; text-decoration: none; font-size: .93rem;
+      border-left: 4px solid transparent;
+    }
+    aside a:hover, aside a:focus-visible { background: #ffffff24; border-left-color: #ffd700; }
+    main { min-width: 0; max-width: 1300px; width: 100%; margin-inline: auto; padding: 1.7rem clamp(1rem, 4vw, 3.25rem) 3rem; }
+    .setup-info {
+      padding: .9rem 1rem; margin-bottom: 1.3rem; border-radius: 6px;
+      border-left: 4px solid #0284c7; background: #eff6ff; color: #174465;
+    }
+    .setup-info p + p, .setup-info details { margin-top: .55rem; }
+    .setup-info summary { cursor: pointer; font-weight: 700; width: fit-content; }
+    .search { display: grid; gap: .3rem; margin-bottom: 1.1rem; }
+    .search label { font-weight: 700; }
+    input[type="search"] {
+      min-width: 0; width: 100%; border: 1px solid #aab6d1; border-radius: 6px;
+      padding: .65rem .85rem; background: #fff; font: inherit; color: var(--ink);
+    }
+    #search-status { color: var(--muted); font-size: .88rem; }
+    .topic + .topic { margin-top: 2rem; }
+    h2 { color: var(--accent); font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.25; }
+    aside h2 { color: #fff; }
+    .intro { color: var(--muted); margin-top: .25rem; }
+    .recipe {
+      margin-top: .8rem; padding: clamp(.85rem, 2.4vw, 1.4rem);
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 2px 10px #19243e09;
+    }
+    .recipe-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem .9rem; }
+    h3 { font-size: 1.1rem; line-height: 1.35; }
+    .scope { color: #32477f; background: #eaf0ff; border-radius: 4px; padding: .08rem .45rem; font-size: .8rem; font-weight: 650; }
+    .recipe p { margin-top: .4rem; overflow-wrap: anywhere; }
+    .code-shell {
+      margin-top: .75rem; background: #fff; color: #20283a;
+      border: 1px solid #d3daeb; border-radius: 7px;
+    }
+    .code-tools {
+      display: flex; justify-content: flex-end; padding: .4rem .5rem;
+      background: #f5f7fb; border-bottom: 1px solid #d3daeb; border-radius: 6px 6px 0 0;
+    }
+    pre .syntax-keyword { color: #7428a2; font-weight: 600; }
+    pre .syntax-string { color: #17683d; }
+    pre .syntax-literal { color: #904b10; }
+    pre .syntax-call { color: #1456a0; }
+    pre .syntax-comment { color: #526178; }
+    pre { margin: 0; padding: .75rem .85rem; overflow-x: auto; tab-size: 4; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: .9em; }
+    pre code { font-size: .86rem; }
+    .tip { color: var(--muted); font-size: .92rem; }
+    .spark-ui-capture { margin: 1rem 0; }
+    .spark-ui-capture img {
+      display: block; max-width: 100%; height: auto;
+      border: 1px solid var(--line); border-radius: 6px; background: #fff;
+    }
+    .spark-ui-capture figcaption { margin-top: .4rem; font-size: .92rem; }
+    footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+    footer ul { margin: .35rem 0 1rem; padding-left: 1.3rem; }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      aside { position: static; min-height: 0; padding-block: .65rem; }
+      aside nav { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+      aside a { padding: .4rem .8rem; }
+      aside h2 { padding: 0 1rem .45rem; }
+      main { padding-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to examples</a>
+  <header class="hero" id="top" tabindex="-1">
+    <h1>PySpark DataFrame Cheatsheet</h1>
+    <nav aria-label="Quick links">
+      <a href="#setup">Run the setup</a>
+      <a href="#files">Read and write files</a>
+      <a href="#pipeline-apps">End-to-end apps</a>
+      <a href="#performance">Performance</a>
+      <a href="#delta-lake">Delta Lake</a>
+      <a href="#find-example">Find an example</a>
+    </nav>
+  </header>
+  <div class="shell">
+    <aside>
+      <h2>Topics</h2>
+      <nav aria-label="Topics">
+        <a href="#start">Start here</a>
+<a href="#files">Read and write files</a>
+<a href="#transform">Select, filter, and clean</a>
+<a href="#joins">Join and compare</a>
+<a href="#aggregate">Aggregate, rank, and deduplicate</a>
+<a href="#performance">Performance</a>
+<a href="#sql">Spark SQL</a>
+<a href="#delta-lake">Delta Lake</a>
+<a href="#pipeline-apps">End-to-end apps</a>
+<a href="#misc">Misc</a>
+      </nav>
+    </aside>
+    <main id="main">
+      <div class="setup-info">
+        <p><strong>Where to run the code.</strong> Copy each Python example into a Jupyter cell or a Databricks Python notebook. Start with <a href="#setup">the sample DataFrames</a>.</p>
+        <details>
+          <summary>Set up local Jupyter</summary>
+          <p>Use Python 3.11 or 3.12 and Java 17. On a Mac, run these commands in Terminal after installing Java. Choose the Python version already on your machine.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Local Jupyter setup commands"><code data-language="shell">python3.11 -m venv .venv
+source .venv/bin/activate
+export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+python -m pip install "pyspark==4.0.1" "notebook&gt;=7,&lt;8"
+python -m notebook</code></pre>
+          </div>
+          <p>Open a Python notebook from Jupyter. Run the Spark setup cell below, then paste each example into a new cell.</p>
+        </details>
+        <p><strong>Databricks.</strong> Use a Python notebook on Spark compute. Run the same setup cell with the notebook’s existing Spark session. For file examples, enter an existing writable Unity Catalog volume in the file setup cell. The Delta example also needs a writable catalog and schema.</p>
+      </div>
+      <div class="search" id="find-example" role="search">
+        <label for="pattern-search">Find an example</label>
+        <input id="pattern-search" type="search" placeholder="Search join, parquet, repartition…" autocomplete="off">
+        <p id="search-status" role="status"></p>
+      </div>
+      <p id="no-matches" hidden>No examples match. Try a shorter search.</p>
+      <section class="topic" id="start"><h2>Start here</h2><p class="intro">Run setup once to create the orders and customers DataFrames used throughout.</p>
+        <article class="recipe" id="setup" data-platform="both">
+          <div class="recipe-head">
+            <h3>Start Spark and create the sample DataFrames</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Local Jupyter creates a Spark session. A Databricks Python notebook uses its existing <code>spark</code> session.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Start Spark and create the sample DataFrames Python code"><code>from decimal import Decimal
+from pyspark.sql import SparkSession, Window, functions as F
+
+if &quot;spark&quot; not in globals():
+    # Local Jupyter only. On EMR, let spark-submit choose the master.
+    spark = (
+        SparkSession.builder.master(&quot;local[2]&quot;)  # Two local worker threads.
+        .appName(&quot;pyspark-cheatsheet&quot;)
+        # Spark defaults to 200 shuffle partitions. Four suits this tiny lab.
+        .config(&quot;spark.sql.shuffle.partitions&quot;, &quot;4&quot;)
+        .getOrCreate()
+    )
+
+orders = spark.createDataFrame(
+    [
+        (101, 1, &quot;2025-03-01&quot;, Decimal(&quot;120.00&quot;), &quot; PAID &quot;, 1),
+        (102, 2, &quot;2025-03-02&quot;, Decimal(&quot;75.50&quot;), &quot;paid&quot;, 1),
+        (103, 1, &quot;2025-03-03&quot;, Decimal(&quot;30.00&quot;), &quot;refund&quot;, 1),
+        (104, 3, &quot;2025-04-01&quot;, None, None, 1),
+        (105, 99, &quot;2025-04-02&quot;, Decimal(&quot;40.00&quot;), &quot;pending&quot;, 1),
+        (106, None, &quot;2025-04-03&quot;, Decimal(&quot;10.00&quot;), &quot;paid&quot;, 1),
+    ],
+    &quot;order_id INT, customer_id INT, order_date STRING, &quot;
+    &quot;amount DECIMAL(10,2), status STRING, source_seq INT&quot;,
+).withColumn(&quot;order_date&quot;, F.to_date(&quot;order_date&quot;))
+
+customers = spark.createDataFrame(
+    [(1, &quot;Asha&quot;, &quot;East&quot;), (2, &quot;Ben&quot;, &quot;West&quot;), (3, &quot;Cara&quot;, &quot;East&quot;),
+     (4, &quot;Noor&quot;, &quot;North&quot;)],
+    &quot;customer_id INT, customer_name STRING, region STRING&quot;,
+)
+
+print(spark.version)
+print(&quot;Shuffle partitions setting:&quot;, spark.conf.get(&quot;spark.sql.shuffle.partitions&quot;))
+orders.orderBy(&quot;order_id&quot;).show()</code></pre>
+          </div>
+          <p class="tip">The six orders include a missing amount, an unknown customer ID, and a null customer ID. Amounts use <code>DECIMAL</code>.</p>
+        </article>
+        <article class="recipe" id="emr" data-platform="emr">
+          <div class="recipe-head">
+            <h3>Submit a PySpark job on Amazon EMR</h3>
+            <span class="scope">EMR on EC2</span>
+          </div>
+          <p>Start the session inside <code>orders_job.py</code>. YARN and the cluster configuration are supplied at submission time.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="EMR session Python code"><code>from pyspark.sql import SparkSession
+
+# Keep the master and shuffle defaults supplied by EMR or spark-submit.
+spark = SparkSession.builder.appName("orders-job").getOrCreate()
+print(spark.conf.get("spark.sql.shuffle.partitions"))</code></pre>
+          </div>
+          <p>From the EMR primary node, use this command. Replace the S3 URI with the script your cluster can read.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="EMR spark-submit shell command"><code data-language="shell">spark-submit --master yarn --deploy-mode cluster \
+  s3://my-code-bucket/jobs/orders_job.py</code></pre>
+          </div>
+          <p class="tip"><code>--master yarn</code> selects the cluster resource manager. <code>--deploy-mode cluster</code> runs the driver on the cluster. For distributed file reads and writes, use an accessible S3 path, such as a dedicated lab prefix, in place of the local lab folder. <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-submit-step.html">Amazon EMR Spark submission</a></p>
+        </article>
+
+        <article class="recipe" id="context" data-platform="classic">
+          <div class="recipe-head">
+            <h3>Get a handle to SparkSession and SparkContext</h3>
+            <span class="scope">Classic Spark</span>
+          </div>
+          <p>Use <code>spark</code> for DataFrames and SQL. Use <code>spark.sparkContext</code> for classic Spark application details.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Get a handle to SparkSession and SparkContext Python code"><code>print(&quot;Spark version:&quot;, spark.version)
+
+# Run this only on local Spark or compatible classic compute.
+sc = spark.sparkContext
+print(&quot;Master:&quot;, sc.master)
+print(&quot;Application ID:&quot;, sc.applicationId)
+print(&quot;Default parallelism:&quot;, sc.defaultParallelism)</code></pre>
+          </div>
+          <p class="tip">Databricks serverless uses Spark Connect. Skip the <code>sparkContext</code> lines there.</p>
+        </article></section>
+<section class="topic" id="files"><h2>Read and write files</h2><p class="intro">Run the file setup once before the examples in this section.</p>
+        <article class="recipe" id="fixtures" data-platform="both">
+          <div class="recipe-head">
+            <h3>Create CSV, JSON, and Parquet inputs</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>In local Jupyter, leave <code>lab_volume = None</code>. The files go into <code>~/pyspark-lab</code> on Mac or <code>%USERPROFILE%\pyspark-lab</code> on Windows. In Databricks, set <code>lab_volume</code> to an existing writable Unity Catalog volume such as <code>/Volumes/my_catalog/my_schema/my_volume</code>.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Create CSV, JSON, and Parquet inputs Python code"><code>from pathlib import Path
+from uuid import uuid4
+
+lab_volume = None  # Databricks: enter your existing /Volumes/... path.
+if lab_volume:
+    lab_root = f&quot;{lab_volume.rstrip(&#x27;/&#x27;)}/pyspark-cheatsheet-{uuid4().hex}&quot;
+else:
+    lab_folder = Path.home() / &quot;pyspark-lab&quot;
+    lab_folder.mkdir(parents=True, exist_ok=True)
+    lab_root = lab_folder.as_uri()
+
+csv_path = f&quot;{lab_root}/orders_csv&quot;
+json_path = f&quot;{lab_root}/orders_json&quot;
+parquet_path = f&quot;{lab_root}/orders_parquet&quot;
+
+orders.write.mode(&quot;overwrite&quot;).option(&quot;header&quot;, True).csv(csv_path)
+orders.write.mode(&quot;overwrite&quot;).json(json_path)
+orders.write.mode(&quot;overwrite&quot;).parquet(parquet_path)
+print(lab_root)</code></pre>
+          </div>
+          <p class="tip">To use a different local folder, edit <code>lab_folder</code> and use an absolute path. Keep it dedicated to practice. Rerunning the examples overwrites their sample output subfolders.</p>
+        </article>
+        <article class="recipe" id="read" data-platform="both">
+          <div class="recipe-head">
+            <h3>Read CSV, JSON, and Parquet</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use an explicit schema for CSV and JSON. Spark reads Parquet types from file metadata.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Read CSV, JSON, and Parquet Python code"><code>csv_orders = spark.read.schema(orders.schema).option(&quot;header&quot;, True).csv(csv_path)
+json_orders = spark.read.schema(orders.schema).json(json_path)
+parquet_orders = spark.read.parquet(parquet_path)
+
+csv_orders.show(3)
+json_orders.printSchema()
+parquet_orders.select(&quot;order_id&quot;, &quot;amount&quot;).show(3)</code></pre>
+          </div>
+          <p class="tip">Spark reads the files in each path. A Parquet folder can fail to read if different files store incompatible types for the same column.</p>
+        </article>
+        <article class="recipe" id="write" data-platform="both">
+          <div class="recipe-head">
+            <h3>Write and read partitioned Parquet</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use <code>partitionBy</code> on the writer to create an on-disk layout that matches common filters.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Write and read partitioned Parquet Python code"><code>partitioned_path = f&quot;{lab_root}/orders_by_month&quot;
+
+by_month = orders.withColumn(&quot;order_month&quot;, F.date_format(&quot;order_date&quot;, &quot;yyyy-MM&quot;))
+(
+    by_month.write.mode(&quot;overwrite&quot;)
+    .partitionBy(&quot;order_month&quot;)
+    .parquet(partitioned_path)
+)
+
+march = spark.read.parquet(partitioned_path).where(F.col(&quot;order_month&quot;) == &quot;2025-03&quot;)
+march.select(&quot;order_id&quot;, &quot;order_month&quot;).orderBy(&quot;order_id&quot;).show()
+march.explain(&quot;formatted&quot;)</code></pre>
+          </div>
+          <p class="tip">Look for <code>PartitionFilters</code> in the scan. Use <code>overwrite</code> on a disposable path. Use <code>append</code> for new rows when repeated runs cannot duplicate data.</p>
+        </article></section>
+<section class="topic" id="transform"><h2>Select, filter, and clean</h2><p class="intro">These examples work after the sample DataFrames are created.</p>
+        <article class="recipe" id="select-filter" data-platform="both">
+          <div class="recipe-head">
+            <h3>Select, filter, sort, and limit</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use <code>select</code> to pick columns and <code>where</code> or <code>filter</code> to keep rows.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Select, filter, sort, and limit Python code"><code>(
+    orders.where(
+        (F.col(&quot;customer_id&quot;).isin(1, 2)) &amp; (F.col(&quot;amount&quot;) &gt;= 50)
+    )
+    .select(&quot;order_id&quot;, F.col(&quot;amount&quot;).alias(&quot;order_amount&quot;))
+    .orderBy(F.col(&quot;order_amount&quot;).desc(), &quot;order_id&quot;)
+    .limit(3)
+    .show()
+)</code></pre>
+          </div>
+          <p class="tip">Combine column conditions with <code>&amp;</code>, <code>|</code>, and <code>~</code>. Put parentheses around each comparison.</p>
+        </article>
+        <article class="recipe" id="clean" data-platform="both">
+          <div class="recipe-head">
+            <h3>Clean strings, handle NULL, and add columns</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Normalize text with <code>trim</code> and <code>lower</code>. Use <code>when</code> for SQL-style CASE logic.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Clean strings, handle NULL, and add columns Python code"><code>clean = (
+    orders.withColumn(&quot;status&quot;, F.lower(F.trim(&quot;status&quot;)))
+    .fillna({&quot;status&quot;: &quot;unknown&quot;})
+    .withColumn(
+        &quot;amount_band&quot;,
+        F.when(F.col(&quot;amount&quot;).isNull(), &quot;missing&quot;)
+         .when(F.col(&quot;amount&quot;) &gt;= 100, &quot;high&quot;)
+         .otherwise(&quot;standard&quot;),
+    )
+)
+clean.withColumnRenamed(&quot;status&quot;, &quot;order_status&quot;).drop(&quot;source_seq&quot;).show()
+orders.filter(F.col(&quot;amount&quot;).isNotNull()).show()</code></pre>
+          </div>
+          <p class="tip">Use <code>isNull()</code> and <code>isNotNull()</code> for NULL checks. Fill missing values only when the replacement has business meaning.</p>
+        </article>
+        <article class="recipe" id="dates" data-platform="both">
+          <div class="recipe-head">
+            <h3>Parse types safely and filter a date range</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Convert raw strings with <code>try_cast</code>, then inspect failed conversions separately.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Parse types safely and filter a date range Python code"><code>raw_amounts = spark.createDataFrame(
+    [(&quot;120.00&quot;,), (&quot;abc&quot;,), (None,)], [&quot;amount_text&quot;]
+)
+typed = raw_amounts.withColumn(
+    &quot;amount&quot;, F.expr(&quot;try_cast(amount_text AS DECIMAL(10,2))&quot;)
+)
+typed.show()
+typed.filter(F.col(&quot;amount_text&quot;).isNotNull() &amp; F.col(&quot;amount&quot;).isNull()).show()
+
+orders.where(
+    (F.col(&quot;order_date&quot;) &gt;= F.lit(&quot;2025-03-01&quot;).cast(&quot;date&quot;)) &amp;
+    (F.col(&quot;order_date&quot;) &lt; F.lit(&quot;2025-04-01&quot;).cast(&quot;date&quot;))
+).withColumn(&quot;month_end&quot;, F.last_day(&quot;order_date&quot;)).show()</code></pre>
+          </div>
+          <p class="tip">A half-open date range avoids accidentally including the next month. <code>try_cast</code> turns malformed numeric text into NULL so you can quarantine it.</p>
+        </article>
+        <article class="recipe" id="union" data-platform="both">
+          <div class="recipe-head">
+            <h3>Append rows by column name</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use <code>unionByName</code> for incoming batches that may list columns in another order.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Append rows by column name Python code"><code>first = orders.select(&quot;order_id&quot;, &quot;amount&quot;)
+second = orders.filter(F.col(&quot;order_id&quot;) == 101).select(&quot;amount&quot;, &quot;order_id&quot;)
+first.unionByName(second).orderBy(&quot;order_id&quot;).show()
+
+partial = orders.filter(F.col(&quot;order_id&quot;) == 105).select(&quot;order_id&quot;)
+first.unionByName(partial, allowMissingColumns=True).orderBy(&quot;order_id&quot;).show()</code></pre>
+          </div>
+          <p class="tip">Union keeps duplicates. Missing columns become NULL when permitted. Validate incompatible types before combining batches.</p>
+        </article>
+        <article class="recipe" id="nested" data-platform="both">
+          <div class="recipe-head">
+            <h3>Parse JSON and expand an array</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use <code>from_json</code> for a JSON string column and <code>explode_outer</code> to turn array elements into rows.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Parse JSON and expand an array Python code"><code>events = spark.createDataFrame(
+    [(101, &#x27;{&quot;items&quot;:[{&quot;sku&quot;:&quot;A&quot;,&quot;qty&quot;:2},{&quot;sku&quot;:&quot;B&quot;,&quot;qty&quot;:1}]}&#x27;),
+     (102, &#x27;{&quot;items&quot;:[]}&#x27;)],
+    &quot;order_id INT, payload STRING&quot;,
+)
+parsed = events.withColumn(
+    &quot;event&quot;, F.from_json(&quot;payload&quot;, &quot;STRUCT&lt;items:ARRAY&lt;STRUCT&lt;sku:STRING,qty:INT&gt;&gt;&gt;&quot;)
+)
+(
+    parsed.select(&quot;order_id&quot;, F.explode_outer(&quot;event.items&quot;).alias(&quot;item&quot;))
+    .select(&quot;order_id&quot;, &quot;item.sku&quot;, &quot;item.qty&quot;)
+    .orderBy(&quot;order_id&quot;, &quot;sku&quot;)
+    .show()
+)</code></pre>
+          </div>
+          <p class="tip">One order can expand into several rows. <code>explode_outer</code> keeps a null item row for an empty or null array.</p>
+        </article></section>
+<section class="topic" id="joins"><h2>Join and compare</h2><p class="intro">Decide the expected row count and what one row should represent before joining.</p>
+        <article class="recipe" id="join-types" data-platform="both">
+          <div class="recipe-head">
+            <h3>Inner, left, semi, and anti joins</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use inner for matches, left to keep every order, semi to test existence, and anti to find missing customers.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Inner, left, semi, and anti joins Python code"><code>orders.join(customers, &quot;customer_id&quot;, &quot;inner&quot;).select(&quot;order_id&quot;, &quot;customer_name&quot;).show()
+orders.join(customers, &quot;customer_id&quot;, &quot;left&quot;).select(&quot;order_id&quot;, &quot;customer_name&quot;).show()
+
+matched = orders.join(customers, &quot;customer_id&quot;, &quot;left_semi&quot;)
+unmatched = orders.join(customers, &quot;customer_id&quot;, &quot;left_anti&quot;)
+print(&quot;Matched:&quot;, matched.count())
+unmatched.select(&quot;order_id&quot;, &quot;customer_id&quot;).orderBy(&quot;order_id&quot;).show()</code></pre>
+          </div>
+          <p class="tip">Semi and anti joins return only left-side columns. In this sample the anti join finds orders 105 and 106. Ordinary equality does not match NULL keys.</p>
+        </article>
+        <article class="recipe" id="join-keys" data-platform="both">
+          <div class="recipe-head">
+            <h3>Alias both sides and check the join grain</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Qualify columns when names overlap. Check the lookup side for duplicate keys before joining.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Alias both sides and check the join grain Python code"><code>customers.groupBy(&quot;customer_id&quot;).count().where(F.col(&quot;count&quot;) &gt; 1).show()
+
+joined = orders.alias(&quot;o&quot;).join(
+    customers.alias(&quot;c&quot;),
+    F.col(&quot;o.customer_id&quot;) == F.col(&quot;c.customer_id&quot;),
+    &quot;left&quot;,
+)
+joined.select(&quot;o.order_id&quot;, &quot;o.customer_id&quot;, &quot;c.region&quot;).show()</code></pre>
+          </div>
+          <p class="tip">For a composite key, use <code>join(other, ["key1", "key2"], "left")</code> when names match. A partial-key join can multiply rows. Use <code>eqNullSafe()</code> only when missing keys should match.</p>
+        </article></section>
+<section class="topic" id="aggregate"><h2>Aggregate, rank, and deduplicate</h2><p class="intro">Use groupBy to collapse rows and a window to keep row-level detail.</p>
+        <article class="recipe" id="group" data-platform="both">
+          <div class="recipe-head">
+            <h3>Group, count, sum, and pivot</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Count all rows with <code>count('*')</code> and known amounts with <code>count('amount')</code>.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Group, count, sum, and pivot Python code"><code>totals = orders.groupBy(F.trunc(&quot;order_date&quot;, &quot;month&quot;).alias(&quot;month&quot;)).agg(
+    F.count(&quot;*&quot;).alias(&quot;orders&quot;),
+    F.count(&quot;amount&quot;).alias(&quot;known_amounts&quot;),
+    F.sum(&quot;amount&quot;).alias(&quot;amount_total&quot;),
+)
+totals.orderBy(&quot;month&quot;).show()
+
+(
+    orders.withColumn(&quot;status&quot;, F.lower(F.trim(&quot;status&quot;)))
+    .groupBy(&quot;customer_id&quot;)
+    .pivot(&quot;status&quot;, [&quot;paid&quot;, &quot;pending&quot;, &quot;refund&quot;])
+    .agg(F.sum(&quot;amount&quot;))
+    .show()
+)</code></pre>
+          </div>
+          <p class="tip">SUM skips NULL amounts. Use explicit pivot values to control output columns and avoid discovering every distinct category.</p>
+        </article>
+        <article class="recipe" id="window" data-platform="both">
+          <div class="recipe-head">
+            <h3>Keep the latest row per key and compute a running total</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use a window with a deterministic sort order. Use a separate frame for running aggregates.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Keep the latest row per key and compute a running total Python code"><code>updates = orders.unionByName(
+    orders.filter(F.col(&quot;order_id&quot;) == 101)
+          .withColumn(&quot;source_seq&quot;, F.lit(2))
+          .withColumn(&quot;amount&quot;, F.lit(135).cast(&quot;decimal(10,2)&quot;))
+)
+latest_order = Window.partitionBy(&quot;order_id&quot;).orderBy(F.col(&quot;source_seq&quot;).desc())
+latest = (
+    updates.withColumn(&quot;rn&quot;, F.row_number().over(latest_order))
+    .where(F.col(&quot;rn&quot;) == 1)
+    .drop(&quot;rn&quot;)
+)
+latest.filter(F.col(&quot;order_id&quot;) == 101).show()
+
+running = (
+    Window.partitionBy(&quot;customer_id&quot;).orderBy(&quot;order_date&quot;, &quot;order_id&quot;)
+    .rowsBetween(Window.unboundedPreceding, Window.currentRow)
+)
+orders.withColumn(&quot;running_amount&quot;, F.sum(&quot;amount&quot;).over(running)).show()</code></pre>
+          </div>
+          <p class="tip">The sample sequence is unique within each order. Add a stable tie-breaker if yours can tie. <code>dropDuplicates(['order_id'])</code> does not promise the latest row.</p>
+        </article>
+        <article class="recipe" id="distinct" data-platform="both">
+          <div class="recipe-head">
+            <h3>Remove exact duplicates or count distinct keys</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Use <code>distinct</code> for exact duplicates, <code>dropDuplicates</code> when a subset defines identity, and <code>countDistinct</code> for metrics.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Remove exact duplicates or count distinct keys Python code"><code>duplicates = orders.unionByName(orders.filter(F.col(&quot;order_id&quot;) == 101))
+print(&quot;Before:&quot;, duplicates.count())
+print(&quot;After:&quot;, duplicates.distinct().count())
+duplicates.agg(F.countDistinct(&quot;order_id&quot;).alias(&quot;unique_orders&quot;)).show()</code></pre>
+          </div>
+          <p class="tip">If rows agree on the key but differ elsewhere, choose the survivor with an ordered window.</p>
+        </article></section>
+<section class="topic" id="performance">
+        <h2>Performance</h2>
+        <p class="intro">Start at the expensive scan or stage. Check <a href="#plans">the plan</a>, change one thing, and compare the same query’s files read, shuffle bytes, spill, and runtime.</p>
+        <article class="recipe" id="plans" data-platform="both">
+          <div class="recipe-head">
+            <h3>Use EXPLAIN to find where the work starts</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A query is slow and you need to decide whether to change a filter, a join, or the file layout. Run <a href="#write">Write and read partitioned Parquet</a> first.</p>
+          <p><strong>What it does.</strong> The physical plan shows the scan, the columns it reads, filters, and any data exchanges. Run the actual query and use the Spark UI or Databricks query profile for files read, scan bytes, shuffle bytes, spill, and task times.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Use EXPLAIN to find where the work starts Python code"><code>scan = spark.read.parquet(partitioned_path)
+result = (
+    scan.where((F.col(&quot;order_month&quot;) == &quot;2025-03&quot;) &amp; (F.col(&quot;amount&quot;) &gt; 0))
+    .select(&quot;order_id&quot;, &quot;amount&quot;)
+)
+result.explain(&quot;formatted&quot;)
+result.show()</code></pre>
+          </div>
+          <p class="tip"><strong>How to verify.</strong> Start at the <code>Scan parquet</code> node. <code>PartitionFilters</code> can eliminate directories. <code>PushedFilters</code> were handed to the reader and may let it skip work inside files. <code>ReadSchema</code> shows the data columns Spark requested. Higher up, <code>Exchange</code> marks redistribution or broadcast. Compare equivalent queries with the same inputs and confirm that the expensive metric falls. <a href="https://spark.apache.org/docs/4.0.1/sql-performance-tuning.html">Spark performance tuning</a></p>
+        </article>
+        <article class="recipe" id="performance-pruning" data-platform="both">
+          <div class="recipe-head">
+            <h3>Prune Parquet partitions with a direct filter</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A March-only query still scans folders for other months. Start with <code>PartitionFilters</code>. If the data already has month folders, try changing the filter first. If a large, unpartitioned dataset repeatedly serves selective date queries, consider writing it by month after measuring the expected gain. Run <a href="#write">Write and read partitioned Parquet</a> first.</p>
+          <p><strong>What it does.</strong> A direct predicate on <code>order_month</code> lets Spark skip other month directories. In this lab the folder value was derived from <code>order_date</code>, so both examples return the same orders.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Prune Parquet partitions with a direct filter Python code"><code>month_scan = spark.read.parquet(partitioned_path)
+
+# Before: compute the month from a data column.
+month_from_date = month_scan.where(F.date_format(&quot;order_date&quot;, &quot;yyyy-MM&quot;) == &quot;2025-03&quot;)
+month_from_date.explain(&quot;formatted&quot;)
+
+# After: filter on the column used to create the folders.
+month_direct = month_scan.where(F.col(&quot;order_month&quot;) == &quot;2025-03&quot;)
+month_direct.explain(&quot;formatted&quot;)</code></pre>
+          </div>
+          <p class="tip"><strong>How to verify.</strong> The first plan has no month partition predicate. The second shows <code>order_month = 2025-03</code> under <code>PartitionFilters</code>. In the <a href="#march-file-pruning">March file experiment</a>, the scan selected one file instead of two. Choose partition columns that appear in common selective filters. Avoid creating folders for high-cardinality keys such as <code>order_id</code>, which can create thousands of small files.</p>
+        </article>
+        <article class="recipe" id="performance-filter-rewrites" data-platform="both">
+          <div class="recipe-head">
+            <h3>Check functions and wildcards in filters</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A filter returns few rows but scan bytes remain high. Check which column the predicate actually uses and whether the plan puts it under <code>PartitionFilters</code>, <code>PushedFilters</code>, or a separate <code>Filter</code>.</p>
+          <p><strong>What it does.</strong> For exact values, use equality or <code>isin()</code> on the partition column. For a date interval inside a partition, use bounds on the original date column and add the folder predicate when you know the matching partition. That gives the scan a directory filter and a simple data predicate.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Check functions and wildcards in filters Python code"><code>filter_scan = spark.read.parquet(partitioned_path)
+
+# March 10–19: let Spark skip other months and give Parquet simple date bounds.
+march_window = filter_scan.where(
+    (F.col(&quot;order_month&quot;) == &quot;2025-03&quot;)
+    &amp; (F.col(&quot;order_date&quot;) &gt;= F.lit(&quot;2025-03-10&quot;).cast(&quot;date&quot;))
+    &amp; (F.col(&quot;order_date&quot;) &lt; F.lit(&quot;2025-03-20&quot;).cast(&quot;date&quot;))
+)
+march_window.explain(&quot;formatted&quot;)
+
+# True substring search on a data column. It provides no month folder filter.
+contains_a = filter_scan.where(F.col(&quot;status&quot;).like(&quot;%a%&quot;))
+contains_a.explain(&quot;formatted&quot;)</code></pre>
+          </div>
+          <p class="tip"><strong>How to verify.</strong> Look for the month under <code>PartitionFilters</code> and the date bounds under <code>PushedFilters</code>. In the local lab, the substring query showed <code>StringContains(status,a)</code> under <code>PushedFilters</code> while scanning both month folders. A function or wildcard applied directly to a partition column can still prune directories if Spark can evaluate the predicate using partition values alone. A leading wildcard such as <code>LIKE '%a%'</code> can match in the middle of a value. Keep it when substring matching is required. Use equality or <code>startswith()</code> when you actually need an exact value or prefix, and inspect the resulting plan.</p>
+        </article>
+        <article class="recipe" id="performance-broadcast" data-platform="classic">
+          <div class="recipe-head">
+            <h3>Broadcast a small lookup table · before and after</h3>
+            <span class="scope">Local + Databricks classic</span>
+          </div>
+          <p><strong>When to use it.</strong> A large orders table joins a small customer lookup, and the current plan shows a sort-merge join with a lot of shuffle or sorting. Check the current plan first. Spark may already broadcast a small lookup automatically.</p>
+          <p><strong>What it does.</strong> Spark copies the small lookup to the executors. Each task can match its orders locally without reshuffling the orders by customer ID. For a left join, broadcast the small right side and make sure it fits comfortably in memory.</p>
+          <p><strong>How much data do you need?</strong> The original six orders and four customers are enough to read the plan. Their shuffle is too small to judge a speedup. This separate lab uses 500,000 orders and 1,000 customers so shuffle bytes are easy to see. Leave the shared sample tables as they are. The <code>MERGE</code> hint requests a sort-merge baseline for the demo and the broadcast hint requests the alternative. Both runs use the same rows.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Run the sort-merge and broadcast join lab"><code># Run after Spark setup in local Jupyter or on classic compute.
+lab_orders = spark.range(500_000, numPartitions=8).select(
+    (F.col(&quot;id&quot;) % 1_000).alias(&quot;customer_id&quot;),
+    (F.col(&quot;id&quot;) % 97).alias(&quot;amount&quot;),
+)
+lab_customers = spark.range(1_000, numPartitions=2).select(
+    F.col(&quot;id&quot;).alias(&quot;customer_id&quot;),
+    (F.col(&quot;id&quot;) % 8).alias(&quot;region_id&quot;),
+)
+
+# MERGE requests a sort-merge join so the baseline is easy to reproduce.
+before_join = lab_orders.join(lab_customers.hint(&quot;merge&quot;), &quot;customer_id&quot;, &quot;left&quot;)
+after_join = lab_orders.join(F.broadcast(lab_customers), &quot;customer_id&quot;, &quot;left&quot;)
+
+def run_join(label, joined):
+    print(label)
+    joined.explain(&quot;formatted&quot;)
+
+    # Use columns from both sides so the measured action needs the lookup.
+    summary = joined.agg(
+        F.count(&quot;*&quot;).alias(&quot;orders&quot;),
+        F.sum(F.col(&quot;amount&quot;) + F.col(&quot;region_id&quot;)).alias(&quot;checksum&quot;),
+    )
+
+    context = spark.sparkContext
+    previous = context.getLocalProperty(&quot;spark.job.description&quot;)
+    context.setJobDescription(label)
+    try:
+        return summary.collect()[0]
+    finally:
+        context.setLocalProperty(&quot;spark.job.description&quot;, previous)
+
+before_result = run_join(&quot;Broadcast lab - before (sort-merge)&quot;, before_join)
+after_result = run_join(&quot;Broadcast lab - after (broadcast)&quot;, after_join)
+print(before_result, after_result)
+assert before_result == after_result</code></pre>
+          </div>
+          <p><strong>What the EXPLAIN output looks like.</strong> These excerpts omit operator numbers and leaf details. In the before plan, both <code>Exchange</code> nodes repartition by <code>customer_id</code>, then <code>Sort</code> orders each side for the merge. In the after plan, <code>BuildRight</code> identifies the customer lookup and <code>BroadcastExchange</code> distributes it. Follow the orders branch and look for the missing join shuffle and sort.</p>
+          <pre tabindex="0" aria-label="Before and after physical plan excerpts">Before · sort-merge join
+== Physical Plan ==
+AdaptiveSparkPlan
++- Project
+   +- SortMergeJoin LeftOuter
+      :- Sort
+      :  +- Exchange       (orders repartitioned by customer_id)
+      +- Sort
+         +- Exchange       (customers repartitioned by customer_id)
+
+After · broadcast hash join
+== Physical Plan ==
+AdaptiveSparkPlan
++- Project
+   +- BroadcastHashJoin LeftOuter BuildRight
+      :- Project           (orders)
+      +- BroadcastExchange (customers)</pre>
+          <p><strong>Where to verify in the Spark UI.</strong> For local Jupyter, run <code>print(spark.sparkContext.uiWebUrl)</code> and open the URL while Spark is running. On Databricks classic compute, open the compute’s Spark UI. Go to <strong>Jobs</strong> and find the jobs labeled <strong>Broadcast lab - before</strong> and <strong>Broadcast lab - after</strong>. One execution can list several jobs. Open a job’s <strong>Associated SQL Query</strong> to see the executed plan and related jobs, then open the stage details for the join and its input stages.</p>
+          <h4 id="broadcast-ui-screenshots">Spark UI screenshots from the lab</h4>
+          <p class="tip">These screenshots are from local Spark 4.0.1. Your query and stage IDs will vary.</p>
+          <figure class="spark-ui-capture">
+            <img src="data:image/png;base64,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" width="645" height="197" loading="lazy" alt="Spark UI Stage 5 shows Shuffle Read Size / Records of 3.8 MiB and 501000 records.">
+            <figcaption><strong>Before · Stage 5, sort-merge join.</strong> At the top of the stage page, look for <strong>Shuffle Read Size / Records</strong>. The join read <strong>3.8 MiB</strong> (4,031,565 bytes, about 4 MB) across 501,000 input records. That includes 500,000 orders and 1,000 customers. The input stages show the corresponding shuffle writes.</figcaption>
+          </figure>
+          <figure class="spark-ui-capture">
+            <img src="data:image/png;base64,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" width="594" height="314" loading="lazy" alt="Executed SQL plan shows a BroadcastExchange of 1,000 rows and 1031.8 KiB feeding a BroadcastHashJoin.">
+            <figcaption><strong>After · SQL / DataFrame, Plan Visualization.</strong> Find the <code>BroadcastExchange</code> node feeding <code>BroadcastHashJoin</code>. It reports <strong>data size: 1031.8 KiB</strong> and 1,000 lookup rows. For this hash join, Spark reports the estimated size of the built lookup. Use that metric to size the broadcast. The join avoids repartitioning both inputs by customer ID. <a href="https://github.com/apache/spark/blob/v4.0.1/sql/core/src/main/scala/org/apache/spark/sql/execution/exchange/BroadcastExchangeExec.scala">How Spark measures broadcast size</a></figcaption>
+          </figure>
+          <figure class="spark-ui-capture">
+            <img src="data:image/png;base64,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" width="645" height="184" loading="lazy" alt="Spark UI Stage 13 shows Shuffle Read Size / Records of 512 bytes and eight records.">
+            <figcaption><strong>After · Stage 13, final checksum.</strong> The action asks for one global count and checksum. Each of the eight orders partitions computes a partial count and sum after the join, then the final aggregation task reads those eight partial records. That is the <strong>512 B / 8</strong> in <strong>Shuffle Read Size / Records</strong>. In the SQL graph, this is the <code>Exchange</code> between the partial and final <code>HashAggregate</code> nodes.</figcaption>
+          </figure>
+          <p class="tip">Both runs returned 500,000 orders and the same checksum. Compare the join stages when measuring join shuffle, then compare the full query when measuring elapsed time. <a href="https://spark.apache.org/docs/4.0.1/web-ui.html">Spark UI guide</a></p>
+          <p class="tip"><strong>Databricks serverless.</strong> The DataFrame and explain examples can be used with a notebook Spark session. Omit the <code>sparkContext</code> job-labeling lines, run <code>summary.collect()[0]</code> directly, and inspect the notebook query profile for the executed join and shuffle operators. <a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Databricks serverless limitations</a></p>
+        </article>
+        <article class="recipe" id="performance-small-files" data-platform="both">
+          <div class="recipe-head">
+            <h3>Combine small files and write fewer output files</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A folder contains many tiny files, or a scan spends a lot of time opening files. Measure <a href="#partition-size">file counts and bytes</a> first. Only reduce the write partition count when the existing partitions are small and the target still gives enough parallelism.</p>
+          <p><strong>What it does.</strong> Use <code>coalesce()</code> just before writing to combine Spark partitions without a shuffle. Write to a separate path, then verify file counts and row counts before changing downstream readers. Run <a href="#fixtures">file setup</a> first.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Combine small files and write fewer output files Python code"><code>from uuid import uuid4
+
+compact_demo = f&quot;{lab_root}/small-files-{uuid4().hex}&quot;
+before_path = f&quot;{compact_demo}/before&quot;
+after_path = f&quot;{compact_demo}/after&quot;
+
+spark.range(120, numPartitions=6).write.parquet(before_path)
+small_files = spark.read.parquet(before_path)
+small_files.coalesce(2).write.parquet(after_path)
+
+compacted = spark.read.parquet(after_path)
+print(&quot;Files:&quot;, len(small_files.inputFiles()), &quot;-&gt;&quot;, len(compacted.inputFiles()))
+print(&quot;Rows:&quot;, small_files.count(), &quot;-&gt;&quot;, compacted.count())</code></pre>
+          </div>
+          <p class="tip"><strong>How to verify.</strong> The local lab run went from six files to two and kept all 120 rows. Spark may group the input files into a single scan partition already, so <code>coalesce(2)</code> can write one file. Treat the count as a target and verify the result. In a real job, try <code>coalesce(50)</code> for 1,000 small execution partitions only when 50 tasks can handle the data. Use <code>repartition(50)</code> when you need more even distribution and can afford the shuffle. For a Databricks Delta table, use <code>OPTIMIZE catalog.schema.table</code> to compact files on the existing table. <a href="https://docs.databricks.com/aws/en/tables/operations/optimize">Databricks OPTIMIZE</a></p>
+        </article>
+        <article class="recipe" id="cache" data-platform="classic">
+          <div class="recipe-head">
+            <h3>Cache reused work and release it</h3>
+            <span class="scope">Classic Spark</span>
+          </div>
+          <p><strong>When to use it.</strong> Several actions repeat the same expensive scan, join, or transformation. <strong>What it does.</strong> Cache the result once so later actions can reuse it.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Cache reused work and release it Python code"><code>reused = orders.filter(F.col(&quot;amount&quot;).isNotNull()).cache()
+try:
+    print(&quot;Rows:&quot;, reused.count())
+    totals = reused.groupBy(&quot;customer_id&quot;).agg(F.sum(&quot;amount&quot;).alias(&quot;total&quot;))
+    totals.explain(&quot;formatted&quot;)
+    totals.show()
+finally:
+    reused.unpersist()</code></pre>
+          </div>
+          <p class="tip"><strong>How to verify.</strong> After the first action, look for <code>InMemoryTableScan</code> on a reuse query and check whether repeated source work disappears. Release the cache after the last action. These cache APIs require classic Spark with cache support.</p>
+        </article>
+        <article class="recipe" id="performance-more">
+          <div class="recipe-head"><h3>Other common fixes</h3></div>
+          <ul>
+            <li><strong>Databricks Delta scans many files for selective queries.</strong> For new Delta tables, evaluate liquid clustering before adding directory partitions. It groups related data so queries can skip more files. Compare files read and bytes scanned for your common filters. <a href="https://docs.databricks.com/aws/en/tables/operations/optimize">Databricks file layout guide</a></li>
+            <li><strong>Wide Parquet scan.</strong> If <code>ReadSchema</code> includes large columns you never use, select only the columns your result needs. A narrower <code>ReadSchema</code> and lower scan bytes show the effect.</li>
+            <li><strong>One shuffle task takes much longer.</strong> Check for <a href="#skew">skew by key</a> and compare task durations, shuffle bytes, and spill. Adaptive Query Execution (AQE) can combine small post-shuffle partitions and split eligible skewed join partitions. Check the executed plan and stage metrics to see which changes AQE applied.</li>
+            <li><strong>Much more data comes out of a join than expected.</strong> Check whether the lookup key repeats or whether part of a composite key is missing. Fix the join keys or apply the intended lookup deduplication rule. Compare output row counts and shuffle bytes.</li>
+            <li><strong>The plan shows Python evaluation for simple cleanup.</strong> Use built-in expressions such as <code>trim()</code>, <code>lower()</code>, or <code>regexp_replace()</code> where they express the same logic. Check that the Python evaluation step disappears from the plan.</li>
+          </ul>
+          <p class="tip"><a href="https://spark.apache.org/docs/4.0.1/sql-performance-tuning.html#adaptive-query-execution">Spark AQE guide</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page">Databricks skew and spill guide</a></p>
+        </article>
+      </section>
+<section class="topic" id="sql"><h2>Spark SQL</h2><p class="intro">Use SQL alongside DataFrames when joins, aggregation, or warehouse-style logic are easier to read in SQL.</p>
+        <article class="recipe" id="temp-view" data-platform="both">
+          <div class="recipe-head">
+            <h3>Switch between SQL and DataFrames</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Register session-scoped views and keep the SQL result as a DataFrame.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Switch between SQL and DataFrames Python code"><code>orders.createOrReplaceTempView(&quot;cheatsheet_orders&quot;)
+customers.createOrReplaceTempView(&quot;cheatsheet_customers&quot;)
+
+revenue = spark.sql(&quot;&quot;&quot;
+    SELECT c.region, SUM(o.amount) AS revenue
+    FROM cheatsheet_orders AS o
+    JOIN cheatsheet_customers AS c USING (customer_id)
+    WHERE LOWER(TRIM(o.status)) = &#x27;paid&#x27;
+    GROUP BY c.region
+    ORDER BY c.region
+&quot;&quot;&quot;)
+revenue.show()</code></pre>
+          </div>
+          <p class="tip">In a Databricks Python notebook you can also query session views from a <code>%sql</code> cell attached to the same Spark session.</p>
+        </article>
+      </section>
+
+      <section class="topic" id="delta-lake">
+        <h2>Delta Lake</h2>
+        <p class="intro">Run the recipes in a Databricks Python notebook. Create the scratch table first, then try the examples in order or create a fresh table to repeat a recipe. Use the same catalog and schema throughout.</p>
+        <article class="recipe" id="delta" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Create and read a Unity Catalog Delta table</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> You have a DataFrame from CSV, JSON, or Parquet and want to publish a managed table. Run <a href="#setup">Spark setup</a> first. Replace <code>my_catalog.my_schema</code> with an existing writable schema.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Create and read a Unity Catalog Delta table Python code"><code>from uuid import uuid4
+
+delta_schema = &quot;my_catalog.my_schema&quot;
+delta_table = f&quot;{delta_schema}.cheatsheet_orders_{uuid4().hex[:8]}&quot;
+
+orders.write.format(&quot;delta&quot;).mode(&quot;errorifexists&quot;).saveAsTable(delta_table)
+
+spark.table(delta_table).select(&quot;order_id&quot;, &quot;order_date&quot;, &quot;amount&quot;).show()
+spark.sql(f&quot;DESCRIBE DETAIL {delta_table}&quot;).select(&quot;format&quot;, &quot;numFiles&quot;, &quot;sizeInBytes&quot;).show()
+print(delta_table)</code></pre>
+          </div>
+          <p class="tip">The lab creates a new managed scratch table. Unity Catalog manages its location. Use <code>spark.table(name)</code> for a registered table. For a file-based lab in a writable Unity Catalog volume, save to a new folder with <code>orders.write.format("delta").mode("errorifexists").save(path)</code> and read it with <code>spark.read.format("delta").load(path)</code>. Delta uses <code>_delta_log</code> to identify which Parquet files belong to the current snapshot, so read the dataset as Delta. <a href="https://docs.databricks.com/aws/en/delta/">Delta Lake on Databricks</a></p>
+        </article>
+        <article class="recipe" id="delta-writes" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Append new rows or replace a complete snapshot</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> Append when a batch contains new rows only. Use overwrite when the input is the full authoritative snapshot for the entire scratch table.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Append new rows or replace a complete snapshot Python code"><code>new_order = (
+    orders.where(F.col(&quot;order_id&quot;) == 106)
+    .withColumn(&quot;order_id&quot;, F.lit(107))
+)
+
+new_order.write.format(&quot;delta&quot;).mode(&quot;append&quot;).saveAsTable(delta_table)
+spark.table(delta_table).where(&quot;order_id = 107&quot;).show()
+
+# Full refresh: this replaces all rows. Uncomment to reset the scratch table.
+# orders.write.format(&quot;delta&quot;).mode(&quot;overwrite&quot;).saveAsTable(delta_table)</code></pre>
+          </div>
+          <p class="tip">A second append of this example can duplicate order 107. For retries and changed rows, use the next <code>MERGE</code> example. For a corrected date range, use <code>replaceWhere</code>.</p>
+        </article>
+        <article class="recipe" id="delta-merge" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Upsert incremental changes with MERGE</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A batch contains both changed and new order IDs. Match on the order ID and let later source events win.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Upsert incremental changes with MERGE Python code"><code>changed = (
+    orders.where(F.col(&quot;order_id&quot;) == 101)
+    .withColumn(&quot;amount&quot;, F.lit(135).cast(&quot;decimal(10,2)&quot;))
+    .withColumn(&quot;source_seq&quot;, F.lit(2))
+)
+inserted = orders.where(F.col(&quot;order_id&quot;) == 106).withColumn(&quot;order_id&quot;, F.lit(108))
+
+changed.unionByName(inserted).createOrReplaceTempView(&quot;delta_lab_changes&quot;)
+spark.sql(f&#x27;&#x27;&#x27;
+    MERGE INTO {delta_table} AS target
+    USING delta_lab_changes AS source
+    ON target.order_id = source.order_id
+    WHEN MATCHED AND source.source_seq &gt; target.source_seq THEN UPDATE SET *
+    WHEN NOT MATCHED THEN INSERT *
+&#x27;&#x27;&#x27;)
+spark.table(delta_table).where(&quot;order_id IN (101, 108)&quot;).orderBy(&quot;order_id&quot;).show()</code></pre>
+          </div>
+          <p class="tip">Order 101 is updated to 135.00 and order 108 is inserted. The sequence guard keeps a replay from updating either row again. Ensure the input has at most one relevant row per key before the merge. For events carrying a delete flag, add a conditional <code>WHEN MATCHED ... THEN DELETE</code> clause before the update clause, with the same ordering rule. <a href="https://docs.databricks.com/aws/en/delta/merge">Delta MERGE</a></p>
+        </article>
+        <article class="recipe" id="delta-update-delete" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Update or delete specific rows</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> An administrator needs to correct a known record or remove a narrowly defined set of rows. Preview the filter first and use the scratch table.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Update or delete specific rows Python code"><code>spark.table(delta_table).where(&quot;order_id IN (101, 107)&quot;).show()
+
+spark.sql(f&quot;UPDATE {delta_table} SET status = &#x27;paid&#x27; WHERE order_id = 101&quot;)
+spark.sql(f&quot;DELETE FROM {delta_table} WHERE order_id = 107&quot;)
+
+spark.table(delta_table).where(&quot;order_id IN (101, 107)&quot;).show()</code></pre>
+          </div>
+          <p class="tip">The update changes order 101 and the delete removes order 107 if you appended it. Delta commits each statement separately. For recurring source-driven changes, use a batch merge with explicit change rules.</p>
+        </article>
+        <article class="recipe" id="delta-replace-where" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Reprocess a date range with replaceWhere</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A corrected delivery contains the complete April slice. Replace that slice in one commit and keep other dates in the table.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Reprocess a date range with replaceWhere Python code"><code>april = &quot;order_date &gt;= DATE &#x27;2025-04-01&#x27; AND order_date &lt; DATE &#x27;2025-05-01&#x27;&quot;
+corrected_april = orders.where(april).withColumn(
+    &quot;status&quot;, F.lower(F.trim(&quot;status&quot;))
+)
+assert not corrected_april.isEmpty(), &quot;Expected a complete April delivery&quot;
+
+(
+    corrected_april.write.format(&quot;delta&quot;).mode(&quot;overwrite&quot;)
+    .option(&quot;replaceWhere&quot;, april)
+    .saveAsTable(delta_table)
+)
+spark.table(delta_table).groupBy(F.date_format(&quot;order_date&quot;, &quot;yyyy-MM&quot;).alias(&quot;month&quot;)).count().show()</code></pre>
+          </div>
+          <p class="tip">Every incoming row must match the predicate by default. Verify the delivery is complete because rows missing from the replacement will disappear from that date range. This example restores the three original April order IDs, so a previously merged April row such as order 108 will be removed. Use <code>MERGE</code> when the input contains only changed rows. <a href="https://docs.databricks.com/aws/en/delta/selective-overwrite">Selective overwrite</a></p>
+        </article>
+        <article class="recipe" id="delta-history" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Inspect history, time travel, and restore</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A refresh changed the results and you need to compare the old data with the current table. Start with history, then read an earlier version.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Inspect history, time travel, and restore Python code"><code>spark.sql(f&quot;DESCRIBE HISTORY {delta_table}&quot;).select(
+    &quot;version&quot;, &quot;timestamp&quot;, &quot;operation&quot;
+).show(10, truncate=False)
+
+original_orders = spark.read.option(&quot;versionAsOf&quot;, 0).table(delta_table)
+original_orders.where(&quot;order_id = 101&quot;).select(&quot;order_id&quot;, &quot;amount&quot;).show()
+spark.table(delta_table).where(&quot;order_id = 101&quot;).select(&quot;order_id&quot;, &quot;amount&quot;).show()
+
+# Optional scratch-table rollback. This creates a new version.
+# spark.sql(f&quot;RESTORE TABLE {delta_table} TO VERSION AS OF 0&quot;).show()</code></pre>
+          </div>
+          <p class="tip">Version 0 is the initial write in this lab. For another table, select a version from its history or use <code>timestampAsOf</code> with a known timestamp. Time travel reads an old snapshot. <code>RESTORE</code> publishes that snapshot as the current data and may be seen as new changes by streaming readers. Availability depends on retention of both logs and data files. <a href="https://docs.databricks.com/aws/en/delta/history">History and time travel</a></p>
+        </article>
+        <article class="recipe" id="delta-schema" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Evolve the schema for an approved new column</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> An upstream delivery adds a column that belongs in the target. Enable schema evolution for that write after reviewing the change.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Evolve the schema for an approved new column Python code"><code>with_channel = (
+    orders.where(&quot;order_id = 106&quot;)
+    .withColumn(&quot;order_id&quot;, F.lit(109))
+    .withColumn(&quot;sales_channel&quot;, F.lit(&quot;web&quot;))
+)
+(
+    with_channel.write.format(&quot;delta&quot;).mode(&quot;append&quot;)
+    .option(&quot;mergeSchema&quot;, &quot;true&quot;)
+    .saveAsTable(delta_table)
+)
+spark.table(delta_table).where(&quot;order_id IN (101, 109)&quot;).select(
+    &quot;order_id&quot;, &quot;sales_channel&quot;
+).show()</code></pre>
+          </div>
+          <p class="tip">Order 109 gets <code>web</code>. Existing rows have null in the new column. Delta checks incoming writes against the target schema. Cast source fields to the intended types before writing. Treat changes to existing column types as explicit schema migrations. <a href="https://docs.databricks.com/aws/en/delta/update-schema">Update a Delta schema</a></p>
+        </article>
+        <article class="recipe" id="delta-cdf" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Read row-level changes with Delta Change Data Feed</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A downstream table needs only the inserts, updates, and deletes since its last processed version.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Read row-level changes with Delta Change Data Feed Python code"><code>spark.sql(f&#x27;&#x27;&#x27;
+    ALTER TABLE {delta_table}
+    SET TBLPROPERTIES (delta.enableChangeDataFeed = true)
+&#x27;&#x27;&#x27;)
+spark.sql(f&quot;UPDATE {delta_table} SET amount = amount + 1 WHERE order_id = 101&quot;).collect()
+
+change_version = spark.sql(f&quot;DESCRIBE HISTORY {delta_table} LIMIT 1&quot;).first()[&quot;version&quot;]
+changes = (
+    spark.read.option(&quot;readChangeFeed&quot;, &quot;true&quot;)
+    .option(&quot;startingVersion&quot;, change_version)
+    .option(&quot;endingVersion&quot;, change_version)
+    .table(delta_table)
+)
+changes.select(&quot;order_id&quot;, &quot;amount&quot;, &quot;_change_type&quot;, &quot;_commit_version&quot;).show()</code></pre>
+          </div>
+          <p class="tip">This table-property example captures changes from the point it is enabled. The update returns both <code>update_preimage</code> and <code>update_postimage</code>. A downstream current-state table usually applies the postimage and handles <code>delete</code> separately. For production batches, persist the last fully applied version and resume from the next version. Archive changes separately if you need them after retention expires. <a href="https://docs.databricks.com/aws/en/delta/delta-change-data-feed">Databricks Change Data Feed</a></p>
+        </article>
+        <article class="recipe" id="delta-stream" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Process available changes with a checkpoint</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> You want scheduled incremental processing. Run the Change Data Feed example first, then replace the checkpoint placeholder with an existing writable Unity Catalog volume.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Process available changes with a checkpoint Python code"><code>checkpoint_volume = &quot;/Volumes/my_catalog/my_schema/my_volume&quot;
+checkpoint = f&quot;{checkpoint_volume}/checkpoints/{delta_table.split(&#x27;.&#x27;)[-1]}_cdf&quot;
+change_log_table = f&quot;{delta_table}_changes&quot;
+
+change_stream = (
+    spark.readStream.option(&quot;readChangeFeed&quot;, &quot;true&quot;)
+    .option(&quot;startingVersion&quot;, change_version)
+    .table(delta_table)
+)
+query = (
+    change_stream.writeStream.outputMode(&quot;append&quot;)
+    .option(&quot;checkpointLocation&quot;, checkpoint)
+    .trigger(availableNow=True)
+    .toTable(change_log_table)
+)
+query.awaitTermination()</code></pre>
+          </div>
+          <p class="tip">This writes a change log, with preimages and postimages, to a separate Delta table. Reuse the same checkpoint and target for future runs so the stream resumes where it left off. Use a separate checkpoint for each stream. For a downstream current-state table, apply inserts, updates, and deletes by key. <a href="https://docs.databricks.com/aws/en/delta/delta-change-data-feed#incrementally-process-change-data">Stream Delta changes</a></p>
+        </article>
+        <article class="recipe" id="delta-maintenance" data-platform="databricks">
+          <div class="recipe-head">
+            <h3>Inspect files, compact, and preview vacuum</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> Read performance suffers from many small files or you want to identify files eligible for retention cleanup. Run this on the scratch table.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Inspect files, compact, and preview vacuum Python code"><code>spark.sql(f&quot;DESCRIBE DETAIL {delta_table}&quot;).select(&quot;numFiles&quot;, &quot;sizeInBytes&quot;).show()
+spark.sql(f&quot;OPTIMIZE {delta_table}&quot;).show(truncate=False)
+spark.sql(f&quot;DESCRIBE DETAIL {delta_table}&quot;).select(&quot;numFiles&quot;, &quot;sizeInBytes&quot;).show()
+
+spark.sql(f&quot;VACUUM {delta_table} DRY RUN&quot;).show(truncate=False)</code></pre>
+          </div>
+          <p class="tip"><code>OPTIMIZE</code> rewrites file layout while preserving the table rows. The tiny demo may have little to compact. <code>VACUUM ... DRY RUN</code> lists eligible files. A real <code>VACUUM</code> deletes files and can make older versions unreadable, so review retention before scheduling it. <a href="https://docs.databricks.com/aws/en/tables/operations/optimize">OPTIMIZE</a> · <a href="https://docs.databricks.com/aws/en/delta/vacuum">VACUUM</a></p>
+        </article>
+        <p class="intro">For a complete load from CSV, JSON, or Parquet, see the <a href="#ingestion-app">ingestion app</a>. For a business transformation and output write, see the <a href="#business-app">business transformation app</a>.</p>
+      </section>
+
+      <section class="topic" id="pipeline-apps">
+        <h2>End-to-end apps</h2>
+        <p class="intro">Try the ingestion and business jobs separately. Together they show a file delivery becoming a current-state table and a business report.</p>
+        <article class="recipe" id="ingestion-app">
+          <div class="recipe-head">
+            <h3>Ingestion app · Full load or incremental MERGE</h3>
+            <span class="scope">Databricks</span>
+          </div>
+          <p>Run <a href="#setup">Spark setup</a> and <a href="#fixtures">file setup</a> first. Set your writable volume in the file setup and replace <code>my_catalog.my_schema</code> below. The demo writes a fresh Delta table.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Ingestion app · Full load or incremental MERGE Python code"><code>from datetime import date
+
+def ingest_orders(input_path, file_format, destination, load_mode):
+    if load_mode not in {&quot;full&quot;, &quot;incremental&quot;}:
+        raise ValueError(f&quot;Unknown load mode: {load_mode}&quot;)
+
+    reader = spark.read.format(file_format).schema(orders.schema)
+    if file_format == &quot;csv&quot;:
+        reader = reader.option(&quot;header&quot;, True)
+    incoming = reader.load(input_path).withColumn(
+        &quot;status&quot;, F.upper(F.trim(F.col(&quot;status&quot;)))
+    )
+
+    invalid = (
+        F.col(&quot;order_id&quot;).isNull() |
+        F.col(&quot;order_date&quot;).isNull() |
+        F.col(&quot;source_seq&quot;).isNull()
+    )
+    if incoming.isEmpty() or incoming.filter(invalid).take(1):
+        raise ValueError(&quot;Empty delivery or required order fields are missing&quot;)
+
+    if load_mode == &quot;full&quot;:
+        if incoming.groupBy(&quot;order_id&quot;).count().filter(&quot;count &gt; 1&quot;).take(1):
+            raise ValueError(&quot;Full snapshot must have one row per order&quot;)
+        incoming.write.format(&quot;delta&quot;).mode(&quot;overwrite&quot;).saveAsTable(destination)
+        return
+
+    distinct_events = incoming.dropDuplicates()
+    conflicting = (
+        distinct_events.groupBy(&quot;order_id&quot;, &quot;source_seq&quot;)
+        .count().filter(&quot;count &gt; 1&quot;)
+    )
+    if conflicting.take(1):
+        raise ValueError(&quot;Conflicting events have the same order ID and sequence&quot;)
+
+    by_order = Window.partitionBy(&quot;order_id&quot;).orderBy(F.col(&quot;source_seq&quot;).desc())
+    changes = (
+        distinct_events.withColumn(&quot;_rn&quot;, F.row_number().over(by_order))
+        .where(F.col(&quot;_rn&quot;) == 1)
+        .drop(&quot;_rn&quot;)
+    )
+    changes.createOrReplaceTempView(&quot;cheatsheet_ingestion_batch&quot;)
+    spark.sql(f&quot;&quot;&quot;
+        MERGE INTO {destination} AS target
+        USING cheatsheet_ingestion_batch AS batch
+        ON target.order_id = batch.order_id
+        WHEN MATCHED AND batch.source_seq &gt; target.source_seq THEN UPDATE SET *
+        WHEN NOT MATCHED THEN INSERT *
+    &quot;&quot;&quot;)
+
+# First delivery contains the complete snapshot.
+target = f&quot;my_catalog.my_schema.cheatsheet_ingest_{uuid4().hex[:8]}&quot;
+ingest_orders(csv_path, &quot;csv&quot;, target, &quot;full&quot;)
+
+# Second delivery corrects order 101 and introduces order 107.
+delta_path = f&quot;{lab_root}/orders_increment&quot;
+spark.createDataFrame(
+    [
+        (101, 1, date(2025, 3, 1), Decimal(&quot;135.00&quot;), &quot; paid &quot;, 2),
+        (107, 2, date(2025, 4, 4), Decimal(&quot;22.00&quot;), &quot;paid&quot;, 1),
+    ],
+    schema=orders.schema,
+).write.mode(&quot;overwrite&quot;).parquet(delta_path)
+
+ingest_orders(delta_path, &quot;parquet&quot;, target, &quot;incremental&quot;)
+spark.table(target).filter(&quot;order_id IN (101, 107)&quot;).orderBy(&quot;order_id&quot;).show()
+print(&quot;Target:&quot;, target)</code></pre>
+          </div>
+          <p class="tip">The full mode replaces the target with a complete snapshot. The incremental mode updates order 101 to 135.00 and inserts 107 at 22.00. Replaying that same incremental file leaves those rows unchanged. This example handles inserts and updates to current state. Source deletes need an explicit delete rule, and history needs a separate design. <a href="https://docs.databricks.com/aws/en/delta/merge">Delta MERGE</a></p>
+        </article>
+        <article class="recipe" id="business-app">
+          <div class="recipe-head">
+            <h3>Business transformation app · Monthly paid revenue</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p>Run <a href="#setup">Spark setup</a> and <a href="#fixtures">file setup</a> first. This job reads the sample orders, cleans status text, joins customer regions, and writes a monthly report as partitioned Parquet.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Business transformation app · Monthly paid revenue Python code"><code>def build_monthly_revenue(bookings, customer_lookup, output_path):
+    clean = bookings.withColumn(&quot;status&quot;, F.upper(F.trim(F.col(&quot;status&quot;))))
+    paid = clean.where(
+        (F.col(&quot;status&quot;) == &quot;PAID&quot;) &amp; F.col(&quot;order_date&quot;).isNotNull()
+    )
+    enriched = (
+        paid.join(customer_lookup.select(&quot;customer_id&quot;, &quot;region&quot;), &quot;customer_id&quot;, &quot;left&quot;)
+        .withColumn(&quot;region&quot;, F.coalesce(F.col(&quot;region&quot;), F.lit(&quot;Unknown&quot;)))
+        .withColumn(&quot;order_month&quot;, F.date_format(&quot;order_date&quot;, &quot;yyyy-MM&quot;))
+    )
+    report = enriched.groupBy(&quot;order_month&quot;, &quot;region&quot;).agg(
+        F.count(&quot;*&quot;).alias(&quot;paid_orders&quot;),
+        F.sum(&quot;amount&quot;).alias(&quot;known_revenue&quot;),
+        (F.count(&quot;*&quot;) - F.count(&quot;amount&quot;)).alias(&quot;missing_amounts&quot;),
+    )
+    report.write.mode(&quot;overwrite&quot;).partitionBy(&quot;order_month&quot;).parquet(output_path)
+
+# Standalone example. In production, read the published Silver table.
+# bookings = spark.table(target) would use the Delta table from the ingestion app.
+bookings = spark.read.parquet(parquet_path)
+monthly_path = f&quot;{lab_root}/monthly_revenue&quot;
+build_monthly_revenue(bookings, customers, monthly_path)
+
+(
+    spark.read.parquet(monthly_path)
+    .select(&quot;order_month&quot;, &quot;region&quot;, &quot;paid_orders&quot;, &quot;known_revenue&quot;, &quot;missing_amounts&quot;)
+    .orderBy(&quot;order_month&quot;, &quot;region&quot;)
+    .show()
+)</code></pre>
+          </div>
+          <p class="tip">The original files produce March revenue of 120.00 for East and 75.50 for West. April has 10.00 for Unknown. The sample job rebuilds the entire report in a disposable path. For a date-only rebuild in production, publish just the corrected slice from complete replacement data.</p>
+        </article>
+      </section>
+
+      <section class="topic" id="misc">
+        <h2>Misc · Inspect and troubleshoot</h2>
+        <p class="intro">Check shape, file lineage, data quality, partition sizing, and skew.</p>
+        <article class="recipe" id="inspect" data-platform="both">
+          <div class="recipe-head">
+            <h3>Inspect the dataset shape, types, and sample rows</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A new delivery usually has thousands of rows. Check its shape and column types before investigating an unexpectedly small delivery or a column that arrived as text.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Inspect the dataset shape, types, and sample rows Python code"><code>orders.printSchema()
+print(orders.columns)
+orders.select(&quot;order_id&quot;, &quot;status&quot;, &quot;amount&quot;).orderBy(&quot;order_id&quot;).show(3, truncate=False)
+row_count = orders.count()
+column_count = len(orders.columns)
+print(&quot;Shape (rows, columns):&quot;, (row_count, column_count))  # (6, 6)</code></pre>
+          </div>
+          <p class="tip">An exact row count runs a Spark action. <code>len(orders.columns)</code> gets the column count from the schema. Keep <code>collect()</code> and <code>toPandas()</code> for small results that fit in driver memory.</p>
+        </article>
+        <article class="recipe" id="source-files" data-platform="both">
+          <div class="recipe-head">
+            <h3>Find the Parquet or CSV file a row came from</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> An order looks wrong and you need the exact file to send back to the source team. Run <a href="#setup">Spark setup</a> and <a href="#fixtures">file setup</a> first. The example traces order 101 in Parquet and counts CSV rows by source file.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Find the Parquet or CSV file a row came from Python code"><code>parquet_with_source = spark.read.parquet(parquet_path).select(
+    &quot;order_id&quot;,
+    F.col(&quot;_metadata.file_name&quot;).alias(&quot;source_file&quot;),
+    F.col(&quot;_metadata.file_path&quot;).alias(&quot;source_path&quot;),
+)
+parquet_with_source.where(F.col(&quot;order_id&quot;) == 101).show(truncate=False)
+
+csv_with_source = (
+    spark.read.schema(orders.schema).option(&quot;header&quot;, True).csv(csv_path)
+    .select(&quot;order_id&quot;, F.col(&quot;_metadata.file_path&quot;).alias(&quot;source_path&quot;))
+)
+csv_with_source.groupBy(&quot;source_path&quot;).count().show(10, truncate=False)</code></pre>
+          </div>
+          <p class="tip">Use the full path when two folders can have files with the same name. Keep the path as a column if you need it after a join or want to audit the original input later. A row can only tell you about a file that produced a row. For a quick best-effort list of candidate files from a file-backed DataFrame, try <code>spark.read.parquet(parquet_path).inputFiles()[:5]</code>. Spark builds the full list on the driver before slicing. See the <a href="#march-file-pruning">March example</a> for how partition pruning changes which files supply rows. <a href="https://docs.databricks.com/aws/en/ingestion/file-metadata-column">File metadata fields</a> · <a href="https://spark.apache.org/docs/4.0.1/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.inputFiles.html">Spark inputFiles API</a></p>
+        </article>
+        <article class="recipe" id="march-file-pruning" data-platform="both">
+          <div class="recipe-head">
+            <h3>See which Parquet files supply rows before and after a March filter</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A March-only query is slow and you want to check whether Spark skipped the April folder. Run <a href="#write">Write and read partitioned Parquet</a> first. The lab stores three orders in March and three in April.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Compare Parquet files before and after a March filter"><code>all_months = spark.read.parquet(partitioned_path)
+march_only = all_months.where(F.col(&quot;order_month&quot;) == &quot;2025-03&quot;)
+
+for label, df in [(&quot;Before: no filter&quot;, all_months), (&quot;After: March only&quot;, march_only)]:
+    print(label)
+    print(&quot;inputFiles():&quot;)
+    for path in sorted(df.inputFiles()):
+        print(&quot;  &quot; + &quot;/&quot;.join(path.split(&quot;/&quot;)[-2:]))  # Month folder and filename.
+
+    print(&quot;Files that supplied rows:&quot;)
+    (
+        df.groupBy(&quot;order_month&quot;, F.col(&quot;_metadata.file_name&quot;).alias(&quot;file_name&quot;))
+        .count()
+        .orderBy(&quot;order_month&quot;, &quot;file_name&quot;)
+        .show(truncate=False)
+    )
+
+march_only.explain(&quot;formatted&quot;)</code></pre>
+          </div>
+          <p class="tip"><strong>Before the filter.</strong> March and April files supply rows. <strong>After the filter.</strong> Only March files supply rows. On local Spark 4.0.1, <code>inputFiles()</code> still lists both months in both cases because it reports files from the underlying relation. File names and candidate lists can vary by runtime. <a href="https://spark.apache.org/docs/4.0.1/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.inputFiles.html">Spark inputFiles API</a></p>
+          <p class="tip"><strong>Verify pruning.</strong> In the local plan, look for <code>PartitionFilters</code> with <code>order_month = 2025-03</code>. That filter lets Spark skip the April directory when scanning data. In the local lab run, the scan selected two data files before the filter and one after it. File metadata shows which files supplied rows. A file can still be opened and yield no matching rows, so check the executed scan’s file metrics in the Spark UI or Databricks query profile when you need to confirm how much was scanned.</p>
+        </article>
+        <article class="recipe" id="quick-quality-checks" data-platform="both">
+          <div class="recipe-head">
+            <h3>Check for missing values and repeated keys</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A revenue total looks low. Check whether any orders have a null <code>amount</code>, then inspect those orders. If a join produces extra rows, check for repeated join keys. Run after <a href="#setup">Spark setup</a>.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Check for missing values and repeated keys Python code"><code>orders.agg(
+    F.count(&quot;*&quot;).alias(&quot;total_rows&quot;),
+    (F.count(&quot;*&quot;) - F.count(&quot;amount&quot;)).alias(&quot;missing_amounts&quot;),
+    (F.count(&quot;*&quot;) - F.count(&quot;customer_id&quot;)).alias(&quot;missing_customer_ids&quot;),
+).show()
+
+orders.where(F.col(&quot;amount&quot;).isNull()).select(&quot;order_id&quot;, &quot;amount&quot;).show()
+
+(
+    orders.where(F.col(&quot;customer_id&quot;).isNotNull())
+    .groupBy(&quot;customer_id&quot;)
+    .count()
+    .where(F.col(&quot;count&quot;) &gt; 1)
+    .orderBy(F.desc(&quot;count&quot;))
+    .show(10)
+)</code></pre>
+          </div>
+          <p class="tip">Order 104 has a null amount. <code>SUM(amount)</code> skips that row’s amount and sums the known amounts. Check the source or the business rule before treating the missing amount as zero. Customer 1 has two orders, which is normal. Before a join, check for repeated keys on the side you expect to be unique.</p>
+        </article>
+        <article class="recipe" id="partitions" data-platform="both">
+          <div class="recipe-head">
+            <h3>Count, reduce, or redistribute Spark partitions</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> A write launches hundreds of tiny tasks or creates lots of small files. Count the current Spark partitions before deciding whether to combine them. Use <code>coalesce</code> to reduce partitions without a shuffle. Use <code>repartition</code> to redistribute the work.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Count, reduce, or redistribute Spark partitions Python code"><code>distributed = orders.repartition(4, &quot;customer_id&quot;)
+fewer_tasks = distributed.coalesce(2)
+
+# Local PySpark or Databricks classic compute with RDD access.
+# print(distributed.rdd.getNumPartitions(), fewer_tasks.rdd.getNumPartitions())  # 4 2
+
+# DataFrame-only check, including on Databricks serverless.
+partition_ids = fewer_tasks.select(F.spark_partition_id().alias(&quot;partition_id&quot;)).distinct()
+print(&quot;Nonempty partitions observed:&quot;, partition_ids.count())
+
+# Real job example: reduce 1,000 small partitions to 50 before writing.
+# compact = df.coalesce(50)</code></pre>
+          </div>
+          <p class="tip"><code>spark.sql.shuffle.partitions</code> supplies the default shuffle count for operations such as joins and aggregations. Apache Spark defaults to 200. The lab uses four to keep task overhead low for six rows. Start with your cluster setting for real jobs. Databricks serverless uses <code>auto</code>, and Adaptive Query Execution can combine small shuffle partitions at runtime. <a href="https://spark.apache.org/docs/3.5.8/sql-performance-tuning.html">Spark tuning</a> · <a href="https://docs.databricks.com/aws/en/spark/conf#serverless-compute">Databricks Spark configuration</a></p>
+          <p class="tip"><strong>When to go from 1,000 to 50.</strong> Do this only when the files or execution partitions are small and 50 tasks still give you enough parallelism. For example, 1,000 partitions of about 2 MiB would average about 40 MiB each after combining. If they were 200 MiB each, the average would jump to about 4 GiB per task. <code>coalesce</code> combines existing partitions without a shuffle and can leave them uneven. Use <code>repartition(50)</code> if you need to redistribute rows and can afford the shuffle. <a href="https://spark.apache.org/docs/4.0.1/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html">Spark coalesce documentation</a></p>
+          <p class="tip">One file can be split across tasks, and a task can read several small files. Writer <code>partitionBy</code> creates folders. Use the count above for Spark execution partitions and the example below for file counts and bytes.</p>
+        </article>
+        <article class="recipe" id="partition-size" data-platform="both">
+          <div class="recipe-head">
+            <h3>Measure Parquet file size by storage partition</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> Monthly runs have slowed down. Check whether a month grew in bytes or accumulated many small files. Run <a href="#write">Write and read partitioned Parquet</a> first.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Measure Parquet file size by storage partition Python code"><code>files = (
+    spark.read.format(&quot;binaryFile&quot;)
+    .option(&quot;recursiveFileLookup&quot;, True)
+    .option(&quot;pathGlobFilter&quot;, &quot;*.parquet&quot;)
+    .load(partitioned_path)
+    .select(&quot;path&quot;, &quot;length&quot;)
+)
+
+files_by_month = files.withColumn(
+    &quot;order_month&quot;, F.regexp_extract(&quot;path&quot;, r&quot;order_month=([^/]+)&quot;, 1)
+)
+(
+    files_by_month.groupBy(&quot;order_month&quot;)
+    .agg(F.count(&quot;*&quot;).alias(&quot;file_count&quot;), F.sum(&quot;length&quot;).alias(&quot;bytes&quot;))
+    .orderBy(&quot;order_month&quot;)
+    .show()
+)
+files.agg(F.sum(&quot;length&quot;).alias(&quot;total_bytes&quot;)).show()</code></pre>
+          </div>
+          <p class="tip">These are on-disk bytes of the Parquet data files. For execution partitions, check the relevant stage in the Spark UI. <strong>Input Size / Records</strong> describes the scan work per task, and <strong>Shuffle Read Size / Records</strong> describes the data a downstream task takes from the shuffle. These metrics measure data moved through the stage. <a href="https://spark.apache.org/docs/4.0.1/sql-data-sources-binaryFile.html">Spark file metadata</a></p>
+        </article>
+        <article class="recipe" id="skew" data-platform="both">
+          <div class="recipe-head">
+            <h3>Check for skew by key and by Spark partition</h3>
+            <span class="scope">Local + Databricks</span>
+          </div>
+          <p><strong>When to use it.</strong> Most tasks in a join finish quickly, but one takes much longer. Check whether a popular key sends too much data to a single task. Run after <a href="#setup">Spark setup</a>. The sample gives one customer 90 of 100 rows.</p>
+          <div class="code-shell">
+            <div class="code-tools"><button class="copy" type="button">Copy code</button></div>
+            <pre tabindex="0" aria-label="Check for skew by key and by Spark partition Python code"><code>skewed = spark.range(100).withColumn(
+    &quot;customer_id&quot;, F.when(F.col(&quot;id&quot;) &lt; 90, F.lit(1)).otherwise(F.col(&quot;id&quot;))
+)
+
+# Check for a key with an unusually large number of rows.
+key_counts = skewed.groupBy(&quot;customer_id&quot;).count()
+key_counts.orderBy(F.desc(&quot;count&quot;)).show(5)
+
+# Count rows per partition immediately after distributing by key.
+rows_by_partition = (
+    skewed.repartition(4, &quot;customer_id&quot;)
+    .select(F.spark_partition_id().alias(&quot;partition_id&quot;))
+    .groupBy(&quot;partition_id&quot;)
+    .count()
+    .orderBy(F.desc(&quot;count&quot;))
+)
+rows_by_partition.show()</code></pre>
+          </div>
+          <p class="tip">One partition has at least 90 rows because all rows for customer 1 land together. For a slow job, open its slowest stage and compare task duration, input or shuffle bytes, and spill. One task with far more data and a much longer runtime is a strong sign of skew. Lowering the partition count can make that imbalance worse. On Databricks serverless, use the notebook query profile for available operator metrics. <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page">Databricks guide to skew and spill</a></p>
+        </article>
+      </section>
+
+      <footer>
+        <h2>References</h2>
+        <ul>
+          <li><a href="https://spark.apache.org/docs/3.5.6/api/python/reference/pyspark.sql/dataframe.html">PySpark DataFrame API</a></li>
+          <li><a href="https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html">Spark SQL performance tuning</a></li>
+          <li><a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Databricks serverless limitations</a></li>
+          <li><a href="https://docs.databricks.com/aws/en/volumes/">Unity Catalog volumes</a></li>
+          <li><a href="https://docs.databricks.com/aws/en/delta/merge">Delta MERGE</a></li>
+        </ul>
+      </footer>
+    </main>
+  </div>
+  <a class="back-to-top" href="#top">↑ Back to top</a>
+  <script>
+    const pythonTokens = /(?<comment>#[^\n]*)|(?<string>(?:[fFrRbBuU]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(?<keyword>\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b)|(?<literal>\b(?:True|False|None|\d+(?:\.\d+)?)\b)|(?<call>\b[A-Za-z_]\w*(?=\s*\())/g;
+    const shellTokens = /(?<comment>#[^\n]*)|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<keyword>\b(?:export|source)\b)|(?<literal>(?<=\s)--?[A-Za-z][\w-]*)|(?<call>\b(?:spark-submit|python3(?:\.\d+)?|python|pip)\b)/g;
+
+    for (const code of document.querySelectorAll("pre > code")) {
+      const source = code.textContent;
+      const tokens = code.dataset.language === "shell" ? shellTokens : pythonTokens;
+      const highlighted = document.createDocumentFragment();
+      let cursor = 0;
+      for (const match of source.matchAll(tokens)) {
+        highlighted.append(source.slice(cursor, match.index));
+        const token = document.createElement("span");
+        const kind = Object.keys(match.groups).find(group => match.groups[group] !== undefined);
+        token.className = "syntax-" + kind;
+        token.textContent = match[0];
+        highlighted.append(token);
+        cursor = match.index + match[0].length;
+      }
+      highlighted.append(source.slice(cursor));
+      code.replaceChildren(highlighted);
+    }
+
+    const topLink = document.querySelector(".back-to-top");
+    const topHeader = document.getElementById("top");
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        topLink.hidden = entry.isIntersecting;
+      }).observe(topHeader);
+    }
+
+    const search = document.getElementById("pattern-search");
+    const topics = [...document.querySelectorAll(".topic")].map(topic => ({
+      element: topic,
+      recipes: [...topic.querySelectorAll(".recipe")].map(recipe => ({
+        element: recipe,
+        text: recipe.textContent.toLowerCase(),
+      })),
+    }));
+    const status = document.getElementById("search-status");
+    const noMatches = document.getElementById("no-matches");
+
+    function filterRecipes() {
+      const term = search.value.trim().toLowerCase();
+      let shown = 0;
+      for (const topic of topics) {
+        for (const recipe of topic.recipes) {
+          recipe.element.hidden = !recipe.text.includes(term);
+          if (!recipe.element.hidden) shown += 1;
+        }
+        topic.element.hidden = topic.recipes.every(recipe => recipe.element.hidden);
+      }
+      status.textContent = term && shown ? shown + (shown === 1 ? " example found." : " examples found.") : "";
+      noMatches.hidden = shown > 0;
+    }
+
+    search.addEventListener("input", filterRecipes);
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener("click", () => {
+        const target = document.getElementById(link.hash.slice(1));
+        if (target?.hidden) {
+          search.value = "";
+          filterRecipes();
+        }
+      });
+    });
+
+    document.querySelectorAll(".copy").forEach(button => {
+      button.addEventListener("click", async () => {
+        const code = button.closest(".code-shell").querySelector("code");
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = "Copied";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = "Selected · copy manually";
+        }
+        button.addEventListener("blur", () => { button.textContent = "Copy code"; }, { once: true });
+      });
+    });
+  </script>
+</body>
+</html>
