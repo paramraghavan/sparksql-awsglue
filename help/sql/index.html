@@ -13,8 +13,14 @@
         h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; }
         main { max-width: 920px; margin: 0 auto; padding: 28px 20px; }
         nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        a { display: block; padding: 20px; border: 1px solid #c7d0e2; border-radius: 12px; color: inherit; background: #fff; text-decoration: none; }
-        a:hover { border-color: #4056a3; background: #f9faff; }
+        nav > a, .workbook-group { border: 1px solid #c7d0e2; border-radius: 12px; background: #fff; }
+        nav a { display: block; color: inherit; text-decoration: none; }
+        nav > a { padding: 20px; }
+        nav > a:hover { border-color: #4056a3; background: #f9faff; }
+        .workbook-group { padding: 8px; }
+        .workbook-group a { padding: 12px; border-radius: 6px; }
+        .workbook-group a:hover { background: #f2f5fd; }
+        .workbook-group a + a { margin-top: 4px; border-top: 1px solid #e2e7f2; }
         a:focus-visible { outline: 3px solid #4056a3; outline-offset: 3px; }
         .name { display: block; color: #2e448e; font-size: 1.25rem; font-weight: 700; }
         .description { display: block; margin-top: 6px; line-height: 1.55; }
@@ -31,13 +37,19 @@
                 <span class="name">SQL Workbook</span>
                 <span class="description">SQL exercises with a built-in SQLite editor.</span>
             </a>
-            <a href="./pyspark-101.html" target="_blank" rel="noopener">
-                <span class="name">PySpark 101</span>
-                <span class="description">DataFrame examples for local Spark and Databricks.</span>
-            </a>
-            <a href="./pyspark-dataframe-cheatsheet.html" target="_blank" rel="noopener">
-                <span class="name">PySpark DataFrame Cheatsheet</span>
-                <span class="description">Copyable patterns for file I/O, joins, windows, partitions, and Delta.</span>
+            <section class="workbook-group" aria-label="PySpark workbooks">
+                <a href="./pyspark-101.html" target="_blank" rel="noopener">
+                    <span class="name">PySpark 101</span>
+                    <span class="description">Runnable notebook course for SQL developers: local Spark, Databricks, and AWS.</span>
+                </a>
+                <a href="./pyspark-dataframe-cheatsheet.html" target="_blank" rel="noopener">
+                    <span class="name">PySpark DataFrame Cheatsheet</span>
+                    <span class="description">Copyable patterns for file I/O, joins, windows, partitions, and Delta.</span>
+                </a>
+            </section>
+            <a href="./snowflake-guide.html" target="_blank" rel="noopener">
+                <span class="name">Snowflake Developer Guide</span>
+                <span class="description">Runnable Snowflake SQL for S3 loads, pipelines, performance, and recovery.</span>
             </a>
         </nav>
         <p class="hint" id="tab-hint">Each workbook opens in a new tab.</p>
