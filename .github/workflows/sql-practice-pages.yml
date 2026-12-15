@@ -26,7 +26,7 @@ jobs:
       - name: Verify practice workbook files
         shell: bash
         run: |
-          expected=(index.html sql.html pyspark-101.html pyspark-101-examples.md pyspark-dataframe-cheatsheet.html sql_practice.db)
+          expected=(index.html sql.html pyspark-101.html pyspark-101.ipynb pyspark-101-examples.md pyspark-dataframe-cheatsheet.html snowflake-guide.html sql_practice.db)
           shopt -s dotglob nullglob
           files=(help/sql/*)
           if [[ ${#files[@]} -ne ${#expected[@]} ]]; then
