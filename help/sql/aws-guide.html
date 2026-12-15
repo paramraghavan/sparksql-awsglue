@@ -351,7 +351,7 @@ arn:aws:iam::123456789012:role/app-reader        # IAM: global, no region</code>
 <!-- ============================== 2. SETUP ============================== -->
 <section id="setup">
 <h2><span class="num">2 ·</span> Setup: CLI, SSO, credentials, and the lab</h2>
-<nav class="section-links" aria-label="In this section"><a href="#install">Install</a> · <a href="#sso">SSO login</a> · <a href="#profiles">Profiles</a> · <a href="#credential-chain">Credential chain</a> · <a href="#whoami">Who am I?</a> · <a href="#lab">The lab</a> · <a href="#localstack">LocalStack</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#install">Install</a> · <a href="#sso">SSO login</a> · <a href="#profiles">Profiles</a> · <a href="#credential-process">Vault profiles</a> · <a href="#credential-chain">Credential chain</a> · <a href="#whoami">Who am I?</a> · <a href="#lab">The lab</a> · <a href="#localstack">LocalStack</a></nav>
 <p class="lead">Set this up once: the AWS CLI v2, a login that gives you short-lived credentials, and a Python environment with boto3 and moto.</p>
 
 <h3 id="install">Install the CLI and Python libraries</h3>
@@ -406,6 +406,113 @@ region = us-east-1
 sso_start_url = https://my-company.awsapps.com/start
 sso_region = us-east-1
 sso_registration_scopes = sso:account:access</code></pre></div>
+
+<h3 id="credential-process">Profiles that get credentials from Vault (<code>credential_process</code>)</h3>
+<p>On shared Linux hosts, jump boxes, and build servers, teams often want every user to have <code>dev</code>, <code>uat</code>, and <code>prod</code> profiles from the moment they log in, without keys stored on disk. Use <code>credential_process</code>. Create the profiles at login (they hold no secrets), and give each one a small script that gets credentials from HashiCorp Vault, or any encrypted store, each time the CLI or boto3 needs them. Then <code>aws s3 ls --profile uat</code> just works, and <code>~/.aws/credentials</code> stays empty.</p>
+<ol class="flow">
+  <li><strong>Login:</strong> profiles are written, with no keys.</li>
+  <li><strong>Command:</strong> the CLI runs the profile's helper script.</li>
+  <li><strong>Helper:</strong> gets short-lived keys from Vault and caches them.</li>
+  <li><strong>CLI / boto3:</strong> signs the request. Nothing is saved to disk.</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>Text · ~/.aws/config (no secrets, safe to generate)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">[profile dev]
+region = us-east-1
+credential_process = /usr/local/bin/aws-creds dev
+
+[profile uat]
+region = us-east-1
+credential_process = /usr/local/bin/aws-creds uat
+
+[profile prod]
+region = us-east-1
+credential_process = /usr/local/bin/aws-creds prod</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Shell · /etc/profile.d/aws-profiles.sh (runs at every login)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Give each user the team's profiles the first time they log in
+if [ ! -f "$HOME/.aws/config" ]; then
+  mkdir -p "$HOME/.aws" &amp;&amp; chmod 700 "$HOME/.aws"
+  cp /etc/aws/config.template "$HOME/.aws/config"
+fi
+export AWS_PROFILE="${AWS_PROFILE:-dev}"    # default profile for this shell</code></pre></div>
+<p>The script must print this JSON to stdout and exit 0. Anything it writes to stderr is shown to the user; a non-zero exit fails the AWS command. <code>SessionToken</code> and <code>Expiration</code> are needed only for temporary credentials. With <code>Expiration</code> set, boto3 calls the script again before the credentials expire.</p>
+<div class="snippet"><div class="snippet-head"><span>JSON · What credential_process must print</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Version": 1,
+  "AccessKeyId": "ASIAEXAMPLE",
+  "SecretAccessKey": "example-secret",
+  "SessionToken": "example-token",
+  "Expiration": "2026-12-15T18:00:00Z"
+}</code></pre></div>
+<p>This script uses Vault's AWS secrets engine. It asks Vault for one-hour STS credentials for a role per environment (<code>dev-role</code>, <code>uat-role</code>), so there are no long-lived keys anywhere. The CLI starts a new process for every command and does not cache <code>credential_process</code> output, so the script caches it in <code>$XDG_RUNTIME_DIR</code>. That folder is per-user tmpfs (memory, not disk) and is cleared at logout.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · /usr/local/bin/aws-creds (Vault AWS secrets engine) <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">#!/usr/bin/env bash
+# Usage: aws-creds ENV   (called by credential_process; prints credentials as JSON)
+set -euo pipefail
+env="$1"
+cache="${XDG_RUNTIME_DIR:-/tmp/aws-creds-$UID}/aws-creds-$env.json"
+umask 077                                   # cache readable by this user only
+mkdir -p "$(dirname "$cache")"
+
+# Reuse cached credentials while they are valid for 5 more minutes
+if [ -f "$cache" ]; then
+  exp=$(jq -r .Expiration "$cache")
+  if [ "$(date -u -d "$exp" +%s)" -gt $(( $(date +%s) + 300 )) ]; then
+    cat "$cache"; exit 0
+  fi
+fi
+
+resp=$(vault write -format=json "aws/sts/${env}-role" ttl=1h) || {
+  echo "aws-creds: Vault request failed. Run 'vault login' first." &gt;&amp;2; exit 1; }
+
+jq --argjson ttl "$(jq .lease_duration &lt;&lt;&lt;"$resp")" '{
+  Version: 1,
+  AccessKeyId:     .data.access_key,
+  SecretAccessKey: .data.secret_key,
+  SessionToken:    .data.security_token,
+  Expiration:      (now + $ttl | todate)
+}' &lt;&lt;&lt;"$resp" | tee "$cache"</code></pre></div>
+<details><summary>Keys stored in Vault's KV store, a GPG file, or aws-vault instead</summary>
+<p>If Vault keeps static keys in its KV engine (<code>secret/aws/dev</code> with fields <code>access_key</code> and <code>secret_key</code>), replace the fetch and leave out <code>SessionToken</code> and <code>Expiration</code>. Static keys are a weaker setup: rotate them, or move to the AWS secrets engine.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Fetch static keys from Vault KV <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">vault kv get -format=json "secret/aws/$env" |
+  jq '{Version: 1, AccessKeyId: .data.data.access_key, SecretAccessKey: .data.data.secret_key}'</code></pre></div>
+<p>Other encrypted stores plug in the same way. Use full paths, because the CLI does not expand <code>~</code> in <code>credential_process</code>:</p>
+<div class="snippet"><div class="snippet-head"><span>Text · ~/.aws/config (other encrypted stores)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">[profile dev]
+# aws-vault keeps keys in an encrypted keyring (pass, KWallet, or an encrypted file)
+credential_process = aws-vault export --format=json dev
+
+[profile uat]
+# A GPG-encrypted file holding the JSON above; gpg-agent asks for the passphrase once
+credential_process = gpg --quiet --batch --decrypt /home/alice/.aws/uat.json.gpg</code></pre></div>
+</details>
+<p><strong>Getting the Vault token.</strong> People run <code>vault login -method=oidc</code> (or <code>ldap</code>) once per session; the token is saved in <code>~/.vault-token</code>, which the script uses. On servers and in batch jobs, run Vault Agent with AppRole or AWS auth so the token renews itself. <strong>One login, many accounts:</strong> give a single <code>base</code> profile the <code>credential_process</code>, and make <code>dev</code>, <code>uat</code>, and <code>prod</code> <code>role_arn</code> profiles with <code>source_profile = base</code>, as in <a href="#profiles">Profiles</a>. The CLI caches assumed-role credentials for you.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Use and check the profiles <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">vault login -method=oidc                    # once per session
+aws sts get-caller-identity --profile dev   # which account and role am I?
+aws s3 ls --profile uat
+/usr/local/bin/aws-creds dev | jq 'del(.SecretAccessKey, .SessionToken)'   # debug the helper by hand</code></pre></div>
+<p>The same profiles work in Python. This lab cell writes a throwaway helper and config file, then checks that boto3 gets its credentials from the helper:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · credential_process from boto3 <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import os, stat, sys, tempfile
+import boto3
+from moto import mock_aws                     # self-contained: runs before the lab setup cell
+
+tmp = tempfile.mkdtemp()
+helper = os.path.join(tmp, "aws-creds")
+with open(helper, "w") as f:                  # stands in for the Vault script
+    f.write(f"#!{sys.executable}\nimport json, sys\n"
+            "print(json.dumps({'Version': 1, 'AccessKeyId': 'AKIAFROMHELPER' + sys.argv[1].upper(),"
+            " 'SecretAccessKey': 'secret'}))\n")
+os.chmod(helper, stat.S_IRWXU)
+config = os.path.join(tmp, "config")
+with open(config, "w") as f:
+    f.write(f"[profile uat]\nregion = us-east-1\ncredential_process = {helper} uat\n")
+
+old = os.environ.get("AWS_CONFIG_FILE")
+os.environ["AWS_CONFIG_FILE"] = config
+try:
+    session = boto3.Session(profile_name="uat")   # an explicit profile wins over env-var keys
+    creds = session.get_credentials()
+    print(creds.method, creds.access_key)         # custom-process AKIAFROMHELPERUAT
+    with mock_aws():
+        print(session.client("sts").get_caller_identity()["Account"])
+finally:
+    if old is None: os.environ.pop("AWS_CONFIG_FILE")
+    else: os.environ["AWS_CONFIG_FILE"] = old</code></pre></div>
+<p class="tip"><strong>Avoid</strong> writing keys into <code>~/.aws/credentials</code> or exporting <code>AWS_ACCESS_KEY_ID</code> from a login script. Both put plaintext keys in a file, or in the environment of every process. Exported variables also win over <code>--profile</code> in the <a href="#credential-chain">credential chain</a>, which leads to "wrong account" surprises. If your accounts are in AWS Organizations, <a href="#sso">IAM Identity Center</a> is simpler still: no Vault, no keys, and MFA built in. More in 123ofaws: <a href="https://github.com/paramraghavan/123ofaws/blob/main/iam/aws_credentials_helper.md">credentials helper</a>.</p>
 
 <h3 id="credential-chain">How the CLI and boto3 find credentials</h3>
 <p>They check these places in order and use the <strong>first</strong> one they find. Most "wrong account" and "expired token" surprises come from an earlier step winning (an old environment variable, for example).</p>
