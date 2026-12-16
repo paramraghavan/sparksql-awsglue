@@ -16,6 +16,24 @@ and allows me to harness the power of hadoop without going into the details of h
 
 Start with the [Spark Quickstart for SQL and Python Users](spark_quickstart/README.md). Follow its learning path for local setup on macOS or Windows, PySpark examples, optional LocalStack practice, ingestion pipelines, Parquet, and Glue/Iceberg concepts.
 
+## Developer guides (website)
+
+Practical, copy-ready guides for everyday work, for beginners and experienced developers alike: **<https://paramraghavan.github.io/sparksql-awsglue/>**
+
+| Guide | What's in it |
+|---|---|
+| [SQL](help/sql/sql.html) | SQL cheat sheet and interview practice, with a practice database |
+| [PySpark 101](help/sql/pyspark-101.html) | Step-by-step PySpark for SQL users, with a [notebook](help/sql/pyspark-101.ipynb) |
+| [PySpark & Databricks](help/sql/pyspark-dataframe-cheatsheet.html) | DataFrame recipes, performance, and Databricks |
+| [AWS](help/sql/aws-guide.html) | Core AWS services with Python and Infrastructure as Code, debugging, and copy-and-run recipes (S3 → Lambda, Glacier, alarms, job-failure alerts, CloudTrail) |
+| [Snowflake](help/sql/snowflake-guide.html) | Loading, pipelines, caching, clustering and search optimization, cost control, clone and SWAP |
+
+Each guide shows one topic at a time with Previous/Next, or everything on one page. Its search box finds topics by meaning as well as by exact words, across all the guides: "let's add s3 trigger lambda" finds the S3 → Lambda recipe. When nothing is close, it says so instead of forcing results.
+
+- **How it's published:** `.github/workflows/sql-practice-pages.yml` publishes the files in `help/sql` to GitHub Pages on every push to `main` that changes them. Only the files on its allowlist are published. Add any new page to that list.
+- **Rebuild the search index** after adding or renaming topics: see [help/sql/search-index](help/sql/search-index/README.md) (`npm run build`).
+- **How the search works**, with a live demo and a single-file example to copy: [help/sql/search-index/smart-search](help/sql/search-index/smart-search/README.md).
+
 # Apache Spark ?
 
 [Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark.html) has two main components - single

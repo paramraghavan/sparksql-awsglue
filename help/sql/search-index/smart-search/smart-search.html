@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19243e">
+<meta name="description" content="How to build smart search for a docs site: a small language model running in the browser matches questions to the closest topic, and says so when nothing matches.">
+<title>Smart search with a small language model</title>
+<style>
+  :root { color-scheme: light; --ink: #20283a; --muted: #4b5973; --blue: #284586; --line: #cdd7e8; --paper: #f2f4f8; --wash: #edf3ff;
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); }
+  a { color: var(--blue); text-underline-offset: .18em; }
+  header { padding: 1.6rem clamp(1rem, 3vw, 2.25rem); background: #19243e; color: #fff; }
+  header a { color: #e2eaff; font-size: .9rem; }
+  header h1 { margin: .2rem 0 .4rem; font-size: clamp(1.8rem, 4.5vw, 2.5rem); line-height: 1.15; }
+  header p { margin: 0; color: #e2eaff; max-width: 70ch; }
+  main { padding: 1.35rem clamp(1rem, 3vw, 2.25rem) 4rem; }
+  section { max-width: 1000px; margin: 0 auto 1.2rem; padding: clamp(.9rem, 3vw, 1.6rem); background: #fff; border: 1px solid var(--line); border-radius: 11px; }
+  h2 { color: var(--blue); margin: 0 0 .5rem; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+  h3 { margin: 1.3rem 0 .4rem; }
+  p, li { max-width: 85ch; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .8rem 0; }
+  th, td { border: 1px solid var(--line); padding: .45rem .55rem; text-align: left; vertical-align: top; }
+  thead { background: var(--wash); }
+  code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :not(pre) > code { background: var(--wash); padding: .05em .3em; border-radius: 4px; }
+  .table-wrap { overflow-x: auto; }
+  ol.flow { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; padding: 0; }
+  ol.flow li { counter-increment: step; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; font-size: .93rem; }
+  ol.flow li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-right: .4rem;
+    border-radius: 50%; background: var(--blue); color: #fff; font-size: .8rem; font-weight: 700; }
+  .tip { padding: .7rem .9rem; border-left: 4px solid #3a9a63; background: #e9f7ef; border-radius: 0 7px 7px 0; }
+  .snippet { margin-top: .8rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .snippet-head { display: flex; align-items: center; padding: .35rem .65rem; background: #f2f5fb; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 680; }
+  .snippet-head button { margin-left: auto; font: inherit; font-size: .84rem; border: 1px solid var(--line); border-radius: 6px; padding: .2rem .6rem; background: #fff; color: var(--blue); cursor: pointer; }
+  pre { margin: 0; padding: .7rem .8rem; overflow: auto; max-height: 34rem; color: #243b69; font-size: .86rem; }
+  .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  .demo label { display: block; font-weight: 650; margin-bottom: .25rem; }
+  .demo textarea, .demo input[type=search] { width: 100%; font: inherit; padding: .5rem .6rem; border: 1px solid #aab6d1; border-radius: 6px; }
+  .demo textarea { min-height: 15rem; font-size: .88rem; }
+  .sliders { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .6rem 0; font-size: .9rem; }
+  #demo-status { color: var(--muted); font-size: .9rem; }
+  #demo-table td.score { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { display: inline-block; height: .55rem; background: #9db0e3; border-radius: 3px; vertical-align: middle; margin-right: .35rem; }
+  .band-good { color: #1f6f4a; font-weight: 700; } .band-maybe { color: #7a5300; font-weight: 700; } .band-none { color: #8b93a7; }
+  #demo-verdict { margin: .6rem 0; padding: .6rem .8rem; border-radius: 7px; background: var(--wash); }
+  @media (max-width: 760px) { .demo { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Smart search with a small language model</h1>
+  <p>A search box that understands questions, not just words. A small language model runs in the reader's browser, maps each question to the closest topic in your docs, and says when nothing matches instead of forcing a result. No server, no API key.</p>
+</header>
+<main>
+
+<section id="what">
+<h2>What it does</h2>
+<ul>
+  <li><strong>Questions in the reader's own words.</strong> "let's add s3 trigger lambda" finds <em>Run a Lambda function when a file lands in S3</em>; "copy prod db for testing" finds <em>Zero-copy clone a database for testing</em>, even though the words differ.</li>
+  <li><strong>Across pages.</strong> One index can cover many pages, so a search on one page can point to a topic on another.</li>
+  <li><strong>Honest about misses.</strong> "best pizza in New York" gets <em>No close match</em>, not five random topics.</li>
+  <li><strong>Pairs with keyword search.</strong> Show exact-word results (error names like <code>AccessDenied</code>, function names) first, instantly, and add matches by meaning below them.</li>
+  <li><strong>Private.</strong> Your questions never leave your browser. Only the model files and the index are downloaded, once, then cached.</li>
+</ul>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<ol class="flow">
+  <li><strong>Split the pages</strong> into one document per topic and subsection: its title, section, task keywords, and first lines.</li>
+  <li><strong>Embed each document</strong> with the model: 384 numbers that capture its meaning. Similar meanings get similar numbers.</li>
+  <li><strong>Ship the index</strong> as <code>search-index.json</code>: titles, links, and the 384 numbers per topic, squeezed into one byte each.</li>
+  <li><strong>In the browser</strong>, on the first search, load Transformers.js and the same model (about 23 MB, cached), then embed the question.</li>
+  <li><strong>Compare</strong> the question with every topic (cosine similarity), add a small bonus when its words appear in a title, and sort.</li>
+  <li><strong>Apply thresholds:</strong> 0.45 or more is a good match; 0.32–0.45 is shown as "possible"; below that, "no close match".</li>
+</ol>
+<h3>Why these thresholds</h3>
+<p>They come from testing real questions against an index of about 700 technical topics (SQL, PySpark, AWS, Snowflake). Questions the docs answer scored 0.43–0.79 against the right topic. Unrelated questions ("how do I bake bread", "who won the world cup") scored 0.09–0.20 against anything. Questions in a neighbouring field ("kubernetes helm chart") landed around 0.36, which is why that band is labelled "possible". Scores are similarities, not probabilities, so re-check the thresholds after adding a lot of new content.</p>
+<h3>Why a small embedding model, not a chat model</h3>
+<ul>
+  <li><strong>Size and speed.</strong> all-MiniLM-L6-v2 is about 23 MB and embeds a question in a few milliseconds on a laptop or phone. In-browser chat models are 1–4 GB and need a recent GPU.</li>
+  <li><strong>It can't make things up.</strong> It only ranks topics that already exist on the site, so every answer links to reviewed content.</li>
+  <li><strong>It fails safely.</strong> If the model can't load (offline, or the CDN is blocked), the keyword search keeps working.</li>
+</ul>
+</section>
+
+<section id="libraries">
+<h2>JavaScript libraries you can use</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Library</th><th>What it gives you</th><th>Download</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><th><a href="https://huggingface.co/docs/transformers.js">Transformers.js</a> (used here)</th><td>Hugging Face models in the browser via ONNX Runtime: sentence embeddings, classification, question answering</td><td>~23 MB for all-MiniLM-L6-v2 (q8)</td><td>Semantic search and "closest question" matching. The best fit for a docs site.</td></tr>
+<tr><th><a href="https://ai.google.dev/edge/mediapipe/solutions/text/text_embedder/web_js">MediaPipe Text Embedder</a></th><td>Google's on-device text embeddings (Universal Sentence Encoder)</td><td>~6 MB</td><td>Smaller download; a bit less accurate on technical text.</td></tr>
+<tr><th><a href="https://webllm.mlc.ai/">WebLLM</a></th><td>Full chat LLMs (Llama, Phi, Qwen) in the browser with WebGPU</td><td>1–4 GB</td><td>Generating answers. Overkill for matching, and it can invent answers.</td></tr>
+<tr><th><a href="https://lucaong.github.io/minisearch/">MiniSearch</a>, <a href="https://www.fusejs.io/">Fuse.js</a>, <a href="https://lunrjs.com/">Lunr</a></th><td>Keyword search with prefixes, typo tolerance, and ranking. No model</td><td>Tens of KB</td><td>Exact terms and typos. They don't understand meaning, so pair them with embeddings.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="demo">
+<h2>Try it: live demo</h2>
+<p>Edit the topics (one per line), then type a question. The model embeds every topic, then your question, and shows each topic's similarity. Move the thresholds to see where matches start and stop.</p>
+<div class="demo">
+  <div>
+    <label for="demo-topics">Topics</label>
+    <textarea id="demo-topics" spellcheck="false">Run a Lambda function when a file lands in S3
+Archive old files to Glacier with a lifecycle rule
+Email me when a Lambda function fails
+Alert when an EMR or Glue job fails
+Find who deleted a bucket with CloudTrail
+Snowflake result cache vs warehouse cache
+Replace a Snowflake table atomically with SWAP
+Zero-copy clone a database for testing
+Broadcast a small lookup table in a Spark join
+Running totals with a window function</textarea>
+  </div>
+  <div>
+    <label for="demo-q">Question</label>
+    <input id="demo-q" type="search" placeholder="Try: copy prod data for QA" autocomplete="off" disabled>
+    <div class="sliders">
+      <label>Good ≥ <output id="good-out">0.45</output> <input id="good" type="range" min="0.2" max="0.8" step="0.01" value="0.45"></label>
+      <label>Possible ≥ <output id="maybe-out">0.32</output> <input id="maybe" type="range" min="0.1" max="0.6" step="0.01" value="0.32"></label>
+    </div>
+    <p id="demo-status">Loading the model (about 23 MB, first time only)…</p>
+    <div id="demo-verdict" hidden></div>
+    <div class="table-wrap"><table id="demo-table" hidden><thead><tr><th>Topic</th><th>Similarity</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+</section>
+
+<section id="example">
+<h2>A complete example you can copy</h2>
+<p>One HTML file, no build step. Save it as <code>search.html</code>, serve the folder (for example <code>python3 -m http.server</code>), and open it. Replace the <code>topics</code> list with your own.</p>
+<div class="snippet"><div class="snippet-head"><span>HTML · search.html: minimal smart search</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Smart search: minimal example&lt;/title&gt;
+&lt;style&gt;
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  input { width: 100%; padding: .6rem; font: inherit; }
+  li { margin: .4rem 0; } small { color: #667; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Ask a question&lt;/h1&gt;
+&lt;input id="q" placeholder="e.g. run code when a file is uploaded" autocomplete="off"&gt;
+&lt;p id="status"&gt;Type a question.&lt;/p&gt;
+&lt;ol id="out"&gt;&lt;/ol&gt;
+
+&lt;script type="module"&gt;
+// 1. Load Transformers.js and a small sentence-embedding model (about 23 MB, cached after the first visit)
+import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+// 2. The things users can find. In a real site, generate this list from your pages' headings.
+const topics = [
+  { title: "Run a Lambda function when a file lands in S3", url: "#s3-lambda" },
+  { title: "Archive old files to Glacier with a lifecycle rule", url: "#glacier" },
+  { title: "Email me when a Lambda function fails", url: "#lambda-alarm" },
+  { title: "Alert when an EMR or Glue job fails", url: "#job-failures" },
+  { title: "Find who deleted a bucket with CloudTrail", url: "#cloudtrail" },
+  { title: "Snowflake result cache vs warehouse cache", url: "#caching" },
+  { title: "Replace a Snowflake table atomically with SWAP", url: "#swap" },
+];
+const GOOD = 0.45, MAYBE = 0.32;   // similarity thresholds; tune them on your own content
+
+const status = document.getElementById("status");
+status.textContent = "Loading model…";
+const embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
+const toVectors = async texts =&gt; (await embed(texts, { pooling: "mean", normalize: true })).tolist();
+const topicVectors = await toVectors(topics.map(t =&gt; t.title));   // embed every topic once
+status.textContent = "Ready. Type a question.";
+
+// 3. Normalized vectors: the dot product IS the cosine similarity (1 = same meaning, about 0 = unrelated)
+const dot = (a, b) =&gt; a.reduce((sum, x, i) =&gt; sum + x * b[i], 0);
+
+let timer;
+document.getElementById("q").addEventListener("input", e =&gt; {
+  clearTimeout(timer);
+  timer = setTimeout(async () =&gt; {
+    const query = e.target.value.trim();
+    const out = document.getElementById("out");
+    out.replaceChildren();
+    if (query.length &lt; 3) return;
+    const [q] = await toVectors([query]);
+    const ranked = topics.map((t, i) =&gt; ({ ...t, score: dot(q, topicVectors[i]) }))
+                         .sort((a, b) =&gt; b.score - a.score);
+    // 4. Only show real matches. Below the threshold, say so instead of forcing a result.
+    const hits = ranked.filter(r =&gt; r.score &gt;= MAYBE).slice(0, 3);
+    status.textContent = hits.length ? "" : "No close match. Try other words.";
+    for (const r of hits) {
+      const li = document.createElement("li");
+      li.innerHTML = `&lt;a href="${r.url}"&gt;&lt;/a&gt; &lt;small&gt;${r.score &gt;= GOOD ? "good match" : "possible"} · ${r.score.toFixed(2)}&lt;/small&gt;`;
+      li.querySelector("a").textContent = r.title;
+      out.append(li);
+    }
+  }, 250);
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<h3>Scaling up: build the index ahead of time</h3>
+<p>Embedding every topic in the browser is fine for a few dozen topics. For hundreds, embed them once at build time with the <strong>same model</strong> in Node.js and ship the numbers. The browser then only embeds the question.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Install once</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>npm install @huggingface/transformers@3.8.1</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>JavaScript · build_index.mjs: docs.json → search-index.json</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>// docs.json → search-index.json: int8 embeddings (all-MiniLM-L6-v2, q8) + titles, for in-browser semantic search
+import { pipeline, env } from "@huggingface/transformers";
+import fs from "node:fs";
+env.cacheDir = "./models";
+const MODEL = "Xenova/all-MiniLM-L6-v2";
+const docs = JSON.parse(fs.readFileSync("docs.json", "utf8"));
+const embed = await pipeline("feature-extraction", MODEL, { dtype: "q8" });
+export const docText = d =&gt; `${d.p}: ${d.s ? d.s + " › " : ""}${d.t}. ${d.a || ""} ${d.x || ""}`.slice(0, 900);
+const vecs = new Int8Array(docs.length * 384);
+for (let i = 0; i &lt; docs.length; i += 32) {
+  const batch = docs.slice(i, i + 32);
+  const out = (await embed(batch.map(docText), { pooling: "mean", normalize: true })).tolist();
+  out.forEach((v, j) =&gt; v.forEach((x, k) =&gt; { vecs[(i + j) * 384 + k] = Math.max(-127, Math.min(127, Math.round(x * 127))); }));
+}
+const index = { model: MODEL, dtype: "q8", dims: 384, scale: 127, built: new Date().toISOString().slice(0, 10),
+  docs: docs.map(d =&gt; ({ u: d.u, t: d.t, p: d.p, s: d.s || "" , x: (d.x || "").slice(0, 160) })),
+  vectors: Buffer.from(vecs.buffer).toString("base64") };
+fs.writeFileSync("search-index.json", JSON.stringify(index));
+console.log("docs", docs.length, "bytes", fs.statSync("search-index.json").size);</code></pre></div>
+<p><code>docs.json</code> is a list of <code>{"u": "page.html#anchor", "t": "title", "p": "guide", "s": "section", "x": "first lines"}</code> objects, extracted from the pages' headings. Run <code>node build_index.mjs</code> whenever the content changes, and publish <code>search-index.json</code> next to the pages.</p>
+<p class="tip"><strong>Tips.</strong> Add the words people actually type to each topic's text (for example, a list of task keywords per topic). Pin the library version in the CDN URL. To work fully offline, self-host the library and model files and set <code>env.localModelPath</code>.</p>
+</section>
+
+<section id="limits">
+<h2>Limits</h2>
+<ul>
+  <li>The first search downloads about 23 MB. After that it comes from the browser cache.</li>
+  <li>The model is trained mostly on English text. Very short queries (one word) work better with the keyword results.</li>
+  <li>It ranks topics; it doesn't read code blocks in full. If you search for an exact command, the keyword results will find it.</li>
+  <li>It needs JavaScript and the CDN. Without them, the pages and their keyword search work as before.</li>
+</ul>
+</section>
+</main>
+
+<script type="module">
+document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(b.closest(".snippet").querySelector("code").textContent);
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+}));
+
+const $ = id => document.getElementById(id);
+const status = $("demo-status"), q = $("demo-q"), table = $("demo-table"), verdict = $("demo-verdict");
+let embed, topics = [], vectors = [];
+const toVectors = async texts => (await embed(texts, { pooling: "mean", normalize: true })).tolist();
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+async function embedTopics() {
+  topics = $("demo-topics").value.split("\n").map(s => s.trim()).filter(Boolean);
+  vectors = topics.length ? await toVectors(topics) : [];
+}
+async function search() {
+  const good = +$("good").value, maybe = +$("maybe").value;
+  $("good-out").value = good.toFixed(2); $("maybe-out").value = maybe.toFixed(2);
+  const text = q.value.trim();
+  if (!embed || text.length < 3) { table.hidden = verdict.hidden = true; return; }
+  const [qv] = await toVectors([text]);
+  if (q.value.trim() !== text) return;
+  const ranked = topics.map((t, i) => ({ t, s: dot(qv, vectors[i]) })).sort((a, b) => b.s - a.s);
+  const body = table.tBodies[0]; body.replaceChildren();
+  for (const { t, s } of ranked) {
+    const band = s >= good ? "good" : s >= maybe ? "maybe" : "none";
+    const tr = body.insertRow();
+    tr.insertCell().textContent = t;
+    const c = tr.insertCell(); c.className = "score";
+    c.innerHTML = `<span class="bar" style="width:${Math.max(2, s * 120)}px"></span><span class="band-${band}">${s.toFixed(2)}</span>`;
+  }
+  const best = ranked[0];
+  verdict.innerHTML = !best ? "Add some topics." : best.s >= good ? "<strong>Good match:</strong> " : best.s >= maybe ? "<strong>Possible match (weak):</strong> " : "<strong>No close match.</strong> Nothing is shown to the user.";
+  if (best && best.s >= maybe) verdict.append(best.t);
+  table.hidden = verdict.hidden = false;
+}
+let t1, t2;
+q.addEventListener("input", () => { clearTimeout(t1); t1 = setTimeout(search, 200); });
+$("good").addEventListener("input", search); $("maybe").addEventListener("input", search);
+$("demo-topics").addEventListener("input", () => { clearTimeout(t2); t2 = setTimeout(async () => { await embedTopics(); search(); }, 500); });
+try {
+  const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
+  embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
+  await embedTopics();
+  status.textContent = "Ready. Type a question.";
+  q.disabled = false; q.focus();
+} catch (e) {
+  status.textContent = "Couldn't load the model (offline, or the CDN is blocked). The explanation and example above still apply.";
+}
+</script>
+</body>
+</html>

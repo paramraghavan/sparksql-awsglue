@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart search: minimal example</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  input { width: 100%; padding: .6rem; font: inherit; }
+  li { margin: .4rem 0; } small { color: #667; }
+</style>
+</head>
+<body>
+<h1>Ask a question</h1>
+<input id="q" placeholder="e.g. run code when a file is uploaded" autocomplete="off">
+<p id="status">Type a question.</p>
+<ol id="out"></ol>
+
+<script type="module">
+// 1. Load Transformers.js and a small sentence-embedding model (about 23 MB, cached after the first visit)
+import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+// 2. The things users can find. In a real site, generate this list from your pages' headings.
+const topics = [
+  { title: "Run a Lambda function when a file lands in S3", url: "#s3-lambda" },
+  { title: "Archive old files to Glacier with a lifecycle rule", url: "#glacier" },
+  { title: "Email me when a Lambda function fails", url: "#lambda-alarm" },
+  { title: "Alert when an EMR or Glue job fails", url: "#job-failures" },
+  { title: "Find who deleted a bucket with CloudTrail", url: "#cloudtrail" },
+  { title: "Snowflake result cache vs warehouse cache", url: "#caching" },
+  { title: "Replace a Snowflake table atomically with SWAP", url: "#swap" },
+];
+const GOOD = 0.45, MAYBE = 0.32;   // similarity thresholds; tune them on your own content
+
+const status = document.getElementById("status");
+status.textContent = "Loading model…";
+const embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
+const toVectors = async texts => (await embed(texts, { pooling: "mean", normalize: true })).tolist();
+const topicVectors = await toVectors(topics.map(t => t.title));   // embed every topic once
+status.textContent = "Ready. Type a question.";
+
+// 3. Normalized vectors: the dot product IS the cosine similarity (1 = same meaning, about 0 = unrelated)
+const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+
+let timer;
+document.getElementById("q").addEventListener("input", e => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const query = e.target.value.trim();
+    const out = document.getElementById("out");
+    out.replaceChildren();
+    if (query.length < 3) return;
+    const [q] = await toVectors([query]);
+    const ranked = topics.map((t, i) => ({ ...t, score: dot(q, topicVectors[i]) }))
+                         .sort((a, b) => b.score - a.score);
+    // 4. Only show real matches. Below the threshold, say so instead of forcing a result.
+    const hits = ranked.filter(r => r.score >= MAYBE).slice(0, 3);
+    status.textContent = hits.length ? "" : "No close match. Try other words.";
+    for (const r of hits) {
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="${r.url}"></a> <small>${r.score >= GOOD ? "good match" : "possible"} · ${r.score.toFixed(2)}</small>`;
+      li.querySelector("a").textContent = r.title;
+      out.append(li);
+    }
+  }, 250);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "search-index",
+  "private": true,
+  "description": "Builds help/sql/search-index.json for the guides' smart search",
+  "type": "module",
+  "scripts": {
+    "setup": "python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt && npm ci",
+    "extract": ".venv/bin/python extract_docs.py",
+    "embed": "node build_index.mjs",
+    "build": "npm run extract && npm run embed"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

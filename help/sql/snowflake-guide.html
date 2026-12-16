@@ -111,6 +111,63 @@
   @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 520px) { header, .layout { padding-inline: .65rem; } }
 </style>
+<style id="ux-css">
+/* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
+/* nav.sitebar selectors + explicit values so a page's own "nav" or "nav > a" rules can't leak in */
+nav.sitebar { display: flex; flex-wrap: wrap; gap: .15rem; align-items: center; grid-template-columns: none; margin: 0; border: 0; border-radius: 0;
+  padding: .3rem clamp(.65rem, 3vw, 2.25rem); background: #0f1830; box-shadow: none;
+  font: 600 .86rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+nav.sitebar > a { display: inline-block; margin: 0; padding: .38rem .7rem; border: 0; border-radius: 6px; background: transparent;
+  box-shadow: none; color: #cfd9f5; font: inherit; text-decoration: none; white-space: nowrap; }
+nav.sitebar > a + a { margin: 0; border: 0; }
+nav.sitebar > a:hover { background: #253457; color: #fff; border: 0; }
+nav.sitebar > a.home { font-weight: 750; color: #fff; margin-right: .3rem; }
+nav.sitebar > a[aria-current="page"] { background: #f2f4f8; color: #19243e; }
+nav.sitebar > a:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
+@media (max-width: 640px) { nav.sitebar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; max-width: 1250px; margin: 0 auto .9rem;
+  font-size: .9rem; color: var(--muted, #4b5973); }
+.view-bar .where { margin-right: auto; }
+.view-bar .where strong { color: var(--ink, #20283a); }
+.view-bar button, .lesson-nav a { font: inherit; font-weight: 650; border: 1px solid var(--line, #cdd7e8); border-radius: 7px;
+  background: #fff; color: var(--blue, #284586); padding: .38rem .75rem; cursor: pointer; text-decoration: none; }
+.view-bar button:hover, .lesson-nav a:hover { background: var(--wash, #edf3ff); }
+.view-bar button[disabled] { opacity: .45; cursor: default; }
+html.lesson-mode main > section:not(.is-current) { display: none; }
+.lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 1.6rem; padding-top: 1rem;
+  border-top: 1px solid var(--line, #cdd7e8); }
+.lesson-nav a { display: flex; flex-direction: column; max-width: 48%; line-height: 1.3; }
+.lesson-nav a small { font-weight: 600; color: var(--muted, #4b5973); }
+.lesson-nav .next { margin-left: auto; text-align: right; }
+html:not(.lesson-mode) .lesson-nav { display: none; }
+@media print { html.lesson-mode main > section { display: block !important; } .sitebar, .view-bar, .lesson-nav { display: none !important; } }
+
+/* sql.html: previous / next under each topic */
+.sql-lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 28px; padding-top: 16px; border-top: 1px solid #cdd7e8; }
+.sql-lesson-nav button { font: inherit; font-size: 14px; font-weight: 650; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff;
+  color: #284586; padding: 8px 14px; cursor: pointer; text-align: left; max-width: 48%; }
+.sql-lesson-nav button:hover { background: #edf3ff; }
+.sql-lesson-nav .next { margin-left: auto; text-align: right; }
+
+/* At a glance */
+.glance { display: grid; gap: .25rem; margin: .7rem 0 .9rem; padding: .7rem .9rem; border: 1px solid var(--line, #cdd7e8);
+  border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f3faf6; font-size: .95rem; }
+.glance p { margin: 0; }
+.glance strong { color: #1f5f3d; }
+
+/* Smart search results */
+.smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
+  font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
+.smart-hit .meta { display: block; font-size: .8rem; color: var(--muted, #4b5973); }
+.smart-hit .fit { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .7rem; font-weight: 700;
+  vertical-align: .1em; background: #e9f7ef; color: #1f6f4a; }
+.smart-hit .fit.weak { background: #fff6e0; color: #7a5300; }
+.smart-none { list-style: none; padding: .5rem 0 !important; color: var(--ink, #20283a); }
+.smart-none p { margin: .25rem 0 0; font-size: .88rem; color: var(--muted, #4b5973); }
+.smart-note { font-size: .78rem; color: var(--muted, #4b5973); }
+.topics a[aria-current="location"] { background: var(--wash, #edf3ff); box-shadow: inset 3px 0 0 var(--blue, #284586); }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to guide</a>
@@ -227,6 +284,11 @@
 <tr><th scope="row"><a href="#resource-monitor" data-search="budget limit cap spend runaway credits suspend">Cap warehouse spend</a></th><td><code>RESOURCE MONITOR</code></td></tr>
 <tr><th scope="row"><a href="#database-sharing" data-search="share consumer provider read only imported privileges">Share data with another account</a></th><td><code>CREATE SHARE</code></td></tr>
 <tr><th scope="row"><a href="#recover-table" data-search="restore recover accidentally dropped table delete update clone undrop">Undo a bad write or drop</a></th><td><code>Time Travel / UNDROP</code></td></tr>
+<tr><th scope="row"><a href="#cache-query-changes" data-search="cache result cache warehouse cache local disk metadata query changes cold warm instant second run faster">Understand which cache a query used</a></th><td><code>percentage_scanned_from_cache</code></td></tr>
+<tr><th scope="row"><a href="#keys" data-search="cluster by clustering key search optimization search key index point lookup pruning recluster cost downside">Decide on a clustering key or search optimization</a></th><td><code>CLUSTER BY / ADD SEARCH OPTIMIZATION</code></td></tr>
+<tr><th scope="row"><a href="#cost-tips" data-search="cost reduce save money credits bill right size auto suspend stop warehouse small xsmall idle">Reduce warehouse cost</a></th><td><code>AUTO_SUSPEND = 60</code></td></tr>
+<tr><th scope="row"><a href="#suspend-billing" data-search="suspend resume start stop billing 60 seconds minimum startup cost auto suspend">Does suspending and resuming cost money?</a></th><td><code>60-second minimum per resume</code></td></tr>
+<tr><th scope="row"><a href="#swap" data-search="swap atomic rename blue green deploy replace table rollback publish">Replace a table atomically</a></th><td><code>ALTER TABLE … SWAP WITH</code></td></tr>
 <tr><th scope="row"><a href="#clone" data-search="clone copy dev test environment zero copy storage space snapshot">Copy a table or database instantly</a></th><td><code>CLONE</code></td></tr>
 <tr><th scope="row"><a href="#iff" data-search="iff case conditional sum flag bucket ilike try_to_number try_cast safe cast qualify">Use IFF, ILIKE, TRY_ casts, QUALIFY</a></th><td><code>SQL patterns</code></td></tr>
 <tr><th scope="row"><a href="#cross-region-dr" data-search="failover failback disaster recovery dr region outage us-east us-west replication automatic snapshot lag rpo refresh data loss replay watermark">Fail over to another region</a></th><td><code>FAILOVER GROUP</code></td></tr>
@@ -276,7 +338,7 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <tbody>
 <tr><th scope="row">Storage</th><td>Holds all table data in compressed, columnar files in cloud object storage.</td><td>You pay for compressed bytes. Every warehouse sees the same data, so there are no copies to keep in sync.</td></tr>
 <tr><th scope="row">Compute (virtual warehouses)</th><td>Clusters that run queries and DML. Sized XS to 6XL; each size up doubles compute and credits per hour.</td><td>ETL, BI, and data science each get their own warehouse, so they never compete for resources. Billed per second while running (60-second minimum per resume).</td></tr>
-<tr><th scope="row">Cloud services</th><td>Authentication, metadata, query compilation and optimization, access control, transactions.</td><td>Handles metadata-only queries and the result cache. Usually free up to 10% of daily compute.</td></tr>
+<tr><th scope="row">Cloud services</th><td>Authentication, metadata, query compilation and optimization, access control, transactions.</td><td>Answers <a href="#caching">result-cache</a> and metadata-only queries itself, with no warehouse running. Billed only when it exceeds 10% of your daily warehouse credits.</td></tr>
 </tbody></table>
 
 <h3 id="objects">Object hierarchy</h3>
@@ -295,14 +357,53 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <p>Snowflake automatically splits every table into immutable <strong>micro-partitions</strong> (50–500 MB uncompressed each) and records the min/max values of every column in each one. A filter such as <code>WHERE order_date = '2025-03-01'</code> lets Snowflake skip every partition whose range cannot match. This is called <strong>pruning</strong>. There are no indexes to create or partitions to manage. Your job is to write filters that allow pruning (see <a href="#query-filter-test">filter test</a>) and, for very large tables, to consider <a href="#storage-tuning">clustering</a>.</p>
 <p>Because partitions are immutable, an <code>UPDATE</code> or <code>DELETE</code> rewrites the affected partitions. This is what makes <a href="#recover-table">Time Travel</a> and zero-copy <a href="#clone">cloning</a> cheap, and why many small updates are more expensive than a few large ones.</p>
 
-<h3 id="caching">Three caches</h3>
+<h3 id="caching">Three caches: where each lives and when it is used</h3>
+<p>Snowflake has three ways to answer a query without reading table files from cloud storage. Two of them live in the <strong>cloud services layer</strong>, which Snowflake runs for you. They work <strong>even when every warehouse is suspended</strong>. Only one lives in your <strong>warehouse</strong>.</p>
 <table>
-<thead><tr><th scope="col">Cache</th><th scope="col">How it works</th><th scope="col">Tip</th></tr></thead>
+<thead><tr><th scope="col"></th><th scope="col">Result cache</th><th scope="col">Metadata</th><th scope="col">Warehouse cache (local disk)</th></tr></thead>
 <tbody>
-<tr><th scope="row">Result cache</th><td>Same query text, same role, unchanged data: the result returns instantly, with no warehouse needed. Kept for 24 hours after each reuse, up to 31 days.</td><td>Turn it off when benchmarking: <code>ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></td></tr>
-<tr><th scope="row">Warehouse (local disk) cache</th><td>Data files a warehouse has read stay on its local SSD while it runs.</td><td>Suspending clears it. BI warehouses often benefit from a longer <code>AUTO_SUSPEND</code>.</td></tr>
-<tr><th scope="row">Metadata</th><td><code>COUNT(*)</code>, <code>MIN</code>/<code>MAX</code> on many columns, and object info come from metadata.</td><td>These queries can be instant even on huge tables.</td></tr>
+<tr><th scope="row">Where it lives</th><td>Cloud services layer (managed by Snowflake, shared by the whole account)</td><td>Cloud services layer</td><td>The SSDs of the warehouse's own servers. Each warehouse, and each cluster of a multi-cluster warehouse, has its own.</td></tr>
+<tr><th scope="row">What it holds</th><td>The <strong>final result</strong> of a query you already ran</td><td>Row counts, and min/max values and null counts for every column of every micro-partition</td><td>The <strong>table files</strong> (micro-partition columns) the warehouse has read before</td></tr>
+<tr><th scope="row">Needs a running warehouse?</th><td><strong>No.</strong> The answer comes straight from cloud services.</td><td><strong>No</strong> for <code>COUNT(*)</code>, <code>MIN</code>, and <code>MAX</code> on numbers and dates, and for <code>SHOW</code> and <code>DESCRIBE</code></td><td><strong>Yes.</strong> The query still runs on the warehouse; it just skips the trip to cloud storage.</td></tr>
+<tr><th scope="row">Used when</th><td>The query text is <strong>exactly</strong> the same as an earlier one, the tables have not changed, and the role has access to every table it reads</td><td>The query can be answered from statistics alone</td><td>Any query, even a different one, that reads files this warehouse read earlier</td></tr>
+<tr><th scope="row">Cleared when</th><td>Underlying data changes, or 24 hours pass without reuse (each reuse extends it, up to 31 days)</td><td>Never; it is always current</td><td>The warehouse <strong>suspends</strong>. Resizing also starts the new servers empty.</td></tr>
+<tr><th scope="row">Cost</th><td>Free: no warehouse credits</td><td>Cloud services credits, billed only above 10% of your daily warehouse credits</td><td>Your normal warehouse credits, but faster queries use fewer of them</td></tr>
 </tbody></table>
+
+<h4 id="cache-query-changes">What happens when the query, or the data, changes?</h4>
+<p>This is the common confusion. The <strong>result cache</strong> matches the <em>query text</em>. The <strong>warehouse cache</strong> matches the <em>files a query reads</em>. So a changed query loses the result cache but can still get the warehouse cache.</p>
+<table>
+<thead><tr><th scope="col">You run this after a first query</th><th scope="col">Result cache</th><th scope="col">Warehouse cache</th></tr></thead>
+<tbody>
+<tr><th scope="row">The exact same query, same data</th><td><strong>Hit</strong>: instant, no warehouse</td><td>Not needed</td></tr>
+<tr><th scope="row">Same query with different letter case, spacing, or table alias</th><td><strong>Miss</strong>: the text must match exactly</td><td><strong>Hit</strong>: same files</td></tr>
+<tr><th scope="row">Same table, different <code>WHERE</code> value inside the date range you already read</th><td>Miss</td><td><strong>Hit</strong> for the files read before</td></tr>
+<tr><th scope="row">Same table, different columns</th><td>Miss</td><td><strong>Partial</strong>: the cache is per column, so new columns come from cloud storage</td></tr>
+<tr><th scope="row">The same query after new rows were loaded</th><td><strong>Miss</strong>: the data changed</td><td><strong>Partial</strong>: unchanged micro-partitions hit; new or rewritten ones are read from storage</td></tr>
+<tr><th scope="row">The query uses <code>CURRENT_TIMESTAMP()</code>, <code>RANDOM()</code>, <code>UUID_STRING()</code>, or a UDF</th><td><strong>Never reused</strong> (results can differ per run). <code>CURRENT_DATE()</code> is allowed.</td><td>Hit for files read before</td></tr>
+<tr><th scope="row">Same query from another warehouse</th><td><strong>Hit</strong>: the result cache is account-wide</td><td>Miss: that warehouse has its own cache</td></tr>
+<tr><th scope="row">Same query after the warehouse suspended and resumed</th><td><strong>Hit</strong>, if the data has not changed</td><td><strong>Miss</strong>: suspend cleared it</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>SQL · See which cache a query used</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Right away: open the query in Query Profile (Snowsight → Monitoring → Query History)
+--   a single "QUERY RESULT REUSE" node      → result cache, no warehouse used
+--   "Percentage scanned from cache" in Statistics → warehouse (local disk) cache
+
+-- Later (ACCOUNT_USAGE lags by up to 45 minutes): the same facts for many queries
+SELECT query_id,
+       LEFT(query_text, 60)                              AS query,
+       warehouse_name,
+       ROUND(execution_time / 1000, 1)                   AS exec_s,
+       ROUND(percentage_scanned_from_cache * 100)        AS pct_from_warehouse_cache,
+       bytes_scanned                                     -- 0 for a result-cache hit
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE user_name = CURRENT_USER()
+  AND start_time &gt;= DATEADD('hour', -2, CURRENT_TIMESTAMP())
+ORDER BY start_time DESC
+LIMIT 20;
+
+-- Turn the result cache off while benchmarking:
+ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
+<p class="tip"><strong>Practical rules.</strong> Dashboards that send identical SQL get free result-cache hits, so don't add <code>CURRENT_TIMESTAMP()</code> to them. For BI warehouses that run many <em>similar</em> queries, a longer <code>AUTO_SUSPEND</code> keeps the warehouse cache warm (see <a href="#suspend-billing">suspend and resume billing</a>). For nightly ETL, the cache matters little: suspend fast.</p>
 
 <h3 id="editions">Editions: which features need what</h3>
 <table>
@@ -476,6 +577,20 @@ SELECT 'orders_dev', amount FROM orders_dev WHERE order_id = 101;
 CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 -- Whole environments: CREATE DATABASE dev_db CLONE prod_db;</code></pre></div>
 
+<h4 id="clone-when">When to use a clone, and when not to</h4>
+<table>
+<thead><tr><th scope="col">You want to…</th><th scope="col">Use</th><th scope="col">Command</th></tr></thead>
+<tbody>
+<tr><th scope="row">Give developers or QA a full copy of production data</th><td><strong>Clone</strong> the database</td><td><code>CREATE DATABASE dev_db CLONE prod_db;</code></td></tr>
+<tr><th scope="row">Keep a safety copy before a risky migration or backfill</th><td><strong>Clone</strong>, change the original, and <a href="#swap">swap</a> back if it goes wrong</td><td><code>CREATE TABLE orders_before_fix CLONE orders;</code></td></tr>
+<tr><th scope="row">Freeze a month-end or audit snapshot</th><td><strong>Clone</strong> at a point in time</td><td><code>… CLONE orders AT (TIMESTAMP =&gt; '2026-11-30 23:59'::TIMESTAMP_LTZ);</code></td></tr>
+<tr><th scope="row">Undo a bad <code>UPDATE</code> or <code>DELETE</code></th><td><strong>Clone</strong> from before the statement, then swap</td><td>See <a href="#recover-table">Undo a bad write</a></td></tr>
+<tr><th scope="row">Try a new transformation on real data</th><td><strong>Clone</strong> into a scratch schema, drop it afterwards</td><td><code>CREATE TRANSIENT TABLE scratch.orders CLONE orders;</code></td></tr>
+<tr><th scope="row">Keep a copy that stays in sync with the source</th><td><strong>Not a clone</strong> (it never updates). Use a view, a <a href="#streams-tasks">stream and task</a>, or a <a href="#dynamic-tables">dynamic table</a>.</td><td></td></tr>
+<tr><th scope="row">Give another account access</th><td><strong>Not a clone.</strong> Use <a href="#database-sharing">data sharing</a>.</td><td></td></tr>
+<tr><th scope="row">Protect against a region outage</th><td><strong>Not a clone</strong> (same account and region). Use <a href="#cross-region-dr">replication</a>.</td><td></td></tr>
+</tbody></table>
+
 <h4 id="clone-storage">Does a clone take space?</h4>
 <p>Not at first. After that, <strong>a clone pays only for the data that changes</strong>, but the unit of change is a <strong>micro-partition</strong> (up to about 16 MB compressed), not a row. Updating one row rewrites the whole micro-partition that holds it, so the new storage is that partition, not one row's worth.</p>
 <table>
@@ -503,6 +618,46 @@ WHERE table_schema = 'SNOWFLAKE_GUIDE'
   <li><strong>Tasks</strong> in a cloned database or schema start suspended. Pipes and streams have special rules, so check them before relying on them in a clone.</li>
 </ul>
 <p><strong>Use it for:</strong> dev and test environments built from production data, a safety copy before a risky migration (<code>CLONE</code>, then change, then <code>SWAP</code> if something goes wrong), month-end or audit snapshots, and <a href="#recover-table">restoring</a> a table from a point before a bad write.</p>
+
+<h3 id="swap"><code>SWAP WITH</code>: replace a table in one atomic step</h3>
+<p><code>ALTER TABLE a SWAP WITH b</code> exchanges the <strong>names</strong> of two existing tables in a single metadata operation. It takes milliseconds, whatever the table size, and is <strong>atomic</strong>: every query sees either the old table or the new one, never a half-loaded table or a missing name. Two <code>RENAME</code> statements in a row are not atomic; between them, the name doesn't exist and queries fail.</p>
+<table>
+<thead><tr><th scope="col">Use it when</th><th scope="col">How</th></tr></thead>
+<tbody>
+<tr><th scope="row">A full rebuild must go live all at once (blue/green)</th><td>Build <code>orders_new</code>, check it, swap, and keep the old table as the rollback.</td></tr>
+<tr><th scope="row">Rolling back a bad deploy</th><td>Swap again. The old table is still there under the other name.</td></tr>
+<tr><th scope="row">Restoring from a clone or Time Travel</th><td>Clone the good point in time, then swap it in (<a href="#recover-table">recipe</a>).</td></tr>
+<tr><th scope="row">Promoting a whole schema</th><td><code>ALTER SCHEMA analytics SWAP WITH analytics_staging;</code> (also works for databases).</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>SQL · Blue/green table deploy with validation and rollback</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Build the new version next to the live table.
+--    CLONE … COPY GRANTS gives it the same columns and the same grants as today's table.
+DROP TABLE IF EXISTS orders_new;
+CREATE TABLE orders_new CLONE orders COPY GRANTS;
+INSERT OVERWRITE INTO orders_new
+SELECT order_id, customer_id, amount, status, order_date
+FROM staging_orders;
+
+-- 2. Validate before anyone sees it (fail here, and nothing changes for users)
+SELECT
+  (SELECT COUNT(*) FROM orders_new)                       AS new_rows,
+  (SELECT COUNT(*) FROM orders)                           AS live_rows,
+  (SELECT COUNT(*) FROM orders_new WHERE order_id IS NULL) AS null_keys;
+
+-- 3. Go live atomically: "orders" is now the new data, "orders_new" holds the old data
+ALTER TABLE orders SWAP WITH orders_new;
+
+-- 4a. Problem found? Roll back in milliseconds
+-- ALTER TABLE orders SWAP WITH orders_new;
+
+-- 4b. All good after a day? Drop the old version
+-- DROP TABLE orders_new;</code></pre></div>
+<ul>
+  <li><strong>Grants, comments, and policies stay with the table object, not the name.</strong> Use <code>COPY GRANTS</code> when you create the new table, or re-grant after the swap.</li>
+  <li><strong>Views</strong> look up tables by name, so they read the new data right away. <strong>Streams</strong> follow the object, so a stream on <code>orders</code> now tracks the renamed old table. Recreate it after the swap.</li>
+  <li>Both tables must already exist, and your role needs ownership of both.</li>
+  <li><code>CREATE OR REPLACE TABLE … AS SELECT</code> is atomic too, but it leaves no time to check the new data and no instant rollback. Use <code>SWAP</code> when either matters.</li>
+</ul>
+<p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/alter-table">ALTER TABLE … SWAP WITH</a> · <a href="https://docs.snowflake.com/en/user-guide/object-clone">Cloning considerations</a></p>
 
 <h3 id="gotchas">Gotchas that catch everyone</h3>
 <table>
@@ -1008,7 +1163,7 @@ snow stage copy ./orders.csv @orders_local</code></pre></div>
 </ul></td></tr>
 <tr><th scope="row">Queued (provisioning)</th><td>The warehouse was resuming from suspended, or resizing, and its compute was being allocated.</td><td><ul>
   <li>Usually a few seconds, and normal with <code>AUTO_SUSPEND</code>.</li>
-  <li>For latency-sensitive dashboards, raise <code>AUTO_SUSPEND</code> so the warehouse (and its local cache) stays warm.</li>
+  <li>For latency-sensitive dashboards, raise <code>AUTO_SUSPEND</code> so the warehouse stays running and its <a href="#caching">local disk cache</a> stays warm. Suspending clears that cache; the result cache survives.</li>
   <li>If it happens constantly, look for suspend/resume churn in <code>WAREHOUSE_EVENTS_HISTORY</code>.</li>
 </ul></td></tr>
 <tr><th scope="row">Blocked</th><td>Waiting for a lock held by another transaction, usually an <code>UPDATE</code>, <code>DELETE</code>, or <code>MERGE</code> on the same table.</td><td><ul>
@@ -1057,8 +1212,8 @@ ORDER BY operator_id;</code></pre></div>
 <table>
 <thead><tr><th scope="col">Repeated pattern</th><th scope="col">Consider</th><th scope="col">Verify</th></tr></thead>
 <tbody>
-<tr><th scope="row">Selective range filters on a multi-TB table still scan most partitions</th><td><code>ALTER TABLE ... CLUSTER BY (order_date)</code> (automatic clustering, serverless credits).</td><td>Partitions scanned before and after; clustering credits in <code>AUTOMATIC_CLUSTERING_HISTORY</code>.</td></tr>
-<tr><th scope="row">Needle-in-haystack lookups (<code>= id</code>, <code>LIKE '%x%'</code>, VARIANT paths)</th><td>Search Optimization <span class="tag ed">Enterprise+</span>.</td><td>Latency after the index has been built, plus maintenance cost.</td></tr>
+<tr><th scope="row">Selective range filters on a multi-TB table still scan most partitions</th><td><code>ALTER TABLE ... CLUSTER BY (order_date)</code> (automatic clustering, serverless credits). See <a href="#keys">clustering keys</a>.</td><td>Partitions scanned before and after; clustering credits in <code>AUTOMATIC_CLUSTERING_HISTORY</code>.</td></tr>
+<tr><th scope="row">Needle-in-haystack lookups (<code>= id</code>, <code>LIKE '%x%'</code>, VARIANT paths)</th><td><a href="#keys">Search optimization</a> <span class="tag ed">Enterprise+</span>.</td><td>Latency after the index has been built, plus maintenance cost.</td></tr>
 <tr><th scope="row">The same small aggregate is queried constantly</th><td>A materialized view or dynamic table.</td><td>Refresh cost compared with query savings.</td></tr>
 <tr><th scope="row">Scans already prune well</th><td>Leave the layout alone. Look at joins, spill, or queueing.</td><td>The dominant operator.</td></tr>
 </tbody></table>
@@ -1066,6 +1221,65 @@ ORDER BY operator_id;</code></pre></div>
 -- ALTER TABLE big_orders CLUSTER BY (order_date);
 -- ALTER TABLE big_orders ADD SEARCH OPTIMIZATION ON EQUALITY(order_id);
 -- SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS('BIG_ORDERS', 'EQUALITY(ORDER_ID)');</code></pre></div>
+
+<h3 id="keys">Clustering keys and search optimization: when to add them, and what they cost</h3>
+<p>Snowflake has no indexes. The word "key" means three different things here, and only the first two change performance:</p>
+<table>
+<thead><tr><th scope="col"></th><th scope="col">Clustering key</th><th scope="col">Search optimization ("search key")</th><th scope="col">Primary, unique, and foreign keys</th></tr></thead>
+<tbody>
+<tr><th scope="row">What it is</th><td>A choice of columns that Snowflake keeps rows <strong>physically sorted by</strong>, so filters on them prune more micro-partitions</td><td>An extra lookup structure (a <em>search access path</em>) that records which micro-partitions can contain a value <span class="tag ed">Enterprise+</span></td><td>Constraints you declare. <strong>Not enforced</strong> (only <code>NOT NULL</code> is), and no structure is built.</td></tr>
+<tr><th scope="row">Helps</th><td>Range and equality filters, and joins, on the key columns: <code>WHERE order_date BETWEEN …</code></td><td>Selective lookups that return a few rows: <code>= id</code>, <code>IN (…)</code>, <code>LIKE '%abc%'</code>, JSON paths, geo</td><td>Documentation, BI tools, and, with <code>RELY</code>, join elimination</td></tr>
+<tr><th scope="row">Add it when</th><td>The table is large (roughly 1 TB or more), queries filter on the same columns, the load order does not already match them, and the table is read far more than it changes</td><td>A large table gets frequent point lookups (an order, a customer, a session id) that still scan most partitions, and those lookups need to be fast</td><td>Always declare them for documentation. They don't affect speed or correctness.</td></tr>
+<tr><th scope="row">Skip it when</th><td>The table is small, the data already arrives in key order (append-only by date), queries filter on many different columns, or rows change constantly</td><td>Queries scan big ranges or return many rows, or a clustering key already prunes them well</td><td>You need uniqueness guaranteed: Snowflake won't check it, so deduplicate with <code>MERGE</code> or <code>QUALIFY</code>.</td></tr>
+</tbody></table>
+
+<h4 id="keys-what-happens">What actually happens when you add them</h4>
+<ol>
+  <li><strong><code>ALTER TABLE … CLUSTER BY (…)</code></strong> only records the key; nothing is rewritten in your session. Then the <strong>Automatic Clustering</strong> service starts working in the background. It looks for micro-partitions whose value ranges overlap, reads them, sorts the rows, and writes <em>new</em> micro-partitions. The old ones move into Time Travel, and then Fail-safe.</li>
+  <li>It keeps doing this whenever new data or DML makes the table less sorted. The work is billed as <strong>serverless credits</strong>, separate from your warehouses.</li>
+  <li><strong><code>ADD SEARCH OPTIMIZATION</code></strong> starts a background build of the search access path. It helps only once the build finishes (minutes to hours), then is maintained after every change, also on serverless credits, and the structure itself is billed as storage.</li>
+  <li>Queries need no changes in either case. The optimizer uses them automatically.</li>
+</ol>
+
+<h4 id="keys-downsides">The downsides</h4>
+<ul>
+  <li><strong>Ongoing credits.</strong> Reclustering and search-access-path maintenance never stop while the table changes. A table with constant updates can cost more to keep clustered than the queries save.</li>
+  <li><strong>More storage.</strong> Every reclustered micro-partition leaves the old copy in Time Travel and Fail-safe, so storage can grow sharply in the first days. The search access path is extra storage on top.</li>
+  <li><strong>One clustering key per table.</strong> It helps only queries that filter on its leading columns; queries filtering on other columns gain nothing.</li>
+  <li><strong>The wrong key is expensive.</strong> Too fine (a timestamp, or an id) and the service never finishes reclustering. Too coarse (a boolean) and nothing prunes. Prefer an expression such as <code>TO_DATE(event_ts)</code>, put at most 3–4 columns, and go from lowest to highest cardinality.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>SQL · Decide, add, check, and pause a clustering key</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Is the table badly clustered for the column you filter on? (high average_depth = poor pruning)
+SELECT SYSTEM$CLUSTERING_INFORMATION('BIG_ORDERS', '(TO_DATE(order_ts))');
+
+-- 2. Add the key (cheap metadata change; background work starts afterwards)
+ALTER TABLE big_orders CLUSTER BY (TO_DATE(order_ts), region);
+
+-- 3. What has reclustering cost so far?
+SELECT TO_DATE(start_time) AS day, SUM(credits_used) AS credits, SUM(num_rows_reclustered) AS rows_moved
+FROM SNOWFLAKE.ACCOUNT_USAGE.AUTOMATIC_CLUSTERING_HISTORY
+WHERE table_name = 'BIG_ORDERS'
+GROUP BY 1 ORDER BY 1 DESC;
+
+-- 4. Pause during a heavy backfill, resume afterwards, or remove the key
+ALTER TABLE big_orders SUSPEND RECLUSTER;
+ALTER TABLE big_orders RESUME RECLUSTER;
+-- ALTER TABLE big_orders DROP CLUSTERING KEY;
+
+-- Append-only table? Sort once while loading, with no ongoing service cost:
+-- INSERT INTO big_orders SELECT * FROM staging_orders ORDER BY order_ts;</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>SQL · Search optimization: estimate first, then add only what you need</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- What would it cost to build and maintain? (Enterprise+)
+SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS('BIG_EVENTS', 'EQUALITY(customer_id)');
+
+-- Add it for specific columns and query types, not the whole table
+ALTER TABLE big_events ADD SEARCH OPTIMIZATION ON EQUALITY(customer_id), SUBSTRING(url);
+
+-- Is it built yet, and how big is it?
+SHOW TABLES LIKE 'BIG_EVENTS';   -- columns search_optimization_progress and search_optimization_bytes
+
+-- Remove it if lookups didn't get faster
+-- ALTER TABLE big_events DROP SEARCH OPTIMIZATION ON EQUALITY(customer_id);</code></pre></div>
+<p class="tip"><strong>Rule of thumb:</strong> measure partitions scanned with <a href="#slow-query">Query Profile</a> before adding either one, and again a week later. Keep it only if queries got faster by more than the credits and storage it now costs.</p>
+<p class="sources"><a href="https://docs.snowflake.com/en/user-guide/tables-clustering-keys">Clustering keys</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-auto-reclustering">Automatic Clustering</a> · <a href="https://docs.snowflake.com/en/user-guide/search-optimization-service">Search optimization</a> · <a href="https://docs.snowflake.com/en/sql-reference/constraints-overview">Constraints</a></p>
 
 <h3 id="perf-checklist">Performance checklist</h3>
 <ul>
@@ -1335,7 +1549,7 @@ if __name__ == "__main__":
 <!-- ============================== 9. WAREHOUSES ============================== -->
 <section id="warehouses">
 <h2><span class="num">9 ·</span> Warehouses &amp; cost</h2>
-<nav class="section-links" aria-label="In this section"><a href="#warehouse-sizing">Size &amp; scale</a> · <a href="#scale-up-out">Scale up vs. out</a> · <a href="#query-acceleration">Query acceleration</a> · <a href="#resource-monitor">Guardrails</a> · <a href="#warehouse-load">Find the spend</a> · <a href="#cost-tips">Cost tips</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#warehouse-sizing">Size &amp; scale</a> · <a href="#scale-up-out">Scale up vs. out</a> · <a href="#query-acceleration">Query acceleration</a> · <a href="#resource-monitor">Guardrails</a> · <a href="#warehouse-load">Find the spend</a> · <a href="#suspend-billing">Suspend billing</a> · <a href="#cost-tips">Reduce cost</a></nav>
 <div class="callout ok remember"><p><strong>Remember:</strong> Credits = warehouse size × running time. Suspend when idle, size for the work, use one warehouse per workload, and tag every job.</p></div>
 
 <h3 id="warehouse-sizing">Size, scale, and suspend</h3>
@@ -1344,7 +1558,7 @@ if __name__ == "__main__":
 <tbody>
 <tr><th scope="row">One big query is slow or spills</th><td>Reduce the data it processes. If it still spills, try one size larger (<a href="#scale-up-out"><strong>scale up</strong></a>).</td><td>Execution time and credits per run. A size up that halves the time costs the same.</td></tr>
 <tr><th scope="row">Many queries queue at peak times</th><td>Use a separate warehouse per workload, or multi-cluster (<a href="#scale-up-out"><strong>scale out</strong></a>) <span class="tag ed">Enterprise+</span>.</td><td>Queued time and peak concurrency.</td></tr>
-<tr><th scope="row">The warehouse idles between batches</th><td><code>AUTO_SUSPEND = 60</code> for ETL. Use a longer value for BI so its cache stays warm.</td><td>Idle credits compared with resume frequency.</td></tr>
+<tr><th scope="row">The warehouse idles between batches</th><td><code>AUTO_SUSPEND = 60</code> for ETL. Use a longer value for BI so its cache stays warm (<a href="#suspend-billing">why</a>).</td><td>Idle credits compared with resume frequency.</td></tr>
 </tbody></table>
 <div class="snippet"><div class="snippet-head"><span>SQL · A well-behaved warehouse</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE WAREHOUSE IF NOT EXISTS SF_GUIDE_WH
   WAREHOUSE_SIZE = 'XSMALL'
@@ -1454,14 +1668,61 @@ FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_LOAD_HISTORY
 WHERE start_time &gt;= DATEADD('hour', -24, CURRENT_TIMESTAMP()) AND avg_queued_load &gt; 0
 ORDER BY start_time DESC;</code></pre></div>
 
-<h3 id="cost-tips">Cost tips</h3>
+<h3 id="suspend-billing">Suspend and resume: how billing really works</h3>
 <ul>
-  <li><strong>Compute is usually 80%+ of the bill.</strong> Look at auto-suspend, oversized warehouses, and queries that run too often before anything else.</li>
-  <li>Use one warehouse per workload, and tag every job. Unattributed spend can't be optimized.</li>
-  <li>Use transient tables for rebuildable staging (no Fail-safe storage). Keep Time Travel retention short on churny tables.</li>
-  <li>Dashboards that refresh every minute on a large warehouse are a classic cost leak. Use dynamic tables or the result cache, and refresh less often.</li>
-  <li>Review serverless feature costs (clustering, materialized views, search optimization) monthly, and remove what is unused.</li>
+  <li>A running warehouse is billed <strong>per second</strong>, but every time it <strong>starts</strong> (resumes) you pay for <strong>at least 60 seconds</strong>, even if it runs for 5. Sizing up mid-run also bills the added servers for at least 60 seconds.</li>
+  <li>There is no separate start-up fee. Resuming usually takes a few seconds and is billed only through that 60-second minimum.</li>
+  <li><code>AUTO_SUSPEND = 60</code> means "suspend after 60 seconds with no queries". You pay for that idle minute.</li>
+  <li>Suspending clears the warehouse's <a href="#caching">local disk cache</a>, so the first queries after a resume are slower.</li>
 </ul>
+<p><strong>So does stopping and starting often get expensive?</strong> Only when queries arrive every minute or two. Then each resume pays the 60-second minimum and starts with a cold cache, and a slightly longer <code>AUTO_SUSPEND</code> often costs about the same while running faster. Example: an XSMALL warehouse (1 credit/hour) running one 10-second query every 2 minutes:</p>
+<table>
+<thead><tr><th scope="col"><code>AUTO_SUSPEND</code></th><th scope="col">What happens each 2 minutes</th><th scope="col">Billed per hour</th><th scope="col">Cache</th></tr></thead>
+<tbody>
+<tr><th scope="row">60 seconds</th><td>Runs 10 s + idles 60 s, then suspends, then resumes</td><td>about 0.58 credits</td><td>Cold on every run</td></tr>
+<tr><th scope="row">300 seconds</th><td>Never suspends between queries</td><td>1 credit</td><td>Warm</td></tr>
+<tr><th scope="row">30 seconds</th><td>Runs 10 s + idles 30 s, but each resume bills at least 60 s</td><td>about 0.5 credits</td><td>Cold on every run</td></tr>
+</tbody></table>
+<p><strong>Takeaway:</strong> 60 seconds is the right default. Going lower saves little, because every resume is billed for at least 60 seconds anyway, and each query starts with a cold cache. Go longer (300–600) only when users run queries every few minutes and need them fast.</p>
+
+<h3 id="cost-tips">Reduce cost, step by step</h3>
+<ol class="steps">
+  <li><strong>Measure first.</strong> Find the warehouses, jobs, and serverless features that cost the most with <a href="#warehouse-load">these queries</a>. Fix the top three; ignore the rest until they matter.</li>
+  <li><strong>Set auto-suspend on every warehouse.</strong> <code>AUTO_SUSPEND = 60</code> for ETL, dev, and ad-hoc work. 300–600 seconds only for BI warehouses whose users run queries every few minutes. Never leave a warehouse with auto-suspend off.</li>
+  <li><strong>Right-size.</strong> Start at XSMALL. Go one size up only if a job's runtime roughly halves; otherwise you pay double for nothing. Scale back down when it doesn't.</li>
+  <li><strong>Use a small warehouse for small, non-critical work.</strong> Ad-hoc queries, dev, and light reports go on an XSMALL warehouse with <code>AUTO_SUSPEND = 60</code>, separate from production ETL and BI.</li>
+  <li><strong>One warehouse per workload, and tag every job</strong> (<code>ALTER SESSION SET QUERY_TAG = 'job_name'</code>), so you can see who spends what.</li>
+  <li><strong>Stop runaway queries.</strong> Set <code>STATEMENT_TIMEOUT_IN_SECONDS</code> and <code>STATEMENT_QUEUED_TIMEOUT_IN_SECONDS</code> on every warehouse.</li>
+  <li><strong>Add guardrails.</strong> A <a href="#resource-monitor">resource monitor</a> per warehouse (notify at 80%, suspend at 100%), plus Budgets for serverless features.</li>
+  <li><strong>Do less work.</strong> Filter so partitions prune, select only the columns you need, load incrementally (<a href="#merge">MERGE</a>, <a href="#streams-tasks">streams</a>) instead of full reloads, and refresh dashboards less often. Identical dashboard queries hit the <a href="#caching">result cache</a> for free.</li>
+  <li><strong>Trim storage.</strong> Use <a href="#table-types">transient tables</a> for rebuildable staging (no Fail-safe), keep Time Travel retention short on tables that churn, and drop old clones and backup tables.</li>
+  <li><strong>Review serverless features monthly.</strong> Clustering, search optimization, materialized views, Snowpipe, and Cortex bill outside warehouses. Remove what no longer pays off (<a href="#keys">keys</a>).</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>SQL · A cost-safe warehouse for small, non-critical work</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE WAREHOUSE IF NOT EXISTS ADHOC_XS_WH
+  WAREHOUSE_SIZE = 'XSMALL'
+  AUTO_SUSPEND = 60                         -- suspend after 1 idle minute
+  AUTO_RESUME = TRUE                        -- start automatically on the next query
+  INITIALLY_SUSPENDED = TRUE                -- don't bill until first use
+  STATEMENT_TIMEOUT_IN_SECONDS = 900        -- kill anything running over 15 minutes
+  STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 300
+  COMMENT = 'Ad-hoc and dev queries; not for production';</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>SQL · Find warehouses wasting money</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Warehouses with auto-suspend off or long (seconds)
+SHOW WAREHOUSES;
+SELECT "name", "size", "auto_suspend", "state"
+FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+WHERE "auto_suspend" IS NULL OR "auto_suspend" = 0 OR "auto_suspend" &gt; 600;
+
+-- Credits burned while no queries ran (last 7 days)
+SELECT warehouse_name,
+       ROUND(SUM(credits_used_compute), 1)                               AS compute_credits,
+       ROUND(SUM(credits_used_compute) - SUM(credits_attributed_compute_queries), 1) AS idle_credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time &gt;= DATEADD('day', -7, CURRENT_TIMESTAMP())
+GROUP BY 1 ORDER BY idle_credits DESC;
+
+-- Fix in one line each
+ALTER WAREHOUSE YOUR_WH SET AUTO_SUSPEND = 60;
+ALTER WAREHOUSE YOUR_WH SET WAREHOUSE_SIZE = 'XSMALL';</code></pre></div>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/warehouses-considerations">Warehouse considerations</a> · <a href="https://docs.snowflake.com/en/user-guide/warehouses-multicluster">Multi-cluster</a> · <a href="https://docs.snowflake.com/en/user-guide/resource-monitors">Resource monitors</a> · <a href="https://docs.snowflake.com/en/user-guide/budgets">Budgets</a> · <a href="https://docs.snowflake.com/en/user-guide/cost-exploring-compute">Exploring compute cost</a></p>
 </section>
 
@@ -1618,7 +1879,7 @@ DROP TABLE orders_recovery_fixed;
 UNDROP TABLE orders_recovery_fixed;   -- also UNDROP SCHEMA / DATABASE</code></pre></div>
 <ul>
   <li>Instead of a statement ID, you can use <code>AT (TIMESTAMP =&gt; ...)</code> or <code>AT (OFFSET =&gt; -3600)</code>.</li>
-  <li><code>SWAP</code> is atomic and keeps the name. Check grants and streams afterwards.</li>
+  <li><code>SWAP</code> is atomic and keeps the name. Grants and streams follow the table object, so check them afterwards (<a href="#swap">details</a>).</li>
   <li>Set retention per object: <code>ALTER TABLE orders SET DATA_RETENTION_TIME_IN_DAYS = 30;</code> (more than 1 day needs <span class="tag ed">Enterprise+</span>).</li>
   <li><code>UNDROP</code> fails if an object with the same name exists. Rename that object first.</li>
 </ul>
@@ -1943,6 +2204,7 @@ SELECT * FROM t AT (OFFSET =&gt; -3600);   UNDROP TABLE t;   CREATE TABLE t2 CLO
     link.addEventListener("click", event => {
       searchMatches.hidden = true;
       revealDetails(node);
+      window.guideShow?.(node);
       if (node && !node.id) {
         event.preventDefault();
         requestAnimationFrame(() => node.scrollIntoView({ block: "start" }));
@@ -2019,6 +2281,272 @@ SELECT * FROM t AT (OFFSET =&gt; -3600);   UNDROP TABLE t;   CREATE TABLE t2 CLO
       setTimeout(() => { button.textContent = "Copy"; }, 1600);
     });
   });
+</script>
+<script type="module" id="ux-js">
+// ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
+const SITE = [
+  ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-guide.html", "AWS"],
+  ["snowflake-guide.html", "Snowflake"],
+];
+const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
+
+// 1. Site tabs on every page
+{
+  const bar = document.createElement("nav");
+  bar.className = "sitebar";
+  bar.setAttribute("aria-label", "Guides on this site");
+  for (const [file, label] of SITE) {
+    const a = document.createElement("a");
+    a.href = "./" + file;
+    a.textContent = label;
+    if (file === "index.html") a.className = "home";
+    if (file === page) a.setAttribute("aria-current", "page");
+    bar.append(a);
+  }
+  document.body.prepend(bar);
+}
+
+// 2. One topic at a time, with previous / next (guides and PySpark 101)
+const main = document.querySelector("main");
+const sections = main && !document.querySelector(".content-section") && !document.body.hasAttribute("data-single-page")
+  ? [...main.querySelectorAll(":scope > section")] : [];
+const sectionId = s => s.id || s.querySelector("h2[id]")?.id || "";
+const sectionTitle = s => (s.querySelector("h2")?.textContent || "").replace(/^\s*\d+\s*·\s*/, "").replace(/\s*[#¶]\s*$/, "").trim();
+
+if (sections.length > 3) {
+  const KEY = "guide-view";
+  let mode = localStorage.getItem(KEY) === "all" ? "all" : "lesson";
+  let current = sections[0];
+  const bar = document.createElement("div");
+  bar.className = "view-bar";
+  bar.innerHTML = '<span class="where"></span><button type="button" data-go="-1">← Previous</button>' +
+    '<button type="button" data-go="1">Next →</button><button type="button" class="mode"></button>';
+  main.prepend(bar);
+
+  sections.forEach((s, i) => {
+    const nav = document.createElement("nav");
+    nav.className = "lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous"], [i + 1, "next", "Next →"]]) {
+      const t = sections[j];
+      if (!t) continue;
+      const a = document.createElement("a");
+      a.className = cls;
+      a.href = "#" + sectionId(t);
+      a.innerHTML = `<small>${word}</small>`;
+      a.append(sectionTitle(t));
+      nav.append(a);
+    }
+    s.append(nav);
+  });
+
+  const update = () => {
+    document.documentElement.classList.toggle("lesson-mode", mode === "lesson");
+    sections.forEach(s => s.classList.toggle("is-current", s === current));
+    const i = sections.indexOf(current);
+    bar.querySelector(".where").innerHTML = mode === "lesson" ? "Now reading: <strong></strong>" : "All topics on one page";
+    if (mode === "lesson") bar.querySelector(".where strong").textContent =
+      (current.querySelector("h2")?.textContent || "").replace(/\s*[#¶]\s*$/, "").replace(/\s+/g, " ").trim();
+    bar.querySelector('[data-go="-1"]').disabled = mode !== "lesson" || i === 0;
+    bar.querySelector('[data-go="1"]').disabled = mode !== "lesson" || i === sections.length - 1;
+    bar.querySelector(".mode").textContent = mode === "lesson" ? "Show all on one page" : "One topic at a time";
+    bar.querySelector(".mode").title = mode === "lesson"
+      ? "Show every topic on one long page (useful for printing or your browser's Find)" : "Show one topic with previous and next buttons";
+    for (const a of document.querySelectorAll('nav a[href^="#"]')) {
+      if (a.closest(".lesson-nav")) continue;
+      if (a.hash === "#" + sectionId(current)) a.setAttribute("aria-current", "location");
+      else if (a.getAttribute("aria-current") === "location") a.removeAttribute("aria-current");
+    }
+  };
+  const scrollTo = el => requestAnimationFrame(() => {
+    if (el && el !== current && el.closest("main > section")) el.scrollIntoView({ block: "start" });
+    else if (el && !el.closest("main")) el.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + scrollY - 12) });
+  });
+  const show = (el, scroll = true) => {
+    current = el?.closest?.("main > section") || (el ? current : sections[0]) || sections[0];
+    if (el && !el.closest("main")) current = sections[0];
+    update();
+    if (scroll) scrollTo(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new Event("scroll"))));   // refresh page highlighters
+  };
+  window.guideShow = el => show(el, false);   // used by the guides' own search results
+  const byHash = hash => hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+
+  bar.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]");
+    if (go) { const t = sections[sections.indexOf(current) + Number(go.dataset.go)]; if (t) location.hash = sectionId(t); }
+    if (e.target.closest(".mode")) {
+      mode = mode === "lesson" ? "all" : "lesson";
+      localStorage.setItem(KEY, mode);
+      update();
+      scrollTo(current);
+    }
+  });
+  window.addEventListener("hashchange", () => show(byHash(location.hash)));
+  document.addEventListener("click", e => {        // clicking a link to the hash you're already on
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) show(byHash(a.hash));
+  });
+  show(byHash(location.hash), Boolean(location.hash));
+}
+
+// 3a. sql.html: give every topic heading a stable id, so search results can open the exact question.
+// Same rule as search-index/extract_docs.py (sql_heading_ids): "<section id>--<slug of heading text>", -2, -3… for repeats.
+{
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  const seen = new Set();
+  let added = false;
+  for (const h of document.querySelectorAll(".content-section[id] h2, .content-section[id] h3")) {
+    if (h.id || h.closest("details")) continue;
+    const base = `${h.closest(".content-section[id]").id}--${slug(h.textContent) || "topic"}`;
+    let id = base;
+    for (let n = 2; seen.has(id) || document.getElementById(id); n++) id = `${base}-${n}`;
+    seen.add(id);
+    h.id = id;
+    added = true;
+  }
+  // The page opened its #hash before these ids existed (e.g. a link from another guide): open it again.
+  if (added && location.hash.includes("--") && typeof window.openGuideSearchResult === "function") window.openGuideSearchResult();
+}
+
+// 3. sql.html: previous / next under each topic
+for (const panel of document.querySelectorAll(".track")) {
+  const items = [...panel.querySelectorAll(".nav-item[data-section]")];
+  items.forEach((item, i) => {
+    const section = document.getElementById(item.dataset.section);
+    if (!section) return;
+    const nav = document.createElement("nav");
+    nav.className = "sql-lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous: "], [i + 1, "next", "Next: "]]) {
+      const target = items[j];
+      if (!target) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = word + target.textContent.trim() + (cls === "next" ? " →" : "");
+      b.addEventListener("click", () => {
+        target.click();
+        (panel.querySelector(".main-container") || window).scrollTo?.({ top: 0 });
+      });
+      nav.append(b);
+    }
+    section.append(nav);
+  });
+}
+
+// 4. Smart search: match questions by meaning with a small language model running in the browser
+const input = document.getElementById("guide-search-input");
+const results = document.getElementById("guide-search-results");
+const status = document.getElementById("guide-search-status");
+const matchesBox = document.getElementById("guide-search-matches");
+if (input && results) {
+  const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+  const GOOD = 0.45, MAYBE = 0.32;          // calibrated: on-topic questions score 0.45–0.8, unrelated ones under 0.25
+  const STOP = new Set("a an and are as at be by can do does for from get how i in is it my of on or should the to use what when where which who why with you your me let's lets add".split(" "));
+  let engine;                               // { embed, index, vectors }
+  let loading;
+  let failed = false;
+  const load = () => loading ??= (async () => {
+    const [tf, index] = await Promise.all([
+      import(CDN),
+      fetch("./search-index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    ]);
+    tf.env.allowLocalModels = false;
+    const embed = await tf.pipeline("feature-extraction", index.model, { dtype: index.dtype });
+    const bytes = Uint8Array.from(atob(index.vectors), c => c.charCodeAt(0));
+    engine = { embed, index, vectors: new Int8Array(bytes.buffer) };
+  })().catch(err => { failed = true; console.info("Smart search unavailable, keyword search still works:", err); });
+
+  const boost = (words, d) => {           // small bonus when the query's words appear in the title
+    if (!words.length) return 0;
+    const title = (d.t + " " + d.s).toLowerCase(), text = (d.x || "").toLowerCase();
+    const hit = words.filter(w => title.includes(w)).length;
+    const soft = words.filter(w => !title.includes(w) && text.includes(w)).length;
+    const hub = /^(Jump to a task|Recipes|How to use|Cheat sheet)/.test(d.t) || (!d.s && d.p !== "SQL") ? 0.04 : 0;
+    return 0.08 * hit / words.length + 0.03 * soft / words.length - hub;
+  };
+
+  async function rank(query) {
+    const out = await engine.embed(query, { pooling: "mean", normalize: true });
+    const q = out.data, { index, vectors } = engine, dims = index.dims;
+    const words = (query.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 2);
+    const scored = index.docs.map((d, i) => {
+      let s = 0;
+      for (let k = 0; k < dims; k++) s += vectors[i * dims + k] * q[k];
+      return { d, score: s / index.scale + boost(words, d) };
+    });
+    return scored.sort((a, b) => b.score - a.score);
+  }
+
+  const clearSmart = () => results.querySelectorAll(".smart").forEach(n => n.remove());
+  const li = (cls, html) => { const n = document.createElement("li"); n.className = "smart " + cls; if (html) n.innerHTML = html; return n; };
+  const showList = () => { results.hidden = false; if (matchesBox) matchesBox.hidden = false; if (status) status.hidden = false; };
+
+  function render(query, ranked) {
+    clearSmart();
+    const keywordCount = results.querySelectorAll("li:not(.smart)").length;
+    const best = ranked[0]?.score ?? 0;
+    const good = ranked.filter(r => r.score >= GOOD && r.score >= best - 0.12).slice(0, 5);   // close to the best only
+    const maybe = good.length ? [] : ranked.filter(r => r.score >= MAYBE).slice(0, 3);
+    const hits = good.length ? good : maybe;
+    if (!hits.length) {
+      const none = li("smart-none");
+      none.innerHTML = "<strong>No close match.</strong><p></p>";
+      none.querySelector("p").textContent = keywordCount
+        ? "Nothing matches the meaning of your question closely, so only exact word matches are shown above."
+        : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
+      results.append(none);
+      showList();
+      return;
+    }
+    results.append(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    for (const { d, score } of hits) {
+      const [file, hash] = d.u.split("#");
+      const item = li("smart-hit");
+      const a = document.createElement("a");
+      a.href = file === page ? "#" + hash : "./" + d.u;
+      a.textContent = d.t;
+      const fit = document.createElement("span");
+      fit.className = "fit" + (score >= GOOD ? "" : " weak");
+      fit.textContent = score >= GOOD ? "good match" : "possible";
+      fit.title = "Similarity " + score.toFixed(2);
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = d.p + (d.s ? " · " + d.s : "") + (file === page ? "" : " · opens " + (SITE.find(s => s[0] === file)?.[1] || file));
+      item.append(a, fit, meta);
+      a.addEventListener("click", e => {
+        if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
+        if (matchesBox) matchesBox.hidden = true;
+      });
+      results.append(item);
+    }
+    if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
+    showList();
+  }
+
+  let timer;
+  const run = () => {
+    clearTimeout(timer);
+    const query = input.value.trim();
+    clearSmart();
+    if (query.length < 3 || failed) return;
+    timer = setTimeout(async () => {
+      if (!engine) {
+        if (status && !results.querySelector("li")) { status.hidden = false; status.textContent = "Loading smart search (about 23 MB, first time only)…"; }
+        await load();
+        if (!engine) { if (status && !results.querySelector("li")) status.textContent = "No results."; return; }
+      }
+      const ranked = await rank(query);
+      if (input.value.trim() === query) render(query, ranked);
+    }, 300);
+  };
+  input.addEventListener("input", run);
+  input.addEventListener("focus", () => { load(); }, { once: true });
+  document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
 </script>
 </body>
 </html>
