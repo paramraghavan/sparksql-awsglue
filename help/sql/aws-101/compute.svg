@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Compute options from most control (EC2) to least to manage (Lambda)</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="280" fill="#ffffff"/>
+<polyline points="20,34 740,34" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="380" y="24" font-size="11.5" text-anchor="middle" font-weight="500" fill="#4b5973">You manage less; AWS manages more</text>
+<rect x="20" y="54" width="165" height="74" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="102.5" y="88.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">EC2</text>
+<text x="102.5" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">virtual servers</text>
+<text x="102" y="162" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">You manage:</text>
+<text x="102" y="185.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">OS and patches,</text>
+<text x="102" y="200.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">capacity, scaling,</text>
+<text x="102" y="214.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">runtime, your code</text>
+<rect x="205" y="54" width="165" height="74" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="287.5" y="80.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">ECS / EKS on EC2</text>
+<text x="287.5" y="95.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">containers on</text>
+<text x="287.5" y="110.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">your instances</text>
+<text x="287" y="162" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">You manage:</text>
+<text x="287" y="185.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">cluster instances,</text>
+<text x="287" y="200.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">images, scaling,</text>
+<text x="287" y="214.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">your code</text>
+<rect x="390" y="54" width="165" height="74" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="472.5" y="80.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">ECS / EKS on Fargate</text>
+<text x="472.5" y="95.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">containers,</text>
+<text x="472.5" y="110.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">no servers</text>
+<text x="472" y="162" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">You manage:</text>
+<text x="472" y="185.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">images, task size,</text>
+<text x="472" y="200.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">scaling rules,</text>
+<text x="472" y="214.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">your code</text>
+<rect x="575" y="54" width="165" height="74" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="657.5" y="80.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Lambda</text>
+<text x="657.5" y="95.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">functions that</text>
+<text x="657.5" y="110.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">run per event</text>
+<text x="657" y="162" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">You manage:</text>
+<text x="657" y="185.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">code, memory,</text>
+<text x="657" y="200.1" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">timeout (≤ 15 min),</text>
+<text x="657" y="214.6" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">concurrency</text>
+<polyline points="740,248 20,248" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="380" y="270" font-size="11.5" text-anchor="middle" font-weight="500" fill="#4b5973">More control: OS, hardware, long-running work</text>
+</svg>

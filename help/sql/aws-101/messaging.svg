@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Four messaging shapes: queue, fan-out, event router, and stream</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="370" fill="#ffffff"/>
+<rect x="10" y="10" width="740" height="80" rx="10" fill="#fbfcff" stroke="#8a97ad" stroke-width="1.3"/>
+<text x="20" y="27" font-size="12" text-anchor="start" font-weight="700" fill="#8a97ad"></text>
+<rect x="20" y="24" width="100" height="52" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="70.0" y="47.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Queue</text>
+<text x="70.0" y="62.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">SQS</text>
+<rect x="140" y="24" width="90" height="52" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="185.0" y="54.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Producer</text>
+<text x="680" y="40.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">one consumer group,</text>
+<text x="680" y="54.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">buffers bursts, retries,</text>
+<text x="680" y="68.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">DLQ for failures</text>
+<polyline points="230,50 260,50" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="10" y="100" width="740" height="80" rx="10" fill="#fbfcff" stroke="#8a97ad" stroke-width="1.3"/>
+<text x="20" y="117" font-size="12" text-anchor="start" font-weight="700" fill="#8a97ad"></text>
+<rect x="20" y="114" width="100" height="52" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="70.0" y="137.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Fan-out</text>
+<text x="70.0" y="152.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">SNS → SQS</text>
+<rect x="140" y="114" width="90" height="52" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="185.0" y="144.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Producer</text>
+<text x="680" y="130.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">every subscriber gets</text>
+<text x="680" y="144.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">a copy; one queue</text>
+<text x="680" y="158.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">per consumer</text>
+<polyline points="230,140 260,140" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="10" y="190" width="740" height="80" rx="10" fill="#fbfcff" stroke="#8a97ad" stroke-width="1.3"/>
+<text x="20" y="207" font-size="12" text-anchor="start" font-weight="700" fill="#8a97ad"></text>
+<rect x="20" y="204" width="100" height="52" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="70.0" y="227.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Router</text>
+<text x="70.0" y="242.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">EventBridge</text>
+<rect x="140" y="204" width="90" height="52" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="185.0" y="234.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Producer</text>
+<text x="680" y="220.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">rules match on content;</text>
+<text x="680" y="234.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">many targets; schedules,</text>
+<text x="680" y="248.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">archive and replay</text>
+<polyline points="230,230 260,230" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="10" y="280" width="740" height="80" rx="10" fill="#fbfcff" stroke="#8a97ad" stroke-width="1.3"/>
+<text x="20" y="297" font-size="12" text-anchor="start" font-weight="700" fill="#8a97ad"></text>
+<rect x="20" y="294" width="100" height="52" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="70.0" y="317.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Stream</text>
+<text x="70.0" y="332.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Kinesis</text>
+<rect x="140" y="294" width="90" height="52" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="185.0" y="324.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Producer</text>
+<text x="680" y="310.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">ordered per shard,</text>
+<text x="680" y="324.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">replayable; many readers</text>
+<text x="680" y="338.0" font-size="11" text-anchor="middle" font-weight="400" fill="#4b5973">at their own pace</text>
+<polyline points="230,320 260,320" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="260" y="24" width="130" height="52" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="325.0" y="47.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Queue</text>
+<text x="325.0" y="62.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">messages wait here</text>
+<polyline points="390,50 430,50" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="430" y="24" width="160" height="52" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="510.0" y="47.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Workers</text>
+<text x="510.0" y="62.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">poll, process, delete</text>
+<rect x="260" y="114" width="110" height="52" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="315.0" y="144.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">SNS topic</text>
+<rect x="430" y="108" width="160" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="510.0" y="126.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Queue → Billing</text>
+<polyline points="370,140 400,140 400,122 430,122" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="430" y="142" width="160" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="510.0" y="160.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Queue → Email</text>
+<polyline points="370,140 400,140 400,156 430,156" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="260" y="204" width="110" height="52" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="315.0" y="234.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Event bus</text>
+<rect x="400" y="198" width="205" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="502.5" y="216.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">source = orders → Lambda</text>
+<polyline points="370,230 385,230 385,212 400,212" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="400" y="232" width="205" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="502.5" y="250.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">total &gt; 1000 → Step Fn</text>
+<polyline points="370,230 385,230 385,246 400,246" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="260" y="294" width="110" height="52" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="315.0" y="317.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Stream</text>
+<text x="315.0" y="332.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">shard 1 · 2 · 3</text>
+<rect x="400" y="288" width="205" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="502.5" y="306.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Consumer A: real time</text>
+<polyline points="370,320 385,320 385,302 400,302" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="400" y="322" width="205" height="28" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="502.5" y="340.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Consumer B: to S3</text>
+<polyline points="370,320 385,320 385,336 400,336" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+</svg>

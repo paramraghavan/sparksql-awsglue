@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>CloudWatch, CloudTrail, Config, and X-Ray answer different questions</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="280" fill="#ffffff"/>
+<rect x="290" y="100" width="180" height="60" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="380.0" y="127.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Your app and</text>
+<text x="380.0" y="142.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">AWS resources</text>
+<rect x="16" y="16" width="230" height="76" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="131.0" y="43.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">CloudWatch</text>
+<text x="131.0" y="58.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">metrics, logs, alarms:</text>
+<text x="131.0" y="73.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">how is it performing?</text>
+<rect x="514" y="16" width="230" height="76" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="629.0" y="43.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">CloudTrail</text>
+<text x="629.0" y="58.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">every API call:</text>
+<text x="629.0" y="73.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">who did what, and when?</text>
+<rect x="16" y="186" width="230" height="76" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="131.0" y="213.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">X-Ray / traces</text>
+<text x="131.0" y="228.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">one request across services:</text>
+<text x="131.0" y="243.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">where is the time going?</text>
+<rect x="514" y="186" width="230" height="76" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="629.0" y="213.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">AWS Config</text>
+<text x="629.0" y="228.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">resource settings over time:</text>
+<text x="629.0" y="243.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">what changed? compliant?</text>
+<polyline points="290,115 246,60" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<polyline points="470,115 514,60" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<polyline points="290,145 246,220" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<polyline points="470,145 514,220" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="290" y="16" width="180" height="56" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="380.0" y="41.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Alarm → SNS</text>
+<text x="380.0" y="56.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">→ the on-call person</text>
+<polyline points="246,44 290,44" fill="none" stroke="#284586" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Where boto3 finds credentials, and how a session, client, and API call fit together</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="300" fill="#ffffff"/>
+<text x="16" y="22" font-size="13" text-anchor="start" font-weight="700" fill="#284586">Where boto3 looks for credentials (first match wins)</text>
+<rect x="16" y="36" width="340" height="34" rx="6" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="186.0" y="57.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">1. Keys passed in code (avoid)</text>
+<rect x="16" y="78" width="340" height="34" rx="6" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="186.0" y="99.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">2. Environment variables</text>
+<rect x="16" y="120" width="340" height="34" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="186.0" y="141.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">3. Web identity token (EKS, OIDC)</text>
+<rect x="16" y="162" width="340" height="34" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="186.0" y="183.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">4. Profile: SSO or role_arn in ~/.aws/config</text>
+<rect x="16" y="204" width="340" height="34" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="186.0" y="225.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">5. Container credentials (ECS task role)</text>
+<rect x="16" y="246" width="340" height="34" rx="6" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="186.0" y="267.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">6. Instance metadata (EC2 instance profile)</text>
+<text x="420" y="22" font-size="13" text-anchor="start" font-weight="700" fill="#284586">From session to result</text>
+<rect x="420" y="36" width="320" height="54" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="580.0" y="60.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Session</text>
+<text x="580.0" y="75.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">credentials + Region (+ profile)</text>
+<rect x="420" y="118" width="320" height="54" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="580.0" y="142.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Client</text>
+<text x="580.0" y="157.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">one per service; create once, reuse</text>
+<rect x="420" y="200" width="320" height="54" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="580.0" y="224.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">API call</text>
+<text x="580.0" y="239.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">returns a dict; raises ClientError</text>
+<polyline points="580,90 580,118" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<polyline points="580,172 580,200" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="580" y="276.9" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Helpers: paginators (every page), waiters (wait for a state),</text>
+<text x="580" y="291.4" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">retries and timeouts (botocore Config)</text>
+</svg>

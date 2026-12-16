@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>The four disaster-recovery strategies: cost rises as RTO and RPO fall</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="260" fill="#ffffff"/>
+<polyline points="16,30 744,30" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<text x="380" y="22" font-size="11.5" text-anchor="middle" font-weight="500" fill="#4b5973">More cost and complexity</text>
+<rect x="16" y="48" width="168" height="104" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="100.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Backup &amp; restore</text>
+<text x="100.0" y="97.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">backups copied to</text>
+<text x="100.0" y="112.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">another Region;</text>
+<text x="100.0" y="127.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">rebuild with IaC</text>
+<text x="100" y="180" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">RTO: hours</text>
+<text x="100" y="202" font-size="12.5" text-anchor="middle" font-weight="500" fill="#4b5973">RPO: hours</text>
+<rect x="200" y="48" width="168" height="104" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="284.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Pilot light</text>
+<text x="284.0" y="97.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">data replicated live;</text>
+<text x="284.0" y="112.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">compute defined</text>
+<text x="284.0" y="127.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">but switched off</text>
+<text x="284" y="180" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">RTO: 10s of minutes</text>
+<text x="284" y="202" font-size="12.5" text-anchor="middle" font-weight="500" fill="#4b5973">RPO: minutes</text>
+<rect x="384" y="48" width="168" height="104" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="468.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Warm standby</text>
+<text x="468.0" y="97.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">a small full copy</text>
+<text x="468.0" y="112.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">is running; scale up</text>
+<text x="468.0" y="127.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">and switch DNS</text>
+<text x="468" y="180" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">RTO: minutes</text>
+<text x="468" y="202" font-size="12.5" text-anchor="middle" font-weight="500" fill="#4b5973">RPO: seconds</text>
+<rect x="568" y="48" width="168" height="104" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="652.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Multi-site</text>
+<text x="652.0" y="97.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">active-active: full</text>
+<text x="652.0" y="112.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">capacity in 2+ Regions,</text>
+<text x="652.0" y="127.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">all serving traffic</text>
+<text x="652" y="180" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">RTO: near zero</text>
+<text x="652" y="202" font-size="12.5" text-anchor="middle" font-weight="500" fill="#4b5973">RPO: near zero</text>
+<text x="380" y="234.9" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">RTO = how long you can be down.  RPO = how much data (in time) you can lose.</text>
+<text x="380" y="249.4" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">The business picks them; they pick the strategy.</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>An S3 data lake: ingest, raw, transform, curated, consume, with a shared catalog</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="300" fill="#ffffff"/>
+<rect x="16" y="30" width="104" height="92" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="68.0" y="58.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Sources</text>
+<text x="68.0" y="73.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">databases</text>
+<text x="68.0" y="88.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">files, apps</text>
+<text x="68.0" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">event streams</text>
+<rect x="141" y="30" width="104" height="92" rx="8" fill="#f6f8fb" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="193.0" y="58.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Ingest</text>
+<text x="193.0" y="73.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">DMS, Firehose,</text>
+<text x="193.0" y="88.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Transfer Family,</text>
+<text x="193.0" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">AppFlow</text>
+<polyline points="120,76 141,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="266" y="30" width="104" height="92" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="318.0" y="65.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">S3 raw</text>
+<text x="318.0" y="80.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">as received,</text>
+<text x="318.0" y="95.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">never changed</text>
+<polyline points="245,76 266,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="391" y="30" width="104" height="92" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="443.0" y="58.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Glue / EMR</text>
+<text x="443.0" y="73.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">clean, dedupe,</text>
+<text x="443.0" y="88.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">convert to</text>
+<text x="443.0" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Parquet</text>
+<polyline points="370,76 391,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="516" y="30" width="104" height="92" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="568.0" y="58.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">S3 curated</text>
+<text x="568.0" y="73.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Iceberg tables,</text>
+<text x="568.0" y="88.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">partitioned</text>
+<text x="568.0" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">by date</text>
+<polyline points="495,76 516,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="641" y="30" width="104" height="92" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="693.0" y="58.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Consume</text>
+<text x="693.0" y="73.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Athena</text>
+<text x="693.0" y="88.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Redshift</text>
+<text x="693.0" y="103.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">QuickSight, ML</text>
+<polyline points="620,76 641,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="266" y="150" width="350" height="34" rx="6" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="441.0" y="171.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Glue Data Catalog: tables, schemas, partitions</text>
+<rect x="266" y="194" width="475" height="34" rx="6" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="503.5" y="215.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Lake Formation: who can see which tables, columns, and rows</text>
+<rect x="16" y="246" width="725" height="34" rx="6" fill="#f6f8fb" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="378.5" y="267.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Step Functions or Airflow (MWAA): schedule, retries, data-quality checks, alerts</text>
+</svg>
