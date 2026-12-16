@@ -32,6 +32,7 @@ Each guide shows one topic at a time with Previous/Next, or everything on one pa
 
 - **How it's published:** `.github/workflows/sql-practice-pages.yml` publishes the files in `help/sql` to GitHub Pages on every push to `main` that changes them. Only the files on its allowlist are published. Add any new page to that list.
 - **Rebuild the search index** after adding or renaming topics: see [help/sql/search-index](help/sql/search-index/README.md) (`npm run build`).
+- **The language model isn't in this repository.** The search uses a ready-made model (all-MiniLM-L6-v2, about 23 MB) that the build and the readers' browsers download from Hugging Face by themselves, so there's nothing to commit. See [where the model comes from, and why it isn't committed](help/sql/search-index/README.md#the-model-where-it-comes-from-and-why-it-isnt-committed).
 - **How the search works**, with a live demo and a single-file example to copy: [help/sql/search-index/smart-search](help/sql/search-index/smart-search/README.md).
 
 # Apache Spark ?

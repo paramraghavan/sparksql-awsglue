@@ -323,6 +323,11 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 <tr><th scope="row"><a href="#github-oidc" data-search="github actions ci cd deploy oidc no keys role pipeline">Deploy from GitHub without keys</a></th><td><code>OIDC role</code></td></tr>
 <tr><th scope="row"><a href="#logs-insights" data-search="logs search cloudwatch insights query error tail">Search logs</a></th><td><code>aws logs tail / Logs Insights</code></td></tr>
 <tr><th scope="row"><a href="#alarms" data-search="alarm alert notify cloudwatch metric errors sns">Alert on errors</a></th><td><code>put_metric_alarm</code></td></tr>
+<tr><th scope="row"><a href="#ec2-deploy" data-search="ec2 launch deploy create instance server virtual machine vm run-instances ami user data">Launch an EC2 instance</a></th><td><code>Script: ec2-deploy.sh</code></td></tr>
+<tr><th scope="row"><a href="#ec2-keys" data-search="key pair ssh pem private key login connect ec2 lost key instance connect session manager">Create a key pair, or log in to EC2</a></th><td><code>import-key-pair / ssm start-session</code></td></tr>
+<tr><th scope="row"><a href="#ec2-troubleshoot" data-search="cannot ssh connection timed out permission denied publickey unprotected private key status check failed capacity">Fix "can't SSH" and other EC2 errors</a></th><td><code>EC2 problems table</code></td></tr>
+<tr><th scope="row"><a href="#security-groups" data-search="security group open port inbound rule firewall allow ingress 22 443 0.0.0.0/0">Open a port with a security group</a></th><td><code>authorize-security-group-ingress</code></td></tr>
+<tr><th scope="row"><a href="#nacls" data-search="nacl network acl block ip address range deny subnet stateless ephemeral ports">Block an IP address range</a></th><td><code>create-network-acl-entry</code></td></tr>
 <tr><th scope="row"><a href="#network-debug" data-search="cannot connect timeout network vpc security group nacl route nat endpoint">Debug a connection timeout</a></th><td><code>Network checklist</code></td></tr>
 <tr><th scope="row"><a href="#cost-explorer" data-search="cost bill spend expensive cost explorer budget">Find what is costing money</a></th><td><code>ce.get_cost_and_usage</code></td></tr>
 <tr><th scope="row"><a href="#testing" data-search="test pytest moto mock unit stubber">Unit-test AWS code</a></th><td><code>@mock_aws</code></td></tr>
@@ -964,7 +969,7 @@ aws cloudtrail lookup-events --max-results 20 \
 <!-- ============================== 5. COMPUTE ============================== -->
 <section id="compute">
 <h2><span class="num">5 ·</span> Compute: Lambda, containers, and EC2</h2>
-<nav class="section-links" aria-label="In this section"><a href="#compute-choose">Choose</a> · <a href="#lambda">Lambda</a> · <a href="#lambda-config">Configuration</a> · <a href="#lambda-packaging">Packaging &amp; layers</a> · <a href="#lambda-debug">Lambda failures</a> · <a href="#containers">Containers</a> · <a href="#ec2">EC2</a> · <a href="#batch">Batch</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#compute-choose">Choose</a> · <a href="#lambda">Lambda</a> · <a href="#lambda-config">Configuration</a> · <a href="#lambda-packaging">Packaging &amp; layers</a> · <a href="#lambda-debug">Lambda failures</a> · <a href="#containers">Containers</a> · <a href="#ec2">EC2</a> · <a href="#ec2-deploy">Deploy EC2</a> · <a href="#ec2-keys">Key pairs &amp; login</a> · <a href="#ec2-troubleshoot">EC2 problems</a> · <a href="#batch">Batch</a></nav>
 <p class="lead">Start with the most managed option that fits. Move down the list only when you hit a real limit.</p>
 
 <h3 id="compute-choose">Choose a compute service</h3>
@@ -1089,6 +1094,239 @@ aws ssm send-command --instance-ids i-0123456789abcdef0 --document-name AWS-RunS
 TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
 curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/</code></pre></div>
 <div class="explain" data-explain="1491ca7ed2"><p class="explain-head">What this does</p><p>Finds EC2 instances, connects to one without SSH keys, runs a command on it, and reads its metadata from inside.</p><ol><li><code>describe-instances</code> lists running instances tagged <code>Name=edge-node</code>, showing their ID, private IP, and type.</li><li><code>ssm start-session</code> opens a shell on the instance through Systems Manager: no SSH key or open port 22 needed.</li><li><code>ssm send-command</code> runs <code>df -h</code> and <code>uptime</code> on it remotely.</li><li>On the instance itself: gets a short-lived token for the metadata service (IMDSv2), then uses it to ask which IAM role the instance has.</li></ol></div><!--/explain-->
+
+<h3 id="ec2-deploy">Deploy an EC2 instance, step by step</h3>
+<p>A working instance needs about a dozen decisions. This table lists what each part is and what to choose; the script after it makes all of them for a small web server.</p>
+<table class="three">
+<thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">What to choose</th></tr></thead>
+<tbody>
+<tr><th scope="row">Region and AZ</th><td>Where the instance runs</td><td>Close to your users and data. The subnet you pick decides the AZ.</td></tr>
+<tr><th scope="row">VPC and subnet</th><td>The network it joins</td><td>A public subnet (route to an internet gateway) for a server people reach directly. For production, a private subnet behind a <a href="#load-balancers">load balancer</a>.</td></tr>
+<tr><th scope="row">AMI</th><td>The disk image: operating system and preinstalled software</td><td>Amazon Linux 2023 or Ubuntu LTS. Look up the latest ID from the public SSM parameter; IDs differ by region and change often, so never hard-code them.</td></tr>
+<tr><th scope="row">Instance type</th><td>CPU, memory, and network</td><td>Start small (<code>t4g.micro</code>, <code>t3.micro</code>) and resize later. A <code>g</code> after the number means Graviton (Arm): cheaper, but it needs an Arm AMI.</td></tr>
+<tr><th scope="row">Key pair</th><td>The SSH public key placed on the instance at first boot</td><td>Optional if you connect with Session Manager. See <a href="#ec2-keys">key pairs</a>.</td></tr>
+<tr><th scope="row">Security group</th><td>The instance's firewall</td><td>Only the ports you serve. SSH from your own <code>/32</code>, or not at all. See <a href="#security-groups">security groups</a>.</td></tr>
+<tr><th scope="row">Public IP or Elastic IP</th><td>An address reachable from the internet</td><td>An automatic public IP changes on every stop and start; an Elastic IP stays until you release it. Both are billed per hour.</td></tr>
+<tr><th scope="row">IAM instance profile</th><td>A role for code running on the instance</td><td><code>AmazonSSMManagedInstanceCore</code> plus whatever your app needs. Never copy access keys onto an instance.</td></tr>
+<tr><th scope="row">EBS volumes</th><td>The disks</td><td><code>gp3</code>, encrypted. The root volume is deleted when the instance is terminated; extra volumes are kept by default.</td></tr>
+<tr><th scope="row">User data</th><td>A script that runs on first boot</td><td>Install and start your app. Its output is in <code>/var/log/cloud-init-output.log</code>.</td></tr>
+<tr><th scope="row">Metadata options</th><td>How code on the instance reads its own details and role credentials</td><td>Require IMDSv2: <code>HttpTokens=required</code>.</td></tr>
+<tr><th scope="row">Tags</th><td>Labels such as <code>Name</code>, <code>app</code>, <code>env</code>, <code>owner</code></td><td>Always. They're how you find instances, split costs, and scope IAM policies.</td></tr>
+<tr><th scope="row">Launch template</th><td>All of the above, saved and versioned</td><td>Use one for repeatable launches and for Auto Scaling groups.</td></tr>
+</tbody></table>
+<ol class="flow">
+  <li>Key pair<span class="flow-note">optional</span></li>
+  <li>Security group<span class="flow-note">ports</span></li>
+  <li>Role<span class="flow-note">instance profile</span></li>
+  <li>Launch<span class="flow-note">AMI, type, disk, user data</span></li>
+  <li>Connect<span class="flow-note">HTTP, SSH, or SSM</span></li>
+  <li>Clean up<span class="flow-note">terminate, delete</span></li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>Shell · ec2-deploy.sh: launch a web server <span class="tag db">AWS account</span> <span class="tag classic">Costs money</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">#!/usr/bin/env bash
+# Launch a small web server: key pair, security group, role, encrypted disk, IMDSv2, and a boot script.
+set -euo pipefail
+
+# ---- Change these ---------------------------------------------------------
+REGION="us-east-1"
+NAME="demo-web"                  # used for the key pair, security group, role, and Name tag
+INSTANCE_TYPE="t4g.micro"        # Graviton (Arm). For t3.micro, use the x86_64 image below
+AMI_PARAM="/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"   # or ...-x86_64
+# ---------------------------------------------------------------------------
+export AWS_REGION="$REGION"
+MY_IP=$(curl -s https://checkip.amazonaws.com)
+
+echo "1/7 Network: the default VPC and one of its subnets"
+VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query "Vpcs[0].VpcId" --output text)
+SUBNET=$(aws ec2 describe-subnets --filters Name=vpc-id,Values="$VPC" Name=default-for-az,Values=true \
+  --query "Subnets[0].SubnetId" --output text)
+
+echo "2/7 The latest Amazon Linux 2023 image in this region"
+AMI=$(aws ssm get-parameter --name "$AMI_PARAM" --query Parameter.Value --output text)
+
+echo "3/7 Key pair: AWS returns the private key only once, so save it now"
+aws ec2 create-key-pair --key-name "$NAME" --key-type ed25519 \
+  --query KeyMaterial --output text &gt; "$NAME.pem"
+chmod 400 "$NAME.pem"
+
+echo "4/7 Security group: HTTP from anywhere, SSH from this machine only"
+SG=$(aws ec2 create-security-group --group-name "$NAME" --description "$NAME web server" \
+  --vpc-id "$VPC" --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 80 --cidr 0.0.0.0/0 &gt; /dev/null
+aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 22 --cidr "$MY_IP/32" &gt; /dev/null
+
+echo "5/7 Role and instance profile: Session Manager access, and no access keys on the instance"
+aws iam create-role --role-name "$NAME" --assume-role-policy-document '{
+  "Version": "2012-10-17",
+  "Statement": [{"Effect": "Allow", "Principal": {"Service": "ec2.amazonaws.com"}, "Action": "sts:AssumeRole"}]
+}' &gt; /dev/null
+aws iam attach-role-policy --role-name "$NAME" \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam create-instance-profile --instance-profile-name "$NAME" &gt; /dev/null
+aws iam add-role-to-instance-profile --instance-profile-name "$NAME" --role-name "$NAME"
+sleep 15   # a new instance profile takes a few seconds before EC2 accepts it
+
+echo "6/7 Launch, with a boot script (user data) that installs nginx"
+cat &gt; user-data.sh &lt;&lt;'EOF'
+#!/bin/bash
+dnf install -y nginx
+echo "&lt;h1&gt;Hello from $(hostname)&lt;/h1&gt;" &gt; /usr/share/nginx/html/index.html
+systemctl enable --now nginx
+EOF
+INSTANCE=$(aws ec2 run-instances --image-id "$AMI" --instance-type "$INSTANCE_TYPE" \
+  --subnet-id "$SUBNET" --security-group-ids "$SG" --associate-public-ip-address \
+  --key-name "$NAME" --iam-instance-profile Name="$NAME" \
+  --user-data file://user-data.sh \
+  --metadata-options HttpTokens=required,HttpEndpoint=enabled \
+  --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":10,"VolumeType":"gp3","Encrypted":true}}]' \
+  --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" \
+  --query "Instances[0].InstanceId" --output text)
+
+echo "7/7 Wait for the status checks to pass (2 to 4 minutes)"
+aws ec2 wait instance-status-ok --instance-ids "$INSTANCE"
+IP=$(aws ec2 describe-instances --instance-ids "$INSTANCE" \
+  --query "Reservations[0].Instances[0].PublicIpAddress" --output text)
+
+printf 'REGION=%s\nNAME=%s\nINSTANCE=%s\nSG=%s\nIP=%s\n' "$REGION" "$NAME" "$INSTANCE" "$SG" "$IP" &gt; ec2-deploy.env
+echo "Done: http://$IP   ssh -i $NAME.pem ec2-user@$IP   Settings saved in ec2-deploy.env"</code></pre></div>
+<div class="explain" data-explain="201369b8a0"><p class="explain-head">What this does</p><p>Launches a small web server in seven steps: network, image, key pair, security group, role, launch, and wait.</p><ol><li><strong>Settings:</strong> region, a name used for everything it creates, the instance type, and which Amazon Linux 2023 image to use (Arm for <code>t4g</code>, x86_64 for <code>t3</code>). Then it looks up your public IP address.</li><li><strong>1. Network:</strong> finds the default VPC and a default subnet in it.</li><li><strong>2. Image:</strong> reads the latest Amazon Linux 2023 AMI ID for this region from AWS's public SSM parameter.</li><li><strong>3. Key pair:</strong> creates an ED25519 key pair and saves the private key to <code>&lt;name&gt;.pem</code>, readable only by you. AWS returns it only this once.</li><li><strong>4. Security group:</strong> allows HTTP (80) from anywhere and SSH (22) only from your IP address.</li><li><strong>5. Role:</strong> creates a role EC2 can use, with the Session Manager policy, and wraps it in an instance profile. Waits 15 seconds for it to be usable.</li><li><strong>6. Launch:</strong> writes a boot script that installs nginx with a hello page, then starts the instance with the image, type, subnet, group, key, role, and script. It requires IMDSv2, uses a 10 GB encrypted gp3 disk, and tags it with the name.</li><li><strong>7. Wait:</strong> waits until both status checks pass, reads the public IP, saves the IDs to <code>ec2-deploy.env</code>, and prints the URL and SSH command.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Shell · Test it: the web page, SSH, Session Manager, and the boot log <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">source ec2-deploy.env &amp;&amp; export AWS_REGION="$REGION"
+curl -s "http://$IP"                                          # &lt;h1&gt;Hello from ip-172-31-...&lt;/h1&gt;
+ssh -i "$NAME.pem" ec2-user@"$IP" 'systemctl is-active nginx; df -h /'
+aws ssm start-session --target "$INSTANCE"                    # no SSH or key needed (Session Manager plugin)
+aws ec2 get-console-output --instance-id "$INSTANCE" --latest --output text | tail -20   # the boot log</code></pre></div>
+<div class="explain" data-explain="fa19402271"><p class="explain-head">What this does</p><p>Checks the new server four ways.</p><ol><li>Loads the IDs saved by the deploy script.</li><li><code>curl</code> fetches the web page nginx serves.</li><li><code>ssh</code> logs in with the key pair and shows whether nginx is running and how full the disk is.</li><li><code>ssm start-session</code> opens a shell with no SSH key or port, through the role.</li><li><code>get-console-output</code> shows the end of the boot log, useful if something failed during startup.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Shell · Clean up <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">source ec2-deploy.env &amp;&amp; export AWS_REGION="$REGION"
+aws ec2 terminate-instances --instance-ids "$INSTANCE" &gt; /dev/null
+aws ec2 wait instance-terminated --instance-ids "$INSTANCE"   # the group can't be deleted while in use
+aws ec2 delete-security-group --group-id "$SG"
+aws ec2 delete-key-pair --key-name "$NAME" &amp;&amp; rm -f "$NAME.pem"
+aws iam remove-role-from-instance-profile --instance-profile-name "$NAME" --role-name "$NAME"
+aws iam delete-instance-profile --instance-profile-name "$NAME"
+aws iam detach-role-policy --role-name "$NAME" --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam delete-role --role-name "$NAME"</code></pre></div>
+<div class="explain" data-explain="233c6eda7b"><p class="explain-head">What this does</p><p>Deletes everything the deploy script created, in the order AWS requires.</p><ol><li>Terminates the instance and waits until it's gone. Its root disk is deleted with it.</li><li>Deletes the security group (possible only once no instance uses it).</li><li>Deletes the key pair in AWS and the local <code>.pem</code> file.</li><li>Removes the role from the instance profile, deletes the profile, detaches the policy, and deletes the role.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Python · The same launch with boto3 <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2", region_name=REGION)
+iam = boto3.client("iam")
+
+# 1. Key pair: AWS keeps the public key; you get the private key once
+key = ec2.create_key_pair(KeyName=f"{PREFIX}-key", KeyType="ed25519", KeyFormat="pem")
+pem_path = f"{PREFIX}-key.pem"
+with open(pem_path, "w") as f:
+    f.write(key["KeyMaterial"])
+os.chmod(pem_path, 0o400)                       # ssh refuses keys others can read
+
+# 2. Security group: SSH from one address, HTTP from anywhere
+vpc_id = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"][0]["VpcId"]
+sg_id = ec2.create_security_group(GroupName=f"{PREFIX}-web", Description="web server", VpcId=vpc_id)["GroupId"]
+ec2.authorize_security_group_ingress(GroupId=sg_id, IpPermissions=[
+    {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "198.51.100.7/32", "Description": "my laptop"}]},
+    {"IpProtocol": "tcp", "FromPort": 80, "ToPort": 80, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "web"}]}])
+
+# 3. Role + instance profile, so code on the instance gets credentials without keys
+role = f"{PREFIX}-ec2-role"
+iam.create_role(RoleName=role, AssumeRolePolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": [
+    {"Effect": "Allow", "Principal": {"Service": "ec2.amazonaws.com"}, "Action": "sts:AssumeRole"}]}))
+iam.attach_role_policy(RoleName=role, PolicyArn="arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore")
+iam.create_instance_profile(InstanceProfileName=role)
+iam.add_role_to_instance_profile(InstanceProfileName=role, RoleName=role)
+
+# 4. Launch
+ami = ec2.describe_images(Owners=["amazon"])["Images"][0]["ImageId"]   # real account: read the SSM AMI parameter
+user_data = "#!/bin/bash\ndnf install -y nginx &amp;&amp; systemctl enable --now nginx\n"
+inst = ec2.run_instances(
+    ImageId=ami, InstanceType="t3.micro", MinCount=1, MaxCount=1,
+    KeyName=f"{PREFIX}-key", SecurityGroupIds=[sg_id],
+    IamInstanceProfile={"Name": role}, UserData=user_data,
+    MetadataOptions={"HttpTokens": "required"},                         # IMDSv2 only
+    BlockDeviceMappings=[{"DeviceName": "/dev/xvda", "Ebs": {"VolumeSize": 10, "VolumeType": "gp3", "Encrypted": True}}],
+    TagSpecifications=[{"ResourceType": "instance", "Tags": [{"Key": "Name", "Value": f"{PREFIX}-web"}]}],
+)["Instances"][0]
+ec2.get_waiter("instance_running").wait(InstanceIds=[inst["InstanceId"]])
+
+i = ec2.describe_instances(InstanceIds=[inst["InstanceId"]])["Reservations"][0]["Instances"][0]
+print(i["InstanceId"], i["State"]["Name"], i["KeyName"], i.get("PublicIpAddress"),
+      i["MetadataOptions"]["HttpTokens"], [g["GroupName"] for g in i["SecurityGroups"]])</code></pre></div>
+<div class="explain" data-explain="0879308c94"><p class="explain-head">What this does</p><p>The same launch in Python, run in the moto lab: key pair, security group, role, and an instance with IMDSv2 and an encrypted disk.</p><ol><li><strong>1.</strong> Creates an ED25519 key pair and writes the private key to a file that only you can read.</li><li><strong>2.</strong> Creates a security group in the default VPC allowing SSH from one address and HTTP from anywhere.</li><li><strong>3.</strong> Creates a role EC2 can use, attaches the Session Manager policy, and puts the role in an instance profile.</li><li><strong>4.</strong> Picks an Amazon image (on a real account, read the SSM AMI parameter instead), and launches one instance with the key, group, role, a boot script that installs nginx, IMDSv2 only, a 10 GB encrypted gp3 disk, and a Name tag.</li><li>Waits until it's running, then prints its ID, state, key, public IP, metadata setting, and security group.</li></ol></div><!--/explain-->
+<p class="tip">For production, put these settings in a <strong>launch template</strong>, run the instances in an <strong>Auto Scaling group</strong> across two or more AZs in private subnets, put a load balancer in front, and define it all with <a href="#iac">Infrastructure as Code</a>.</p>
+
+<h3 id="ec2-keys">Key pairs and other ways to log in</h3>
+<div class="glance" role="note"><p><strong>What it is:</strong> An SSH key pair. AWS keeps the public key and copies it onto the instance at first boot; you keep the private key.</p><p><strong>Use it for:</strong> SSH to Linux instances, and decrypting a Windows instance's Administrator password.</p><p><strong>Not for:</strong> AWS API access (that's IAM), or shared team logins. Session Manager gives each person their own audited access with no keys to share.</p></div>
+<ul>
+  <li><strong>How it gets there:</strong> at first boot, cloud-init writes the public key into <code>~/.ssh/authorized_keys</code> for the default user. Changing or deleting the key pair in AWS later doesn't change the instance.</li>
+  <li><strong>Create:</strong> <code>create-key-pair</code> generates the key and returns the private key <em>once</em>. AWS doesn't keep a copy, so if you lose it, AWS can't give it back. (Key pairs created by CloudFormation are the exception: their private key is stored in Parameter Store at <code>/ec2/keypair/&lt;key-pair-id&gt;</code>.)</li>
+  <li><strong>Import (safer):</strong> generate the key yourself with <code>ssh-keygen</code> and upload only the public key. The private key never leaves your machine.</li>
+  <li><strong>Types:</strong> ED25519 (short and modern; Linux only) or RSA (required for Windows).</li>
+  <li><strong>Regional:</strong> a key pair exists in one region. Import the same public key into each region you use.</li>
+  <li><strong>Protect the private key</strong> like a password: <code>chmod 400</code>, never commit it to git, and keep shared keys in a password manager or Secrets Manager. ssh refuses a key file other users can read.</li>
+</ul>
+<table class="three">
+<thead><tr><th scope="col">AMI</th><th scope="col">User name</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><th scope="row">Amazon Linux, RHEL, SUSE</th><td><code>ec2-user</code></td><td></td></tr>
+<tr><th scope="row">Ubuntu</th><td><code>ubuntu</code></td><td></td></tr>
+<tr><th scope="row">Debian</th><td><code>admin</code></td><td></td></tr>
+<tr><th scope="row">Windows</th><td><code>Administrator</code></td><td>Log in with RDP. Get the password with <code>get-password-data</code> and the launch key.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th scope="col">Way to log in</th><th scope="col">What it needs</th><th scope="col">Inbound port</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr><th scope="row">SSH with a key pair</th><td>A key pair chosen at launch; a public IP, VPN, or bastion host</td><td>22, from your IP</td><td>Personal and test servers</td></tr>
+<tr><th scope="row">EC2 Instance Connect</th><td>The <code>ec2-instance-connect</code> package (in Amazon Linux 2023 and Ubuntu); IAM permission <code>ec2-instance-connect:SendSSHPublicKey</code></td><td>22, from your IP or an EC2 Instance Connect Endpoint</td><td>SSH with short-lived keys, controlled by IAM</td></tr>
+<tr><th scope="row">SSM Session Manager</th><td>The SSM agent (in Amazon Linux, Ubuntu, and Windows AMIs); a role with <code>AmazonSSMManagedInstanceCore</code>; outbound 443 to Systems Manager (internet, NAT, or VPC endpoints)</td><td>None</td><td>Production: no keys, works in private subnets, every session logged</td></tr>
+<tr><th scope="row">EC2 Serial Console</th><td>A Nitro instance, the feature turned on for the account, an OS user with a password</td><td>None</td><td>Last resort, when networking or SSH settings are broken</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Shell · Import your own key, use temporary keys, and get a Windows password <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Make a key pair on your machine and upload only the public half
+ssh-keygen -t ed25519 -f ~/.ssh/aws-demo -C "aws-demo"
+aws ec2 import-key-pair --key-name aws-demo --public-key-material fileb://~/.ssh/aws-demo.pub
+aws ec2 describe-key-pairs --output table --query "KeyPairs[].{name:KeyName,type:KeyType,fingerprint:KeyFingerprint}"
+
+# EC2 Instance Connect: push a public key that works for 60 seconds, then SSH with it
+aws ec2-instance-connect send-ssh-public-key --instance-id i-0123456789abcdef0 \
+  --instance-os-user ec2-user --ssh-public-key file://~/.ssh/aws-demo.pub
+ssh -i ~/.ssh/aws-demo ec2-user@203.0.113.25
+# ...or let the CLI do both steps (also reaches private instances through an EC2 Instance Connect Endpoint)
+aws ec2-instance-connect ssh --instance-id i-0123456789abcdef0
+
+# Windows: decrypt the Administrator password with the key pair used at launch (RSA keys only)
+aws ec2 get-password-data --instance-id i-0abcdef0123456789 --priv-launch-key windows-key.pem</code></pre></div>
+<div class="explain" data-explain="51d9d9ce74"><p class="explain-head">What this does</p><p>Three ways to log in without depending on a key AWS generated for you.</p><ol><li><code>ssh-keygen</code> creates a key pair on your machine; <code>import-key-pair</code> uploads only the public key, so the private key never leaves your machine. <code>describe-key-pairs</code> lists your key pairs.</li><li><code>send-ssh-public-key</code> (EC2 Instance Connect) puts your public key on the instance for 60 seconds; the <code>ssh</code> right after uses it. IAM decides who may do this.</li><li><code>aws ec2-instance-connect ssh</code> does both steps in one command, and can reach private instances through an EC2 Instance Connect Endpoint.</li><li><code>get-password-data</code> decrypts a Windows instance's Administrator password with the private key of the RSA key pair used at launch.</li></ol></div><!--/explain-->
+<p><strong>Lost the private key?</strong> Try these in order:</p>
+<ol>
+  <li><strong>Session Manager</strong>, if the instance has the SSM agent and a role: connect, then add a new public key to <code>~/.ssh/authorized_keys</code>.</li>
+  <li><strong>EC2 Instance Connect</strong>, if its package is installed: push a temporary key, log in, and add a new key.</li>
+  <li><strong>The <code>AWSSupport-ResetAccess</code> Systems Manager runbook</strong>, which does the next step for you.</li>
+  <li><strong>By hand</strong> (EBS-backed instances): stop the instance, detach its root volume, attach it to a helper instance, mount it, add your public key to the user's <code>authorized_keys</code>, then move the volume back and start. Stopping loses any instance-store data and the automatic public IP.</li>
+</ol>
+<p><strong>Rotating a key:</strong> add the new public key to <code>authorized_keys</code> on every instance (Session Manager Run Command can do many at once), check you can log in with it, then delete the old key's line. Import the new key pair for future launches.</p>
+
+<h3 id="ec2-troubleshoot">EC2 problems and fixes</h3>
+<table class="three">
+<thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th><th scope="col">Fix</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>ssh: connect to host … Connection timed out</code></th><td>No network path: no port 22 rule for your IP (or your IP changed), a network ACL blocks it, no public IP, or the subnet has no route to an internet gateway</td><td>Check in that order, or let <a href="#network-debug">Reachability Analyzer</a> find the blocker.</td></tr>
+<tr><th scope="row"><code>Connection refused</code></th><td>You reached the instance, but nothing is listening: still booting, or <code>sshd</code> isn't running</td><td>Wait for the status checks; read the console output.</td></tr>
+<tr><th scope="row"><code>Permission denied (publickey)</code></th><td>Wrong user name, wrong key, or the instance was launched with a different key pair</td><td>Use the AMI's user name (table above). <code>ssh -v</code> shows which keys were offered.</td></tr>
+<tr><th scope="row"><code>WARNING: UNPROTECTED PRIVATE KEY FILE!</code></th><td>Other users can read the key file</td><td><code>chmod 400 key.pem</code></td></tr>
+<tr><th scope="row"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></th><td>A new instance got an IP address you connected to before</td><td><code>ssh-keygen -R &lt;ip&gt;</code>, if you're sure it's your new instance.</td></tr>
+<tr><th scope="row">Instance missing from Session Manager</th><td>No role with <code>AmazonSSMManagedInstanceCore</code>, agent not running, or no outbound 443 to Systems Manager</td><td>Attach the role (no restart needed) and wait a few minutes; add a NAT gateway or VPC endpoints for private subnets.</td></tr>
+<tr><th scope="row"><code>InsufficientInstanceCapacity</code></th><td>That AZ has no capacity for that instance type right now</td><td>Use a subnet in another AZ, another instance type, or retry later.</td></tr>
+<tr><th scope="row"><code>Invalid IAM Instance Profile name</code></th><td>The instance profile was created seconds ago</td><td>Wait 10–15 seconds and retry.</td></tr>
+<tr><th scope="row">SSH works, but the website doesn't load</th><td>The port isn't in the security group, the app listens only on <code>127.0.0.1</code>, or an OS firewall blocks it</td><td>On the instance, run <code>curl localhost</code>; then check the group's inbound rules.</td></tr>
+<tr><th scope="row">User data didn't run</th><td>It runs only on the first boot, or the script failed</td><td>Read <code>/var/log/cloud-init-output.log</code>. The first line must be <code>#!/bin/bash</code>.</td></tr>
+<tr><th scope="row">Status check failed: <em>instance</em></th><td>A problem inside the OS: disk full, bad <code>/etc/fstab</code>, kernel panic</td><td>Read the console output or screenshot; reboot; use the serial console.</td></tr>
+<tr><th scope="row">Status check failed: <em>system</em></th><td>A problem with the AWS host</td><td>Stop and start the instance (a reboot isn't enough): it moves to new hardware.</td></tr>
+<tr><th scope="row">The public IP changed</th><td>Automatic public IPs are released when the instance stops</td><td>Use an Elastic IP, or a DNS name pointing at a load balancer.</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Shell · Look inside an instance that won't respond <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws ec2 describe-instance-status --instance-ids i-0123456789abcdef0 \
+  --query "InstanceStatuses[0].{system:SystemStatus.Status,instance:InstanceStatus.Status}"
+aws ec2 get-console-output --instance-id i-0123456789abcdef0 --latest --output text | tail -40
+aws ec2 get-console-screenshot --instance-id i-0123456789abcdef0 --query ImageData --output text \
+  | base64 --decode &gt; screen.jpg
+aws ssm describe-instance-information --filters Key=InstanceIds,Values=i-0123456789abcdef0 \
+  --query "InstanceInformationList[0].{ping:PingStatus,agent:AgentVersion}"
+ssh -v -i key.pem ec2-user@203.0.113.25 2&gt;&amp;1 | grep -iE "identity file|offering|denied"
+ssh-keygen -R 203.0.113.25          # forget an old host key for a reused IP address</code></pre></div>
+<div class="explain" data-explain="b1adbdd861"><p class="explain-head">What this does</p><p>Commands for investigating an instance you can't reach.</p><ol><li><code>describe-instance-status</code>: shows the system check (AWS hardware) and instance check (the OS) separately.</li><li><code>get-console-output</code>: the last 40 lines of the boot log, as the OS printed it.</li><li><code>get-console-screenshot</code>: saves a picture of the instance's screen to <code>screen.jpg</code>, handy for a stuck boot.</li><li><code>ssm describe-instance-information</code>: whether the SSM agent is checking in, and its version.</li><li><code>ssh -v</code>: verbose SSH, filtered to show which key files were tried and whether they were refused.</li><li><code>ssh-keygen -R</code>: forgets the old host key for an IP address that a new instance has reused.</li></ol></div><!--/explain-->
 
 <h3 id="batch">AWS Batch and long-running jobs</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A managed queue of containerized batch jobs that runs on Fargate or EC2 capacity it starts for you.</p><p><strong>Use it for:</strong> Thousands of independent jobs: simulations, file conversions, ML scoring, nightly work that takes minutes to hours each.</p><p><strong>Not for:</strong> Interactive or request/response work. Spark pipelines (use EMR or Glue).</p></div>
@@ -1383,7 +1621,7 @@ with psycopg.connect(host=secret["host"], port=secret.get("port", 5432), dbname=
 <!-- ============================== 8. NETWORKING ============================== -->
 <section id="networking">
 <h2><span class="num">8 ·</span> Networking: VPC, load balancers, DNS, and APIs</h2>
-<nav class="section-links" aria-label="In this section"><a href="#vpc">VPC anatomy</a> · <a href="#sg-nacl">Security groups vs NACLs</a> · <a href="#endpoints">VPC endpoints</a> · <a href="#load-balancers">Load balancers</a> · <a href="#api-gateway">API Gateway</a> · <a href="#dns-cdn">Route 53 &amp; CloudFront</a> · <a href="#network-debug">Debug connectivity</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#vpc">VPC anatomy</a> · <a href="#sg-nacl">Security groups vs NACLs</a> · <a href="#security-groups">Security groups</a> · <a href="#nacls">Network ACLs</a> · <a href="#endpoints">VPC endpoints</a> · <a href="#load-balancers">Load balancers</a> · <a href="#api-gateway">API Gateway</a> · <a href="#dns-cdn">Route 53 &amp; CloudFront</a> · <a href="#network-debug">Debug connectivity</a></nav>
 <p class="lead">A VPC is your private network in a region. Lambda (outside a VPC), S3, DynamoDB, SQS, and SNS need no VPC work at all; EC2, ECS, RDS, and anything private do.</p>
 
 <h3 id="vpc">VPC anatomy</h3>
@@ -1430,6 +1668,15 @@ with psycopg.connect(host=secret["host"], port=secret.get("port", 5432), dbname=
 <tr><th scope="row">State</th><td><strong>Stateful</strong>: replies are allowed automatically</td><td><strong>Stateless</strong>: you must allow return traffic (ephemeral ports 1024–65535)</td></tr>
 <tr><th scope="row">Typical use</th><td>Everything. Reference other groups: "DB allows 5432 from the app's SG"</td><td>Coarse subnet-level blocks. Usually leave the default (allow all)</td></tr>
 </tbody></table>
+<p>Traffic to an instance passes two checkpoints, and both must allow it: the subnet's <strong>network ACL</strong> at the edge of the subnet, then the <strong>security group</strong> on the instance's network interface.</p>
+<ol class="flow">
+  <li>Client<span class="flow-note">a browser, port 443</span></li>
+  <li>Route table<span class="flow-note">is there a path (IGW, NAT)?</span></li>
+  <li>Network ACL, inbound<span class="flow-note">subnet edge, stateless</span></li>
+  <li>Security group, inbound<span class="flow-note">the instance, stateful</span></li>
+  <li>Your app<span class="flow-note">listening on that port</span></li>
+</ol>
+<p>The reply goes back the same way. The security group lets it out automatically, because it remembers the connection. The network ACL remembers nothing, so its <strong>outbound</strong> rules must allow the reply, which goes to the client's temporary (ephemeral) port, somewhere in 1024–65535.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · VPC, subnet, and a security group that trusts another group <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2", region_name=REGION)
 vpc_id = ec2.create_vpc(CidrBlock="10.20.0.0/16")["Vpc"]["VpcId"]
 subnet_id = ec2.create_subnet(VpcId=vpc_id, CidrBlock="10.20.1.0/24", AvailabilityZone=f"{REGION}a")["Subnet"]["SubnetId"]
@@ -1443,6 +1690,157 @@ ec2.authorize_security_group_ingress(GroupId=db_sg, IpPermissions=[{
 rules = ec2.describe_security_groups(GroupIds=[db_sg])["SecurityGroups"][0]["IpPermissions"]
 print(vpc_id, subnet_id, rules[0]["FromPort"], rules[0]["UserIdGroupPairs"][0]["GroupId"] == app_sg)</code></pre></div>
 <div class="explain" data-explain="7365701a56"><p class="explain-head">What this does</p><p>Creates a small network and lets only the app's security group reach the database port.</p><ol><li>Creates a VPC (10.20.0.0/16) and one subnet (10.20.1.0/24) in availability zone a.</li><li>Creates two security groups, <code>app</code> and <code>db</code>.</li><li>Adds a rule to <code>db</code>: allow TCP 5432 (PostgreSQL) only from members of the <code>app</code> group. Referring to a group instead of IP addresses keeps working when app servers come and go.</li><li>Reads the rule back and prints the VPC, subnet, port, and whether the source is the app group.</li></ol></div><!--/explain-->
+
+<h3 id="security-groups">Security groups in practice</h3>
+<div class="glance" role="note"><p><strong>What it is:</strong> A stateful firewall on each network interface: a list of what may come in, and what may go out.</p><p><strong>Use it for:</strong> All access control between your resources, and from the internet. Point rules at other security groups instead of IP addresses.</p><p><strong>Not for:</strong> Blocking a particular address. Security groups can only allow; use a network ACL or AWS WAF to deny.</p></div>
+<ul>
+  <li><strong>Defaults:</strong> a new group allows <em>no</em> inbound traffic and <em>all</em> outbound traffic. Every VPC also has a group named <code>default</code> that lets its members talk to each other. Don't use it for real workloads.</li>
+  <li><strong>Allow-only and additive:</strong> there are no deny rules. If any rule in any group attached to the interface allows the traffic, it's allowed. An interface can have up to 5 groups (a quota you can raise).</li>
+  <li><strong>Sources:</strong> a CIDR range (<code>203.0.113.10/32</code> is one address), another security group (every resource in it), or a prefix list (a named set of ranges, such as AWS's list for CloudFront).</li>
+  <li><strong>Changes apply right away</strong> to running instances, with no restart. Removing a rule doesn't always cut connections that are already open.</li>
+  <li><strong>One VPC:</strong> a group belongs to one VPC. Its rules can refer to groups in the same VPC or in a peered VPC.</li>
+</ul>
+<p>A typical three-tier web app needs three groups, each opening one port to the tier in front of it:</p>
+<table class="three">
+<thead><tr><th scope="col">Group</th><th scope="col">Inbound rule</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>alb-sg</code> (load balancer)</th><td>TCP 443, and 80 to redirect to HTTPS</td><td><code>0.0.0.0/0</code> and <code>::/0</code> (the internet)</td></tr>
+<tr><th scope="row"><code>app-sg</code> (instances or tasks)</th><td>TCP 8080 (your app's port)</td><td><code>alb-sg</code></td></tr>
+<tr><th scope="row"><code>db-sg</code> (RDS)</th><td>TCP 5432</td><td><code>app-sg</code></td></tr>
+<tr><th scope="row">SSH</th><td>None</td><td>Connect with <a href="#ec2-keys">Session Manager</a> instead. The app instances need outbound 443 for it and for AWS APIs.</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Shell · Create, read, and change security group rules <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query "Vpcs[0].VpcId" --output text)
+MY_IP=$(curl -s https://checkip.amazonaws.com)                     # your public address
+
+SG=$(aws ec2 create-security-group --group-name web-sg --description "web server" \
+  --vpc-id "$VPC" --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 443 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 22 --cidr "$MY_IP/32"
+# Let members of web-sg reach an existing database group on 5432
+aws ec2 authorize-security-group-ingress --group-id sg-0db0123456789abcd --protocol tcp --port 5432 --source-group "$SG"
+
+# One line per rule
+aws ec2 describe-security-group-rules --filters Name=group-id,Values="$SG" --output table \
+  --query "SecurityGroupRules[].{out:IsEgress,proto:IpProtocol,from:FromPort,to:ToPort,cidr:CidrIpv4,group:ReferencedGroupInfo.GroupId}"
+
+# Close SSH again when you're done
+aws ec2 revoke-security-group-ingress --group-id "$SG" --protocol tcp --port 22 --cidr "$MY_IP/32"
+
+# What uses this group? (a group can't be deleted while anything does)
+aws ec2 describe-network-interfaces --filters Name=group-id,Values="$SG" --output table \
+  --query "NetworkInterfaces[].{eni:NetworkInterfaceId,type:InterfaceType,instance:Attachment.InstanceId,desc:Description}"
+
+# Replace the groups on a running instance (this sets the full list)
+aws ec2 modify-instance-attribute --instance-id i-0123456789abcdef0 --groups "$SG" sg-0aaa1111bbbb2222c</code></pre></div>
+<div class="explain" data-explain="da47619d02"><p class="explain-head">What this does</p><p>Creates a security group, opens and closes ports, reads its rules, and finds what uses it.</p><ol><li>Finds the default VPC and your public IP address.</li><li>Creates <code>web-sg</code>, allows HTTPS (443) from anywhere and SSH (22) from your address only (<code>/32</code> means exactly one address).</li><li>Lets members of <code>web-sg</code> reach an existing database group on port 5432, using the group as the source instead of IPs.</li><li><code>describe-security-group-rules</code> shows one line per rule: direction, protocol, ports, and source.</li><li><code>revoke-security-group-ingress</code> removes the SSH rule again.</li><li><code>describe-network-interfaces</code> lists everything attached to the group: instances, load balancers, Lambda ENIs.</li><li><code>modify-instance-attribute --groups</code> replaces a running instance's groups with exactly the ones listed.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Shell · Find inbound rules open to the whole internet <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws ec2 describe-security-group-rules --output table \
+  --query 'SecurityGroupRules[?!IsEgress &amp;&amp; (CidrIpv4==`0.0.0.0/0` || CidrIpv6==`::/0`)].[GroupId,IpProtocol,FromPort,ToPort,Description]'</code></pre></div>
+<div class="explain" data-explain="e63306aecf"><p class="explain-head">What this does</p><p>Lists every inbound rule, in every security group in the region, that's open to the whole internet (IPv4 or IPv6).</p><ol><li>Shows the group, protocol, ports, and description for each. <code>-1</code> as the protocol means all traffic. Check anything besides 80 and 443 on a load balancer.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Python · Audit: risky ports open to the world, and unused groups <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2", region_name=REGION)
+RISKY = {22: "SSH", 3389: "RDP", 3306: "MySQL", 5432: "PostgreSQL", 6379: "Redis", 9200: "OpenSearch"}
+WORLD = {"0.0.0.0/0", "::/0"}
+
+# Something to find: a group that opens SSH to the internet
+vpc_id = ec2.describe_vpcs()["Vpcs"][0]["VpcId"]
+bad = ec2.create_security_group(GroupName=f"{PREFIX}-too-open", Description="demo", VpcId=vpc_id)["GroupId"]
+ec2.authorize_security_group_ingress(GroupId=bad, IpPermissions=[
+    {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "0.0.0.0/0"}]}])
+
+in_use = {g["GroupId"]
+          for page in ec2.get_paginator("describe_network_interfaces").paginate()
+          for eni in page["NetworkInterfaces"] for g in eni["Groups"]}
+
+for page in ec2.get_paginator("describe_security_groups").paginate():
+    for sg in page["SecurityGroups"]:
+        for p in sg["IpPermissions"]:
+            sources = {r["CidrIp"] for r in p.get("IpRanges", [])} | {r["CidrIpv6"] for r in p.get("Ipv6Ranges", [])}
+            if not sources &amp; WORLD:
+                continue
+            if p["IpProtocol"] == "-1":
+                print("OPEN TO WORLD  all traffic   ", sg["GroupId"], sg["GroupName"])
+                continue
+            for port, name in RISKY.items():
+                if p.get("FromPort", 0) &lt;= port &lt;= p.get("ToPort", 65535):
+                    print(f"OPEN TO WORLD  {name:&lt;12}", sg["GroupId"], sg["GroupName"])
+        if sg["GroupName"] != "default" and sg["GroupId"] not in in_use:
+            print("UNUSED                     ", sg["GroupId"], sg["GroupName"])</code></pre></div>
+<div class="explain" data-explain="027d01e5ec"><p class="explain-head">What this does</p><p>Scans all security groups for risky ports open to the internet, and for groups nothing uses.</p><ol><li>Lists the ports to worry about (SSH, RDP, databases, Redis, OpenSearch) and what counts as "the world" (<code>0.0.0.0/0</code> and <code>::/0</code>).</li><li>Creates a deliberately bad group with SSH open to the world, so the lab has something to find.</li><li>Collects every group attached to any network interface: those are in use.</li><li>For each rule open to the world, reports "all traffic", or each risky port that falls inside the rule's port range (so a rule for 0–65535 is caught too).</li><li>Reports groups other than <code>default</code> that nothing uses, which are safe to review and delete.</li></ol></div><!--/explain-->
+<p><strong>Mistakes people make:</strong></p>
+<ul>
+  <li>Opening SSH (22) or RDP (3389) to <code>0.0.0.0/0</code>. Bots find an open port within minutes. Allow your own <code>/32</code>, or use Session Manager and open nothing.</li>
+  <li>Using other instances' IP addresses as sources. They change when instances are replaced; refer to their security group instead.</li>
+  <li>The group is right, but the app listens only on <code>127.0.0.1</code>. That gives <em>connection refused</em>, not a timeout.</li>
+  <li>A Lambda function or ECS task in a VPC can't reach the database: the database's group must allow the function's or task's <em>group</em> on the database port.</li>
+  <li><code>DependencyViolation</code> when deleting a group: a network interface, or a rule in another group, still uses it.</li>
+</ul>
+
+<h3 id="nacls">Network ACLs in practice</h3>
+<div class="glance" role="note"><p><strong>What it is:</strong> Numbered allow and deny rules at the edge of a subnet. Stateless: each direction is checked separately.</p><p><strong>Use it for:</strong> Blocking an address range quickly, and a second line of defence, such as stopping a data subnet from talking to anything except the app subnet.</p><p><strong>Not for:</strong> Everyday access control. Security groups are easier to get right, and most VPCs never change the default network ACL.</p></div>
+<ul>
+  <li><strong>One per subnet:</strong> every subnet uses exactly one network ACL; one ACL can serve many subnets. The VPC's <em>default</em> ACL allows everything in both directions.</li>
+  <li><strong>A new ACL denies everything</strong> until you add rules: it starts with only the final <code>*</code> rule.</li>
+  <li><strong>Numbered rules, first match wins:</strong> rule numbers go from 1 to 32766. AWS checks them lowest first, and the first rule that matches decides. The <code>*</code> rule at the end denies anything left. Number in steps of 10 (100, 110, 120) so you can insert rules later.</li>
+  <li><strong>Two lists:</strong> inbound and outbound rules are separate, and each direction of a connection must be allowed, including the replies.</li>
+  <li><strong>Ephemeral ports:</strong> replies go to a temporary port on the other side. Linux uses 32768–60999, Windows 49152–65535, and NAT gateways and load balancers 1024–65535. Allowing 1024–65535 covers them all.</li>
+</ul>
+<p>Rules for a public web subnet whose instances serve HTTPS and call HTTPS APIs:</p>
+<table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Direction</th><th scope="col">Action</th><th scope="col">Ports</th><th scope="col">Source or destination</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>90</td><td>Inbound</td><td>Deny</td><td>All</td><td><code>203.0.113.0/24</code></td><td>A range to block. It must come before the allow rules.</td></tr>
+<tr><td>100</td><td>Inbound</td><td>Allow</td><td>TCP 443</td><td><code>0.0.0.0/0</code></td><td>Clients connecting over HTTPS</td></tr>
+<tr><td>110</td><td>Inbound</td><td>Allow</td><td>TCP 1024–65535</td><td><code>0.0.0.0/0</code></td><td>Replies to calls the instances make (updates, AWS APIs)</td></tr>
+<tr><td>*</td><td>Inbound</td><td>Deny</td><td>All</td><td><code>0.0.0.0/0</code></td><td>Everything else</td></tr>
+<tr><td>100</td><td>Outbound</td><td>Allow</td><td>TCP 1024–65535</td><td><code>0.0.0.0/0</code></td><td>Replies to clients</td></tr>
+<tr><td>110</td><td>Outbound</td><td>Allow</td><td>TCP 443</td><td><code>0.0.0.0/0</code></td><td>The instances calling HTTPS APIs</td></tr>
+<tr><td>*</td><td>Outbound</td><td>Deny</td><td>All</td><td><code>0.0.0.0/0</code></td><td>Everything else</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · Build that network ACL and attach it to a subnet <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2", region_name=REGION)
+vpc_id = ec2.create_vpc(CidrBlock="10.30.0.0/16")["Vpc"]["VpcId"]
+subnet_id = ec2.create_subnet(VpcId=vpc_id, CidrBlock="10.30.1.0/24")["Subnet"]["SubnetId"]
+
+# A custom NACL starts with only the final "*" rule: deny everything, both ways
+nacl_id = ec2.create_network_acl(VpcId=vpc_id)["NetworkAcl"]["NetworkAclId"]
+
+def rule(number, egress, action, cidr, ports=None, protocol="6"):     # protocol 6 = TCP, -1 = all
+    args = dict(NetworkAclId=nacl_id, RuleNumber=number, Egress=egress, RuleAction=action,
+                Protocol=protocol, CidrBlock=cidr)
+    if ports:
+        args["PortRange"] = {"From": ports[0], "To": ports[1]}
+    ec2.create_network_acl_entry(**args)
+
+rule(90,  False, "deny",  "203.0.113.0/24", protocol="-1")   # block a bad range first (lower number wins)
+rule(100, False, "allow", "0.0.0.0/0", (443, 443))           # HTTPS in
+rule(110, False, "allow", "0.0.0.0/0", (1024, 65535))        # replies to calls the instances make
+rule(100, True,  "allow", "0.0.0.0/0", (1024, 65535))        # replies to clients (stateless!)
+rule(110, True,  "allow", "0.0.0.0/0", (443, 443))           # instances calling HTTPS APIs
+
+# Move the subnet from the VPC's default NACL to this one
+current = ec2.describe_network_acls(Filters=[{"Name": "association.subnet-id", "Values": [subnet_id]}])
+assoc_id = next(a["NetworkAclAssociationId"] for a in current["NetworkAcls"][0]["Associations"]
+                if a["SubnetId"] == subnet_id)
+ec2.replace_network_acl_association(AssociationId=assoc_id, NetworkAclId=nacl_id)
+
+for e in sorted(ec2.describe_network_acls(NetworkAclIds=[nacl_id])["NetworkAcls"][0]["Entries"],
+                key=lambda e: (e["Egress"], e["RuleNumber"])):
+    print("out" if e["Egress"] else "in ", e["RuleNumber"], e["RuleAction"], e["CidrBlock"], e.get("PortRange", "all"))</code></pre></div>
+<div class="explain" data-explain="62ef5909db"><p class="explain-head">What this does</p><p>Builds the network ACL from the table above in the lab, and moves a subnet onto it.</p><ol><li>Creates a VPC and a subnet, then a new network ACL. A new ACL denies everything until it has rules.</li><li><code>rule()</code> adds one numbered rule: inbound or outbound, allow or deny, a CIDR range, and a port range (protocol 6 is TCP; -1 is all).</li><li>Inbound: rule 90 denies a bad range, 100 allows HTTPS, 110 allows replies to the instances' own calls. Outbound: 100 allows replies to clients, 110 allows HTTPS calls.</li><li>Finds the subnet's current association (with the VPC's default ACL) and replaces it with the new ACL.</li><li>Prints the rules, inbound then outbound, by number. On a real account you'd also see the final deny rule, numbered 32767 and shown as <code>*</code> in the console.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Shell · Block an address range now, and unblock it later <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">SUBNET=subnet-0123456789abcdef0
+NACL=$(aws ec2 describe-network-acls --filters Name=association.subnet-id,Values="$SUBNET" \
+  --query "NetworkAcls[0].NetworkAclId" --output text)
+
+# Its inbound rules, in the order they're checked
+aws ec2 describe-network-acls --network-acl-ids "$NACL" --output table \
+  --query "NetworkAcls[0].Entries[?!Egress] | sort_by(@, &amp;RuleNumber)[].[RuleNumber,RuleAction,Protocol,CidrBlock,PortRange.From,PortRange.To]"
+
+# Block a range: rule 50 is checked before the default NACL's allow-all rule 100
+aws ec2 create-network-acl-entry --network-acl-id "$NACL" --ingress --rule-number 50 \
+  --protocol -1 --rule-action deny --cidr-block 203.0.113.0/24
+
+# Unblock it
+aws ec2 delete-network-acl-entry --network-acl-id "$NACL" --ingress --rule-number 50</code></pre></div>
+<div class="explain" data-explain="7115d09b92"><p class="explain-head">What this does</p><p>Blocks an address range from a subnet straight away, and removes the block later.</p><ol><li>Finds the network ACL the subnet uses.</li><li>Lists its inbound rules in the order they're checked.</li><li>Adds inbound rule 50: deny all traffic from <code>203.0.113.0/24</code>. Lower numbers are checked first, so it beats the default ACL's allow-all rule 100.</li><li>Deleting rule 50 lifts the block.</li></ol></div><!--/explain-->
+<p class="tip">Many subnets often share the default network ACL, so a rule you add there applies to all of them. Check which subnets use an ACL before changing it: <code>aws ec2 describe-network-acls --network-acl-ids acl-… --query "NetworkAcls[0].Associations[].SubnetId"</code>.</p>
 
 <h3 id="endpoints">VPC endpoints: private access to AWS services</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Private connections from your VPC to AWS services, without the internet or a NAT gateway.</p><p><strong>Use it for:</strong> S3 and DynamoDB traffic from private subnets (gateway endpoints are free); Secrets Manager, SQS, ECR from private subnets.</p><p><strong>Not for:</strong> Workloads with no VPC.</p></div>

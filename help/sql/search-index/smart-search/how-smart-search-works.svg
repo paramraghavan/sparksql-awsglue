@@ -54,7 +54,7 @@
   <rect class="file" x="430" y="134" width="150" height="130" rx="8"/>
   <circle cx="450" cy="154" r="11" fill="#334155"/><text x="450" y="158" text-anchor="middle" class="num">3</text>
   <text x="468" y="159" class="h mono" font-size="13">docs.json</text>
-  <text x="442" y="186">728 topics,</text>
+  <text x="442" y="186">~730 topics,</text>
   <text x="442" y="204">as text</text>
   <text x="442" y="232" class="sub">temporary file,</text>
   <text x="442" y="248" class="sub">not committed</text>
@@ -73,10 +73,10 @@
   <rect class="file" x="844" y="134" width="170" height="130" rx="8"/>
   <circle cx="864" cy="154" r="11" fill="#334155"/><text x="864" y="158" text-anchor="middle" class="num">5</text>
   <text x="882" y="159" class="h mono" font-size="12">search-index.json</text>
-  <text x="856" y="186">728 titles and links</text>
-  <text x="856" y="204">+ 728 vectors</text>
+  <text x="856" y="186">~730 titles and links</text>
+  <text x="856" y="204">+ one vector each</text>
   <text x="856" y="222" class="sub">numbers stored as bytes</text>
-  <text x="856" y="248" class="sub">about 565 KB, published</text>
+  <text x="856" y="248" class="sub">about 570 KB, published</text>
 
   <path class="line" d="M196,199 H226" marker-end="url(#arr)"/>
   <path class="line" d="M398,199 H428" marker-end="url(#arr)"/>
@@ -126,8 +126,8 @@
   <rect class="box" x="596" y="478" width="162" height="130" rx="8"/>
   <circle cx="616" cy="498" r="11" fill="#6366f1"/><text x="616" y="502" text-anchor="middle" class="num">c</text>
   <text x="634" y="503" class="h">Compare</text>
-  <text x="608" y="528">Similarity with all 728</text>
-  <text x="608" y="546">topic vectors (dot</text>
+  <text x="608" y="528">Similarity with every</text>
+  <text x="608" y="546">topic vector (dot</text>
   <text x="608" y="564">product), + a small bonus</text>
   <text x="608" y="582">for matching title words.</text>
   <text x="608" y="600" class="sub">pure math, no AI</text>

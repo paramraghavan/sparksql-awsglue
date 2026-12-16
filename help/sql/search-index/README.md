@@ -10,6 +10,57 @@ Steps 1–5 in part A of the diagram are what `npm run build` does. Part B is wh
 
 For how this kind of search works in general, with a live demo and a single-file example you can copy into any site, see [smart-search/](smart-search/README.md). That subfolder is a standalone note: the guides don't link to it, and it isn't published.
 
+## How it all works
+
+### What the numbers mean
+
+- **A topic** is one heading in a guide, for example *Deploy an EC2 instance, step by step*. The extract step finds about 730 of them; the exact count grows as you add headings, and `npm run build` prints it.
+- **For every topic**, `search-index.json` holds two things:
+  - its **title and link**, so a result can be shown and clicked;
+  - its **vector**: **384 numbers** the language model produced from the topic's text. They stand for the topic's *meaning*: topics about similar things get similar numbers, even when they use different words.
+- **Why 384:** it's fixed by the model. all-MiniLM-L6-v2 has 6 layers, each 384 numbers wide (the "L6" in its name, and the "H384" in the name of the MiniLM model it's based on), and it outputs one list of 384 numbers for any text, short or long. Only the number of topics changes.
+
+So "730 titles and links + 730 vectors" means one title, one link, and one list of 384 numbers per topic.
+
+### Which file feeds which
+
+The data flows one way. `build_index.mjs` doesn't read `search-index.json`; it **writes** it.
+
+1. `extract_docs.py` reads the guide pages and writes `docs.json`: the topics as plain text.
+2. `build_index.mjs` reads `docs.json`, runs the model on every topic, and writes `../search-index.json`. Nothing at build time reads that file again.
+3. `search-index.json` is committed and published with the site.
+4. **In the browser, only when someone searches:** the first time a reader clicks in the search box, the page downloads `search-index.json` and the model. Pages that are only read never download either.
+5. **On every search:** the browser runs the same model on the question to get its 384 numbers, compares them with each topic's 384 numbers (a dot product: 1 means the same meaning, 0 means unrelated), sorts the topics by score, and shows those above the thresholds.
+
+The expensive part, running the model on every topic, happens once on your laptop. The browser runs the model on one short question per search, which takes milliseconds. That's why search needs no server, and why you rebuild after adding topics: a heading that isn't in `search-index.json` can't be found by meaning.
+
+### The model: where it comes from, and why it isn't committed
+
+#### How is the model created?
+
+**You don't create it.** It's a ready-made model that both the build and the browser download:
+
+- **all-MiniLM-L6-v2** was published by the [sentence-transformers](https://www.sbert.net/) project. It's based on Microsoft's small MiniLM language model, further trained on over a billion pairs of related sentences (a question and its answer, a title and its article). That training is what makes texts with the same meaning produce similar numbers.
+- **`Xenova/all-MiniLM-L6-v2`** is a copy converted to the ONNX format that Transformers.js runs, with a *quantized* version (`q8`: each weight stored in 8 bits instead of 32), which is why it's only about 23 MB.
+- It's hosted on the [Hugging Face Hub](https://huggingface.co/Xenova/all-MiniLM-L6-v2) as four files: `config.json`, `tokenizer.json`, `tokenizer_config.json`, and `onnx/model_quantized.onnx` (the 23 MB of weights). After your first build, the same four files are in `models/Xenova/all-MiniLM-L6-v2/` in this folder.
+
+#### Where each side gets it
+
+| Who | Downloads the library from | Downloads the model from | Keeps it in |
+|---|---|---|---|
+| `build_index.mjs` (your laptop) | npm, into `node_modules/` (`npm run setup`) | huggingface.co, on the first build | `models/` in this folder |
+| The guide pages (the reader's browser) | cdn.jsdelivr.net, version pinned to 3.8.1 | huggingface.co, on the first search | the browser's cache |
+
+#### Do I need to commit the model?
+
+**No.** Leave `models/` out; `.gitignore` already excludes it.
+
+- Both the build and the browser download the model by themselves. If `models/` is missing, the next build downloads it again.
+- The published site doesn't serve it. Readers' browsers fetch it from Hugging Face, not from this repository, so a copy here would never be used.
+- It's a 23 MB binary file. Every version committed stays in the git history forever and slows down every clone.
+
+The trade-off: search by meaning depends on huggingface.co and cdn.jsdelivr.net being reachable. If either is blocked or down, the pages fall back to keyword search only. To remove that dependency, you would self-host: publish the model files and the library with the site, point Transformers.js at them (`env.localModelPath`, `env.allowLocalModels = true`), and add the files to the Pages workflow's allowlist. Then committing them would make sense.
+
 ## Steps
 
 Start every step from the repository root (the folder that contains `help/`).
@@ -125,6 +176,8 @@ node --version
    ```bash
    git commit -m "Rebuild search index"
    ```
+
+Commit only `search-index.json` here. Don't commit the model in `models/`: the build and the readers' browsers download it by themselves. See [Do I need to commit the model?](#do-i-need-to-commit-the-model)
 
 ### All commands, in order
 
@@ -303,7 +356,7 @@ For example, `sql-practice--3-second-highest-distinct-salary`. A repeated id get
 
    The result is 384 numbers, normalized so that a dot product equals cosine similarity.
 3. Stores each number as one signed byte (multiplied by 127), then base64-encodes all of them.
-4. Writes `help/sql/search-index.json` (about 550 KB for about 700 topics) with:
+4. Writes `help/sql/search-index.json` (about 570 KB for about 730 topics) with:
    - `model`, `dtype`, `dims` (384), `scale` (127), and the `built` date
    - `docs`: link, title, guide, section, and a 160-character snippet per topic
    - `vectors`: the base64 string
@@ -326,5 +379,5 @@ To search, the pages embed the reader's question with that model, and score ever
 ### What to commit
 
 - Commit: the scripts, `package.json`, `package-lock.json`, `requirements.txt`, this README, and `help/sql/search-index.json`.
-- Don't commit: `.venv/`, `docs.json`, `models/`, and `node_modules/`. They're build output, and `.gitignore` already excludes them.
+- Don't commit: `.venv/`, `docs.json`, `models/`, and `node_modules/`. They're build output, and `.gitignore` already excludes them. The model in `models/` is downloaded again on demand; see [The model: where it comes from, and why it isn't committed](#the-model-where-it-comes-from-and-why-it-isnt-committed).
 - This folder is not published: the Pages workflow publishes only the allowlisted files in `help/sql`, not this folder.
