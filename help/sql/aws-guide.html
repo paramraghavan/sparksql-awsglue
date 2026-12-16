@@ -56,7 +56,7 @@
   .callout.warn { border-color: var(--warn-line); background: var(--warn); }
   .callout.ok { border-color: #3a9a63; background: var(--ok); }
   .callout > :first-child { margin-top: 0; }
-  .paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: .85rem; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .8rem; margin-top: .85rem; }
   .paths div { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
   .paths h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
   .paths ol { margin-top: .3rem; font-size: .93rem; }
@@ -184,15 +184,40 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
 .explain li { margin: .2rem 0; }
 .explain code { font-size: .88em; }
+.asked { margin: .9rem 0 1rem; padding: .7rem .95rem .75rem; border: 1px solid #e8c46a; border-left: 4px solid #b7791f;
+  border-radius: 0 8px 8px 0; background: #fffaf0; font-size: .95rem; line-height: 1.5; }
+.asked .asked-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #7a5212; }
+.asked ul { margin: .2rem 0 0; padding-left: 1.1rem; }
+.asked li { margin: .5rem 0 0; }
+.asked li strong { display: block; color: var(--ink); }
+
+/* Compact header that stays at the top while you scroll */
+header { position: sticky; top: 0; z-index: 30; padding-block: .5rem; gap: .45rem 1.25rem; box-shadow: 0 2px 10px #0b122340; }
+header h1 { font-size: 1.15rem; line-height: 1.3; margin: 0; }
+.guide-title { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; min-width: 0; }
+.guide-title .crumbs { font-size: .85rem; color: #b9c6e6; }
+.guide-title .crumbs a { font-size: inherit; }
+.guide-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.guide-search input { padding: .36rem .6rem; }
+#guide-search-matches { max-height: min(28rem, calc(100vh - 6rem)); }
+html { scroll-padding-top: 4.5rem; }
+.topics { top: 4.4rem; max-height: calc(100vh - 5.4rem); }
+p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
+@media (max-width: 900px) { html { scroll-padding-top: 7rem; } }
+
+/* Back button in the header (returns to where you were before a jump) */
+.hdr-back { font: inherit; font-size: .82rem; font-weight: 650; line-height: 1.2; padding: .22rem .6rem; border: 1px solid #8496b8;
+  border-radius: 6px; background: #253457; color: #fff; cursor: pointer; white-space: nowrap; }
+.hdr-back:hover { background: #31437a; }
+.hdr-back:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to guide</a>
 <header id="top" tabindex="-1">
   <div class="guide-title">
-    <a href="./index.html">← Workbooks</a> · <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Developer Guide</a>
     <h1>AWS Developer Guide</h1>
-    <p>The services you will actually use, how to wire them together with Python and Infrastructure as Code, and how to debug them when they break. All on one page.</p>
+    <span class="crumbs"><a href="./index.html">← Home</a> · <a href="./aws-101.html">New to AWS? Start with AWS 101</a></span>
   </div>
   <div class="guide-search" role="search" hidden>
     <label for="guide-search-input">Search this guide <kbd>/</kbd></label>
@@ -227,24 +252,31 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
     <a href="#observability">15 · Logs, metrics, tracing</a>
     <a href="#debug">16 · Debug &amp; troubleshoot</a>
     <a href="#cost">17 · Cost</a>
+    <p>Design</p>
+    <a href="#architecture">18 · Architecture, HA &amp; DR</a>
     <p>Recipes</p>
-    <a href="#recipes">18 · Recipes: copy &amp; run</a>
+    <a href="#recipes">19 · Recipes: copy &amp; run</a>
     <p>Reference</p>
-    <a href="#reference">19 · Cheat sheet &amp; checklist</a>
-    <a href="#repo-guides">20 · More from 123ofaws</a>
+    <a href="#reference">20 · Cheat sheet &amp; checklist</a>
+    <p>More</p>
+    <a href="#repo-guides">21 · More from 123ofaws</a>
+    <p>Review</p>
+    <a href="./aws-101.html">AWS 101 refresher &amp; interview prep →</a>
   </nav>
   <main id="main">
 
 <!-- ============================== 0. START ============================== -->
 <section id="start">
 <h2><span class="num">0 ·</span> How to use this site</h2>
+<p class="tagline">The services you will actually use, how to wire them together with Python and Infrastructure as Code, and how to debug them when they break. A cookbook to copy from and a handbook to look things up in. <strong>New to AWS?</strong> Read <a href="./aws-101.html">AWS 101</a> first: it explains the ideas in plain words, with a picture per topic. It is also the place for a quick refresher or interview prep.</p>
 <p class="lead">AWS has over 200 services, but most applications are built from about twenty. This page covers those twenty in the order you meet them on a real project: get access, write Python against the APIs, build with the core services, automate them with Infrastructure as Code, then operate and debug them. Each section gives the idea in a few lines, the code, and the mistakes people make.</p>
 
 <div class="callout" id="how-to-use">
 <p><strong>Getting around</strong></p>
 <ul>
   <li><strong>Search:</strong> press <kbd>/</kbd> and type a service, a task, or the text of an error (for example <code>AccessDenied</code>, <code>ExpiredToken</code>, or <code>Task timed out</code>). Press <kbd>Enter</kbd> to open the top result.</li>
-  <li><strong>Navigate:</strong> the sidebar follows a project's life: <em>Start → Build → Automate → Operate → Reference</em>. Each section opens with quick links to its sub-topics.</li>
+  <li><strong>Three ways to use it:</strong> as a <em>cookbook</em> (copy a <a href="#recipes">recipe</a> or a lab example, change the names, run it); as a <em>handbook</em> (look up a service, an error, or a design decision); and as a <em>refresher and interview prep</em> (<a href="./aws-101.html">AWS 101 in pictures</a>, with the questions interviewers ask most).</li>
+  <li><strong>Navigate:</strong> the sidebar follows a project's life: <em>Start → Build → Automate → Operate → Design → Reference → Review</em>. Each section opens with quick links to its sub-topics.</li>
   <li><strong>Try it without an AWS account:</strong> run <a href="#lab">the lab setup</a> once in a notebook or Python session. It starts <a href="https://docs.getmoto.org/">moto</a>, which fakes AWS in memory, so every <em>Lab</em> example creates buckets, tables, and queues for free and nothing touches a real account. The same code runs unchanged against a real account when you stop the mock.</li>
   <li><strong>Labels on code blocks</strong> tell you where each one runs:
     <span class="tag">Lab</span> runs in the moto lab (tested);
@@ -262,7 +294,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
   <div>
     <h3>New to AWS</h3>
     <ol>
-      <li><a href="#concepts">Core concepts</a> (10 min)</li>
+      <li><a href="./aws-101.html">AWS 101 in pictures</a>, then <a href="#concepts">core concepts</a></li>
       <li><a href="#setup">Set up the CLI and the lab</a></li>
       <li><a href="#iam-basics">IAM: who can do what</a></li>
       <li><a href="#s3-basics">S3 basics</a>, then <a href="#lambda">Lambda</a></li>
@@ -287,6 +319,16 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
       <li><a href="#lambda-debug">Lambda failures</a></li>
       <li><a href="#network-debug">Can't connect?</a></li>
       <li><a href="#logs-insights">Search logs fast</a></li>
+    </ol>
+  </div>
+  <div>
+    <h3>Refresher &amp; interview prep</h3>
+    <ol>
+      <li><a href="./aws-101.html">AWS 101 in pictures</a>: one page per topic</li>
+      <li>The <em>Asked in interviews</em> box in each topic</li>
+      <li><a href="#architecture">Patterns, HA &amp; DR</a></li>
+      <li><a href="./aws-101.html#aws101-design">System design interviews</a></li>
+      <li><a href="./aws-101.html#iv-outdated">Outdated answers to avoid</a></li>
     </ol>
   </div>
 </div>
@@ -331,6 +373,19 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 <tr><th scope="row"><a href="#network-debug" data-search="cannot connect timeout network vpc security group nacl route nat endpoint">Debug a connection timeout</a></th><td><code>Network checklist</code></td></tr>
 <tr><th scope="row"><a href="#cost-explorer" data-search="cost bill spend expensive cost explorer budget">Find what is costing money</a></th><td><code>ce.get_cost_and_usage</code></td></tr>
 <tr><th scope="row"><a href="#testing" data-search="test pytest moto mock unit stubber">Unit-test AWS code</a></th><td><code>@mock_aws</code></td></tr>
+<tr><th scope="row"><a href="#cross-account" data-search="cross account s3 kms bucket policy key policy share data another account external id confused deputy">Read S3 data in another account (with KMS)</a></th><td><code>Bucket + key + role policies</code></td></tr>
+<tr><th scope="row"><a href="#s3-restore" data-search="restore undo bad write rollback overwrite deleted files point in time versioning time travel failed emr job">Undo a bad write to S3 (point-in-time restore)</a></th><td><code>list_object_versions + copy</code></td></tr>
+<tr><th scope="row"><a href="#s3-replication" data-search="replicate replication cross region same region copy bucket disaster recovery dr rtc">Replicate a bucket to another Region</a></th><td><code>put-bucket-replication</code></td></tr>
+<tr><th scope="row"><a href="#rds-ops" data-search="rds snapshot restore parameter group resize multi-az read replica backup database postgres">Snapshot, restore, or resize an RDS database</a></th><td><code>rds.create_db_snapshot</code></td></tr>
+<tr><th scope="row"><a href="#ssm-run-command" data-search="run command many instances fleet patch ssm send command shell script without ssh">Run a command on many EC2 instances</a></th><td><code>aws ssm send-command</code></td></tr>
+<tr><th scope="row"><a href="#safe-automation" data-search="safe script dry run guard account region tags delete cleanup production protect">Write a script that changes things safely</a></th><td><code>Dry run + account check</code></td></tr>
+<tr><th scope="row"><a href="#health-report" data-search="health check report alarms dlq dead letter lambda errors status overview monitor">See everything that's broken right now</a></th><td><code>Health report script</code></td></tr>
+<tr><th scope="row"><a href="#stack-inventory" data-search="cloudformation stack resources inventory list what stack created audit csv">List what a CloudFormation stack created</a></th><td><code>list_stack_resources</code></td></tr>
+<tr><th scope="row"><a href="#chargeback" data-search="how much does each team spend who spends what spending cost per team tag chargeback showback allocation tags cost explorer by tag">Split the bill by team or application</a></th><td><code>Cost Explorer GroupBy TAG</code></td></tr>
+<tr><th scope="row"><a href="#waste-report" data-search="waste unused idle unattached ebs volume elastic ip old snapshots stopped instances cleanup save money">Find unused resources that cost money</a></th><td><code>Waste report script</code></td></tr>
+<tr><th scope="row"><a href="#disaster-recovery" data-search="disaster recovery dr rto rpo backup restore pilot light warm standby active active multi region">Pick a disaster-recovery strategy</a></th><td><code>RTO / RPO table</code></td></tr>
+<tr><th scope="row"><a href="#high-availability" data-search="high availability multi az fault tolerant single point of failure resilient design">Design for an AZ failure</a></th><td><code>HA checklist</code></td></tr>
+<tr><th scope="row"><a href="./aws-101.html" data-search="interview questions answers prep preparation system design behavioral aws 101 refresher overview basics beginner">Review AWS in one page, or prepare for an interview</a></th><td><code>AWS 101 in pictures</code></td></tr>
 </tbody></table>
 </section>
 
@@ -668,7 +723,7 @@ s3 = boto3.client("s3", endpoint_url="http://localhost:4566", region_name="us-ea
 <!-- ============================== 3. BOTO3 ============================== -->
 <section id="boto3">
 <h2><span class="num">3 ·</span> Python &amp; boto3 essentials</h2>
-<nav class="section-links" aria-label="In this section"><a href="#clients">Clients &amp; sessions</a> · <a href="#pagination">Paginators</a> · <a href="#waiters">Waiters</a> · <a href="#errors-retries">Errors &amp; retries</a> · <a href="#boto3-perf">Performance</a> · <a href="#testing">Testing</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#clients">Clients &amp; sessions</a> · <a href="#pagination">Paginators</a> · <a href="#waiters">Waiters</a> · <a href="#errors-retries">Errors &amp; retries</a> · <a href="#boto3-perf">Performance</a> · <a href="#testing">Testing</a> · <a href="#safe-automation">Safe automation</a></nav>
 <p class="lead">boto3 is a thin layer over the AWS APIs. Learn five patterns (session, client, paginator, waiter, error handling) and you can use any of the 300+ services from Python.</p>
 
 <h3 id="clients">Sessions, clients, and resources</h3>
@@ -815,12 +870,83 @@ test_archive_report("test-bucket")
 print("test passed")</code></pre></div>
 <div class="explain" data-explain="d42d61a79e"><p class="explain-head">What this does</p><p>A function that writes a report to S3, and a pytest test that checks it against moto instead of real AWS.</p><ol><li><code>archive_report</code> (app.py) uploads the text as <code>reports/&lt;name&gt;.csv</code> and returns the key.</li><li>The <code>bucket</code> fixture sets fake credentials, starts moto, creates <code>test-bucket</code>, and gives its name to the test. moto stops when the test ends.</li><li><code>test_archive_report</code> calls the function, downloads the file, and checks it starts with the CSV header.</li><li>The last lines run the same test body directly in the lab, which is already mocked.</li></ol></div><!--/explain-->
 <p class="tip">Run with <code>pytest -q</code>. For error paths moto cannot produce, use <code>botocore.stub.Stubber</code> to make a client return a canned error such as <code>ThrottlingException</code>. For full integration tests, use LocalStack or a sandbox account.</p>
+<h3 id="safe-automation">Safe automation: scripts that change things</h3>
+<p>Most AWS outages caused by scripts come from running the right code in the wrong place. Before a script modifies or deletes anything, build in these guard rails:</p>
+<table class="three">
+<thead><tr><th scope="col">Guard rail</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Check the account and Region first</th><td><code>get_caller_identity</code> takes one call. Refuse to run if it isn't the expected account.</td></tr>
+<tr><th scope="row">Dry run by default; <code>--apply</code> to act</th><td>You read the list of changes before anything happens. EC2 also has a real <code>DryRun=True</code> that checks permissions without acting.</td></tr>
+<tr><th scope="row">Filter on the server, and by tag</th><td>Filters in the API call, not in Python, so a typo can't widen the target. Skip anything without an <code>Owner</code> tag.</td></tr>
+<tr><th scope="row">Small batches with a stop condition</th><td>Stop after N failures instead of failing on all 500 resources.</td></tr>
+<tr><th scope="row">Idempotent steps</th><td>Re-running after a crash must be safe: check state before acting, use deterministic names and client tokens.</td></tr>
+<tr><th scope="row">Log every action</th><td>One line per change: what, where, and the result. CloudTrail records who.</td></tr>
+<tr><th scope="row">Backups before deletes</th><td>Snapshot or export first, and confirm the backup exists.</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · A cleanup script with guard rails <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import argparse, logging
+
+logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("cleanup")
+log.setLevel(logging.INFO)
+
+
+def check_target(session, expected_account, expected_region):
+    """Stop before doing anything if we're pointed at the wrong account or Region."""
+    account = session.client("sts").get_caller_identity()["Account"]
+    if account != expected_account or session.region_name != expected_region:
+        raise SystemExit(f"Refusing to run: connected to {account}/{session.region_name}, "
+                         f"expected {expected_account}/{expected_region}")
+    return account
+
+
+def find_targets(ec2, env):
+    """Server-side filters: only stopped instances in this env that have an Owner tag."""
+    found = []
+    for page in ec2.get_paginator("describe_instances").paginate(Filters=[
+            {"Name": "tag:Env", "Values": [env]},
+            {"Name": "tag-key", "Values": ["Owner"]},           # untagged = unknown = don't touch
+            {"Name": "instance-state-name", "Values": ["stopped"]}]):
+        for r in page["Reservations"]:
+            found += [i["InstanceId"] for i in r["Instances"]]
+    return found
+
+
+def terminate(ec2, ids, apply):
+    if not ids:
+        log.info("nothing to do"); return
+    try:                                         # DryRun asks AWS "would this be allowed?" and changes nothing
+        ec2.terminate_instances(InstanceIds=ids, DryRun=True)
+    except ClientError as e:
+        if e.response["Error"]["Code"] != "DryRunOperation":   # DryRunOperation = "yes, you may"
+            raise
+    log.info("permission check passed for %s", ids)
+    if not apply:
+        log.info("dry run: re-run with --apply to terminate %d instance(s)", len(ids)); return
+    ec2.terminate_instances(InstanceIds=ids)
+    log.info("terminated %s", ids)               # structured audit line: what, where, by whom (CloudTrail has the rest)
+
+
+# --- try it ---
+session = boto3.Session(region_name=REGION)
+ec2 = session.client("ec2")
+ami = ec2.describe_images(Owners=["amazon"])["Images"][0]["ImageId"]
+for tags in ([("Env", "dev"), ("Owner", "ana")], [("Env", "dev")], [("Env", "prod"), ("Owner", "ana")]):
+    iid = ec2.run_instances(ImageId=ami, InstanceType="t3.micro", MinCount=1, MaxCount=1, TagSpecifications=[
+        {"ResourceType": "instance", "Tags": [{"Key": k, "Value": v} for k, v in tags]}])["Instances"][0]["InstanceId"]
+    ec2.stop_instances(InstanceIds=[iid])
+
+args = argparse.Namespace(account="123456789012", env="dev", apply=False)   # from argparse in a real script
+check_target(session, args.account, REGION)
+targets = find_targets(ec2, args.env)            # only the dev instance that has an Owner
+terminate(ec2, targets, apply=args.apply)</code></pre></div>
+<div class="explain" data-explain="f10ca1e6e0"><p class="explain-head">What this does</p><p>A cleanup script that terminates stopped dev instances, built so it can't run against the wrong account or touch unknown resources.</p><ol><li><code>check_target</code> asks STS which account you're in and exits if it isn't the expected account and Region.</li><li><code>find_targets</code> uses server-side filters: only <em>stopped</em> instances in the given environment that <em>have</em> an <code>Owner</code> tag. Untagged means unknown, so it's left alone.</li><li><code>terminate</code> first calls the API with <code>DryRun=True</code>. The error <code>DryRunOperation</code> means "you would be allowed", and nothing changes.</li><li>Without <code>--apply</code> it only logs what it would do. With it, it terminates and logs each instance.</li><li>The demo creates three stopped instances: only the dev one with an Owner tag is picked.</li></ol></div><!--/explain-->
+
 </section>
 
 <!-- ============================== 4. IAM ============================== -->
 <section id="iam">
 <h2><span class="num">4 ·</span> IAM &amp; access: who can do what</h2>
-<nav class="section-links" aria-label="In this section"><a href="#iam-basics">Basics</a> · <a href="#policies">Policies</a> · <a href="#policy-evaluation">Evaluation</a> · <a href="#roles">Roles</a> · <a href="#assume-role">Assume a role</a> · <a href="#least-privilege">Least privilege</a> · <a href="#access-denied">AccessDenied</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#iam-basics">Basics</a> · <a href="#policies">Policies</a> · <a href="#policy-evaluation">Evaluation</a> · <a href="#roles">Roles</a> · <a href="#assume-role">Assume a role</a> · <a href="#cross-account">Cross-account S3 &amp; KMS</a> · <a href="#least-privilege">Least privilege</a> · <a href="#access-denied">AccessDenied</a></nav>
 <p class="lead">IAM is the first service to learn and the source of most errors. Every API call is checked against policies; if nothing explicitly allows it, it is denied.</p>
 
 <h3 id="iam-basics">The building blocks</h3>
@@ -935,6 +1061,100 @@ print(other.client("sts").get_caller_identity()["Arn"])      # an assumed-role A
 </figure>
 </div>
 
+<h3 id="cross-account">Cross-account access to S3 and KMS</h3>
+<p>Account <code>111111111111</code> (analytics) needs to read a bucket in account <code>222222222222</code> (production), and the objects are encrypted with a KMS key. There are two ways to do it. In both, <strong>each account must agree</strong>: one side grants, and the other side allows its own identity to use the grant.</p>
+<table class="three">
+<thead><tr><th scope="col">Option</th><th scope="col">What you set up</th><th scope="col">Choose it when</th></tr></thead>
+<tbody>
+<tr><th scope="row">A. Assume a role in the target account <em>(usually best)</em></th><td>In production: a role whose trust policy names the analytics role, and whose permission policy allows the bucket and the key. In analytics: permission to call <code>sts:AssumeRole</code> on it.</td><td>Several resources, or several services. Production controls everything in one role, and CloudTrail shows who assumed it.</td></tr>
+<tr><th scope="row">B. Resource policies that name the other account</th><td>In production: a <strong>bucket policy</strong> and a <strong>KMS key policy</strong> that name the analytics role. In analytics: an identity policy that allows the same actions.</td><td>One bucket, and the tool can't switch roles (for example some Spark or Glue jobs). Objects written cross-account must be owned by the bucket owner (the default since 2023).</td></tr>
+</tbody></table>
+<p>Option B needs three policies. Miss any one and you get <code>AccessDenied</code>:</p>
+<div class="snippet"><div class="snippet-head"><span>JSON · 1. Bucket policy, in production <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AnalyticsAccountReads",
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::111111111111:role/etl-runner"},
+      "Action": ["s3:GetObject"],
+      "Resource": "arn:aws:s3:::prod-lake/curated/*"
+    },
+    {
+      "Sid": "AnalyticsAccountLists",
+      "Effect": "Allow",
+      "Principal": {"AWS": "arn:aws:iam::111111111111:role/etl-runner"},
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::prod-lake",
+      "Condition": {"StringLike": {"s3:prefix": ["curated/*"]}}
+    }
+  ]
+}</code></pre></div>
+<div class="explain" data-explain="986a1cb25e"><p class="explain-head">What this does</p><p>A bucket policy in the production account that lets one role from the analytics account read one folder.</p><ol><li>The first statement lets that role download objects under <code>curated/</code>.</li><li>The second lets it list the bucket, but only keys starting with <code>curated/</code>. Listing is granted on the bucket ARN, and reading on the object ARNs (<code>/*</code>); mixing them up is the most common mistake.</li><li>Naming a role, not the whole account, keeps the grant small.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>JSON · 2. Statement to add to the KMS key policy, in production <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Sid": "AnalyticsAccountDecrypts",
+  "Effect": "Allow",
+  "Principal": {"AWS": "arn:aws:iam::111111111111:role/etl-runner"},
+  "Action": ["kms:Decrypt", "kms:DescribeKey"],
+  "Resource": "*",
+  "Condition": {"StringEquals": {"kms:ViaService": "s3.us-east-1.amazonaws.com"}}
+}</code></pre></div>
+<div class="explain" data-explain="113c24bd5d"><p class="explain-head">What this does</p><p>A statement for the KMS key's policy that lets the analytics role decrypt objects, but only through S3.</p><ol><li>Without it, the bucket policy is not enough: S3 can't decrypt the object for a caller the key doesn't trust, and you get <code>AccessDenied</code> (often reported as a KMS error).</li><li><code>kms:ViaService</code> limits use of the key to S3 requests in us-east-1, so the role can't call KMS directly.</li><li>Keys using the AWS managed key <code>aws/s3</code> can't be shared across accounts. Use a customer managed key, or SSE-S3.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>JSON · 3. Identity policy on the caller's role, in analytics <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect": "Allow", "Action": "s3:GetObject",
+     "Resource": "arn:aws:s3:::prod-lake/curated/*"},
+    {"Effect": "Allow", "Action": "s3:ListBucket",
+     "Resource": "arn:aws:s3:::prod-lake"},
+    {"Effect": "Allow", "Action": "kms:Decrypt",
+     "Resource": "arn:aws:kms:us-east-1:222222222222:key/1234abcd-12ab-34cd-56ef-1234567890ab"}
+  ]
+}</code></pre></div>
+<div class="explain" data-explain="e5892cacf9"><p class="explain-head">What this does</p><p>The permission policy on the analytics role itself. Cross-account access needs an allow on both sides.</p><ol><li>Allows reading objects and listing the production bucket.</li><li>Allows <code>kms:Decrypt</code> on the production key, named by its full ARN (aliases don't work across accounts).</li></ol></div><!--/explain-->
+<h4 id="external-id">ExternalId and the confused deputy</h4>
+<p>A <em>confused deputy</em> is a trusted service tricked into acting for the wrong customer. Suppose a vendor assumes roles in its customers' accounts. An attacker who is also a customer gives the vendor <em>your</em> role ARN, and the vendor, which your role trusts, reads your data for them. The fix is an <strong>external ID</strong>: a value the vendor generates for each customer and sends when it calls <code>AssumeRole</code>. Your role's <strong>trust policy</strong> requires it, so a request made for a different customer fails.</p>
+<ul>
+<li>ExternalId is a condition key of <code>sts:AssumeRole</code>, so it belongs in a <strong>role trust policy</strong>. It does nothing in a bucket policy or key policy.</li>
+<li>Use it for third parties that serve many customers. Between your own accounts, naming the exact role ARN is enough.</li>
+<li>For AWS services acting on your behalf (for example SNS writing to your SQS queue, or S3 invoking Lambda), the equivalent is the <code>aws:SourceArn</code> and <code>aws:SourceAccount</code> conditions in the resource policy.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · A role that requires an external ID, and assuming it <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">iam, sts = boto3.client("iam"), boto3.client("sts")
+
+# TARGET account: a role the vendor may assume, but only with the agreed external ID
+trust = {"Version": "2012-10-17", "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"AWS": "arn:aws:iam::111111111111:root"},           # the vendor's account
+    "Action": "sts:AssumeRole",
+    "Condition": {"StringEquals": {"sts:ExternalId": "acme-7f3c9e"}},  # unique per customer
+}]}
+role_arn = iam.create_role(RoleName=f"{PREFIX}-vendor-read", MaxSessionDuration=3600,
+                           AssumeRolePolicyDocument=json.dumps(trust))["Role"]["Arn"]
+iam.attach_role_policy(RoleName=f"{PREFIX}-vendor-read",
+                       PolicyArn="arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess")
+
+# SOURCE side: assume it, passing the external ID (moto doesn't check it; real AWS does)
+creds = sts.assume_role(RoleArn=role_arn, RoleSessionName="vendor-scan",
+                        ExternalId="acme-7f3c9e")["Credentials"]
+remote = boto3.Session(aws_access_key_id=creds["AccessKeyId"], aws_secret_access_key=creds["SecretAccessKey"],
+                       aws_session_token=creds["SessionToken"], region_name=REGION)
+print(remote.client("sts").get_caller_identity()["Arn"])</code></pre></div>
+<div class="explain" data-explain="24bc00daa0"><p class="explain-head">What this does</p><p>Creates a role for a vendor that can only be assumed with the agreed external ID, then assumes it.</p><ol><li>The trust policy lets the vendor's account call <code>sts:AssumeRole</code>, but only when it sends <code>ExternalId</code> = <code>acme-7f3c9e</code>.</li><li>Attaches the AWS managed read-only S3 policy, so the role can read but not change anything.</li><li>Assumes the role with the external ID and builds a session from the temporary credentials.</li><li>Prints the assumed-role ARN, which is what CloudTrail records for every call made with it. The lab doesn't enforce the external ID; real AWS rejects a call without it.</li></ol></div><!--/explain-->
+<h4 id="refreshing-credentials">Jobs that run longer than the credentials</h4>
+<p>Assumed-role credentials last 1 hour by default (up to the role's maximum, 12 hours; only 1 hour if you assumed it from another assumed role). Don't cache them by hand. A profile with <code>role_arn</code> makes botocore assume the role and refresh it before it expires:</p>
+<div class="snippet"><div class="snippet-head"><span>INI · A profile that assumes a role and refreshes itself <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text"># ~/.aws/config: botocore assumes the role and refreshes it before it expires
+[profile prod-reader]
+role_arn = arn:aws:iam::222222222222:role/data-reader
+source_profile = dev                 # on a laptop: the profile you logged in with
+# credential_source = Ec2InstanceMetadata   # on EC2 (or EcsContainer, Environment) instead of source_profile
+role_session_name = nightly-etl
+region = us-east-1
+# external_id = acme-7f3c9e          # only if the role's trust policy requires one
+
+# Python: boto3.Session(profile_name="prod-reader").client("s3") just works, for hours</code></pre></div>
+<div class="explain" data-explain="b80a6f0914"><p class="explain-head">What this does</p><p>A profile in <code>~/.aws/config</code> that assumes a production role, so long jobs never hit expired credentials.</p><ol><li><code>role_arn</code> is the role to assume. <code>source_profile</code> is where the first credentials come from on a laptop.</li><li>On EC2 or ECS, use <code>credential_source</code> instead, so the instance or task role is the starting point.</li><li>botocore refreshes the temporary credentials shortly before they expire, so a Session built from this profile keeps working for hours.</li><li>Uncomment <code>external_id</code> only if the target role requires one.</li></ol></div><!--/explain-->
+<p class="tip"><strong>Cross-account AccessDenied checklist:</strong> (1) <code>get-caller-identity</code>: are you the role you think? (2) Does the trust policy name you exactly? (3) Does the target role's permission policy allow the action? (4) Bucket policy, then key policy. (5) Any SCP or permission boundary in either account. (6) Is the object owned by the bucket owner? See <a href="#access-denied">Debug AccessDenied</a>.</p>
+
 <h3 id="least-privilege">Least privilege without the pain</h3>
 <ul>
   <li>Start from AWS managed policies in dev, then tighten. <strong>IAM Access Analyzer</strong> can generate a policy from the actions a role actually used (from CloudTrail) and validate policies for errors.</li>
@@ -969,7 +1189,7 @@ aws cloudtrail lookup-events --max-results 20 \
 <!-- ============================== 5. COMPUTE ============================== -->
 <section id="compute">
 <h2><span class="num">5 ·</span> Compute: Lambda, containers, and EC2</h2>
-<nav class="section-links" aria-label="In this section"><a href="#compute-choose">Choose</a> · <a href="#lambda">Lambda</a> · <a href="#lambda-config">Configuration</a> · <a href="#lambda-packaging">Packaging &amp; layers</a> · <a href="#lambda-debug">Lambda failures</a> · <a href="#containers">Containers</a> · <a href="#ec2">EC2</a> · <a href="#ec2-deploy">Deploy EC2</a> · <a href="#ec2-keys">Key pairs &amp; login</a> · <a href="#ec2-troubleshoot">EC2 problems</a> · <a href="#batch">Batch</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#compute-choose">Choose</a> · <a href="#lambda">Lambda</a> · <a href="#lambda-config">Configuration</a> · <a href="#lambda-packaging">Packaging &amp; layers</a> · <a href="#lambda-debug">Lambda failures</a> · <a href="#containers">Containers</a> · <a href="#ec2">EC2</a> · <a href="#ec2-deploy">Deploy EC2</a> · <a href="#ec2-keys">Key pairs &amp; login</a> · <a href="#ec2-troubleshoot">EC2 problems</a> · <a href="#ssm-run-command">Run Command</a> · <a href="#batch">Batch</a></nav>
 <p class="lead">Start with the most managed option that fits. Move down the list only when you hit a real limit.</p>
 
 <h3 id="compute-choose">Choose a compute service</h3>
@@ -1328,6 +1548,65 @@ ssh -v -i key.pem ec2-user@203.0.113.25 2&gt;&amp;1 | grep -iE "identity file|of
 ssh-keygen -R 203.0.113.25          # forget an old host key for a reused IP address</code></pre></div>
 <div class="explain" data-explain="b1adbdd861"><p class="explain-head">What this does</p><p>Commands for investigating an instance you can't reach.</p><ol><li><code>describe-instance-status</code>: shows the system check (AWS hardware) and instance check (the OS) separately.</li><li><code>get-console-output</code>: the last 40 lines of the boot log, as the OS printed it.</li><li><code>get-console-screenshot</code>: saves a picture of the instance's screen to <code>screen.jpg</code>, handy for a stuck boot.</li><li><code>ssm describe-instance-information</code>: whether the SSM agent is checking in, and its version.</li><li><code>ssh -v</code>: verbose SSH, filtered to show which key files were tried and whether they were refused.</li><li><code>ssh-keygen -R</code>: forgets the old host key for an IP address that a new instance has reused.</li></ol></div><!--/explain-->
 
+<h3 id="ssm-run-command">Run a command on many instances (SSM Run Command)</h3>
+<p>Run Command runs a script on any number of instances without SSH, keys, or open ports. The SSM agent on each instance fetches the command over HTTPS, and every run is logged. The instances need the agent (preinstalled on Amazon Linux and recent Windows and Ubuntu AMIs), the <code>AmazonSSMManagedInstanceCore</code> policy in their instance profile, and a route to the SSM endpoints (internet, NAT, or <a href="#endpoints">VPC endpoints</a>).</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Patch every web server, in batches <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Run a command on every running instance tagged Role=web, 10 at a time; stop if 2 fail
+CMD=$(aws ssm send-command --document-name AWS-RunShellScript \
+  --targets Key=tag:Role,Values=web \
+  --parameters 'commands=["sudo dnf -y update --security","systemctl is-active nginx"]' \
+  --max-concurrency 10 --max-errors 2 --timeout-seconds 600 \
+  --output-s3-bucket-name my-ssm-output --comment "security patch" \
+  --query Command.CommandId --output text)
+
+aws ssm list-command-invocations --command-id "$CMD" --details \
+  --query "CommandInvocations[].[InstanceId,Status]" --output table</code></pre></div>
+<div class="explain" data-explain="44f11d50b9"><p class="explain-head">What this does</p><p>Runs a security update on every instance tagged <code>Role=web</code>, at most 10 at a time, and shows each instance's result.</p><ol><li><code>--targets Key=tag:Role,Values=web</code> picks instances by tag, so new servers are included automatically.</li><li><code>--max-concurrency 10</code> and <code>--max-errors 2</code> roll the change out in batches and stop if two instances fail, like a careful human would.</li><li><code>--output-s3-bucket-name</code> keeps the full output. The API only returns the first 24,000 characters.</li><li><code>list-command-invocations</code> shows the status for each instance.</li></ol></div><!--/explain-->
+<div class="snippet"><div class="snippet-head"><span>Python · Run commands on tagged instances and wait for every result <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2")
+ssm = boto3.client("ssm")
+
+# Two "web" servers, found by tag (in real life they also need the SSM agent and an instance profile)
+ami = ec2.describe_images(Owners=["amazon"])["Images"][0]["ImageId"]
+ec2.run_instances(ImageId=ami, InstanceType="t3.micro", MinCount=2, MaxCount=2, TagSpecifications=[
+    {"ResourceType": "instance", "Tags": [{"Key": "Role", "Value": "web"}, {"Key": "Env", "Value": "dev"}]}])
+
+
+def run_on_tagged(tag_key, tag_value, commands, timeout=300):
+    """Run shell commands on every instance with a tag; return {instance_id: (status, output)}."""
+    ids = [i["InstanceId"]
+           for page in ec2.get_paginator("describe_instances").paginate(Filters=[
+               {"Name": f"tag:{tag_key}", "Values": [tag_value]},
+               {"Name": "instance-state-name", "Values": ["running"]}])
+           for r in page["Reservations"] for i in r["Instances"]]
+    if not ids:
+        return {}
+    cmd = ssm.send_command(InstanceIds=ids, DocumentName="AWS-RunShellScript",
+                           Parameters={"commands": commands}, TimeoutSeconds=timeout,
+                           Comment="run_on_tagged")["Command"]
+    results, deadline = {}, time.monotonic() + timeout
+    while len(results) &lt; len(ids) and time.monotonic() &lt; deadline:
+        for iid in ids:                                    # check EVERY instance, not just the first
+            if iid in results:
+                continue
+            try:
+                inv = ssm.get_command_invocation(CommandId=cmd["CommandId"], InstanceId=iid)
+            except ClientError as e:                       # not registered yet: try again
+                if e.response["Error"]["Code"] != "InvocationDoesNotExist":
+                    raise
+                continue
+            if inv["Status"] not in ("Pending", "InProgress", "Delayed"):
+                results[iid] = (inv["Status"], inv["StandardOutputContent"] or inv["StandardErrorContent"])
+        if len(results) &lt; len(ids):
+            time.sleep(2)
+    for iid in set(ids) - set(results):
+        results[iid] = ("TimedOutWaiting", "")
+    return results
+
+
+for iid, (status, output) in run_on_tagged("Role", "web", ["uptime", "df -h /"]).items():
+    print(iid, status, output[:60])</code></pre></div>
+<div class="explain" data-explain="6b9dce1628"><p class="explain-head">What this does</p><p>Finds running instances by tag, runs shell commands on them through SSM, and waits for each instance's result.</p><ol><li>Finds running instances with the tag, with server-side filters and a paginator.</li><li>Sends the commands once to all of them, using the <code>AWS-RunShellScript</code> document.</li><li>Polls <em>every</em> instance until each one finishes or the timeout passes. Checking only the first instance, a common bug, reports success while others are still running or have failed.</li><li>Treats <code>InvocationDoesNotExist</code> as "not registered yet" for the first second or two, and returns a status and output per instance.</li></ol></div><!--/explain-->
+<p class="tip">For recurring work (patching, installing agents), use <strong>State Manager</strong> or <strong>Patch Manager</strong> instead of a cron job that calls Run Command. For an interactive shell, use <a href="#ec2-keys">Session Manager</a>.</p>
+
 <h3 id="batch">AWS Batch and long-running jobs</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A managed queue of containerized batch jobs that runs on Fargate or EC2 capacity it starts for you.</p><p><strong>Use it for:</strong> Thousands of independent jobs: simulations, file conversions, ML scoring, nightly work that takes minutes to hours each.</p><p><strong>Not for:</strong> Interactive or request/response work. Spark pipelines (use EMR or Glue).</p></div>
 <p>Use AWS Batch when you have many jobs to queue and run: you submit jobs to a queue, and Batch provisions Fargate or EC2 capacity, runs containers, retries failures, and scales back to zero. For a handful of scheduled jobs, an EventBridge schedule that starts an ECS task or a Step Functions workflow is simpler.</p>
@@ -1340,7 +1619,7 @@ ssh-keygen -R 203.0.113.25          # forget an old host key for a reused IP add
 <!-- ============================== 6. S3 ============================== -->
 <section id="s3">
 <h2><span class="num">6 ·</span> S3 &amp; storage</h2>
-<nav class="section-links" aria-label="In this section"><a href="#s3-basics">Basics</a> · <a href="#s3-objects">Objects</a> · <a href="#presigned">Presigned URLs</a> · <a href="#s3-large">Large files</a> · <a href="#s3-protect">Protect data</a> · <a href="#s3-lifecycle">Lifecycle &amp; classes</a> · <a href="#s3-events">Events</a> · <a href="#s3-cli">CLI</a> · <a href="#ebs-efs">EBS &amp; EFS</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#s3-basics">Basics</a> · <a href="#s3-objects">Objects</a> · <a href="#presigned">Presigned URLs</a> · <a href="#s3-large">Large files</a> · <a href="#s3-protect">Protect data</a> · <a href="#s3-restore">Point-in-time restore</a> · <a href="#s3-replication">Replication</a> · <a href="#s3-lifecycle">Lifecycle &amp; classes</a> · <a href="#s3-events">Events</a> · <a href="#s3-cli">CLI</a> · <a href="#ebs-efs">EBS &amp; EFS</a></nav>
 <p class="lead">S3 stores objects (files) in buckets. It is durable (eleven 9s), effectively unlimited, and the backbone of data lakes, static sites, backups, and logs.</p>
 
 <h3 id="s3-basics">What to know first</h3>
@@ -1445,6 +1724,121 @@ s3.put_bucket_policy(Bucket=safe, Policy=json.dumps(deny_http))</code></pre></di
 <div class="explain" data-explain="f469fdb0ff"><p class="explain-head">What this does</p><p>Locks down a bucket: keeps old versions, encrypts by default, blocks public access, and refuses unencrypted (HTTP) requests.</p><ol><li>Creates the bucket and turns on <strong>versioning</strong>, so overwrites and deletes keep the previous version.</li><li>Turns on default encryption with KMS, and a bucket key to reduce KMS request costs.</li><li>Blocks every form of public access.</li><li>Writes the same file twice and lists its versions: there are 2. You restore an old one by copying that version over the current one.</li><li>Adds a bucket policy that denies any request not made over HTTPS. In the lab, moto treats every request as HTTP, so later writes to this bucket fail there; on real AWS, normal HTTPS calls work.</li></ol></div><!--/explain-->
 <p>With versioning on, a delete only adds a <em>delete marker</em>; remove the marker to undo it. Add <strong>Object Lock</strong> for write-once retention, and <strong>Replication</strong> to copy objects to another region or account.</p>
 
+<h3 id="s3-restore">Undo a bad write: restore a prefix to a point in time</h3>
+<p>A Spark job ran from 10:30 to 13:00, failed halfway, and left a partition with some files overwritten, some deleted, and some new. If the bucket has <a href="#s3-protect">versioning</a> on, every old version is still there, and you can put each key back the way it was at 10:30. This is a classic interview question too: the honest answer is that versioning gives you <strong>per-object</strong> rollback, not table-level time travel.</p>
+<ol class="flow">
+  <li>Stop writers<span class="flow-note">pause the job and its schedule</span></li>
+  <li>Pick a cutoff<span class="flow-note">just before the bad run, in UTC</span></li>
+  <li>Dry run<span class="flow-note">list what would change</span></li>
+  <li>Restore<span class="flow-note">copy old versions back; hide new keys</span></li>
+  <li>Validate<span class="flow-note">row counts, file counts, queries</span></li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>Python · Restore every key under a prefix to a cutoff time <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from datetime import datetime, timezone
+
+s3 = boto3.client("s3")
+
+
+def restore_prefix(bucket, prefix, cutoff, dry_run=True):
+    """Put every key under prefix back the way it was at `cutoff` (a UTC datetime).
+
+    Returns the plan. With dry_run=True nothing changes, so read the plan first.
+    """
+    history = {}                                         # key -&gt; list of versions and delete markers
+    for page in s3.get_paginator("list_object_versions").paginate(Bucket=bucket, Prefix=prefix):
+        for v in page.get("Versions", []):
+            history.setdefault(v["Key"], []).append((v["LastModified"], v["VersionId"], False, v["IsLatest"], v["ETag"]))
+        for m in page.get("DeleteMarkers", []):
+            history.setdefault(m["Key"], []).append((m["LastModified"], m["VersionId"], True, m["IsLatest"], None))
+
+    plan = []
+    for key, entries in sorted(history.items()):
+        entries.sort(reverse=True)                       # newest first
+        before = next((e for e in entries if e[0] &lt;= cutoff), None)      # what the key looked like at cutoff
+        latest = next(e for e in entries if e[3])        # the current entry, as flagged by S3
+        if before is None or before[2]:                  # key didn't exist (or was deleted) at cutoff
+            if not latest[2]:                            # ...but it is visible now: hide it again
+                plan.append(("delete", key, None))
+        elif latest[2] or latest[4] != before[4]:        # content differs from the cutoff: restore it
+            plan.append(("restore", key, before[1]))
+        # else: same content as at the cutoff (unchanged, or already restored), nothing to do
+
+    for action, key, version_id in plan:
+        print(f"{'DRY RUN ' if dry_run else ''}{action:8} {key} {version_id or ''}")
+        if dry_run:
+            continue
+        if action == "restore":                          # copying an old version makes it the newest one
+            s3.copy({"Bucket": bucket, "Key": key, "VersionId": version_id}, bucket, key)   # any size
+        else:
+            s3.delete_object(Bucket=bucket, Key=key)     # adds a delete marker; history is kept
+    return plan
+
+
+# --- try it: a "job" that overwrites, deletes, and adds files after the cutoff ---
+bucket = f"{PREFIX}-lake"
+s3.create_bucket(Bucket=bucket)
+s3.put_bucket_versioning(Bucket=bucket, VersioningConfiguration={"Status": "Enabled"})
+for name in ("a", "b", "c"):
+    s3.put_object(Bucket=bucket, Key=f"sales/dt=2026-07-17/{name}.parquet", Body=b"good")
+
+time.sleep(1.1)
+cutoff = datetime.now(timezone.utc)                      # "the job started at 10:30"
+time.sleep(1.1)
+
+s3.put_object(Bucket=bucket, Key="sales/dt=2026-07-17/a.parquet", Body=b"bad")    # overwritten
+s3.delete_object(Bucket=bucket, Key="sales/dt=2026-07-17/b.parquet")              # deleted
+s3.put_object(Bucket=bucket, Key="sales/dt=2026-07-17/d.parquet", Body=b"bad")    # new file
+
+restore_prefix(bucket, "sales/dt=2026-07-17/", cutoff)              # 1. read the plan
+restore_prefix(bucket, "sales/dt=2026-07-17/", cutoff, dry_run=False)   # 2. apply it
+print("Run again:", restore_prefix(bucket, "sales/dt=2026-07-17/", cutoff))   # 3. nothing left to do
+
+for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix="sales/"):
+    for obj in page.get("Contents", []):
+        body = s3.get_object(Bucket=bucket, Key=obj["Key"])["Body"].read()
+        print(obj["Key"], body)                          # a, b, c are back as "good"; d is gone</code></pre></div>
+<div class="explain" data-explain="2a6d4779f8"><p class="explain-head">What this does</p><p>Puts every file under a prefix back to how it was at a given moment, using S3 versioning. Prints the plan first, then applies it.</p><ol><li>Lists every version and delete marker under the prefix, grouped by key, with each one's ETag (a fingerprint of the content) and S3's <code>IsLatest</code> flag.</li><li>For each key, finds the newest entry at or before the cutoff: that's what the key looked like then. The current entry is the one S3 flags as latest, not the newest timestamp, because timestamps can tie.</li><li>If the key didn't exist (or was deleted) at the cutoff but is visible now, plans a delete. If the current content differs from the cutoff's (compared by ETag), plans a restore. Keys whose content already matches are skipped, so running it twice is safe.</li><li>With <code>dry_run=True</code> it only prints the plan. With <code>dry_run=False</code> it copies each old version over the key, which makes it the newest version again, and deletes the new keys (a delete only adds a delete marker, so this is itself undoable).</li><li>The demo writes three files, takes a cutoff, then overwrites one, deletes one, and adds one. After the restore, the three original files are back and the new one is gone; a second run plans nothing.</li></ol></div><!--/explain-->
+<ul>
+<li><strong>It only works if the old versions still exist.</strong> A lifecycle rule that expires noncurrent versions after one day can delete your way back. Keep them long enough to notice a problem.</li>
+<li><code>s3.copy</code> is the managed transfer, so it also handles objects larger than 5 GB (a plain <code>copy_object</code> does not). For millions of keys, write the plan to a CSV manifest and run it with S3 Batch Operations.</li>
+<li>Readers can see a half-restored prefix. For table-level, all-or-nothing time travel, use a table format (<strong>Apache Iceberg</strong>, Delta Lake, or Hudi): they record each commit as a snapshot, so a rollback is one metadata change. Or write each run to a new prefix and switch readers only after validation.</li>
+</ul>
+<h3 id="s3-replication">Replicate a bucket to another Region or account</h3>
+<p>Replication copies new objects to a second bucket automatically. Use <strong>Cross-Region Replication</strong> for disaster recovery and lower latency elsewhere, and <strong>Same-Region Replication</strong> to copy logs or data into another account.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Replicate a prefix to a bucket in another Region <span class="tag db">AWS account</span> <span class="tag classic">Costs money</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># 1. Versioning must be on in BOTH buckets
+aws s3api put-bucket-versioning --bucket prod-lake       --versioning-configuration Status=Enabled
+aws s3api put-bucket-versioning --bucket prod-lake-dr    --versioning-configuration Status=Enabled --region us-west-2
+
+# 2. A rule: replicate curated/ to the DR bucket, within 15 minutes (RTC), as a cheaper storage class
+cat &gt; replication.json &lt;&lt;'EOF'
+{
+  "Role": "arn:aws:iam::123456789012:role/s3-replication",
+  "Rules": [{
+    "ID": "curated-to-dr",
+    "Status": "Enabled",
+    "Priority": 1,
+    "Filter": {"Prefix": "curated/"},
+    "DeleteMarkerReplication": {"Status": "Disabled"},
+    "Destination": {
+      "Bucket": "arn:aws:s3:::prod-lake-dr",
+      "StorageClass": "STANDARD_IA",
+      "ReplicationTime": {"Status": "Enabled", "Time": {"Minutes": 15}},
+      "Metrics": {"Status": "Enabled", "EventThreshold": {"Minutes": 15}}
+    }
+  }]
+}
+EOF
+aws s3api put-bucket-replication --bucket prod-lake --replication-configuration file://replication.json
+
+# 3. Check one object: PENDING, COMPLETED, or FAILED
+aws s3api head-object --bucket prod-lake --key curated/orders/part-0000.parquet --query ReplicationStatus</code></pre></div>
+<div class="explain" data-explain="c9a779bc0b"><p class="explain-head">What this does</p><p>Sets up replication of one prefix from a production bucket to a disaster-recovery bucket in another Region, then checks an object.</p><ol><li>Turns on versioning in both buckets. Replication requires it.</li><li>Writes a replication rule: copy everything under <code>curated/</code> to <code>prod-lake-dr</code> in Standard-IA, using the <code>s3-replication</code> role (it needs read on the source and write on the destination, plus KMS permissions if the objects are encrypted with a KMS key).</li><li>Turns on Replication Time Control (RTC): AWS aims to copy 99.99% of objects within 15 minutes and publishes metrics so you can alarm on lag. It has an extra charge.</li><li>Leaves delete-marker replication off, so a delete in production doesn't delete the DR copy.</li><li>Checks one object's replication status.</li></ol></div><!--/explain-->
+<ul>
+<li><strong>Only new objects are replicated.</strong> To copy objects that existed before the rule, run S3 Batch Replication.</li>
+<li>Replication is one-way and asynchronous. Deletes of specific versions are never replicated, which protects the copy from mistakes and from ransomware in the source account.</li>
+<li>Cross-account: set the destination's bucket policy to allow the replication role, and add an owner override (<code>AccessControlTranslation</code>) so the destination account owns the copies.</li>
+<li>Cost: you pay for storage in both buckets, cross-Region data transfer, and RTC if enabled.</li>
+</ul>
+
 <h3 id="s3-lifecycle">Storage classes and lifecycle rules</h3>
 <table>
 <thead><tr><th scope="col">Class</th><th scope="col">Use for</th></tr></thead>
@@ -1508,7 +1902,7 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 <!-- ============================== 7. DATABASES ============================== -->
 <section id="databases">
 <h2><span class="num">7 ·</span> Databases</h2>
-<nav class="section-links" aria-label="In this section"><a href="#db-choose">Choose</a> · <a href="#dynamodb">DynamoDB</a> · <a href="#dynamodb-design">Data modelling</a> · <a href="#rds">RDS &amp; Aurora</a> · <a href="#caching">Caching</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#db-choose">Choose</a> · <a href="#dynamodb">DynamoDB</a> · <a href="#dynamodb-design">Data modelling</a> · <a href="#rds">RDS &amp; Aurora</a> · <a href="#rds-ops">RDS operations</a> · <a href="#caching">Caching</a></nav>
 <p class="lead">Use a managed database. Pick by access pattern: known key lookups at scale → DynamoDB; joins, ad-hoc queries, and transactions → PostgreSQL on RDS or Aurora.</p>
 
 <h3 id="db-choose">Choose a database</h3>
@@ -1612,6 +2006,58 @@ with psycopg.connect(host=secret["host"], port=secret.get("port", 5432), dbname=
                      connect_timeout=5) as conn:
     print(conn.execute("select version()").fetchone())</code></pre></div>
 <div class="explain" data-explain="23491434d4"><p class="explain-head">What this does</p><p>Connects to a PostgreSQL database (RDS or Aurora) using credentials stored in Secrets Manager.</p><ol><li>Reads the secret <code>prod/orders-db</code> and parses its JSON (host, port, database, user, password).</li><li>Connects with those values, requiring SSL and giving up after 5 seconds if the database can't be reached.</li><li>Runs <code>select version()</code> to prove the connection works. The <code>with</code> block closes the connection afterwards.</li></ol></div><!--/explain-->
+
+<h3 id="rds-ops">RDS operations from Python</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · Parameter group, create, snapshot, restore, resize <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">rds = boto3.client("rds")
+db_id = f"{PREFIX}-orders"
+
+# 1. A parameter group holds engine settings; you can't edit the default one
+rds.create_db_parameter_group(DBParameterGroupName=f"{PREFIX}-pg16", DBParameterGroupFamily="postgres16",
+                              Description="orders db settings")
+rds.modify_db_parameter_group(DBParameterGroupName=f"{PREFIX}-pg16", Parameters=[
+    {"ParameterName": "log_min_duration_statement", "ParameterValue": "1000",   # log queries over 1 s
+     "ApplyMethod": "immediate"}])
+
+# 2. Create the database (in a real account this takes 5-15 minutes and costs money)
+rds.create_db_instance(
+    DBInstanceIdentifier=db_id, Engine="postgres", EngineVersion="16.4",
+    DBInstanceClass="db.t4g.micro", AllocatedStorage=20, StorageType="gp3",
+    MasterUsername="app_admin", ManageMasterUserPassword=True,   # password kept in Secrets Manager
+    DBParameterGroupName=f"{PREFIX}-pg16",
+    MultiAZ=False,                    # True in production: a standby in a second AZ
+    StorageEncrypted=True, BackupRetentionPeriod=7, DeletionProtection=False,
+    PubliclyAccessible=False,
+)
+rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=db_id)
+db = rds.describe_db_instances(DBInstanceIdentifier=db_id)["DBInstances"][0]
+print("Endpoint:", db["Endpoint"]["Address"], db["Endpoint"]["Port"])
+
+# 3. Manual snapshot before a risky change; it is kept until you delete it
+snap_id = f"{db_id}-before-migration"
+rds.create_db_snapshot(DBInstanceIdentifier=db_id, DBSnapshotIdentifier=snap_id)
+rds.get_waiter("db_snapshot_available").wait(DBSnapshotIdentifier=snap_id)
+
+# 4. Restore = a NEW instance from the snapshot (the original is untouched)
+rds.restore_db_instance_from_db_snapshot(DBInstanceIdentifier=f"{db_id}-restored",
+                                         DBSnapshotIdentifier=snap_id, DBInstanceClass="db.t4g.micro")
+rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=f"{db_id}-restored")
+
+# 5. Scale up; without ApplyImmediately it waits for the maintenance window
+rds.modify_db_instance(DBInstanceIdentifier=db_id, DBInstanceClass="db.t4g.small", ApplyImmediately=True)
+
+for d in rds.describe_db_instances()["DBInstances"]:
+    print(d["DBInstanceIdentifier"], d["DBInstanceClass"], d["DBInstanceStatus"])</code></pre></div>
+<div class="explain" data-explain="7de7b76daa"><p class="explain-head">What this does</p><p>Runs the everyday RDS operations: settings, create, back up, restore, and resize a PostgreSQL database.</p><ol><li>Creates a parameter group (the engine's settings) and sets it to log queries slower than 1 second. You can't change the default group, so create your own on day one.</li><li>Creates a small encrypted PostgreSQL instance, private, with 7 days of automatic backups. <code>ManageMasterUserPassword</code> makes RDS create the password and keep it in Secrets Manager, so it never appears in your code.</li><li>Waits until the database is available and prints its endpoint.</li><li>Takes a manual snapshot before a risky change. Manual snapshots stay until you delete them; automatic ones expire with the retention period.</li><li>Restores the snapshot to a <em>new</em> instance. A restore never overwrites the original. Point your app at the new endpoint (or rename instances) when you're ready.</li><li>Resizes the instance class. <code>ApplyImmediately=True</code> causes a short outage now; without it, the change waits for the maintenance window.</li></ol></div><!--/explain-->
+<table>
+<thead><tr><th scope="col">Feature</th><th scope="col">What it gives you</th><th scope="col">Readable?</th><th scope="col">Typical use</th></tr></thead>
+<tbody>
+<tr><th scope="row">Multi-AZ (instance)</th><td>A synchronous standby in another AZ. Automatic failover, typically 1–2 minutes, same endpoint.</td><td>No</td><td>High availability. Always on in production.</td></tr>
+<tr><th scope="row">Multi-AZ DB cluster</th><td>Two readable standbys in other AZs; faster failover (usually under 35 s).</td><td>Yes</td><td>HA plus some read scaling (MySQL, PostgreSQL).</td></tr>
+<tr><th scope="row">Read replica</th><td>An asynchronous copy, in the same or another Region. Can be promoted to a standalone database.</td><td>Yes</td><td>Read scaling, reporting, cross-Region DR.</td></tr>
+<tr><th scope="row">Aurora</th><td>Storage kept as six copies across three AZs. Up to 15 replicas; failover usually under 30 s.</td><td>Yes</td><td>High throughput, fast failover, Global Database for multi-Region.</td></tr>
+<tr><th scope="row">Automated backups + PITR</th><td>Daily snapshot plus transaction logs: restore to any second in the retention period (up to 35 days).</td><td>—</td><td>Undo a bad migration or deleted rows: <code>restore_db_instance_to_point_in_time</code>.</td></tr>
+</tbody></table>
+<p class="tip">Interview trap: Multi-AZ is for <strong>availability</strong>, read replicas are for <strong>scale</strong>. A standby (in the classic Multi-AZ instance setup) serves no traffic, and a replica is not a backup: a bad <code>DELETE</code> is replicated within seconds. Backups and point-in-time recovery protect you from mistakes.</p>
 
 <h3 id="caching">Caching</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> In-memory caches (ElastiCache for Valkey, Redis OSS, or Memcached) and DynamoDB Accelerator (DAX).</p><p><strong>Use it for:</strong> Hot reads that hit the database again and again, session stores, rate limiting, leaderboards.</p><p><strong>Not for:</strong> The only copy of data you can't rebuild.</p></div>
@@ -2244,7 +2690,7 @@ print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextB
 <!-- ============================== 12. IAC ============================== -->
 <section id="iac">
 <h2><span class="num">12 ·</span> Infrastructure as Code</h2>
-<nav class="section-links" aria-label="In this section"><a href="#iac-choose">Choose a tool</a> · <a href="#cloudformation">CloudFormation</a> · <a href="#cfn-debug">Stack failures</a> · <a href="#sam">SAM</a> · <a href="#serverless-framework">Serverless Framework</a> · <a href="#terraform">Terraform</a> · <a href="#terraform-state">Terraform state</a> · <a href="#cdk">CDK</a> · <a href="#iac-practices">Practices</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#iac-choose">Choose a tool</a> · <a href="#cloudformation">CloudFormation</a> · <a href="#cfn-debug">Stack failures</a> · <a href="#stack-inventory">Stack inventory</a> · <a href="#sam">SAM</a> · <a href="#serverless-framework">Serverless Framework</a> · <a href="#terraform">Terraform</a> · <a href="#terraform-state">Terraform state</a> · <a href="#cdk">CDK</a> · <a href="#iac-practices">Practices</a></nav>
 <p class="lead">If it isn't in code, it doesn't exist. IaC makes environments repeatable, reviewable in pull requests, and recoverable. Click in the console to learn; deploy with code.</p>
 
 <h3 id="iac-choose">Choose a tool</h3>
@@ -2364,6 +2810,41 @@ aws cloudformation detect-stack-drift --stack-name uploads-dev              # wa
   --output table
 aws cloudformation continue-update-rollback --stack-name uploads-dev --resources-to-skip UploadsBucket</code></pre></div>
 <div class="explain" data-explain="8932f52c87"><p class="explain-head">What this does</p><p>Finds why a CloudFormation deploy failed, and unsticks a stack whose rollback also failed.</p><ol><li><code>describe-stack-events</code> lists the stack's events, keeps only the ones whose status contains <code>FAILED</code>, and shows when, which resource, and the reason. The first failure in time is usually the real cause; later ones are side effects.</li><li><code>continue-update-rollback … --resources-to-skip UploadsBucket</code> is for a stack stuck in <code>UPDATE_ROLLBACK_FAILED</code>. It finishes the rollback and skips the named resource that can't be rolled back. Fix that resource by hand afterwards.</li></ol></div><!--/explain-->
+
+<h3 id="stack-inventory">List everything your stacks created</h3>
+<p>"What does this stack own?" and "which stack made this bucket?" come up in every audit and every cleanup. CloudFormation knows: each stack lists its resources with their logical IDs (names in the template) and physical IDs (real names).</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Inventory of stack resources, as CSV <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import csv, sys
+from collections import Counter
+
+cfn = boto3.client("cloudformation")
+LIVE = ["CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_ROLLBACK_COMPLETE", "IMPORT_COMPLETE",
+        "ROLLBACK_COMPLETE", "UPDATE_ROLLBACK_FAILED", "UPDATE_FAILED"]
+
+
+def stack_inventory(tag_key=None, tag_value=None):
+    """Yield one row per resource in every live stack (optionally only stacks with a tag)."""
+    for page in cfn.get_paginator("describe_stacks").paginate():         # describe_stacks includes tags
+        for st in page["Stacks"]:
+            tags = {t["Key"]: t["Value"] for t in st.get("Tags", [])}
+            if st["StackStatus"] not in LIVE or (tag_key and tags.get(tag_key) != tag_value):
+                continue
+            for rpage in cfn.get_paginator("list_stack_resources").paginate(StackName=st["StackName"]):
+                for r in rpage["StackResourceSummaries"]:
+                    yield {"stack": st["StackName"], "status": st["StackStatus"],
+                           "type": r["ResourceType"], "logical_id": r["LogicalResourceId"],
+                           "physical_id": r.get("PhysicalResourceId", ""), "owner": tags.get("Owner", "")}
+
+
+# --- try it ---
+template = {"Resources": {"Data": {"Type": "AWS::S3::Bucket"}, "Jobs": {"Type": "AWS::SQS::Queue"}}}
+cfn.create_stack(StackName=f"{PREFIX}-orders", TemplateBody=json.dumps(template),
+                 Tags=[{"Key": "Owner", "Value": "data-team"}])
+rows = list(stack_inventory(tag_key="Owner", tag_value="data-team"))
+writer = csv.DictWriter(sys.stdout, fieldnames=rows[0].keys())
+writer.writeheader(); writer.writerows(rows)                     # or open("inventory.csv", "w")
+print(Counter(r["type"] for r in rows))                         # how many of each resource type</code></pre></div>
+<div class="explain" data-explain="00c61c016b"><p class="explain-head">What this does</p><p>Lists every resource in every live CloudFormation stack, optionally only stacks with a given tag, and prints it as CSV.</p><ol><li>Pages through <code>describe_stacks</code>, which includes each stack's tags, and skips deleted or in-progress stacks.</li><li>For each stack, pages through <code>list_stack_resources</code> and yields a row per resource: stack, type, logical ID, physical ID, and owner tag.</li><li>Writes the rows as CSV to the screen (point the writer at a file to keep it) and counts resources by type.</li><li>To go the other way, from a resource to its stack, call <code>describe_stack_resources(PhysicalResourceId=...)</code> or look for the <code>aws:cloudformation:stack-name</code> tag that CloudFormation adds.</li></ol></div><!--/explain-->
+<p class="tip">Resources that aren't in any stack were made by hand or by another tool. For an account-wide view of everything (not only stacks), use AWS Config's resource inventory or the Resource Groups Tagging API (<code>get_resources</code>), which returns every tagged resource in a Region.</p>
 
 <h3 id="sam">SAM: serverless apps with local testing</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A CloudFormation extension for serverless apps, plus a CLI that builds, tests locally, and deploys.</p><p><strong>Use it for:</strong> Lambda + API Gateway + DynamoDB + SQS applications, local invoke and debugging.</p><p><strong>Not for:</strong> Large non-serverless estates.</p></div>
@@ -2876,7 +3357,7 @@ phases:
 <!-- ============================== 15. OBSERVABILITY ============================== -->
 <section id="observability">
 <h2><span class="num">15 ·</span> Logs, metrics, alarms, and tracing</h2>
-<nav class="section-links" aria-label="In this section"><a href="#obs-choose">Which tool?</a> · <a href="#logging">Structured logs</a> · <a href="#logs-insights">Search logs</a> · <a href="#metrics">Metrics</a> · <a href="#alarms">Alarms</a> · <a href="#tracing">Tracing</a> · <a href="#cloudtrail">CloudTrail</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#obs-choose">Which tool?</a> · <a href="#logging">Structured logs</a> · <a href="#logs-insights">Search logs</a> · <a href="#metrics">Metrics</a> · <a href="#alarms">Alarms</a> · <a href="#tracing">Tracing</a> · <a href="#cloudtrail">CloudTrail</a> · <a href="#health-report">Health report</a></nav>
 <p class="lead">You can't debug what you can't see. Log in JSON, alarm on symptoms users feel, and keep CloudTrail on.</p>
 
 <h3 id="obs-choose">CloudWatch Logs, metrics, alarms, EventBridge, or CloudTrail?</h3>
@@ -3007,6 +3488,56 @@ for page in ct.get_paginator("lookup_events").paginate(
         print(e["EventTime"], e.get("Username"), [r.get("ResourceName") for r in e.get("Resources", [])])</code></pre></div>
 <div class="explain" data-explain="b5ad7ffc13"><p class="explain-head">What this does</p><p>Uses CloudTrail to find who deleted a bucket in the last two days.</p><ol><li>Searches CloudTrail's management event history for <code>DeleteBucket</code> events since two days ago, reading every page.</li><li>Prints the time, the user or role who did it, and the bucket name for each event.</li></ol></div><!--/explain-->
 <p class="tip"><code>lookup-events</code> covers 90 days of management events in one region. For longer history, data events (S3 object reads), and SQL queries, send an organization trail to S3 and query it with Athena or CloudTrail Lake.</p>
+<h3 id="health-report">One health report across services</h3>
+<p>Alarms page you about one thing at a time. When you start a shift, or after an incident, a single read-only pass over the usual suspects is faster than clicking through consoles. Run it from your laptop, or as a scheduled Lambda that posts to Slack or SNS.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Alarms firing, DLQs with messages, Lambda errors <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from datetime import datetime, timedelta, timezone
+
+cw, sqs, lam = boto3.client("cloudwatch"), boto3.client("sqs"), boto3.client("lambda")
+
+
+def health_report(hours=1):
+    """One read-only pass over the things that page people: alarms, DLQs, Lambda errors."""
+    problems = []
+
+    for page in cw.get_paginator("describe_alarms").paginate(StateValue="ALARM"):     # 1. alarms firing
+        for a in page["MetricAlarms"]:
+            problems.append(f"ALARM  {a['AlarmName']}: {a['StateReason'][:80]}")
+
+    for page in sqs.get_paginator("list_queues").paginate():                          # 2. DLQs not empty
+        for url in page.get("QueueUrls", []):
+            if not url.endswith(("-dlq", "-dead-letter")):          # your naming rule for DLQs
+                continue
+            n = int(sqs.get_queue_attributes(QueueUrl=url, AttributeNames=["ApproximateNumberOfMessages"])
+                    ["Attributes"]["ApproximateNumberOfMessages"])
+            if n:
+                problems.append(f"DLQ    {url.rsplit('/', 1)[-1]}: {n} message(s) waiting")
+
+    names = [f["FunctionName"] for p in lam.get_paginator("list_functions").paginate() for f in p["Functions"]]
+    end = datetime.now(timezone.utc).replace(second=0, microsecond=0) + timedelta(minutes=1)
+    for chunk in (names[i:i + 500] for i in range(0, len(names), 500)):              # 3. Lambda errors
+        resp = cw.get_metric_data(                                   # one call for up to 500 metrics
+            StartTime=end - timedelta(hours=hours), EndTime=end,
+            MetricDataQueries=[{"Id": f"e{i}", "Label": name, "MetricStat": {
+                "Metric": {"Namespace": "AWS/Lambda", "MetricName": "Errors",
+                           "Dimensions": [{"Name": "FunctionName", "Value": name}]},
+                "Period": hours * 3600, "Stat": "Sum"}} for i, name in enumerate(chunk)])
+        for r in resp["MetricDataResults"]:
+            if sum(r["Values"]):
+                problems.append(f"LAMBDA {r['Label']}: {int(sum(r['Values']))} error(s) in {hours}h")
+    return problems
+
+
+# --- try it ---
+dlq = sqs.create_queue(QueueName=f"{PREFIX}-orders-dlq")["QueueUrl"]
+sqs.send_message(QueueUrl=dlq, MessageBody='{"order": 1}')
+cw.put_metric_alarm(AlarmName=f"{PREFIX}-api-5xx", Namespace="AWS/ApiGateway", MetricName="5XXError",
+                    Statistic="Sum", Period=60, EvaluationPeriods=1, Threshold=1,
+                    ComparisonOperator="GreaterThanOrEqualToThreshold")
+cw.set_alarm_state(AlarmName=f"{PREFIX}-api-5xx", StateValue="ALARM", StateReason="Threshold crossed: 12 errors")
+print("\n".join(health_report()) or "All clear")</code></pre></div>
+<div class="explain" data-explain="8c752f262c"><p class="explain-head">What this does</p><p>Prints one list of problems: alarms that are firing, dead-letter queues that have messages, and Lambda functions with errors in the last hour.</p><ol><li>Lists every CloudWatch alarm currently in the <code>ALARM</code> state, with its reason.</li><li>Finds queues named like dead-letter queues and reports any with messages waiting. Anything in a DLQ is work that failed and nobody has handled yet.</li><li>Lists all Lambda functions and asks CloudWatch for each one's <code>Errors</code> sum, 500 functions per <code>get_metric_data</code> call instead of one call each.</li><li>The end time is rounded up to the next minute so the latest data point is included.</li><li>The demo creates a DLQ with one message and an alarm forced into the ALARM state, and both show up.</li></ol></div><!--/explain-->
+<p class="tip">Extend it the same way: ECS services where <code>runningCount &lt; desiredCount</code>, Step Functions executions with status <code>FAILED</code> in the last day, and certificates expiring within 30 days (<code>acm list-certificates</code>). For many accounts, run it through the role from <a href="#cross-account">cross-account access</a>.</p>
+
 </section>
 
 <!-- ============================== 16. DEBUG ============================== -->
@@ -3048,6 +3579,20 @@ for page in ct.get_paginator("lookup_events").paginate(
 <tr><th scope="row">ECS <code>CannotPullContainerError</code> / task stuck in PENDING</th><td>No route to ECR (NAT or endpoints), wrong image tag, or the execution role lacks ECR permissions.</td></tr>
 <tr><th scope="row">SQS messages processed repeatedly</th><td>Visibility timeout shorter than processing time, or the consumer never deletes. Lengthen the timeout and make processing idempotent.</td></tr>
 <tr><th scope="row">KMS <code>AccessDeniedException</code> reading S3 or a secret</th><td>The key policy or the caller's <code>kms:Decrypt</code> permission is missing; cross-account needs both sides.</td></tr>
+<tr><th scope="row"><code>NoSuchBucket</code> / <code>PermanentRedirect</code> / <code>AuthorizationHeaderMalformed … region</code></th><td>Wrong bucket name, or the client's Region differs from the bucket's. Check with <code>aws s3api get-bucket-location</code> and create the client in that Region.</td></tr>
+<tr><th scope="row"><code>NoSuchKey</code> (or <code>404</code> from <code>head_object</code>)</th><td>The key is wrong (case, leading slash, URL-encoded characters) or not written yet. If you lack <code>s3:ListBucket</code>, a missing key returns <code>403</code> instead of <code>404</code>.</td></tr>
+<tr><th scope="row"><code>BucketAlreadyExists</code> / <code>BucketAlreadyOwnedByYou</code></th><td>Bucket names are global across all accounts. Add your account ID or a random suffix. The second one means you already made it: treat as success.</td></tr>
+<tr><th scope="row"><code>SlowDown</code> (S3 503)</th><td>More than about 3,500 writes or 5,500 reads per second on one prefix. Spread keys across prefixes, and let retries back off.</td></tr>
+<tr><th scope="row"><code>RequestTimeTooSkewed</code> / <code>InvalidSignatureException</code> (clock)</th><td>The machine's clock is off (more than 5 minutes for most services, 15 for S3). Turn on time sync (NTP / chrony).</td></tr>
+<tr><th scope="row"><code>UnrecognizedClientException</code> / <code>InvalidClientTokenId</code></th><td>The access key doesn't exist in this partition, or was deleted. Check for old <code>AWS_ACCESS_KEY_ID</code> variables overriding your profile.</td></tr>
+<tr><th scope="row"><code>ProvisionedThroughputExceededException</code> (DynamoDB)</th><td>A hot partition or too little capacity. Spread the partition key, switch to on-demand, and let the SDK retry.</td></tr>
+<tr><th scope="row"><code>TooManyRequestsException</code> / <code>Rate Exceeded</code> (Lambda)</th><td>Concurrency limit reached (account or reserved). Check the <code>Throttles</code> metric; request a higher quota or add a queue in front.</td></tr>
+<tr><th scope="row"><code>RequestLimitExceeded</code> (EC2)</th><td>Too many EC2 API calls. Use filters and pagination instead of describing resources one by one; use adaptive retries.</td></tr>
+<tr><th scope="row"><code>InsufficientInstanceCapacity</code></th><td>AWS has no capacity of that type in that AZ right now. Try another AZ or instance type, or use a launch template with several types.</td></tr>
+<tr><th scope="row"><code>InvalidInstanceID.NotFound</code> / <code>InvalidAMIID.NotFound</code></th><td>Wrong Region (AMI IDs differ by Region), or the resource is not visible yet right after creation: retry with a waiter.</td></tr>
+<tr><th scope="row"><code>EntityAlreadyExists</code> / <code>ResourceConflictException</code></th><td>The create isn't idempotent. Look the resource up first, or catch this error and continue.</td></tr>
+<tr><th scope="row"><code>DBInstanceNotFound</code>, or Lambda <code>ResourceNotFoundException</code></th><td>Name typo, wrong account, or wrong Region. Run <code>get-caller-identity</code> and check <code>--region</code> before anything else.</td></tr>
+<tr><th scope="row"><code>RequestEntityTooLargeException</code> / payload too large</th><td>Lambda and message payloads have size limits. Put the data in S3 and pass the key (the claim-check pattern).</td></tr>
 </tbody></table>
 
 <h3 id="debug-tools">Debug tools to know</h3>
@@ -3064,7 +3609,7 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=app,Values=orders \
 <!-- ============================== 17. COST ============================== -->
 <section id="cost">
 <h2><span class="num">17 ·</span> Cost: avoid surprises</h2>
-<nav class="section-links" aria-label="In this section"><a href="#budgets">Budgets</a> · <a href="#cost-explorer">Cost Explorer</a> · <a href="#cost-traps">Common traps</a> · <a href="#cost-levers">Savings levers</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#budgets">Budgets</a> · <a href="#cost-explorer">Cost Explorer</a> · <a href="#chargeback">Cost per team</a> · <a href="#cost-traps">Common traps</a> · <a href="#waste-report">Waste report</a> · <a href="#cost-levers">Savings levers</a></nav>
 
 <h3 id="budgets">Set a budget on day one</h3>
 <div class="snippet"><div class="snippet-head"><span>Shell · A monthly budget with an email alert at 80% <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws budgets create-budget --account-id 123456789012 \
@@ -3093,6 +3638,52 @@ for service, amount in sorted(costs.items(), key=lambda kv: -kv[1])[:10]:
 <div class="explain" data-explain="29eba00878"><p class="explain-head">What this does</p><p>Prints your top 10 services by cost for the last 30 days, using Cost Explorer.</p><ol><li>Creates a Cost Explorer client (it lives in us-east-1) and sets the period to the last 30 days.</li><li>Asks for unblended cost per month, grouped by service. Swap the group for a tag such as <code>app</code> to see cost per application.</li><li>Adds up each service's cost across the months in the period.</li><li>Prints the 10 most expensive services, largest first. Each Cost Explorer API call costs $0.01.</li></ol></div><!--/explain-->
 <p class="tip">Each Cost Explorer API request has a small charge; the console is free. For line-item detail, enable the Cost and Usage Report (Data Exports) to S3 and query it with Athena.</p>
 
+<h3 id="chargeback">Cost per team or application (chargeback)</h3>
+<ol class="flow">
+  <li>Agree on tags<span class="flow-note">e.g. team, app, env</span></li>
+  <li>Enforce them<span class="flow-note">IaC defaults, tag policies, SCPs</span></li>
+  <li>Activate in Billing<span class="flow-note">cost allocation tags</span></li>
+  <li>Report<span class="flow-note">Cost Explorer by tag</span></li>
+  <li>Fix the untagged<span class="flow-note">the (untagged) bucket shrinks</span></li>
+</ol>
+<ol>
+<li>Choose a short list of tag keys and their allowed values. Put them in your IaC as default tags (Terraform <code>default_tags</code>, CDK <code>Tags.of(app)</code>) so nobody has to remember.</li>
+<li>Enforce them: AWS Organizations <strong>tag policies</strong> keep values consistent, and an SCP can deny creating resources without the tag.</li>
+<li>In the Billing console, <strong>activate</strong> each key as a cost allocation tag. Cost data only uses activated tags, and it takes up to 24 hours to appear.</li>
+<li>Group cost by the tag. Shared costs (NAT gateways, support, shared clusters) won't have a team tag; split them with <strong>Cost Categories</strong> rules or by usage.</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>Python · Monthly cost per team, from the team tag <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from collections import defaultdict
+from datetime import date
+
+ce = boto3.client("ce", region_name="us-east-1")      # Cost Explorer has one endpoint
+
+
+def cost_by_tag(tag_key, months=3):
+    """{month: {tag value: USD}} for the last N full months. Untagged spend shows as '(untagged)'."""
+    first = date.today().replace(day=1)
+    start = first
+    for _ in range(months):
+        start = (start.replace(day=1) - date.resolution).replace(day=1)      # back one month
+    out, token = defaultdict(dict), None
+    while True:                                          # Cost Explorer pages with NextPageToken
+        args = dict(TimePeriod={"Start": str(start), "End": str(first)}, Granularity="MONTHLY",
+                    Metrics=["UnblendedCost"], GroupBy=[{"Type": "TAG", "Key": tag_key}])
+        if token:
+            args["NextPageToken"] = token
+        resp = ce.get_cost_and_usage(**args)
+        for period in resp["ResultsByTime"]:
+            for g in period["Groups"]:
+                value = g["Keys"][0].split("$", 1)[1] or "(untagged)"     # keys look like "team$data"
+                out[period["TimePeriod"]["Start"]][value] = round(float(g["Metrics"]["UnblendedCost"]["Amount"]), 2)
+        token = resp.get("NextPageToken")
+        if not token:
+            return out
+
+
+for month, teams in sorted(cost_by_tag("team").items()):
+    print(month, dict(sorted(teams.items(), key=lambda kv: -kv[1])))</code></pre></div>
+<div class="explain" data-explain="11bbc46fa8"><p class="explain-head">What this does</p><p>Prints, for each of the last three full months, how much each team spent, using the activated <code>team</code> cost allocation tag.</p><ol><li>Works out the first day of the month three months ago, and the first day of this month (the end date is exclusive).</li><li>Asks Cost Explorer for monthly unblended cost grouped by the <code>team</code> tag, following <code>NextPageToken</code> until there are no more pages.</li><li>Tag groups come back as <code>team$data</code>; the part after <code>$</code> is the value, and an empty value means untagged spend.</li><li>Prints each month's teams, most expensive first. Each Cost Explorer API call costs $0.01.</li></ol></div><!--/explain-->
+
 <h3 id="cost-traps">Common bill surprises</h3>
 <table>
 <thead><tr><th scope="col">Trap</th><th scope="col">Fix</th></tr></thead>
@@ -3106,6 +3697,52 @@ for service, amount in sorted(costs.items(), key=lambda kv: -kv[1])[:10]:
 <tr><th scope="row">Lambda or DynamoDB runaway loops (function triggers itself)</th><td>Separate input and output prefixes; set reserved concurrency; alarm on invocations.</td></tr>
 </tbody></table>
 
+<h3 id="waste-report">Find waste with a script</h3>
+<p>Some resources bill every hour while doing nothing. This report is <strong>read-only</strong>: it lists them by owner so people can decide. Deleting is a separate step, with the guard rails from <a href="#safe-automation">safe automation</a>.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Unattached volumes, idle Elastic IPs, old snapshots, stopped instances <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+
+ec2 = boto3.client("ec2")
+
+
+def tag(resource, key):
+    return next((t["Value"] for t in resource.get("Tags", []) if t["Key"] == key), "(untagged)")
+
+
+def waste_report(snapshot_days=90):
+    """Read-only: list resources that cost money while doing nothing, grouped by Owner tag."""
+    report = defaultdict(list)
+    for page in ec2.get_paginator("describe_volumes").paginate(
+            Filters=[{"Name": "status", "Values": ["available"]}]):          # not attached to anything
+        for v in page["Volumes"]:
+            report[tag(v, "Owner")].append(f"EBS volume {v['VolumeId']} {v['Size']} GiB, unattached")
+    for a in ec2.describe_addresses()["Addresses"]:                          # no paginator; one call
+        if "AssociationId" not in a:
+            report[tag(a, "Owner")].append(f"Elastic IP {a['PublicIp']}, not associated")
+    cutoff = datetime.now(timezone.utc) - timedelta(days=snapshot_days)
+    for page in ec2.get_paginator("describe_snapshots").paginate(OwnerIds=["self"]):
+        for s in page["Snapshots"]:
+            if s["StartTime"] &lt; cutoff:
+                report[tag(s, "Owner")].append(f"Snapshot {s['SnapshotId']}, from {s['StartTime']:%Y-%m-%d}")
+    for page in ec2.get_paginator("describe_instances").paginate(
+            Filters=[{"Name": "instance-state-name", "Values": ["stopped"]}]):  # stopped still pays for EBS
+        for r in page["Reservations"]:
+            for i in r["Instances"]:
+                report[tag(i, "Owner")].append(f"Instance {i['InstanceId']}, stopped (its volumes still bill)")
+    return report
+
+
+# --- try it ---
+vol = ec2.create_volume(AvailabilityZone=f"{REGION}a", Size=100, VolumeType="gp3",
+                        TagSpecifications=[{"ResourceType": "volume", "Tags": [{"Key": "Owner", "Value": "ana"}]}])
+ec2.allocate_address(Domain="vpc")
+for owner, items in sorted(waste_report().items()):
+    print(owner)
+    for item in items:
+        print("   ", item)</code></pre></div>
+<div class="explain" data-explain="c04665b894"><p class="explain-head">What this does</p><p>Lists EC2 resources that cost money while doing nothing, grouped by their <code>Owner</code> tag.</p><ol><li>Unattached EBS volumes (status <code>available</code>): you pay for the full size every month.</li><li>Elastic IPs not associated with anything. All public IPv4 addresses now cost money, attached or not, so idle ones are pure waste.</li><li>Your own snapshots older than 90 days.</li><li>Stopped instances: compute is free while stopped, but their EBS volumes still bill.</li><li>Groups everything by the <code>Owner</code> tag, with untagged items in their own group so someone can chase them.</li></ol></div><!--/explain-->
+<p class="tip">AWS has the same checks built in: <strong>Trusted Advisor</strong> (idle load balancers, low-use instances), <strong>Compute Optimizer</strong> (right-sizing), and Cost Optimization Hub. Use the script when you want your own rules, a schedule, or one report across accounts.</p>
+
 <h3 id="cost-levers">Savings levers</h3>
 <ul>
   <li><strong>Right-size first</strong> (Compute Optimizer), then commit: <strong>Savings Plans</strong> for steady compute (EC2, Fargate, Lambda) and Reserved Instances for RDS, ElastiCache, Redshift.</li>
@@ -3116,9 +3753,182 @@ for service, amount in sorted(costs.items(), key=lambda kv: -kv[1])[:10]:
 </ul>
 </section>
 
+<!-- ============================== 18. ARCHITECTURE ============================== -->
+<section id="architecture">
+<h2><span class="num">18 ·</span> Architecture: patterns, high availability, and DR</h2>
+<nav class="section-links" aria-label="In this section"><a href="#well-architected">Well-Architected</a> · <a href="#arch-patterns">Pattern catalog</a> · <a href="#ref-architectures">Reference architectures</a> · <a href="#high-availability">High availability</a> · <a href="#disaster-recovery">Disaster recovery</a> · <a href="#resilience-patterns">Resilience patterns</a> · <a href="#data-choose">Data platform choices</a></nav>
+<p class="lead">The sections above cover one service at a time. This one is about putting them together: the patterns that come up in almost every design, how to stay up when an AZ or a Region fails, and how to explain your choices. It is also the backbone of a system-design interview.</p>
+<h3 id="well-architected">The Well-Architected lens</h3>
+<p>AWS reviews designs against six <strong>pillars</strong>. Use them as a checklist when you design, and as the structure of your answer when someone asks "is this a good design?". Every choice trades one pillar against another, so name the trade-off.</p>
+<table class="three">
+<thead><tr><th scope="col">Pillar</th><th scope="col">Question to ask</th><th scope="col">Typical answer on AWS</th></tr></thead>
+<tbody>
+<tr><th scope="row">Operational excellence</th><td>Can we deploy, observe, and fix it safely?</td><td>IaC, CI/CD with rollback, structured logs, alarms with runbooks, small frequent changes.</td></tr>
+<tr><th scope="row">Security</th><td>Who can do what, and how would we know?</td><td>Least-privilege roles, no long-lived keys, encryption at rest and in transit, private subnets, CloudTrail and GuardDuty.</td></tr>
+<tr><th scope="row">Reliability</th><td>What happens when something fails?</td><td>Multi-AZ, retries with backoff, timeouts, idempotency, DLQs, backups you have restored, quotas checked.</td></tr>
+<tr><th scope="row">Performance efficiency</th><td>Is it fast enough, and does it scale?</td><td>The right service for the access pattern, caching, partitioning, auto scaling, load tests.</td></tr>
+<tr><th scope="row">Cost optimization</th><td>Are we paying only for what we use?</td><td>Right-sizing, serverless for spiky load, Savings Plans for steady load, lifecycle rules, tags and budgets.</td></tr>
+<tr><th scope="row">Sustainability</th><td>Can we do the same with less?</td><td>High utilization, Graviton, scale to zero, delete unused data, efficient formats like Parquet.</td></tr>
+</tbody></table>
+<p class="tip">Example trade-off: multi-Region active-active improves availability and latency, but costs more and makes data consistency, deployments, and testing much harder. Most systems only need Multi-AZ plus a tested backup in another Region.</p>
+<h3 id="arch-patterns">Pattern catalog</h3>
+<p>Most AWS designs are a few of these patterns joined together. Learn the problem each one solves and the mistake people make with it.</p>
+<table>
+<thead><tr><th scope="col">Pattern</th><th scope="col">Problem it solves</th><th scope="col">Services</th><th scope="col">Watch out for</th></tr></thead>
+<tbody>
+<tr><th scope="row">Three-tier web app</th><td>Separate presentation, logic, and data so each scales on its own.</td><td>CloudFront, ALB, ECS or EC2 Auto Scaling, RDS, ElastiCache</td><td>Sessions stored on one server; a database in a public subnet.</td></tr>
+<tr><th scope="row"><a href="#serverless-app">Serverless API</a></th><td>An API with no servers to manage, paying per request.</td><td>API Gateway or function URLs, Lambda, DynamoDB</td><td>Cold starts on latency-critical paths; the 29-second API Gateway timeout.</td></tr>
+<tr><th scope="row"><a href="#sqs">Queue-based load leveling</a></th><td>Absorb spikes so a slow consumer isn't overwhelmed.</td><td>SQS, Lambda or ECS workers</td><td>Visibility timeout shorter than processing time; no DLQ.</td></tr>
+<tr><th scope="row"><a href="#fan-out">Fan-out</a></th><td>One event, several independent consumers.</td><td>SNS → SQS, or EventBridge rules</td><td>Consumers sharing one queue, so a slow one blocks the rest.</td></tr>
+<tr><th scope="row"><a href="#eventbridge">Event-driven</a></th><td>Producers don't know or wait for consumers.</td><td>EventBridge, SNS, SQS, Lambda</td><td>No event schema or versioning; debugging without correlation IDs.</td></tr>
+<tr><th scope="row">Idempotent consumer</th><td>At-least-once delivery means duplicates.</td><td>DynamoDB conditional writes, S3 conditional writes, Powertools idempotency</td><td>Assuming "exactly once" from SQS standard, SNS, or EventBridge.</td></tr>
+<tr><th scope="row">Claim check</th><td>Payload too big for a message.</td><td>S3 for the data, the key in the message</td><td>Lifecycle deleting the object before the consumer reads it.</td></tr>
+<tr><th scope="row"><a href="#step-functions">Orchestration / saga</a></th><td>Multi-step work with retries, waits, and undo steps.</td><td>Step Functions</td><td>Putting a long workflow inside one Lambda.</td></tr>
+<tr><th scope="row"><a href="#r-s3-lambda">File-processing pipeline</a></th><td>Process files as they arrive.</td><td>S3 events → SQS → Lambda, Step Functions</td><td>Writing output to the prefix that triggers the function (an infinite loop).</td></tr>
+<tr><th scope="row"><a href="#data-lake">Data lake</a></th><td>Cheap storage for all data, queried by many engines.</td><td>S3, Glue Data Catalog, Athena, EMR, Lake Formation</td><td>Small files, CSV instead of Parquet, no partitions.</td></tr>
+<tr><th scope="row">Strangler fig</th><td>Replace a legacy system piece by piece.</td><td>ALB path rules or API Gateway in front of old and new</td><td>A shared database that couples old and new forever.</td></tr>
+<tr><th scope="row">Blue/green and canary</th><td>Release with a fast rollback.</td><td>CodeDeploy, Lambda aliases, ALB weighted target groups</td><td>Database migrations that the old version can't run against.</td></tr>
+<tr><th scope="row">Circuit breaker</th><td>Stop calling a dependency that is failing.</td><td>Code (or a library), with timeouts and a fallback</td><td>Retrying forever and making the outage worse.</td></tr>
+<tr><th scope="row">Cache-aside</th><td>Cut read latency and database load.</td><td>ElastiCache, DAX, CloudFront</td><td>No TTL or invalidation plan; caching errors.</td></tr>
+</tbody></table>
+<h3 id="ref-architectures">Reference architectures</h3>
+<p>Four designs you should be able to draw from memory and defend. Each lists the decisions an interviewer will ask about.</p>
+<h4 id="ra-web">Highly available web application</h4>
+<ol class="flow">
+  <li>Route 53<span class="flow-note">DNS, health checks</span></li>
+  <li>CloudFront + WAF<span class="flow-note">cache, TLS, filtering</span></li>
+  <li>ALB<span class="flow-note">public subnets, 2+ AZs</span></li>
+  <li>ECS or EC2 Auto Scaling<span class="flow-note">private subnets, 2+ AZs</span></li>
+  <li>RDS Multi-AZ<span class="flow-note">private data subnets</span></li>
+</ol>
+<table class="three">
+<thead><tr><th scope="col">Concern</th><th scope="col">Design</th></tr></thead>
+<tbody>
+<tr><th scope="row">Availability</th><td>Everything spans at least two AZs. The ALB health-checks targets and Auto Scaling replaces failed ones. RDS fails over to its standby on the same endpoint.</td></tr>
+<tr><th scope="row">Security</th><td>Only the ALB is public. App and database security groups allow traffic only from the tier in front. Secrets in Secrets Manager; TLS everywhere.</td></tr>
+<tr><th scope="row">Scaling</th><td>Stateless app servers (sessions in ElastiCache or DynamoDB) scale on CPU or request count. Read replicas or a cache for read-heavy load.</td></tr>
+<tr><th scope="row">Cost</th><td>Savings Plans for the baseline, Spot for extra capacity where possible, CloudFront to cut origin load and data transfer.</td></tr>
+</tbody></table>
+<h4 id="ra-files">File-processing pipeline</h4>
+<ol class="flow">
+  <li>S3 upload<span class="flow-note">presigned URL</span></li>
+  <li>S3 event → SQS<span class="flow-note">buffer and retry</span></li>
+  <li>Lambda<span class="flow-note">batch, partial failures</span></li>
+  <li>S3 output<span class="flow-note">different prefix</span></li>
+  <li>DynamoDB + SNS<span class="flow-note">status and notify</span></li>
+</ol>
+<table class="three">
+<thead><tr><th scope="col">Concern</th><th scope="col">Design</th></tr></thead>
+<tbody>
+<tr><th scope="row">Reliability</th><td>The queue absorbs bursts and retries failures; after 3–5 failures a message goes to a DLQ with an alarm. Track each file's status in DynamoDB.</td></tr>
+<tr><th scope="row">Idempotency</th><td>S3 can send an event more than once. Key the status record on bucket + key + version (or ETag) with a conditional write.</td></tr>
+<tr><th scope="row">Large files</th><td>Over Lambda's 15 minutes or 10 GB of memory? Start a Step Functions workflow, or an ECS/Fargate or AWS Batch task, instead.</td></tr>
+<tr><th scope="row">Security</th><td>Uploads through presigned URLs only; Block Public Access; KMS encryption; the function's role can read the input prefix and write the output prefix, nothing more.</td></tr>
+</tbody></table>
+<h4 id="ra-orders">Event-driven order processing</h4>
+<ol class="flow">
+  <li>API Gateway<span class="flow-note">accepts order</span></li>
+  <li>Lambda<span class="flow-note">validate, save, publish</span></li>
+  <li>EventBridge bus<span class="flow-note">OrderPlaced</span></li>
+  <li>Rules → SQS<span class="flow-note">one queue per consumer</span></li>
+  <li>Payment, stock, email<span class="flow-note">independent workers</span></li>
+</ol>
+<table class="three">
+<thead><tr><th scope="col">Concern</th><th scope="col">Design</th></tr></thead>
+<tbody>
+<tr><th scope="row">Consistency</th><td>Save the order and publish the event reliably: use DynamoDB Streams (or an outbox table) to publish after the write, so you never save without publishing.</td></tr>
+<tr><th scope="row">Duplicates</th><td>Every consumer is idempotent, keyed on the order ID. FIFO queues if order matters per customer.</td></tr>
+<tr><th scope="row">Failures</th><td>Each consumer has its own DLQ. A payment failure triggers a compensating step (cancel the order, release stock), coordinated by Step Functions if the flow is long.</td></tr>
+<tr><th scope="row">Change</th><td>New consumers subscribe with a new rule, without touching the producer. Version event schemas.</td></tr>
+</tbody></table>
+<h4 id="ra-lake">Batch data lake with a daily SLA</h4>
+<ol class="flow">
+  <li>Sources<span class="flow-note">DB exports, files, streams</span></li>
+  <li>S3 raw<span class="flow-note">as received, immutable</span></li>
+  <li>Glue or EMR<span class="flow-note">clean, dedupe, Parquet</span></li>
+  <li>S3 curated<span class="flow-note">Iceberg tables, partitioned</span></li>
+  <li>Athena, Redshift, BI<span class="flow-note">Glue Data Catalog</span></li>
+</ol>
+<table class="three">
+<thead><tr><th scope="col">Concern</th><th scope="col">Design</th></tr></thead>
+<tbody>
+<tr><th scope="row">Orchestration</th><td>Step Functions or MWAA (Airflow) runs the steps with retries; an EventBridge schedule starts it; a failure emails the team (<a href="#r-job-failures">recipe</a>).</td></tr>
+<tr><th scope="row">Reprocessing</th><td>Each run overwrites only its own partition (or uses Iceberg MERGE), so re-running a day is safe.</td></tr>
+<tr><th scope="row">Governance</th><td>Lake Formation for table- and column-level permissions; tags for data classification; access logs to an audit account.</td></tr>
+<tr><th scope="row">Cost and speed</th><td>Parquet plus partitions cut Athena scans by 10–100×. Compact small files. EMR on Spot or EMR Serverless for big jobs; Glue for simpler ones.</td></tr>
+</tbody></table>
+<h3 id="high-availability">High availability: survive an AZ failure</h3>
+<p>An Availability Zone is one or more data centres with independent power and networking. AZ failures are rare but real, so production runs in at least two. High availability is a design choice; AWS doesn't make your app highly available for you.</p>
+<table class="three">
+<thead><tr><th scope="col">Layer</th><th scope="col">How to make it survive an AZ failure</th></tr></thead>
+<tbody>
+<tr><th scope="row">DNS and edge</th><td>Route 53 and CloudFront are global and already highly available. Use Route 53 health checks for failover between endpoints.</td></tr>
+<tr><th scope="row">Load balancer</th><td>An ALB or NLB with subnets in two or more AZs. Cross-zone load balancing spreads traffic evenly.</td></tr>
+<tr><th scope="row">Compute</th><td>An Auto Scaling group or ECS service spread across AZs, with enough spare capacity that losing one AZ still handles peak load (for example 3 AZs at 50% each). Lambda is multi-AZ automatically.</td></tr>
+<tr><th scope="row">Network</th><td>One NAT gateway <em>per AZ</em> with per-AZ route tables. A single NAT gateway is a single point of failure (and cross-AZ traffic).</td></tr>
+<tr><th scope="row">Databases</th><td>RDS Multi-AZ or Aurora with a replica in another AZ. DynamoDB, S3, SQS, and SNS store data across AZs automatically.</td></tr>
+<tr><th scope="row">Caches</th><td>ElastiCache with Multi-AZ replicas and automatic failover; the app must survive a cache miss storm.</td></tr>
+<tr><th scope="row">State</th><td>Keep servers stateless: sessions, uploads, and jobs live in managed services, so any instance can be replaced.</td></tr>
+</tbody></table>
+<p class="tip">Test it. Use AWS Fault Injection Service to stop instances or block an AZ in a test environment, and watch whether alarms fire and traffic recovers. An untested failover is a hope, not a plan.</p>
+<h3 id="disaster-recovery">Disaster recovery: RTO, RPO, and the four strategies</h3>
+<p><strong>RTO</strong> (recovery time objective): how long you can be down. <strong>RPO</strong> (recovery point objective): how much data you can lose, measured in time. The business sets both; they decide the strategy, and the cost.</p>
+<table class="three">
+<thead><tr><th scope="col">Strategy</th><th scope="col">What runs in the DR Region</th><th scope="col">RTO / RPO</th><th scope="col">Cost</th></tr></thead>
+<tbody>
+<tr><th scope="row">Backup and restore</th><td>Nothing. Backups (AWS Backup, snapshots, S3 replication) are copied there; you rebuild with IaC when needed.</td><td>Hours / hours</td><td>Lowest</td></tr>
+<tr><th scope="row">Pilot light</th><td>Data is replicated live (Aurora Global Database, DynamoDB global tables, S3 replication). Compute is defined but off.</td><td>Tens of minutes / seconds to minutes</td><td>Low</td></tr>
+<tr><th scope="row">Warm standby</th><td>A scaled-down full copy that serves no traffic (or a little). Scale it up and switch DNS.</td><td>Minutes / seconds</td><td>Medium</td></tr>
+<tr><th scope="row">Multi-site active-active</th><td>Full capacity in two or more Regions serving traffic, with Route 53 or Global Accelerator routing.</td><td>Near zero / near zero</td><td>Highest; also the most complex</td></tr>
+</tbody></table>
+<ul>
+<li><strong>Backups must cross an account boundary as well as a Region.</strong> Ransomware or a compromised admin can delete backups in the same account. AWS Backup with a vault lock in a separate account protects them.</li>
+<li><strong>Infrastructure as Code is part of DR.</strong> If the stack can't be deployed to the other Region from code, your RTO is "however long it takes to remember how we built it".</li>
+<li><strong>Practise the failover</strong> (a game day) at least once a year, and measure the real RTO.</li>
+</ul>
+<h3 id="resilience-patterns">Resilience patterns in code</h3>
+<table class="three">
+<thead><tr><th scope="col">Pattern</th><th scope="col">What to do</th><th scope="col">On AWS</th></tr></thead>
+<tbody>
+<tr><th scope="row">Timeouts</th><td>Every network call has one, shorter than the caller's own timeout.</td><td><code>Config(connect_timeout=…, read_timeout=…)</code>; Lambda timeout &lt; queue visibility timeout &lt; API timeout.</td></tr>
+<tr><th scope="row">Retries with backoff and jitter</th><td>Retry transient errors with exponentially growing, randomized waits, a limited number of times.</td><td>The SDK does this (<code>retries={&quot;mode&quot;: &quot;standard&quot;}</code>). Don't add your own loop on top, or retries multiply.</td></tr>
+<tr><th scope="row">Idempotency</th><td>Doing the same request twice has the same effect as once.</td><td>Conditional writes, idempotency tokens (<code>ClientToken</code>), Powertools <code>@idempotent</code>.</td></tr>
+<tr><th scope="row">Dead-letter queues</th><td>Park messages that keep failing instead of retrying forever.</td><td>SQS redrive policy, Lambda on-failure destinations, EventBridge DLQs; alarm on depth.</td></tr>
+<tr><th scope="row">Circuit breaker</th><td>After repeated failures, stop calling the dependency for a while and use a fallback.</td><td>In code; Step Functions can implement it with a DynamoDB state record.</td></tr>
+<tr><th scope="row">Bulkheads</th><td>Isolate resources so one noisy part can't starve the rest.</td><td>Reserved concurrency per function, separate queues per consumer, separate accounts.</td></tr>
+<tr><th scope="row">Load shedding and throttling</th><td>Reject excess load early and cheaply.</td><td>API Gateway usage plans and throttles, WAF rate rules, SQS as a buffer.</td></tr>
+<tr><th scope="row">Graceful degradation</th><td>Serve something useful when a dependency is down.</td><td>Cached responses (CloudFront serves stale content), feature flags with AppConfig.</td></tr>
+</tbody></table>
+<h3 id="data-choose">Data platform choices</h3>
+<p>"Which service should process this data?" depends on volume, latency, and how much you want to manage. These are starting points, not laws: measure with your own data.</p>
+<table class="three">
+<thead><tr><th scope="col">Need</th><th scope="col">Good default</th><th scope="col">Why, and when to switch</th></tr></thead>
+<tbody>
+<tr><th scope="row">Light per-file processing as files arrive</th><td>Lambda (S3 → SQS → Lambda)</td><td>Cheap and simple under 15 minutes and 10 GB of memory per file. Switch to Fargate or AWS Batch for longer jobs.</td></tr>
+<tr><th scope="row">Scheduled ETL, small to medium data</th><td>AWS Glue (Spark or Python shell)</td><td>Serverless, integrated with the Data Catalog, billed per DPU-hour. Fine for most daily jobs.</td></tr>
+<tr><th scope="row">Large or tuned Spark, steady workloads</th><td>Amazon EMR on EC2 (with Spot)</td><td>Full control of versions and configuration; cheapest at scale for long-running or always-on work.</td></tr>
+<tr><th scope="row">Spark without managing clusters</th><td>EMR Serverless</td><td>Pay per job, no idle cluster; a good middle ground between Glue and EMR on EC2.</td></tr>
+<tr><th scope="row">Ad-hoc SQL on S3</th><td>Athena</td><td>No infrastructure; pay per TB scanned, so use Parquet and partitions.</td></tr>
+<tr><th scope="row">Fast, repeated BI queries, joins, concurrency</th><td>Redshift (provisioned or Serverless)</td><td>A warehouse for dashboards; Spectrum or zero-ETL to reach data in S3 and operational databases.</td></tr>
+<tr><th scope="row">Real-time events into the lake</th><td>Amazon Data Firehose</td><td>Buffers, converts to Parquet, and writes to S3, Redshift, or OpenSearch with no code.</td></tr>
+<tr><th scope="row">Real-time processing with state</th><td>Kinesis Data Streams or MSK, with Managed Service for Apache Flink</td><td>Windows, joins, and exactly-once state; Lambda is fine for simple per-record work.</td></tr>
+<tr><th scope="row">Workflow across all of the above</th><td>Step Functions or MWAA (managed Airflow)</td><td>Step Functions for AWS-native, event-driven flows; Airflow if the team already uses it or needs its operators.</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th scope="col">When this fails…</th><th scope="col">Do this</th></tr></thead>
+<tbody>
+<tr><th scope="row">A transient error (timeout, throttling, 5xx)</th><td>Retry with backoff and jitter, a bounded number of times.</td></tr>
+<tr><th scope="row">Bad input data (schema, quality)</th><td>Don't retry: send the record or file to a quarantine prefix or DLQ, alert, and continue with the rest.</td></tr>
+<tr><th scope="row">A missing upstream file</th><td>Wait with a deadline (Step Functions <code>Wait</code> + check), then alert; see the <a href="#r-file-not-found">missing-file recipe</a>.</td></tr>
+<tr><th scope="row">A job fails halfway</th><td>Make every step re-runnable: write to a staging location and commit at the end, or overwrite whole partitions.</td></tr>
+<tr><th scope="row">A quota is hit</th><td>Back off longer, spread the load over time, and request a quota increase before launch.</td></tr>
+</tbody></table>
+</section>
+
+
 <!-- ============================== 18. RECIPES ============================== -->
 <section id="recipes">
-<h2><span class="num">18 ·</span> Recipes: copy, customize, run</h2>
+<h2><span class="num">19 ·</span> Recipes: copy, customize, run</h2>
 <nav class="section-links" aria-label="In this section"><a href="#r-how">How to use</a> · <a href="#r-s3-lambda">S3 → Lambda</a> · <a href="#r-glacier">Glacier</a> · <a href="#r-lambda-alarm">Lambda alarm</a> · <a href="#r-job-failures">EMR / Glue failures</a> · <a href="#r-file-not-found">File not found</a> · <a href="#r-schedule">Schedule</a> · <a href="#r-cloudtrail">Who did it</a></nav>
 <p class="lead">Complete scripts for jobs developers do every week. Each one says what it is for, creates everything it needs, shows how to check that it worked, and how to remove it again.</p>
 
@@ -3776,7 +4586,7 @@ echo "Logs arrive in s3://${LOG_BUCKET}/AWSLogs/${ACCOUNT_ID}/CloudTrail/ within
 
 <!-- ============================== 19. REFERENCE ============================== -->
 <section id="reference">
-<h2><span class="num">19 ·</span> Cheat sheet &amp; production checklist</h2>
+<h2><span class="num">20 ·</span> Cheat sheet &amp; production checklist</h2>
 
 <h3 id="cli-cheat-sheet">CLI commands you will type every week</h3>
 <div class="snippet"><div class="snippet-head"><span>Shell · CLI cheat sheet</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws sts get-caller-identity                                  # who am I
@@ -3845,7 +4655,7 @@ creds = session.client("sts").assume_role(RoleArn="arn:aws:iam::222222222222:rol
 </section>
 <!-- ============================== 19. REPO ============================== -->
 <section id="repo-guides">
-<h2><span class="num">20 ·</span> More from the 123ofaws repo</h2>
+<h2><span class="num">21 ·</span> More from the 123ofaws repo</h2>
 <nav class="section-links" aria-label="In this section"><a href="#repo-start">Start here</a> · <a href="#repo-setup">Setup, credentials, and local AWS</a> · <a href="#repo-boto3">Python &amp; boto3</a> · <a href="#repo-iam">IAM &amp; access</a> · <a href="#repo-compute">Compute: Lambda, containers, EC2</a> · <a href="#repo-s3">S3 &amp; storage</a> · <a href="#repo-databases">Databases</a> · <a href="#repo-networking">Networking</a> · <a href="#repo-messaging">Messaging &amp; workflows</a> · <a href="#repo-data">Data &amp; analytics</a> · <a href="#repo-security">Secrets &amp; encryption</a> · <a href="#repo-iac">Infrastructure as Code</a> · <a href="#repo-operate">Monitoring, cost, and resilience</a> · <a href="#repo-interview">Review &amp; interview prep</a></nav>
 <p class="lead">Longer notes, labs, and worked examples from the <a href="https://github.com/paramraghavan/123ofaws">123ofaws repository</a>, picked by topic. Use them when a section here is too short for your problem. Links open on GitHub.</p>
 
@@ -4133,7 +4943,7 @@ creds = session.client("sts").assume_role(RoleArn="arn:aws:iam::222222222222:rol
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
@@ -4343,13 +5153,16 @@ if (input && results) {
       const none = li("smart-none");
       none.innerHTML = "<strong>No close match.</strong><p></p>";
       none.querySelector("p").textContent = keywordCount
-        ? "Nothing matches the meaning of your question closely, so only exact word matches are shown above."
+        ? "Nothing matches the meaning of your question closely; the exact word matches are shown above."
         : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
       results.append(none);
       showList();
       return;
     }
-    results.append(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    // Meaning matches go first: below a long list of exact-word matches nobody would see them.
+    const firstKeyword = results.querySelector("li:not(.smart)");
+    const place = n => firstKeyword ? firstKeyword.before(n) : results.append(n);
+    place(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
     for (const { d, score } of hits) {
       const [file, hash] = d.u.split("#");
       const item = li("smart-hit");
@@ -4368,8 +5181,10 @@ if (input && results) {
         if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
         if (matchesBox) matchesBox.hidden = true;
       });
-      results.append(item);
+      place(item);
     }
+    if (firstKeyword) place(li("smart-head", "Exact word matches"));
+    if (keywordCount && status) status.textContent = `${hits.length} by meaning · ` + status.textContent.replace(/^\d+ by meaning · /, "");
     if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
     showList();
   }
@@ -4393,6 +5208,34 @@ if (input && results) {
   input.addEventListener("input", run);
   input.addEventListener("focus", () => { load(); }, { once: true });
   document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
+</script>
+<script id="back-button">
+{
+  const host = document.querySelector(".guide-title, header.bar > div:first-child, .site-brand");
+  if (host) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hdr-back";
+    button.textContent = "← Back";
+    button.title = "Go back to where you were";
+    button.hidden = true;
+    const here = () => history.state?.backStep;
+    if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: 0 }, "");
+    let top = here();
+    const update = () => { button.hidden = !(here() > 0); };
+    const push = history.pushState.bind(history);        // links that change the URL without a hashchange
+    history.pushState = (state, title, url) => { push({ ...(state || {}), backStep: ++top }, title, url); update(); };
+    addEventListener("hashchange", () => {
+      if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: ++top }, "");
+      update();
+    });
+    addEventListener("popstate", () => setTimeout(update));
+    button.addEventListener("click", () => history.back());
+    const title = host.querySelector("h1, .site-title");
+    (title || host).after(button);
+    update();
+  }
 }
 </script>
 </body>

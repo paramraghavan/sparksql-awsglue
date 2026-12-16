@@ -330,20 +330,18 @@
         margin: auto; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 48px);
         padding: 20px; border: 1px solid #d3daeb; border-radius: 14px; color: inherit;
     }
-    #guide-search {
-        margin: auto; width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
-        padding: 20px; border: 1px solid #d3daeb; border-radius: 14px; color: inherit;
-        overflow-y: auto;
-    }
-    #guide-search::backdrop { background: rgb(15 25 52 / 62%); }
-    #guide-search-form { width: min(190px, 100%); }
-    #guide-search-term {
+    .site-header { position: relative; z-index: 40; }
+    #guide-search-form { position: relative; width: min(250px, 100%); }
+    #guide-search-input {
         width: 100%; min-height: 36px; padding: 7px 10px; border: 1px solid #c5cde0;
         border-radius: 6px; font: inherit; font-size: 16px; color: #20283a; background: #fff;
     }
-    #guide-search-input {
-        width: 100%; padding: 10px 12px; margin: 8px 0; font: inherit;
-        border: 1px solid #aab6d1; border-radius: 6px;
+    /* Results drop down under the box, as on the other guides */
+    #guide-search-matches {
+        position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+        width: min(34rem, calc(100vw - 24px)); max-height: min(32rem, calc(100dvh - 120px)); overflow-y: auto;
+        padding: 6px 14px 10px; background: #fff; color: #20283a; text-align: left;
+        border: 1px solid #d3daeb; border-radius: 10px; box-shadow: 0 12px 30px rgb(15 25 52 / 28%);
     }
     #guide-search-status { color: #495470; font-size: 14px; margin: 8px 0; }
     #guide-search-results { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
@@ -487,11 +485,12 @@
     @media (max-width: 450px) {
         .site-header { gap: 8px; }
         .site-brand, .header-actions, #guide-search-form { width: 100%; }
+        #guide-search-matches { left: 0; right: 0; width: auto; }
         .site-header .control, .tab { padding-inline: 8px; }
     }
     @media (pointer: coarse) {
         .control, .tab, .nav-item { min-height: 44px; }
-        #guide-search-term { min-height: 44px; }
+        #guide-search-input { min-height: 44px; }
         #query { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -563,6 +562,12 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
 .explain li { margin: .2rem 0; }
 .explain code { font-size: .88em; }
+
+/* Back button in the header (returns to where you were before a jump) */
+.hdr-back { font: inherit; font-size: .82rem; font-weight: 650; line-height: 1.2; padding: .22rem .6rem; border: 1px solid #8496b8;
+  border-radius: 6px; background: #253457; color: #fff; cursor: pointer; white-space: nowrap; }
+.hdr-back:hover { background: #31437a; }
+.hdr-back:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -577,21 +582,16 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             <button class="tab" type="button" role="tab" id="advanced-tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1" hidden>Advanced SQL</button>
         </div>
         <form id="guide-search-form" role="search">
-            <input id="guide-search-term" type="search" aria-label="Search the SQL guide" aria-controls="guide-search" placeholder="Search SQL guide" enterkeyhint="search" required>
+            <input id="guide-search-input" type="search" aria-label="Search the SQL guide (press /)" aria-controls="guide-search-matches" placeholder="Search SQL guide  /" enterkeyhint="search" autocomplete="off">
+            <div id="guide-search-matches" hidden>
+                <p id="guide-search-status" role="status"></p>
+                <ul id="guide-search-results" aria-label="Search results"></ul>
+            </div>
         </form>
         <button class="control" id="topics" type="button" aria-expanded="true" aria-controls="sql-topics">Hide topics</button>
         <button class="control primary" id="open-editor" type="button" aria-controls="editor" aria-expanded="false">Practice SQL</button>
     </div>
 </header>
-<dialog id="guide-search" aria-labelledby="guide-search-title">
-    <div class="editor-heading">
-        <h2 id="guide-search-title">Search the SQL guide</h2>
-        <form method="dialog"><button class="control" type="submit">Close</button></form>
-    </div>
-    <input id="guide-search-input" type="search" aria-label="Search text" placeholder="e.g. LEFT JOIN" autofocus>
-    <p id="guide-search-status" role="status"></p>
-    <ul id="guide-search-results" aria-label="Search results"></ul>
-</dialog>
 <dialog id="install-help" aria-labelledby="install-title">
     <div class="editor-heading">
         <h2 id="install-title">Install SQL Practice</h2>
@@ -637,13 +637,12 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             <button type="button" class="nav-item" data-section="sql-subqueries">Subqueries & EXISTS</button>
             <button type="button" class="nav-item" data-section="sql-ctes">CTEs</button>
             <button type="button" class="nav-item" data-section="sql-window">Window Functions</button>
-            <button type="button" class="nav-item" data-section="sql-explain">Explain Query Plans</button>
+            <button type="button" class="nav-item" data-section="sql-explain">Explain Plan · PostgreSQL</button>
         </div>
 
         <div class="nav-section">
             <div class="nav-label">Interview practice</div>
             <button type="button" class="nav-item" data-section="sql-practice">Practice Questions</button>
-            <button type="button" class="nav-item" data-section="sql-postgres-explain">Explain Plan</button>
         </div>
 
         <div class="nav-section">
@@ -2214,8 +2213,8 @@ ORDER BY product;</code></pre>
         </div>
 
         <!-- PRACTICE -->
-        <div class="content-section" id="sql-explain">
-<h1>Explain Query Plans</h1>
+<div class="content-section" id="sql-explain">
+<h1>Explain Plan · PostgreSQL</h1>
 <p>An explain plan shows how the database intends to read, join, sort, and aggregate data. Use it when a query is slow, reads more data than expected, or returns unexpectedly many rows.</p>
 <ol>
     <li>Pick one symptom, such as a wide scan or a join that multiplies rows.</li>
@@ -2223,187 +2222,6 @@ ORDER BY product;</code></pre>
     <li>Change one thing, check that the results still match, then compare the plan and runtime.</li>
 </ol>
 
-<h2>SQLite</h2>
-<p><strong>When an index is available but the plan scans:</strong> check how much of the table the query needs, then read the actual predicate. For normalized dates, a half-open range on <code>sale_date</code> lets a regular date index support the lookup. A function such as <code>date(sale_date)</code> may require an index on the expression. Compare the same results and look for <code>SEARCH</code> on the intended range. <a href="https://www.sqlite.org/expridx.html" target="_blank" rel="noopener noreferrer">SQLite expression indexes</a></p>
-<h3>Start with a scan and an index search</h3>
-<p>Copy and run the whole block. It shows the same January sales query twice. The script adds the index inside a savepoint and rolls it back at the end.</p>
-<p class="sql-question">How does the SQLite plan for January 2024 sales change after adding an index on sale_date? Compare the plans and roll back the index.</p>
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>-- Plan before the index
-EXPLAIN QUERY PLAN
-SELECT sale_id, amount
-FROM sales
-WHERE sale_date &gt;= '2024-01-01' AND sale_date &lt; '2024-02-01';
-
-SAVEPOINT workbook_plan_demo;
-CREATE INDEX workbook_demo_sales_date_idx ON sales(sale_date);
-
--- Plan after the index
-EXPLAIN QUERY PLAN
-SELECT sale_id, amount
-FROM sales
-WHERE sale_date &gt;= '2024-01-01' AND sale_date &lt; '2024-02-01';
-
-ROLLBACK TO workbook_plan_demo;
-RELEASE workbook_plan_demo;</code></pre>
-</details>
-<p>In the first result, <code>detail</code> says <code>SCAN sales</code>. SQLite visits all sales and checks the dates. In the second, it says <code>SEARCH sales USING INDEX workbook_demo_sales_date_idx (sale_date&gt;? AND sale_date&lt;?)</code>. SQLite can go straight to the date range. The question marks stand for the query’s two bounds. This shows a change in access strategy. Use a larger dataset to measure the speed difference.</p>
-
-<h3>Read a plan with more than one row</h3>
-<p class="sql-question">What does SQLite plan to do when a correlated subquery totals sales separately for each employee?</p>
-<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
-<pre><code>EXPLAIN QUERY PLAN
-SELECT e.name,
-       (SELECT SUM(s.amount)
-        FROM sales s
-        WHERE s.emp_id = e.emp_id) AS total_sales
-FROM employees e;</code></pre>
-</details>
-<p>Here is the browser’s plan on the original sample data. The <code>notused</code> column is omitted below.</p>
-<div class="result-scroll"><table>
-<thead><tr><th scope="col">id</th><th scope="col">parent</th><th scope="col">detail</th></tr></thead>
-<tbody>
-<tr><td>2</td><td>0</td><td><code>SCAN e</code></td></tr>
-<tr><td>6</td><td>0</td><td><code>CORRELATED SCALAR SUBQUERY 1</code></td></tr>
-<tr><td>11</td><td>6</td><td><code>SCAN s</code></td></tr>
-</tbody></table></div>
-<p><code>id</code> names a row in the plan. <code>parent</code> points to the row that contains that operation. Here, <code>parent = 0</code> marks top-level operations. Row 11 has <code>parent = 6</code>, so <code>SCAN s</code> is inside the correlated subquery. That scan can happen for each employee. An index on <code>sales(emp_id)</code> lets SQLite search for that employee’s sales. The node IDs may change when the plan changes.</p>
-
-<h3 id="sql-interview-plan-fixes">Common SQLite plan output and fixes</h3>
-<div class="result-scroll"><table>
-<thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try</th></tr></thead>
-<tbody>
-<tr><td><code>SCAN</code> or <code>SCAN ... USING INDEX</code></td><td>SQLite walks all rows or index entries. An index scan can still avoid sorting.</td><td>For a large table and a filter that matches few rows, check for an index starting with the filtered column. Compare a plain range on <code>sale_date</code> with a filter on <code>date(sale_date)</code> if the stored dates are already normalized.</td></tr>
-<tr><td><code>SEARCH ... USING INDEX</code></td><td>SQLite visits a subset. The expressions in parentheses show which predicates drive the lookup.</td><td>If a key predicate is missing, check the index’s column order. For <code>emp_id = ...</code> plus a date range, compare an index on <code>(emp_id, sale_date)</code>.</td></tr>
-<tr><td><code>USING COVERING INDEX</code></td><td>The index contains everything that step needs, so SQLite can skip fetching rows from the table.</td><td>Compare the columns being returned with the index columns. Select only the columns the caller needs before considering a wider index.</td></tr>
-<tr><td><code>USE TEMP B-TREE FOR ORDER BY</code>, <code>GROUP BY</code>, or <code>DISTINCT</code></td><td>SQLite builds a temporary structure to order, group, or deduplicate rows.</td><td>For a frequently run query, check whether an index supports the required order. For example, compare <code>ORDER BY name</code> with and without an index on <code>employees(name)</code>.</td></tr>
-<tr><td><code>SCAN</code> under <code>CORRELATED SCALAR SUBQUERY</code></td><td>The same scan can repeat for each outer row.</td><td>Index the inner lookup key. If the query needs a summary for many outer rows, compare with aggregating sales once and joining the summary back to employees.</td></tr>
-</tbody></table></div>
-<p><a href="https://www.sqlite.org/eqp.html" target="_blank" rel="noopener noreferrer">SQLite query plan guide</a></p>
-
-<h2>Databricks SQL</h2>
-<p>Run these examples in a Databricks SQL warehouse. Use the plan to see how Databricks intends to process the query, then use the profile to find where the actual run spent time.</p>
-<h3>Choose the right way to inspect the query</h3>
-<div class="result-scroll"><table>
-<thead><tr><th scope="col">Use this</th><th scope="col">To answer this question</th></tr></thead>
-<tbody>
-<tr><td><code>EXPLAIN FORMATTED</code></td><td>Which tables does it read, where are filters applied, and which joins, sorts, and exchanges does it plan? Start here. The outline shows the tree and the numbered details show the columns, keys, or conditions for a node.</td></tr>
-<tr><td><code>EXPLAIN EXTENDED</code></td><td>How did Databricks interpret and rewrite the SQL? Compare the analyzed plan, where names and types are resolved, with the optimized plan, where filters and other expressions may move.</td></tr>
-<tr><td><code>EXPLAIN COST</code></td><td>How large does the optimizer think the tables or intermediate results are? Look for estimates such as <code>sizeInBytes</code> or <code>rowCount</code> where statistics are available. These estimates help explain a join choice.</td></tr>
-<tr><td><strong>Query Profile</strong></td><td>Which operators ran, how much data did they process, and where did the time go? Run the query itself first.</td></tr>
-</tbody></table></div>
-<p><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-explain" target="_blank" rel="noopener noreferrer">Databricks EXPLAIN reference</a></p>
-
-<h3>Follow the rows from the scan to the result</h3>
-<p>This query totals three inline sales rows by customer. Without <code>EXPLAIN FORMATTED</code>, it returns 30 for customer 1 and 15 for customer 2.</p>
-<p class="sql-question">In Databricks, explain how three sample sales are read and combined into one total per customer.</p>
-<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
-<pre class="databricks-query"><code>EXPLAIN FORMATTED
-SELECT customer_id, SUM(amount) AS total_amount
-FROM VALUES (1, 10), (1, 20), (2, 15) AS sales_demo(customer_id, amount)
-GROUP BY customer_id;</code></pre>
-</details>
-<p>Read this representative plan from the deepest node up. The numbers identify the nodes, so look up node 3 in the details to see its partitioning key. Your exact node names and numbers may differ.</p>
-<pre class="plan-output"><code>HashAggregate (4)        final SUM by customer_id
-└─ Exchange (3)          hashpartitioning(customer_id, ...)
-   └─ HashAggregate (2)  partial SUM by customer_id
-      └─ LocalTableScan (1)</code></pre>
-<ol>
-    <li><code>LocalTableScan</code> reads the rows from <code>VALUES</code>.</li>
-    <li>The first aggregate adds amounts for each customer within a worker’s input. Customer 1 can still have a partial total on more than one worker.</li>
-    <li>The <code>Exchange</code> shuffles the summaries by <code>customer_id</code>. All the partial totals for customer 1 are sent to the same partition.</li>
-    <li>The final aggregate combines the partial totals into one row per customer.</li>
-</ol>
-<p>Here, the exchange is necessary for combining summaries across workers. On real data, check how much data moves before trying to change it. The partitions created by a shuffle are groups of rows for execution. Table partitions are how a table’s data is laid out in storage.</p>
-
-<h3>Did the scan use the partition filter?</h3>
-<p>Use a real table partitioned on a <code>DATE</code> column named <code>sale_date</code> to try this version. Replace <code>sales_by_day</code> with your table name. The inline <code>VALUES</code> example has no files or partitions to prune.</p>
-<p class="sql-question">In Databricks, check how the sales table is partitioned. Compare the January 2024 plans for a formatted date expression and a typed date range.</p>
-<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
-<pre class="databricks-query"><code>-- First, check partitionColumns.
-DESCRIBE DETAIL sales_by_day;
-
--- Compare the scan for this month filter and the typed range below.
-EXPLAIN FORMATTED
-SELECT SUM(amount) AS january_sales
-FROM sales_by_day
-WHERE date_format(sale_date, 'yyyy-MM') = '2024-01';
-
-EXPLAIN FORMATTED
-SELECT SUM(amount) AS january_sales
-FROM sales_by_day
-WHERE sale_date &gt;= DATE '2024-01-01'
-  AND sale_date &lt;  DATE '2024-02-01';</code></pre>
-</details>
-<div class="result-scroll"><table>
-<thead><tr><th scope="col">Scan detail</th><th scope="col">What it tells you</th></tr></thead>
-<tbody>
-<tr><td><code>PartitionFilters: [sale_date &gt;= ..., sale_date &lt; ...]</code></td><td>The scan uses the January range when selecting partitions. A list that contains only <code>isnotnull(sale_date)</code> does not show that the January range was applied.</td></tr>
-<tr><td><code>PartitionFilters: []</code></td><td>The scan shows no partition predicate. Check that <code>partitionColumns</code> contains <code>sale_date</code>. The optimizer can sometimes prune on an expression such as <code>date_format</code>. Compare both plans and metrics before deciding whether the rewrite helps.</td></tr>
-<tr><td><code>PushedFilters</code>, <code>DataFilters</code>, or a separate <code>Filter</code></td><td>A pushed filter can be handled by the data source. A data filter is on row values, and a filter above the scan can remove rows after they’re read. Look at the scan metrics to see whether files were skipped.</td></tr>
-</tbody></table></div>
-<p>If a table uses liquid clustering or the scan uses different labels, check file pruning and bytes read in Query Profile. Data skipping on a clustered table does not require directory partitions. <a href="https://docs.databricks.com/aws/en/tables/operations/table-details" target="_blank" rel="noopener noreferrer">DESCRIBE DETAIL</a> · <a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/DataSourceScanExec.scala" target="_blank" rel="noopener noreferrer">Spark scan fields</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/performance-insights" target="_blank" rel="noopener noreferrer">Databricks performance insights</a></p>
-
-<h3>Which join did Databricks choose?</h3>
-<p>If you’ve loaded the workbook tables into Databricks, try explaining this join. Find the join node, then follow its two inputs to see what preparation each side needs.</p>
-<p class="sql-question">In Databricks, which join does the physical plan choose when joining sales to employees and calculating total sales per employee?</p>
-<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
-<pre class="databricks-query"><code>EXPLAIN FORMATTED
-SELECT e.name, SUM(s.amount) AS total_sales
-FROM sales s
-JOIN employees e ON e.emp_id = s.emp_id
-GROUP BY e.emp_id, e.name;</code></pre>
-</details>
-<p>Two possible join shapes are shown below. For this join, <code>sales</code> is the left input and <code>employees</code> is the right input.</p>
-<pre class="plan-output"><code>BroadcastHashJoin, Inner, BuildRight
-├─ Scan sales
-└─ BroadcastExchange
-   └─ Scan employees
-
-SortMergeJoin, Inner
-├─ Sort by emp_id
-│  └─ Exchange by emp_id
-│     └─ Scan sales
-└─ Sort by emp_id
-   └─ Exchange by emp_id
-      └─ Scan employees</code></pre>
-<p>In the first shape, Databricks prepares a hash lookup from the right input and broadcasts it so workers can match sales locally. In the second, matching keys must be brought together and sorted before the merge. The amount of data each side sends through its exchange matters more than the operator name alone.</p>
-<div class="result-scroll"><table>
-<thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try if it is slow</th></tr></thead>
-<tbody>
-<tr><td><code>BroadcastHashJoin</code> with <code>BroadcastExchange</code></td><td>A hash relation from one input is sent to workers. <code>BuildRight</code> means it comes from the right input.</td><td>Check that the build side is small after filtering. If broadcast is missing and the build input is small enough, check table statistics and join type first. Test <code>/*+ BROADCAST(e) */</code> only when the <code>e</code> input really fits in memory.</td></tr>
-<tr><td><code>SortMergeJoin</code>, often with <code>Exchange</code> and <code>Sort</code> on both inputs</td><td>Both sides are arranged by join key and sorted so they can be merged. This is a reasonable plan for two large inputs.</td><td>Look at shuffle bytes and spill. Filter earlier or aggregate first where doing so preserves the result. If one input is small after filtering, check the final profile for an adaptive switch to broadcast.</td></tr>
-<tr><td><code>ShuffledHashJoin</code></td><td>Rows are shuffled by join key. Each worker builds a hash table for its part of one input, so the join does not need the sort used by sort-merge.</td><td>If a few partitions dominate runtime or memory, count rows by join key to find skew. Check the final plan and profile before forcing a strategy.</td></tr>
-<tr><td><code>BroadcastNestedLoopJoin</code> or <code>CartesianProduct</code></td><td>These plans can evaluate many row pairs. They can be legitimate for a cross join or a condition without an equality key.</td><td>For an unexpected plan, check for a missing join condition or an omitted equality key. For an intentional interval join, check whether Databricks range join optimization applies.</td></tr>
-<tr><td>Join output is much larger than expected</td><td>Duplicate keys on both sides can turn each match into many rows, even with an efficient join operator.</td><td>Check the data grain with <code>GROUP BY join_key HAVING COUNT(*) &gt; 1</code> on each input. Use the full key or aggregate to the intended grain before joining when that matches the requirement.</td></tr>
-</tbody></table></div>
-<p>Databricks may show Photon-prefixed names or different labels in Query Profile. If estimates are missing and you manage the table, refresh optimizer statistics with <code>ANALYZE TABLE employees COMPUTE STATISTICS</code>. <a href="https://docs.databricks.com/aws/en/transform/optimize-joins" target="_blank" rel="noopener noreferrer">Databricks join tuning</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-hints" target="_blank" rel="noopener noreferrer">Join hints</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-analyze-compute-statistics" target="_blank" rel="noopener noreferrer">Table statistics</a> · <a href="https://docs.databricks.com/aws/en/optimizations/range-join" target="_blank" rel="noopener noreferrer">Range joins</a></p>
-
-<h3>Try a fix and measure the result</h3>
-<p>If a profile shows that the join handles many sales rows but the result needs only one total per employee, compare with aggregating sales before the join. This rewrite assumes one row per employee in <code>employees</code>. Check that both queries return the same employee totals. On the workbook data, the totals are 20,000 for Eve and 38,000 for Hank.</p>
-<p class="sql-question">In Databricks, how does the plan change if you total sales per employee before joining to employees?</p>
-<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
-<pre class="databricks-query"><code>EXPLAIN FORMATTED
-WITH sales_per_employee AS (
-    SELECT emp_id, SUM(amount) AS total_sales
-    FROM sales
-    GROUP BY emp_id
-)
-SELECT e.name, s.total_sales
-FROM sales_per_employee s
-JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
-</details>
-<ol>
-    <li>Compare the plans. In the rewrite, look for an aggregate on the sales branch before the join. The aggregate itself can require shuffle, so less join input does not guarantee a faster query.</li>
-    <li>Run both queries without <code>EXPLAIN</code> on the same warehouse and input data. In <strong>Query History → See query profile</strong>, open <strong>Top operators</strong> and inspect the scans, exchanges, and joins. A result served from the query cache may have no profile.</li>
-    <li>Compare scan bytes and files, rows into and out of the join, and the exchange’s data volume where shown. Check execution time as well. Wall-clock duration includes scheduling, and total task time can exceed it because tasks run in parallel.</li>
-    <li>If <code>EXPLAIN</code> shows <code>AdaptiveSparkPlan isFinalPlan=false</code>, you are looking at the initial plan. Query Profile shows the work of the actual run. A planned sort-merge join may become a broadcast hash join after the optimizer learns the real input sizes.</li>
-</ol>
-<p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
-</div>
-
-<div class="content-section" id="sql-postgres-explain">
-<h1>Explain Plan · PostgreSQL</h1>
 <p>Practice diagnosing slow or incorrect queries from real plans. Each question has a PostgreSQL setup script, a baseline to run, and a hidden answer with the change and both captured plans.</p>
 
 <aside class="example" aria-label="Recommended PostgreSQL reference">
@@ -3229,9 +3047,129 @@ Planning Time: 0.077 ms
 Execution Time: 12.343 ms</code></pre>
 </details>
 </article>
+
+<h2>Databricks SQL</h2>
+<p>Run these examples in a Databricks SQL warehouse. Use the plan to see how Databricks intends to process the query, then use the profile to find where the actual run spent time.</p>
+<h3>Choose the right way to inspect the query</h3>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">Use this</th><th scope="col">To answer this question</th></tr></thead>
+<tbody>
+<tr><td><code>EXPLAIN FORMATTED</code></td><td>Which tables does it read, where are filters applied, and which joins, sorts, and exchanges does it plan? Start here. The outline shows the tree and the numbered details show the columns, keys, or conditions for a node.</td></tr>
+<tr><td><code>EXPLAIN EXTENDED</code></td><td>How did Databricks interpret and rewrite the SQL? Compare the analyzed plan, where names and types are resolved, with the optimized plan, where filters and other expressions may move.</td></tr>
+<tr><td><code>EXPLAIN COST</code></td><td>How large does the optimizer think the tables or intermediate results are? Look for estimates such as <code>sizeInBytes</code> or <code>rowCount</code> where statistics are available. These estimates help explain a join choice.</td></tr>
+<tr><td><strong>Query Profile</strong></td><td>Which operators ran, how much data did they process, and where did the time go? Run the query itself first.</td></tr>
+</tbody></table></div>
+<p><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-explain" target="_blank" rel="noopener noreferrer">Databricks EXPLAIN reference</a></p>
+
+<h3>Follow the rows from the scan to the result</h3>
+<p>This query totals three inline sales rows by customer. Without <code>EXPLAIN FORMATTED</code>, it returns 30 for customer 1 and 15 for customer 2.</p>
+<p class="sql-question">In Databricks, explain how three sample sales are read and combined into one total per customer.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+SELECT customer_id, SUM(amount) AS total_amount
+FROM VALUES (1, 10), (1, 20), (2, 15) AS sales_demo(customer_id, amount)
+GROUP BY customer_id;</code></pre>
+</details>
+<p>Read this representative plan from the deepest node up. The numbers identify the nodes, so look up node 3 in the details to see its partitioning key. Your exact node names and numbers may differ.</p>
+<pre class="plan-output"><code>HashAggregate (4)        final SUM by customer_id
+└─ Exchange (3)          hashpartitioning(customer_id, ...)
+   └─ HashAggregate (2)  partial SUM by customer_id
+      └─ LocalTableScan (1)</code></pre>
+<ol>
+    <li><code>LocalTableScan</code> reads the rows from <code>VALUES</code>.</li>
+    <li>The first aggregate adds amounts for each customer within a worker’s input. Customer 1 can still have a partial total on more than one worker.</li>
+    <li>The <code>Exchange</code> shuffles the summaries by <code>customer_id</code>. All the partial totals for customer 1 are sent to the same partition.</li>
+    <li>The final aggregate combines the partial totals into one row per customer.</li>
+</ol>
+<p>Here, the exchange is necessary for combining summaries across workers. On real data, check how much data moves before trying to change it. The partitions created by a shuffle are groups of rows for execution. Table partitions are how a table’s data is laid out in storage.</p>
+
+<h3>Did the scan use the partition filter?</h3>
+<p>Use a real table partitioned on a <code>DATE</code> column named <code>sale_date</code> to try this version. Replace <code>sales_by_day</code> with your table name. The inline <code>VALUES</code> example has no files or partitions to prune.</p>
+<p class="sql-question">In Databricks, check how the sales table is partitioned. Compare the January 2024 plans for a formatted date expression and a typed date range.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
+<pre class="databricks-query"><code>-- First, check partitionColumns.
+DESCRIBE DETAIL sales_by_day;
+
+-- Compare the scan for this month filter and the typed range below.
+EXPLAIN FORMATTED
+SELECT SUM(amount) AS january_sales
+FROM sales_by_day
+WHERE date_format(sale_date, 'yyyy-MM') = '2024-01';
+
+EXPLAIN FORMATTED
+SELECT SUM(amount) AS january_sales
+FROM sales_by_day
+WHERE sale_date &gt;= DATE '2024-01-01'
+  AND sale_date &lt;  DATE '2024-02-01';</code></pre>
+</details>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">Scan detail</th><th scope="col">What it tells you</th></tr></thead>
+<tbody>
+<tr><td><code>PartitionFilters: [sale_date &gt;= ..., sale_date &lt; ...]</code></td><td>The scan uses the January range when selecting partitions. A list that contains only <code>isnotnull(sale_date)</code> does not show that the January range was applied.</td></tr>
+<tr><td><code>PartitionFilters: []</code></td><td>The scan shows no partition predicate. Check that <code>partitionColumns</code> contains <code>sale_date</code>. The optimizer can sometimes prune on an expression such as <code>date_format</code>. Compare both plans and metrics before deciding whether the rewrite helps.</td></tr>
+<tr><td><code>PushedFilters</code>, <code>DataFilters</code>, or a separate <code>Filter</code></td><td>A pushed filter can be handled by the data source. A data filter is on row values, and a filter above the scan can remove rows after they’re read. Look at the scan metrics to see whether files were skipped.</td></tr>
+</tbody></table></div>
+<p>If a table uses liquid clustering or the scan uses different labels, check file pruning and bytes read in Query Profile. Data skipping on a clustered table does not require directory partitions. <a href="https://docs.databricks.com/aws/en/tables/operations/table-details" target="_blank" rel="noopener noreferrer">DESCRIBE DETAIL</a> · <a href="https://github.com/apache/spark/blob/master/sql/core/src/main/scala/org/apache/spark/sql/execution/DataSourceScanExec.scala" target="_blank" rel="noopener noreferrer">Spark scan fields</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/performance-insights" target="_blank" rel="noopener noreferrer">Databricks performance insights</a></p>
+
+<h3>Which join did Databricks choose?</h3>
+<p>If you’ve loaded the workbook tables into Databricks, try explaining this join. Find the join node, then follow its two inputs to see what preparation each side needs.</p>
+<p class="sql-question">In Databricks, which join does the physical plan choose when joining sales to employees and calculating total sales per employee?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+SELECT e.name, SUM(s.amount) AS total_sales
+FROM sales s
+JOIN employees e ON e.emp_id = s.emp_id
+GROUP BY e.emp_id, e.name;</code></pre>
+</details>
+<p>Two possible join shapes are shown below. For this join, <code>sales</code> is the left input and <code>employees</code> is the right input.</p>
+<pre class="plan-output"><code>BroadcastHashJoin, Inner, BuildRight
+├─ Scan sales
+└─ BroadcastExchange
+   └─ Scan employees
+
+SortMergeJoin, Inner
+├─ Sort by emp_id
+│  └─ Exchange by emp_id
+│     └─ Scan sales
+└─ Sort by emp_id
+   └─ Exchange by emp_id
+      └─ Scan employees</code></pre>
+<p>In the first shape, Databricks prepares a hash lookup from the right input and broadcasts it so workers can match sales locally. In the second, matching keys must be brought together and sorted before the merge. The amount of data each side sends through its exchange matters more than the operator name alone.</p>
+<div class="result-scroll"><table>
+<thead><tr><th scope="col">What you see</th><th scope="col">How to read it</th><th scope="col">What to try if it is slow</th></tr></thead>
+<tbody>
+<tr><td><code>BroadcastHashJoin</code> with <code>BroadcastExchange</code></td><td>A hash relation from one input is sent to workers. <code>BuildRight</code> means it comes from the right input.</td><td>Check that the build side is small after filtering. If broadcast is missing and the build input is small enough, check table statistics and join type first. Test <code>/*+ BROADCAST(e) */</code> only when the <code>e</code> input really fits in memory.</td></tr>
+<tr><td><code>SortMergeJoin</code>, often with <code>Exchange</code> and <code>Sort</code> on both inputs</td><td>Both sides are arranged by join key and sorted so they can be merged. This is a reasonable plan for two large inputs.</td><td>Look at shuffle bytes and spill. Filter earlier or aggregate first where doing so preserves the result. If one input is small after filtering, check the final profile for an adaptive switch to broadcast.</td></tr>
+<tr><td><code>ShuffledHashJoin</code></td><td>Rows are shuffled by join key. Each worker builds a hash table for its part of one input, so the join does not need the sort used by sort-merge.</td><td>If a few partitions dominate runtime or memory, count rows by join key to find skew. Check the final plan and profile before forcing a strategy.</td></tr>
+<tr><td><code>BroadcastNestedLoopJoin</code> or <code>CartesianProduct</code></td><td>These plans can evaluate many row pairs. They can be legitimate for a cross join or a condition without an equality key.</td><td>For an unexpected plan, check for a missing join condition or an omitted equality key. For an intentional interval join, check whether Databricks range join optimization applies.</td></tr>
+<tr><td>Join output is much larger than expected</td><td>Duplicate keys on both sides can turn each match into many rows, even with an efficient join operator.</td><td>Check the data grain with <code>GROUP BY join_key HAVING COUNT(*) &gt; 1</code> on each input. Use the full key or aggregate to the intended grain before joining when that matches the requirement.</td></tr>
+</tbody></table></div>
+<p>Databricks may show Photon-prefixed names or different labels in Query Profile. If estimates are missing and you manage the table, refresh optimizer statistics with <code>ANALYZE TABLE employees COMPUTE STATISTICS</code>. <a href="https://docs.databricks.com/aws/en/transform/optimize-joins" target="_blank" rel="noopener noreferrer">Databricks join tuning</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-select-hints" target="_blank" rel="noopener noreferrer">Join hints</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-analyze-compute-statistics" target="_blank" rel="noopener noreferrer">Table statistics</a> · <a href="https://docs.databricks.com/aws/en/optimizations/range-join" target="_blank" rel="noopener noreferrer">Range joins</a></p>
+
+<h3>Try a fix and measure the result</h3>
+<p>If a profile shows that the join handles many sales rows but the result needs only one total per employee, compare with aggregating sales before the join. This rewrite assumes one row per employee in <code>employees</code>. Check that both queries return the same employee totals. On the workbook data, the totals are 20,000 for Eve and 38,000 for Hank.</p>
+<p class="sql-question">In Databricks, how does the plan change if you total sales per employee before joining to employees?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show Databricks SQL solution</span><span class="solution-hide">Hide Databricks SQL solution</span></summary>
+<pre class="databricks-query"><code>EXPLAIN FORMATTED
+WITH sales_per_employee AS (
+    SELECT emp_id, SUM(amount) AS total_sales
+    FROM sales
+    GROUP BY emp_id
+)
+SELECT e.name, s.total_sales
+FROM sales_per_employee s
+JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
+</details>
+<ol>
+    <li>Compare the plans. In the rewrite, look for an aggregate on the sales branch before the join. The aggregate itself can require shuffle, so less join input does not guarantee a faster query.</li>
+    <li>Run both queries without <code>EXPLAIN</code> on the same warehouse and input data. In <strong>Query History → See query profile</strong>, open <strong>Top operators</strong> and inspect the scans, exchanges, and joins. A result served from the query cache may have no profile.</li>
+    <li>Compare scan bytes and files, rows into and out of the join, and the exchange’s data volume where shown. Check execution time as well. Wall-clock duration includes scheduling, and total task time can exceed it because tasks run in parallel.</li>
+    <li>If <code>EXPLAIN</code> shows <code>AdaptiveSparkPlan isFinalPlan=false</code>, you are looking at the initial plan. Query Profile shows the work of the actual run. A planned sort-merge join may become a broadcast hash join after the optimizer learns the real input sizes.</li>
+</ol>
+<p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
 </div>
 <div class="content-section" id="sql-practice"><h1>Interview Practice</h1>
-<p>For hands-on query tuning, open <button type="button" class="index-link" data-section="sql-postgres-explain">Explain Plan</button> to practice with PostgreSQL.</p>
+<p>For hands-on query tuning, open <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button> to practice with PostgreSQL.</p>
 <div class="note" id="interview-video-review">
     <h2>25-question video review</h2>
     <p>Explain each answer and give an example before opening the cheatsheet section. Check the box for each answer you can explain on your own.</p>
@@ -3372,7 +3310,7 @@ Execution Time: 12.343 ms</code></pre>
             <li>
                 <label><input type="checkbox" name="video-review-question" value="24"> Why the plan skips an index</label>
                 <a href="https://www.youtube.com/watch?v=iU-4bCFZcak&amp;t=2169s" target="_blank" rel="noopener noreferrer" aria-label="Watch question 24 at 36:09">36:09</a>
-                <button type="button" class="index-link" data-section="sql-explain" data-puzzle="sql-interview-plan-fixes" aria-label="Review question 24: Why the plan skips an index">Review</button>
+                <button type="button" class="index-link" data-section="sql-explain" data-puzzle="postgres-explain-lab-1" aria-label="Review question 24: Why the plan skips an index">Review</button>
             </li>
             <li>
                 <label><input type="checkbox" name="video-review-question" value="25"> Deadlocks</label>
@@ -8449,7 +8387,8 @@ for (const button of document.querySelectorAll('[data-recursion-limits]')) {
     });
 }
 
-const guideSearch = byId('guide-search');
+const guideSearchForm = byId('guide-search-form');
+const guideSearchMatches = byId('guide-search-matches');
 const guideSearchInput = byId('guide-search-input');
 const guideSearchStatus = byId('guide-search-status');
 const guideSearchResults = byId('guide-search-results');
@@ -8564,26 +8503,33 @@ function openGuideSearchResult() {
     showTopic(panel, section, destination === section ? undefined : destination);
 }
 
-const guideSearchTerm = byId('guide-search-term');
-byId('guide-search-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const term = normalizeSearchText(guideSearchTerm.value);
-    if (!term) return;
-    guideSearchInput.value = term;
-    renderGuideSearch();
-    guideSearch.showModal();
-    guideSearchInput.select();
-});
+const showGuideSearch = () => { guideSearchMatches.hidden = !normalizeSearchText(guideSearchInput.value); };
 guideSearchInput.addEventListener('input', () => {
-    guideSearchTerm.value = guideSearchInput.value;
     renderGuideSearch();
+    showGuideSearch();
+});
+guideSearchInput.addEventListener('focus', showGuideSearch);
+guideSearchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { guideSearchMatches.hidden = true; guideSearchInput.blur(); }
+});
+guideSearchForm.addEventListener('submit', event => {      // Enter opens the top result
+    event.preventDefault();
+    guideSearchResults.querySelector('a')?.click();
+});
+document.addEventListener('click', event => {
+    if (!guideSearchForm.contains(event.target)) guideSearchMatches.hidden = true;
+});
+document.addEventListener('keydown', event => {            // "/" jumps to the search box
+    const active = document.activeElement;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName) || active?.isContentEditable;
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) { event.preventDefault(); guideSearchInput.focus(); }
 });
 guideSearchResults.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    guideSearch.close();
+    guideSearchMatches.hidden = true;
     openGuideSearchResult();
 });
 
@@ -8930,7 +8876,7 @@ if (location.hash) openGuideSearchResult();
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
@@ -9140,13 +9086,16 @@ if (input && results) {
       const none = li("smart-none");
       none.innerHTML = "<strong>No close match.</strong><p></p>";
       none.querySelector("p").textContent = keywordCount
-        ? "Nothing matches the meaning of your question closely, so only exact word matches are shown above."
+        ? "Nothing matches the meaning of your question closely; the exact word matches are shown above."
         : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
       results.append(none);
       showList();
       return;
     }
-    results.append(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    // Meaning matches go first: below a long list of exact-word matches nobody would see them.
+    const firstKeyword = results.querySelector("li:not(.smart)");
+    const place = n => firstKeyword ? firstKeyword.before(n) : results.append(n);
+    place(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
     for (const { d, score } of hits) {
       const [file, hash] = d.u.split("#");
       const item = li("smart-hit");
@@ -9165,8 +9114,10 @@ if (input && results) {
         if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
         if (matchesBox) matchesBox.hidden = true;
       });
-      results.append(item);
+      place(item);
     }
+    if (firstKeyword) place(li("smart-head", "Exact word matches"));
+    if (keywordCount && status) status.textContent = `${hits.length} by meaning · ` + status.textContent.replace(/^\d+ by meaning · /, "");
     if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
     showList();
   }
@@ -9190,6 +9141,34 @@ if (input && results) {
   input.addEventListener("input", run);
   input.addEventListener("focus", () => { load(); }, { once: true });
   document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
+</script>
+<script id="back-button">
+{
+  const host = document.querySelector(".guide-title, header.bar > div:first-child, .site-brand");
+  if (host) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hdr-back";
+    button.textContent = "← Back";
+    button.title = "Go back to where you were";
+    button.hidden = true;
+    const here = () => history.state?.backStep;
+    if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: 0 }, "");
+    let top = here();
+    const update = () => { button.hidden = !(here() > 0); };
+    const push = history.pushState.bind(history);        // links that change the URL without a hashchange
+    history.pushState = (state, title, url) => { push({ ...(state || {}), backStep: ++top }, title, url); update(); };
+    addEventListener("hashchange", () => {
+      if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: ++top }, "");
+      update();
+    });
+    addEventListener("popstate", () => setTimeout(update));
+    button.addEventListener("click", () => history.back());
+    const title = host.querySelector("h1, .site-title");
+    (title || host).after(button);
+    update();
+  }
 }
 </script>
 </body>

@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 PAGES = {  # file → (page label shown in results)
     "aws-guide.html": "AWS",
+    "aws-101.html": "AWS 101",
     "snowflake-guide.html": "Snowflake",
     "pyspark-dataframe-cheatsheet.html": "PySpark & Databricks",
     "pyspark-101.html": "PySpark 101",
@@ -70,7 +71,16 @@ for file, label in PAGES.items():
                 t = clean(h.get_text(" "))
                 if len(t) < 4: continue
                 anchor = h.get("id") or hids.get(id(h), sec["id"])
-                docs.append(dict(u=f"{file}#{anchor}", t=f"{topic} › {t}", p=label, x=body_text(h)))
+                title = f"{topic} › {t}"
+                puzzle = h.find_parent(class_="puzzle") if h.find_parent(class_="answer") else None
+                if puzzle is not None:
+                    # A heading inside a puzzle's hidden solution can't be shown, so the result
+                    # opens the puzzle itself (visible) and names it in the title.
+                    if not puzzle.get("id"): continue
+                    anchor = puzzle["id"]
+                    q = puzzle.find(["h2", "h3"])
+                    title = f"{topic} › {clean(q.get_text(' '))}: {t}" if q else title
+                docs.append(dict(u=f"{file}#{anchor}", t=title, p=label, x=body_text(h)))
         continue
     for sec in soup.select("main > section"):
         h2 = sec.find("h2")

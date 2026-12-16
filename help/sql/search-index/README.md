@@ -14,13 +14,13 @@ For how this kind of search works in general, with a live demo and a single-file
 
 ### What the numbers mean
 
-- **A topic** is one heading in a guide, for example *Deploy an EC2 instance, step by step*. The extract step finds about 730 of them; the exact count grows as you add headings, and `npm run build` prints it.
+- **A topic** is one heading in a guide, for example *Deploy an EC2 instance, step by step*. The extract step finds about 780 of them; the exact count grows as you add headings, and `npm run build` prints it.
 - **For every topic**, `search-index.json` holds two things:
   - its **title and link**, so a result can be shown and clicked;
   - its **vector**: **384 numbers** the language model produced from the topic's text. They stand for the topic's *meaning*: topics about similar things get similar numbers, even when they use different words.
 - **Why 384:** it's fixed by the model. all-MiniLM-L6-v2 has 6 layers, each 384 numbers wide (the "L6" in its name, and the "H384" in the name of the MiniLM model it's based on), and it outputs one list of 384 numbers for any text, short or long. Only the number of topics changes.
 
-So "730 titles and links + 730 vectors" means one title, one link, and one list of 384 numbers per topic.
+So "780 titles and links + 780 vectors" means one title, one link, and one list of 384 numbers per topic.
 
 ### Which file feeds which
 
@@ -314,6 +314,7 @@ The script reads these pages in `help/sql`:
 | Page | Shown in results as |
 |---|---|
 | `aws-guide.html` | AWS |
+| `aws-101.html` | AWS 101 |
 | `snowflake-guide.html` | Snowflake |
 | `pyspark-dataframe-cheatsheet.html` | PySpark & Databricks |
 | `pyspark-101.html` | PySpark 101 |
@@ -323,6 +324,7 @@ It writes one entry per topic and subsection:
 
 - **Guides:** each `main > section` (its `h2`), plus every `h3` or `h4` that has an `id`.
 - **`sql.html`:** each `.content-section` (its `h1`), plus its `h2` and `h3` headings.
+  A heading inside a puzzle's hidden solution (`.answer`) points to the puzzle itself, since the solution isn't visible until the reader opens it; its title names the puzzle (for example "Running Totals & LAG/LEAD › #13 Inventory Tracking: Windowed SUM").
 
 Each entry holds:
 
@@ -356,7 +358,7 @@ For example, `sql-practice--3-second-highest-distinct-salary`. A repeated id get
 
    The result is 384 numbers, normalized so that a dot product equals cosine similarity.
 3. Stores each number as one signed byte (multiplied by 127), then base64-encodes all of them.
-4. Writes `help/sql/search-index.json` (about 570 KB for about 730 topics) with:
+4. Writes `help/sql/search-index.json` (about 600 KB for about 780 topics) with:
    - `model`, `dtype`, `dims` (384), `scale` (127), and the `built` date
    - `docs`: link, title, guide, section, and a 160-character snippet per topic
    - `vectors`: the base64 string

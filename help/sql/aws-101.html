@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19243e">
+<meta name="description" content="AWS 101 in pictures: the important AWS concepts, one diagram per topic, short code examples, and the questions interviewers ask most.">
+<title>AWS 101: Refresher &amp; Interview Prep</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #20283a; --muted: #4b5973; --blue: #284586; --line: #cdd7e8;
+    --paper: #f2f4f8; --wash: #edf3ff; --warn: #fff6e0; --warn-line: #e8c46a; --ok: #e9f7ef;
+    font: 16px/1.55 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  a { color: var(--blue); text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid #5273c9; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, h4, p, figure { margin: 0; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); align-items: center; gap: 1.25rem; padding: 1.6rem max(1rem, calc((100% - 1160px) / 2)); background: #19243e; color: #fff; }
+  header h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.15; margin-block: .15rem .45rem; }
+  .guide-title a, .guide-title p { color: #e2eaff; }
+  .guide-title a { font-size: .9rem; }
+  .skip { position: absolute; left: 1rem; top: -8rem; padding: .4rem .7rem; background: #fff; }
+  .skip:focus { top: .5rem; }
+  .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; gap: 1.5rem; max-width: 1192px; margin: auto; padding: 1.35rem 1rem 4rem; }
+  .topics { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; padding: .4rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .topics p { margin: .55rem .55rem .15rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .topics a { display: block; padding: .3rem .55rem; text-decoration: none; font-weight: 620; font-size: .9rem; border-radius: 5px; }
+  .topics a:hover, .topics a:focus-visible { background: var(--wash); }
+  main { min-width: 0; }
+  .guide-search { position: relative; min-width: 0; }
+  #guide-search-matches { position: absolute; top: calc(100% + .4rem); inset-inline: 0; z-index: 2; max-height: min(24rem, 55vh); overflow-y: auto; padding: .65rem .8rem; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 5px 18px #19243e33; }
+  .guide-search label { display: block; margin-bottom: .3rem; font-weight: 680; }
+  .guide-search input { width: 100%; padding: .48rem .6rem; border: 1px solid #8496b8; border-radius: 6px; font: inherit; color: var(--ink); }
+  .guide-search ol { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
+  .guide-search li + li { margin-top: .5rem; }
+  .guide-search li p { margin: .1rem 0 0; overflow-wrap: anywhere; }
+  kbd { padding: 0 .3rem; border: 1px solid #8496b8; border-bottom-width: 2px; border-radius: 4px; font: .8em ui-monospace, monospace; background: #fff; color: var(--ink); }
+  section { margin-bottom: 1.2rem; padding: clamp(.85rem, 3vw, 1.5rem); border-radius: 11px; background: #fff; border: 1px solid var(--line); }
+  h2 { color: var(--blue); font-size: clamp(1.37rem, 3vw, 1.95rem); line-height: 1.25; margin-bottom: .4rem; }
+  h2 .num { color: var(--muted); font-weight: 500; }
+  h3 { margin-top: 1.4rem; font-size: 1.14rem; }
+  h4 { margin-top: 1rem; font-size: 1rem; }
+  p, figure, details, ul, ol { margin-top: .55rem; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: 0; }
+  li + li { margin-top: .25rem; }
+  .lead { color: var(--muted); }
+  .tip { color: var(--muted); font-size: .93rem; }
+  figure { margin-block: .75rem; }
+  figcaption, .sources { color: var(--muted); font-size: .88rem; margin-top: .5rem; }
+  .callout { margin-top: .85rem; padding: .75rem .95rem; border-left: 4px solid var(--blue); background: var(--wash); border-radius: 0 7px 7px 0; }
+  .callout.warn { border-color: var(--warn-line); background: var(--warn); }
+  .callout.ok { border-color: #3a9a63; background: var(--ok); }
+  .callout > :first-child { margin-top: 0; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .8rem; margin-top: .85rem; }
+  .paths div { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
+  .paths h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
+  .paths ol { margin-top: .3rem; font-size: .93rem; }
+  .tag { display: inline-block; padding: .02rem .42rem; border-radius: 99px; font-size: .74rem; font-weight: 700; vertical-align: .12em; background: #e4e9f5; color: var(--blue); white-space: nowrap; }
+  .tag.db { background: #fde7df; color: #8a2d0c; }
+  .tag.classic { background: #fdf0d5; color: #7a5300; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; padding: 0; margin: .8rem 0 0; list-style: none; }
+  .flow li { position: relative; margin: 0; padding: .65rem; background: var(--wash); border: 1px solid var(--line); border-radius: 6px; font-weight: 650; text-align: center; display: grid; gap: .2rem; align-content: center; }
+  .flow li + li::before { content: "→"; position: absolute; left: -1.03rem; top: 40%; color: var(--blue); }
+  .flow-note { font-size: .85rem; font-weight: 450; color: var(--muted); }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: .85rem; font-size: .91rem; }
+  th, td { text-align: left; vertical-align: top; padding: .48rem .55rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
+  thead { background: var(--wash); }
+  tr > :first-child { width: 28%; }
+  .task-index tr > :first-child { width: 55%; }
+  .wide tr > :first-child { width: 22%; }
+  .three tr > :first-child { width: 24%; }
+  .section-links { margin: .2rem 0 .8rem; color: var(--muted); font-size: .87rem; }
+  .snippet { margin-top: .75rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .snippet-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .35rem .65rem; font-size: .85rem; font-weight: 680; background: #f2f5fb; border-bottom: 1px solid var(--line); }
+  .copy, .back { border: 1px solid var(--line); border-radius: 6px; padding: .32rem .58rem; background: #fff; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; white-space: nowrap; }
+  pre { margin: 0; padding: .65rem .75rem; overflow-x: auto; color: #243b69; tab-size: 4; }
+  code { font: .89em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  pre .syntax-keyword { color: #7428a2; font-weight: 600; }
+  pre .syntax-string { color: #17683d; }
+  pre .syntax-literal { color: #904b10; }
+  pre .syntax-call { color: #1456a0; }
+  pre .syntax-comment { color: #5d6b82; font-style: italic; }
+  details { margin-top: .85rem; border: 1px solid var(--line); border-radius: 7px; padding: .55rem .7rem; }
+  summary { cursor: pointer; color: var(--blue); font-weight: 680; }
+  footer.refs { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; text-decoration: none; box-shadow: 0 2px 9px #19243e26; }
+  @media (max-width: 900px) { .paths { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 820px) {
+    header { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .topics { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
+    .topics p { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    header { padding-inline: 1rem; }
+    .layout { padding-inline: .65rem; }
+    .flow { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .flow li + li::before { content: "↓"; left: 50%; top: -.85rem; }
+    th, td { padding: .34rem; }
+    table { font-size: .81rem; }
+  }
+  @media print { .topics, .guide-search, .back, .copy { display: none !important; } .layout { display: block; } details { border: 0; } }
+  /* Full-width layout, like the SQL workbook: sidebar at the left edge, content fills the rest */
+  header { padding-inline: clamp(1rem, 3vw, 2.25rem); }
+  .layout { max-width: none; margin: 0; grid-template-columns: 260px minmax(0, 1fr); padding-inline: clamp(1rem, 3vw, 2.25rem); }
+  main > section, main > footer { max-width: 1250px; margin-inline: auto; }
+  @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { header, .layout { padding-inline: .65rem; } }
+
+  .diagram { margin-block: .9rem; }
+  .diagram img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .figs .diagram { margin-block: .9rem 0; }
+  @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<style id="ux-css">
+/* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
+/* nav.sitebar selectors + explicit values so a page's own "nav" or "nav > a" rules can't leak in */
+nav.sitebar { display: flex; flex-wrap: wrap; gap: .15rem; align-items: center; grid-template-columns: none; margin: 0; border: 0; border-radius: 0;
+  padding: .3rem clamp(.65rem, 3vw, 2.25rem); background: #0f1830; box-shadow: none;
+  font: 600 .86rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+nav.sitebar > a { display: inline-block; margin: 0; padding: .38rem .7rem; border: 0; border-radius: 6px; background: transparent;
+  box-shadow: none; color: #cfd9f5; font: inherit; text-decoration: none; white-space: nowrap; }
+nav.sitebar > a + a { margin: 0; border: 0; }
+nav.sitebar > a:hover { background: #253457; color: #fff; border: 0; }
+nav.sitebar > a.home { font-weight: 750; color: #fff; margin-right: .3rem; }
+nav.sitebar > a[aria-current="page"] { background: #f2f4f8; color: #19243e; }
+nav.sitebar > a:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
+@media (max-width: 640px) { nav.sitebar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; max-width: 1250px; margin: 0 auto .9rem;
+  font-size: .9rem; color: var(--muted, #4b5973); }
+.view-bar .where { margin-right: auto; }
+.view-bar .where strong { color: var(--ink, #20283a); }
+.view-bar button, .lesson-nav a { font: inherit; font-weight: 650; border: 1px solid var(--line, #cdd7e8); border-radius: 7px;
+  background: #fff; color: var(--blue, #284586); padding: .38rem .75rem; cursor: pointer; text-decoration: none; }
+.view-bar button:hover, .lesson-nav a:hover { background: var(--wash, #edf3ff); }
+.view-bar button[disabled] { opacity: .45; cursor: default; }
+html.lesson-mode main > section:not(.is-current) { display: none; }
+.lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 1.6rem; padding-top: 1rem;
+  border-top: 1px solid var(--line, #cdd7e8); }
+.lesson-nav a { display: flex; flex-direction: column; max-width: 48%; line-height: 1.3; }
+.lesson-nav a small { font-weight: 600; color: var(--muted, #4b5973); }
+.lesson-nav .next { margin-left: auto; text-align: right; }
+html:not(.lesson-mode) .lesson-nav { display: none; }
+@media print { html.lesson-mode main > section { display: block !important; } .sitebar, .view-bar, .lesson-nav { display: none !important; } }
+
+/* sql.html: previous / next under each topic */
+.sql-lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 28px; padding-top: 16px; border-top: 1px solid #cdd7e8; }
+.sql-lesson-nav button { font: inherit; font-size: 14px; font-weight: 650; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff;
+  color: #284586; padding: 8px 14px; cursor: pointer; text-align: left; max-width: 48%; }
+.sql-lesson-nav button:hover { background: #edf3ff; }
+.sql-lesson-nav .next { margin-left: auto; text-align: right; }
+
+/* At a glance */
+.glance { display: grid; gap: .25rem; margin: .7rem 0 .9rem; padding: .7rem .9rem; border: 1px solid var(--line, #cdd7e8);
+  border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f3faf6; font-size: .95rem; }
+.glance p { margin: 0; }
+.glance strong { color: #1f5f3d; }
+
+/* Smart search results */
+.smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
+  font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
+.smart-hit .meta { display: block; font-size: .8rem; color: var(--muted, #4b5973); }
+.smart-hit .fit { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .7rem; font-weight: 700;
+  vertical-align: .1em; background: #e9f7ef; color: #1f6f4a; }
+.smart-hit .fit.weak { background: #fff6e0; color: #7a5300; }
+.smart-none { list-style: none; padding: .5rem 0 !important; color: var(--ink, #20283a); }
+.smart-none p { margin: .25rem 0 0; font-size: .88rem; color: var(--muted, #4b5973); }
+.smart-note { font-size: .78rem; color: var(--muted, #4b5973); }
+.topics a[aria-current="location"] { background: var(--wash, #edf3ff); box-shadow: inset 3px 0 0 var(--blue, #284586); }
+
+/* Plain-English explanation under a script */
+.explain { margin: .55rem 0 1.1rem; padding: .7rem .95rem; border: 1px solid #d9e2f2; border-left: 4px solid #6b7fd7;
+  border-radius: 0 8px 8px 0; background: #f7f9ff; font-size: .95rem; line-height: 1.55; }
+.explain .explain-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #4b5973; }
+.explain p { margin: 0 0 .3rem; }
+.explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
+.explain li { margin: .2rem 0; }
+.explain code { font-size: .88em; }
+.asked { margin: .9rem 0 1rem; padding: .7rem .95rem .75rem; border: 1px solid #e8c46a; border-left: 4px solid #b7791f;
+  border-radius: 0 8px 8px 0; background: #fffaf0; font-size: .95rem; line-height: 1.5; }
+.asked .asked-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #7a5212; }
+.asked ul { margin: .2rem 0 0; padding-left: 1.1rem; }
+.asked li { margin: .5rem 0 0; }
+.asked li strong { display: block; color: var(--ink); }
+
+/* AWS 101: background boxes, glossary, acronyms */
+.background { margin: .6rem 0 1.1rem; padding: .8rem 1rem .85rem; border: 1px solid #cfe0d6; border-left: 4px solid #3a9a63;
+  border-radius: 0 8px 8px 0; background: #f4faf6; }
+.background p { margin: 0 0 .5rem; }
+.background .background-head { margin: 0 0 .35rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #1f5f3d; }
+.background .background-sub { margin: .75rem 0 .3rem; font-weight: 700; color: #1f5f3d; }
+.bg-map { width: 100%; border-collapse: collapse; font-size: .93rem; background: #fff; }
+.bg-map th, .bg-map td { padding: .4rem .55rem; border: 1px solid #d6e6dc; text-align: left; vertical-align: top; }
+.bg-map th { background: #e8f4ed; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #1f5f3d; }
+.bg-map td:first-child { width: 38%; }
+.glossary th[scope="row"] { white-space: nowrap; }
+abbr[title] { text-decoration: underline dotted #9fb0d0; text-decoration-thickness: 1px; text-underline-offset: .18em; cursor: help; }
+.start-here { border-left-color: #3a9a63; background: #f4faf6; }
+@media (max-width: 40rem) { .bg-map td:first-child { width: auto; } }
+
+/* Compact header that stays at the top while you scroll */
+header { position: sticky; top: 0; z-index: 30; padding-block: .5rem; gap: .45rem 1.25rem; box-shadow: 0 2px 10px #0b122340; }
+header h1 { font-size: 1.15rem; line-height: 1.3; margin: 0; }
+.guide-title { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; min-width: 0; }
+.guide-title .crumbs { font-size: .85rem; color: #b9c6e6; }
+.guide-title .crumbs a { font-size: inherit; }
+.guide-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.guide-search input { padding: .36rem .6rem; }
+#guide-search-matches { max-height: min(28rem, calc(100vh - 6rem)); }
+html { scroll-padding-top: 4.5rem; }
+.topics { top: 4.4rem; max-height: calc(100vh - 5.4rem); }
+p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
+@media (max-width: 900px) { html { scroll-padding-top: 7rem; } }
+
+/* Back button in the header (returns to where you were before a jump) */
+.hdr-back { font: inherit; font-size: .82rem; font-weight: 650; line-height: 1.2; padding: .22rem .6rem; border: 1px solid #8496b8;
+  border-radius: 6px; background: #253457; color: #fff; cursor: pointer; white-space: nowrap; }
+.hdr-back:hover { background: #31437a; }
+.hdr-back:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to guide</a>
+<header id="top" tabindex="-1">
+  <div class="guide-title">
+    <h1>AWS 101: Refresher &amp; Interview Prep</h1>
+    <span class="crumbs"><a href="./index.html">← Home</a> · <a href="./aws-guide.html">AWS Developer Guide</a></span>
+  </div>
+  <div class="guide-search" role="search" hidden>
+    <label for="guide-search-input">Search this guide <kbd>/</kbd></label>
+    <input id="guide-search-input" type="search" placeholder="Try VPC, envelope encryption, RTO, or SQS vs SNS" autocomplete="off">
+    <div id="guide-search-matches" hidden>
+      <p id="guide-search-status" class="sources" role="status" hidden></p>
+      <ol id="guide-search-results" aria-label="Search results" hidden></ol>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="topics" aria-label="Guide topics">
+    <p>Start</p>
+    <a href="#start">0 · How to use this page</a>
+    <p>Foundations</p>
+    <a href="#aws101-global">1 · Global infrastructure</a>
+    <a href="#aws101-iam">2 · Identity and access (IAM)</a>
+    <a href="#aws101-vpc">3 · Networking (VPC)</a>
+    <p>Build</p>
+    <a href="#aws101-compute">4 · Compute</a>
+    <a href="#aws101-storage">5 · Storage</a>
+    <a href="#aws101-databases">6 · Databases</a>
+    <p>Connect</p>
+    <a href="#aws101-messaging">7 · Messaging and events</a>
+    <a href="#aws101-serverless">8 · Serverless applications</a>
+    <a href="#aws101-data">9 · Data and analytics</a>
+    <p>Operate</p>
+    <a href="#aws101-security">10 · Encryption and secrets</a>
+    <a href="#aws101-observability">11 · Monitoring and audit</a>
+    <a href="#aws101-reliability">12 · Reliability: HA and DR</a>
+    <a href="#aws101-cost">13 · Cost</a>
+    <p>Code &amp; design</p>
+    <a href="#aws101-boto3">14 · Python and boto3</a>
+    <a href="#aws101-design">15 · System design interviews</a>
+    <p>Interview</p>
+    <a href="#iv-outdated">16 · Outdated answers that cost points</a>
+    <a href="#iv-day">17 · Interview day</a>
+    <p>Reference</p>
+    <a href="#aws101-glossary">18 · Glossary: AWS acronyms</a>
+    <p>More</p>
+    <a href="./aws-guide.html">AWS Developer Guide →</a>
+  </nav>
+  <main id="main">
+
+<section id="start">
+<h2><span class="num">0 ·</span> How to use this page</h2>
+<p class="lead">Everything important about AWS (Amazon Web Services) in one place, one picture per topic. New to AWS? Read it top to bottom as an AWS 101 course. Experienced? Use it as a refresher before a design review or an interview: look at the picture, read the key ideas, and check yourself against the questions in the orange box.</p>
+<div class="background">
+<p class="background-head">Background · What is cloud computing?</p>
+<p>Before the cloud, a company that needed servers bought them, installed them in a data centre, and kept them running for years, whether they were busy or idle. <strong>Cloud computing</strong> means renting computing over the internet instead: servers, storage, databases, networks, and ready-made services, started in minutes and paid for by the second or by use.</p>
+<p>Three things change. You pay only for what runs (no upfront purchase). You can grow or shrink in minutes. And the provider can run whole services for you (a database with backups and failover, a message queue), so your team writes less plumbing. In exchange, you have to understand the provider's building blocks and its bill.</p>
+<p>Cloud services come in layers: <strong>IaaS (Infrastructure as a Service)</strong> gives you virtual servers and networks to manage yourself; <strong>PaaS (Platform as a Service)</strong> runs your code or database and hides the servers; <strong>SaaS (Software as a Service)</strong> is a finished application. AWS offers all three, and most systems mix them.</p>
+<p>Security is shared: AWS secures the buildings, hardware, and its own software (security <em>of</em> the cloud); you secure what you put in it: who has access, your data, your network rules, and your code (security <em>in</em> the cloud).</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Renting servers, storage, and services over the internet</td><td>AWS is Amazon's cloud, with over 200 services</td></tr>
+<tr><td>Your private space, with its own users and bill</td><td>An <strong>AWS account</strong>; companies use many, grouped in AWS Organizations</td></tr>
+<tr><td>Clicking, typing commands, or writing code to control it</td><td>The AWS Management Console (web), the AWS CLI (Command Line Interface), and SDKs (Software Development Kits) such as boto3 for Python</td></tr>
+<tr><td>Describing your setup in files instead of clicking</td><td>Infrastructure as Code: CloudFormation, CDK (Cloud Development Kit), Terraform</td></tr>
+</tbody></table>
+</div>
+<div class="callout start-here"><p><strong>New to AWS? Start here</strong></p>
+<ol>
+  <li>Read the background box above, then topics <a href="#aws101-global">1</a> to <a href="#aws101-cost">13</a> in order. Each opens with a <em>Background</em> box that explains the idea in plain words before showing how AWS does it.</li>
+  <li>Keep the <a href="#aws101-glossary">glossary</a> handy: every acronym is spelled out the first time it appears in a topic, and you can hover over it later to see what it stands for.</li>
+  <li>Then try things for real: <a href="./aws-guide.html#setup">set up the <abbr title="Command Line Interface">CLI</abbr> and the free lab</a> in the AWS Developer Guide, and follow its sections as you build.</li>
+</ol></div>
+<div class="callout"><p><strong>How each topic is laid out</strong></p>
+<ul>
+  <li><strong>Background:</strong> the general idea in plain words, and the AWS service for each part.</li>
+  <li><strong>The AWS view</strong> in a few sentences, and <strong>a picture</strong> of how the parts fit together.</li>
+  <li><strong>Key ideas:</strong> the facts and numbers worth remembering.</li>
+  <li><strong>A short code example</strong>. <span class="tag">Lab</span> examples run in the free <a href="./aws-guide.html#lab">moto lab</a>, with no AWS account.</li>
+  <li><strong>Asked in interviews:</strong> the questions that come up most often, with short answers.</li>
+  <li><strong>Go deeper:</strong> links to the full sections of the <a href="./aws-guide.html">AWS Developer Guide</a>.</li>
+</ul></div>
+</section>
+
+<!-- 1. GLOBAL INFRASTRUCTURE -->
+<section id="aws101-global">
+<h2><span class="num">1 ·</span> Global infrastructure</h2>
+<div class="background">
+<p class="background-head">Background · Where does the cloud actually run?</p>
+<p>A cloud provider owns very large data centres and rents you a share of them. Two goals shape where your system runs. To survive a power cut, flood, or broken fibre cable, you keep copies in more than one building. To be fast for users far away, you serve them from somewhere near them. Laws about where data may be stored (data residency) matter too.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>A geographic area you choose to run in</td><td>A <strong>Region</strong>, such as <code>us-east-1</code> (N. Virginia)</td></tr>
+<tr><td>Separate buildings that fail independently</td><td><strong>Availability Zones</strong> (<abbr title="Availability Zones">AZs</abbr>): usually three or more per Region</td></tr>
+<tr><td>Servers close to users, for speed</td><td><strong>Edge locations</strong>, used by CloudFront, the AWS CDN (Content Delivery Network), and by Route 53 for DNS (Domain Name System)</td></tr>
+<tr><td>Services that are the same everywhere</td><td>Global services such as IAM (Identity and Access Management) and Route 53; most others are per Region</td></tr>
+</tbody></table>
+</div>
+<p>AWS runs in <strong>Regions</strong>: separate geographic areas such as <code>us-east-1</code> (N. Virginia) or <code>eu-west-1</code> (Ireland). Each Region has several <strong>Availability Zones</strong> (<abbr title="Availability Zones">AZs</abbr>): groups of data centres far enough apart to fail independently, close enough for fast links. Content delivery and <abbr title="Domain Name System">DNS</abbr> run from hundreds of <strong>edge locations</strong> near users.</p>
+<figure class="diagram"><img src="./aws-101/global.svg" width="760" height="320" loading="lazy" alt="A Region box containing three Availability Zones linked to each other, a second Region linked by a dashed arrow, and an edge locations box."><figcaption>A Region holds several AZs. Copies to another Region happen only when you set them up.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Choose a Region for latency to users, data-residency rules, service availability, and price.</li>
+  <li>Production runs in at least two AZs (Availability Zones). An <abbr title="Availability Zone">AZ</abbr> failure is rare, but it happens.</li>
+  <li>Most resources are regional (<abbr title="Virtual Private Clouds">VPCs</abbr>, buckets, functions, tables). <abbr title="Identity and Access Management">IAM</abbr>, Route 53, CloudFront, and Organizations are global.</li>
+  <li><abbr title="Availability Zone">AZ</abbr> names such as <code>us-east-1a</code> are mapped differently per account. <abbr title="Availability Zone">AZ</abbr> IDs (<code>use1-az1</code>) are the same everywhere.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · List Regions and Availability Zones <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2", region_name="us-east-1")
+regions = [r["RegionName"] for r in ec2.describe_regions()["Regions"]]
+print(len(regions), "Regions, for example", regions[:4])
+
+zones = ec2.describe_availability_zones()["AvailabilityZones"]
+for z in zones:
+    print(z["ZoneName"], z["ZoneId"])        # names are per account; ZoneIds are the same everywhere</code></pre></div>
+<div class="explain" data-explain="6f17ce66f7"><p class="explain-head">What this does</p><p>Lists the Regions available to the account, then the Availability Zones in us-east-1 with their names and IDs.</p><ol><li><code>describe_regions</code> returns the Regions enabled for your account.</li><li><code>describe_availability_zones</code> returns the AZs of the client's Region.</li><li>Prints each AZ's name and ID. Use the ID when you compare AZs between accounts, because names are shuffled per account.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>Region vs <abbr title="Availability Zone">AZ</abbr> vs edge location?</strong> A Region is a geographic area with its own services; <abbr title="Availability Zones">AZs</abbr> are isolated data-centre groups inside it; edge locations cache and route traffic close to users (CloudFront, Route 53).</li>
+  <li><strong>How do you choose a Region?</strong> Latency to users, legal data residency, which services and instance types are available, and price. Then design for two or more <abbr title="Availability Zones">AZs</abbr> inside it.</li>
+  <li><strong>Is my data copied to another Region automatically?</strong> No. Within a Region, managed services like S3 (Simple Storage Service) and DynamoDB spread data across <abbr title="Availability Zones">AZs</abbr>. Copying to another Region is your choice: replication, global tables, backups.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#concepts-geo">Regions and <abbr title="Availability Zones">AZs</abbr></a> · <a href="./aws-guide.html#high-availability">High availability</a></p>
+</section>
+
+<!-- 2. IDENTITY AND ACCESS (IAM) -->
+<section id="aws101-iam">
+<h2><span class="num">2 ·</span> Identity and access (IAM)</h2>
+<div class="background">
+<p class="background-head">Background · Who are you, and what may you do?</p>
+<p>Every secure system answers two questions. <strong>Authentication</strong>: who are you? (a password, a key, or a token proves it). <strong>Authorization</strong>: what are you allowed to do? (rules decide).</p>
+<p>Two habits make it safe. Give each person and program only the permissions it needs (<strong>least privilege</strong>). And prefer <strong>short-lived credentials</strong> that expire on their own over long-lived passwords and keys stored in files, which leak.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>A person who signs in</td><td>A user in IAM (Identity and Access Management) Identity Center, signing in through SSO (Single Sign-On)</td></tr>
+<tr><td>A program or server that needs access</td><td>An <strong><abbr title="Identity and Access Management">IAM</abbr> role</strong>: it hands out temporary credentials through STS (Security Token Service)</td></tr>
+<tr><td>The rules</td><td><strong>Policies</strong>: JSON (JavaScript Object Notation) documents that allow or deny actions on resources</td></tr>
+<tr><td>The all-powerful first login</td><td>The <strong>root user</strong>: protect it with MFA (Multi-Factor Authentication) and don't use it day to day</td></tr>
+<tr><td>Guard rails for a whole company</td><td>SCPs (Service Control Policies) in AWS Organizations: limits that even admins can't exceed</td></tr>
+</tbody></table>
+</div>
+<p>Every AWS action is an API (Application Programming Interface) call, and <abbr title="Identity and Access Management">IAM</abbr> decides whether each call is allowed. A <strong>principal</strong> (a person through <abbr title="Single Sign-On">SSO</abbr>, a role used by code, an AWS service) asks to do an <strong>action</strong> on a <strong>resource</strong>. <strong>Policies</strong>, <abbr title="JavaScript Object Notation">JSON</abbr> documents of allows and denies, give the answer.</p>
+<figure class="diagram"><img src="./aws-101/iam.svg" width="760" height="390" loading="lazy" alt="Flowchart: a request is checked for an explicit deny, then for limits such as SCPs and permission boundaries, then for an allow; failing any check gives DENY, passing all gives ALLOW."><figcaption>How AWS evaluates a request. An explicit deny always wins; with no allow, the answer is deny.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><strong>Roles</strong> give temporary credentials and are how code and people should get access. Avoid <abbr title="Identity and Access Management">IAM</abbr> users with long-lived access keys.</li>
+  <li>Identity policies say what a principal can do. Resource policies (bucket, key, queue, role trust policy) say who can use a resource.</li>
+  <li><abbr title="Service Control Policies">SCPs</abbr>, permission boundaries, and session policies only <em>limit</em>; they never grant.</li>
+  <li>Cross-account access needs an allow on both sides. KMS (Key Management Service) key policies are always required.</li>
+  <li>Least privilege: specific actions, specific resource ARNs (Amazon Resource Names), and conditions.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>JSON · A least-privilege policy: read one folder, over HTTPS only <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "ReadOneFolder",
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": "arn:aws:s3:::my-bucket/reports/*",
+    "Condition": {"Bool": {"aws:SecureTransport": "true"}}
+  }]
+}</code></pre></div>
+<div class="explain" data-explain="11631f55cf"><p class="explain-head">What this does</p><p>An identity policy that lets a role download objects from one folder of one bucket, and only over HTTPS.</p><ol><li><code>Action</code>: only <code>s3:GetObject</code>, so no listing, writing, or deleting.</li><li><code>Resource</code>: only objects under <code>reports/</code> in <code>my-bucket</code>.</li><li><code>Condition</code>: the request must use TLS (<code>aws:SecureTransport</code>).</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong><abbr title="Identity and Access Management">IAM</abbr> user vs role?</strong> A user has long-term credentials. A role has none: trusted principals assume it and get temporary credentials that expire. Use roles for code and <abbr title="Single Sign-On">SSO</abbr> for people.</li>
+  <li><strong>How does AWS decide allow or deny?</strong> Explicit deny wins; then every limit (<abbr title="Service Control Policy">SCP</abbr>, boundary, session policy) must allow; then an identity or resource policy must allow. Otherwise it's an implicit deny.</li>
+  <li><strong>Identity-based vs resource-based policy?</strong> Identity policies attach to users, groups, and roles. Resource policies attach to resources and name a <code>Principal</code>; they're how you grant other accounts and AWS services access.</li>
+  <li><strong>How does code on EC2 (Elastic Compute Cloud) or Lambda get credentials without keys?</strong> From a role: an instance profile, an execution role, an ECS (Elastic Container Service) task role. The SDK (Software Development Kit) fetches and refreshes the temporary credentials automatically.</li>
+  <li><strong>How do you debug AccessDenied?</strong> Check who you are (<code>sts get-caller-identity</code>), then the identity policy, the resource policy, the <abbr title="Key Management Service">KMS</abbr> key policy, <abbr title="Service Control Policies">SCPs</abbr> and boundaries, and conditions. CloudTrail shows the failed call.</li>
+  <li><strong>What is the confused deputy problem?</strong> A trusted third party is tricked into acting on your account for someone else. Require an external ID in the role's trust policy; for AWS services, use <code>aws:SourceArn</code> conditions.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#iam-basics"><abbr title="Identity and Access Management">IAM</abbr> building blocks</a> · <a href="./aws-guide.html#policy-evaluation">Policy evaluation</a> · <a href="./aws-guide.html#cross-account">Cross-account access</a> · <a href="./aws-guide.html#access-denied">Debug AccessDenied</a></p>
+</section>
+
+<!-- 3. NETWORKING (VPC) -->
+<section id="aws101-vpc">
+<h2><span class="num">3 ·</span> Networking (VPC)</h2>
+<div class="background">
+<p class="background-head">Background · How computers talk on a network</p>
+<p>Every machine on a network has an <strong>IP (Internet Protocol) address</strong>. A block of addresses is written in CIDR (Classless Inter-Domain Routing) notation, such as <code>10.0.0.0/16</code>: the <code>/16</code> means the first 16 bits are fixed, which leaves about 65,000 addresses. A network is divided into smaller ranges called <strong>subnets</strong>.</p>
+<p>A <strong>router</strong> decides where each packet goes next. A <strong>firewall</strong> allows or blocks traffic by address and <strong>port</strong> (a numbered door on a machine: 443 for <abbr title="HTTP Secure">HTTPS</abbr>, 22 for <abbr title="Secure Shell">SSH</abbr>, 5432 for PostgreSQL). Private addresses can't be reached from the internet; <strong>NAT (Network Address Translation)</strong> lets private machines make outgoing connections while staying hidden.</p>
+<p>A <strong>load balancer</strong> is a single front door for an application: it receives every request and spreads them across many servers, and stops sending traffic to servers that fail their health checks. Users see one address; you can add or remove servers behind it at any time.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Your own private network</td><td>A <strong>VPC (Virtual Private Cloud)</strong>, in one Region</td></tr>
+<tr><td>A smaller range of addresses</td><td>A <strong>subnet</strong>, in one AZ (Availability Zone). It is <em>public</em> if its route table points to an internet gateway, otherwise <em>private</em></td></tr>
+<tr><td>The router's rules</td><td><strong>Route tables</strong></td></tr>
+<tr><td>The door to the internet</td><td>An <strong>internet gateway</strong></td></tr>
+<tr><td>Outgoing-only internet for private machines</td><td>A <strong><abbr title="Network Address Translation">NAT</abbr> gateway</strong></td></tr>
+<tr><td>A firewall around each server</td><td>A <strong>security group</strong>: allow rules only, and <em>stateful</em> (replies to allowed traffic are let back in automatically)</td></tr>
+<tr><td>A firewall at the subnet edge</td><td>A <strong>network ACL (Access Control List)</strong>: allow and deny rules, <em>stateless</em> (replies need their own rule)</td></tr>
+<tr><td>A front door that spreads traffic</td><td>Elastic Load Balancing: an <strong>ALB (Application Load Balancer)</strong> for web traffic over HTTP (Hypertext Transfer Protocol) and HTTPS (HTTP Secure), which can route by URL (Uniform Resource Locator) path; or an <strong>NLB (Network Load Balancer)</strong> for raw TCP (Transmission Control Protocol) and UDP (User Datagram Protocol) traffic at very high speed</td></tr>
+<tr><td>A private path to AWS services</td><td>A <strong><abbr title="Virtual Private Cloud">VPC</abbr> endpoint</strong>, so traffic to S3 (Simple Storage Service) or DynamoDB never crosses the internet</td></tr>
+</tbody></table>
+</div>
+<p>A <strong><abbr title="Virtual Private Cloud">VPC</abbr></strong> is your private network in a Region, with an <abbr title="Internet Protocol">IP</abbr> range such as <code>10.0.0.0/16</code>. You split it into <strong>subnets</strong>, one <abbr title="Availability Zone">AZ</abbr> each. <strong>Route tables</strong> decide where traffic goes, and two firewalls decide what may pass: <strong>network <abbr title="Access Control Lists">ACLs</abbr></strong> at the subnet edge and <strong>security groups</strong> around each instance.</p>
+<figure class="diagram"><img src="./aws-101/vpc.svg" width="760" height="480" loading="lazy" alt="A VPC spanning two Availability Zones. Each AZ has a public subnet with an ALB node and a NAT gateway, a private app subnet with an app server in a security group, and a private data subnet with the RDS primary or standby. An internet gateway connects to the internet; a gateway endpoint connects to S3 and DynamoDB."><figcaption>A typical VPC: only the load balancer is public. Apps and databases sit in private subnets in two AZs.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>A <strong>public</strong> subnet has a route to an internet gateway. A <strong>private</strong> subnet doesn't.</li>
+  <li>Private resources reach the internet outbound through a <strong><abbr title="Network Address Translation">NAT</abbr> gateway</strong> (use one per <abbr title="Availability Zone">AZ</abbr>), and reach AWS services privately through <strong><abbr title="Virtual Private Cloud">VPC</abbr> endpoints</strong>.</li>
+  <li>Gateway endpoints for <abbr title="Simple Storage Service">S3</abbr> and DynamoDB are free and cut <abbr title="Network Address Translation">NAT</abbr> charges.</li>
+  <li>Security groups are stateful and allow-only, and can reference each other. Network <abbr title="Access Control Lists">ACLs</abbr> are stateless, numbered, and can deny.</li>
+  <li>"Connection timed out" usually means a route, a security group, or a NACL (Network Access Control List); "connection refused" means you reached the host but nothing is listening.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · A VPC, a public subnet, and security groups that chain tiers <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ec2 = boto3.client("ec2")
+vpc = ec2.create_vpc(CidrBlock="10.0.0.0/16")["Vpc"]["VpcId"]
+public = ec2.create_subnet(VpcId=vpc, CidrBlock="10.0.1.0/24", AvailabilityZone=f"{REGION}a")["Subnet"]["SubnetId"]
+private = ec2.create_subnet(VpcId=vpc, CidrBlock="10.0.11.0/24", AvailabilityZone=f"{REGION}a")["Subnet"]["SubnetId"]
+
+# What makes "public" public: a route to an internet gateway
+igw = ec2.create_internet_gateway()["InternetGateway"]["InternetGatewayId"]
+ec2.attach_internet_gateway(InternetGatewayId=igw, VpcId=vpc)
+rt = ec2.create_route_table(VpcId=vpc)["RouteTable"]["RouteTableId"]
+ec2.create_route(RouteTableId=rt, DestinationCidrBlock="0.0.0.0/0", GatewayId=igw)
+ec2.associate_route_table(RouteTableId=rt, SubnetId=public)
+
+# Security groups chain tiers: the app accepts traffic only from the load balancer's group
+alb_sg = ec2.create_security_group(GroupName=f"{PREFIX}-alb", Description="alb", VpcId=vpc)["GroupId"]
+app_sg = ec2.create_security_group(GroupName=f"{PREFIX}-app", Description="app", VpcId=vpc)["GroupId"]
+ec2.authorize_security_group_ingress(GroupId=alb_sg, IpPermissions=[
+    {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "0.0.0.0/0"}]}])
+ec2.authorize_security_group_ingress(GroupId=app_sg, IpPermissions=[
+    {"IpProtocol": "tcp", "FromPort": 8080, "ToPort": 8080, "UserIdGroupPairs": [{"GroupId": alb_sg}]}])
+print("VPC", vpc, "public", public, "private", private)</code></pre></div>
+<div class="explain" data-explain="db86dfb7ba"><p class="explain-head">What this does</p><p>Builds the bones of the network in the picture: a VPC, a public and a private subnet, an internet route, and two security groups.</p><ol><li>Creates a VPC and two subnets in one AZ.</li><li>Makes the first subnet public by giving it a route table with <code>0.0.0.0/0</code> → internet gateway. The other subnet stays private.</li><li>Creates a security group for the load balancer that allows HTTPS from anywhere.</li><li>Creates a security group for the app that allows port 8080 <em>only from the load balancer's group</em>, not from IP addresses. That's how tiers are chained.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>Security group vs network <abbr title="Access Control List">ACL</abbr>?</strong> Security group: per interface, stateful, allow rules only. <abbr title="Network Access Control List">NACL</abbr>: per subnet, stateless (allow return ports 1024–65535), ordered allow and deny rules. Use security groups for nearly everything.</li>
+  <li><strong>What makes a subnet public?</strong> A route to an internet gateway in its route table. Instances also need a public <abbr title="Internet Protocol">IP</abbr> to be reachable.</li>
+  <li><strong>How does a private instance download updates?</strong> Through a <abbr title="Network Address Translation">NAT</abbr> gateway in a public subnet (outbound only). For AWS services, use <abbr title="Virtual Private Cloud">VPC</abbr> endpoints instead, which are private and often cheaper.</li>
+  <li><strong><abbr title="Application Load Balancer">ALB</abbr> vs <abbr title="Network Load Balancer">NLB</abbr>?</strong> <abbr title="Application Load Balancer">ALB</abbr>: <abbr title="Hypertext Transfer Protocol">HTTP</abbr>/HTTPS, routes by path and host, WAF (Web Application Firewall) and auth. <abbr title="Network Load Balancer">NLB</abbr>: <abbr title="Transmission Control Protocol">TCP</abbr>/UDP, very high throughput, static <abbr title="Internet Protocol addresses">IPs</abbr>, keeps the client <abbr title="Internet Protocol">IP</abbr>.</li>
+  <li><strong>Lambda in a <abbr title="Virtual Private Cloud">VPC</abbr> can't reach the internet. Why?</strong> Lambda gets only private <abbr title="Internet Protocol addresses">IPs</abbr>. Put it in private subnets with a <abbr title="Network Address Translation">NAT</abbr> gateway, or use <abbr title="Virtual Private Cloud">VPC</abbr> endpoints for AWS services.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#vpc"><abbr title="Virtual Private Cloud">VPC</abbr> anatomy</a> · <a href="./aws-guide.html#sg-nacl">Security groups vs <abbr title="Network Access Control Lists">NACLs</abbr></a> · <a href="./aws-guide.html#endpoints"><abbr title="Virtual Private Cloud">VPC</abbr> endpoints</a> · <a href="./aws-guide.html#network-debug">Debug timeouts</a></p>
+</section>
+
+<!-- 4. COMPUTE -->
+<section id="aws101-compute">
+<h2><span class="num">4 ·</span> Compute</h2>
+<div class="background">
+<p class="background-head">Background · Ways to run your code</p>
+<p>Code always runs on some computer, but how much of that computer you manage has changed. A <strong>virtual machine</strong> splits one physical server into several, each with its own OS (Operating System) that you install, patch, and size. A <strong>container</strong> packages your app with its libraries into an <em>image</em> that runs the same way anywhere and starts in seconds. A <strong>function</strong> is just your code: the platform runs it each time an event arrives and you pay per run.</p>
+<p>To serve more users you usually add more machines (<strong>scale out</strong>) rather than buy a bigger one (<strong>scale up</strong>), and put a load balancer in front so users see a single address. <strong>Auto scaling</strong> adds machines when load rises and removes them when it falls.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>A virtual machine</td><td>An <strong>EC2 (Elastic Compute Cloud) instance</strong>, started from an <abbr title="Amazon Machine Image">AMI</abbr> (a disk image with the <abbr title="Operating System">OS</abbr> installed)</td></tr>
+<tr><td>A group of machines that grows and shrinks</td><td>An <strong>Auto Scaling group</strong></td></tr>
+<tr><td>A place to store container images</td><td>ECR (Elastic Container Registry)</td></tr>
+<tr><td>Something that runs and restarts containers</td><td>ECS (Elastic Container Service), AWS's own, or EKS (Elastic Kubernetes Service), for Kubernetes; on servers you manage or on <strong>Fargate</strong>, with no servers to see</td></tr>
+<tr><td>Run a function per event</td><td><strong>Lambda</strong></td></tr>
+<tr><td>A front door that spreads traffic</td><td>An ALB (Application Load Balancer) in front of <abbr title="Elastic Compute Cloud">EC2</abbr> instances or containers</td></tr>
+</tbody></table>
+</div>
+<p>AWS gives you a range of ways to run code, from virtual servers you fully control to functions that run only when an event arrives. The further right in the picture, the less you manage and the more you pay per unit of work, but the less you pay when idle.</p>
+<figure class="diagram"><img src="./aws-101/compute.svg" width="760" height="280" loading="lazy" alt="Four boxes from left to right: EC2, ECS or EKS on EC2, ECS or EKS on Fargate, and Lambda, with what you manage under each."><figcaption>Choose by how much you want to manage, how long the work runs, and how steady the load is.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><strong><abbr title="Elastic Compute Cloud">EC2</abbr></strong>: full control of the <abbr title="Operating System">OS</abbr>; pick an instance family (general, compute, memory, <abbr title="Graphics Processing Unit">GPU</abbr>) and size; Graviton (arm64) is usually cheaper.</li>
+  <li><strong>Containers</strong>: <abbr title="Elastic Container Service">ECS</abbr> is simpler, <abbr title="Elastic Kubernetes Service">EKS</abbr> is Kubernetes. Fargate runs them without servers.</li>
+  <li><strong>Lambda</strong>: up to 15 minutes, 128 MB–10 GB memory (<abbr title="Central Processing Unit">CPU</abbr> grows with memory), pay per request and millisecond.</li>
+  <li>Pricing: On-Demand; Savings Plans for steady use; Spot for interruptible work (2-minute warning).</li>
+  <li>Auto Scaling groups replace unhealthy instances and scale on metrics, across AZs (Availability Zones).</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · A Lambda handler, called locally with a sample event <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import json, logging
+
+log = logging.getLogger()
+s3 = boto3.client("s3")              # created once per container, reused by every invocation (warm starts)
+
+
+def handler(event, context):
+    """Triggered by S3: report the size of each new object."""
+    sizes = {}
+    for record in event.get("Records", []):
+        bucket, key = record["s3"]["bucket"]["name"], record["s3"]["object"]["key"]
+        sizes[key] = s3.head_object(Bucket=bucket, Key=key)["ContentLength"]
+    log.info(json.dumps({"processed": len(sizes)}))
+    return {"sizes": sizes}
+
+
+# --- try it locally: call the handler with a sample event ---
+s3.create_bucket(Bucket=f"{PREFIX}-in")
+s3.put_object(Bucket=f"{PREFIX}-in", Key="orders.csv", Body=b"id,total\n1,9.99\n")
+event = {"Records": [{"s3": {"bucket": {"name": f"{PREFIX}-in"}, "object": {"key": "orders.csv"}}}]}
+print(handler(event, None))</code></pre></div>
+<div class="explain" data-explain="ec4737f65e"><p class="explain-head">What this does</p><p>A Lambda function triggered by S3 uploads that reports each new object's size, plus a local test that calls it with a sample event.</p><ol><li>The S3 client is created outside the handler, so warm invocations reuse it instead of reconnecting.</li><li><code>handler(event, context)</code> is the entry point. It loops over the S3 records in the event and looks up each object's size.</li><li>It logs one JSON line, which is easy to search in CloudWatch Logs Insights.</li><li>The test at the bottom creates a bucket and object in the lab and calls the handler directly with an event shaped like the one S3 sends.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>When would you not use Lambda?</strong> Work over 15 minutes, steady high load (containers are cheaper), more than 10 GB memory or a GPU (Graphics Processing Unit), or long-lived connections.</li>
+  <li><strong>What causes cold starts and how do you reduce them?</strong> A new execution environment must start: download code, start the runtime, run init. Use smaller packages, init outside the handler, more memory, provisioned concurrency, or SnapStart.</li>
+  <li><strong><abbr title="Elastic Container Service">ECS</abbr> vs <abbr title="Elastic Kubernetes Service">EKS</abbr>? Fargate vs <abbr title="Elastic Compute Cloud">EC2</abbr> launch type?</strong> <abbr title="Elastic Container Service">ECS</abbr> is AWS-native and simpler; <abbr title="Elastic Kubernetes Service">EKS</abbr> is Kubernetes for portability and its ecosystem. Fargate removes server management; <abbr title="Elastic Compute Cloud">EC2</abbr> is cheaper at steady scale and allows <abbr title="Graphics Processing Units">GPUs</abbr> and tuning.</li>
+  <li><strong>On-Demand vs Savings Plans vs Spot?</strong> On-Demand for unpredictable use; Savings Plans (1 or 3 years) for steady baseline; Spot for fault-tolerant work at a big discount with a 2-minute interruption warning.</li>
+  <li><strong>How do you get a shell on an instance without SSH (Secure Shell)?</strong> Session Manager: no open ports or keys, <abbr title="Identity and Access Management">IAM</abbr>-controlled, and logged.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#compute-choose">Choose compute</a> · <a href="./aws-guide.html#lambda">Lambda</a> · <a href="./aws-guide.html#containers">Containers</a> · <a href="./aws-guide.html#ec2-deploy">Deploy <abbr title="Elastic Compute Cloud">EC2</abbr></a></p>
+</section>
+
+<!-- 5. STORAGE -->
+<section id="aws101-storage">
+<h2><span class="num">5 ·</span> Storage</h2>
+<div class="background">
+<p class="background-head">Background · Three kinds of storage</p>
+<p><strong>Block storage</strong> is a raw disk attached to one machine; the OS (Operating System) formats it with a file system. It is fast and suits boot disks and databases. <strong>File storage</strong> is a shared folder that many machines use over the network at once. <strong>Object storage</strong> keeps whole files (objects) under a name (the key), reached over HTTP (Hypertext Transfer Protocol); it is almost unlimited and cheap, but you replace an object whole rather than edit bytes inside it.</p>
+<p>Two words to keep apart: <strong>durability</strong> is the chance your data is never lost; <strong>availability</strong> is the chance you can read it right now.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Block storage (a disk)</td><td><strong>EBS (Elastic Block Store)</strong> volumes, attached to EC2 (Elastic Compute Cloud); backed up as snapshots</td></tr>
+<tr><td>File storage (a shared folder)</td><td><strong>EFS (Elastic File System)</strong> for Linux over NFS (Network File System), and FSx for Windows file shares, Lustre, and others</td></tr>
+<tr><td>Object storage</td><td><strong>S3 (Simple Storage Service)</strong>: objects in buckets</td></tr>
+<tr><td>Cheap long-term archive</td><td>The <abbr title="Simple Storage Service">S3</abbr> Glacier storage classes</td></tr>
+<tr><td>Central backups</td><td>AWS Backup</td></tr>
+</tbody></table>
+</div>
+<p><strong><abbr title="Simple Storage Service">S3</abbr></strong> stores objects (files) in buckets, reached over HTTPS (HTTP Secure) from anywhere you allow. It is the default place for files, backups, logs, and data lakes. <strong><abbr title="Elastic Block Store">EBS</abbr></strong> is the disk of one <abbr title="Elastic Compute Cloud">EC2</abbr> instance, and <strong><abbr title="Elastic File System">EFS</abbr></strong> a file system shared by many.</p>
+<figure class="diagram"><img src="./aws-101/storage.svg" width="760" height="330" loading="lazy" alt="Five S3 storage classes from Standard to Deep Archive with lifecycle arrows, and three boxes comparing S3, EBS, and EFS."><figcaption>Move objects down the classes as they cool; pick S3, EBS, or EFS by how the data is accessed.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><abbr title="Simple Storage Service">S3</abbr> is strongly consistent (read-after-write) and designed for 11 nines of durability.</li>
+  <li>Buckets are private by default; Block Public Access is on; new objects are encrypted with <abbr title="Server-Side Encryption">SSE</abbr>-S3.</li>
+  <li>Use versioning for undo, lifecycle rules for cost, replication for DR (Disaster Recovery), presigned URLs (Uniform Resource Locators) for temporary sharing.</li>
+  <li>Performance: at least 3,500 writes and 5,500 reads per second per prefix; multipart upload for large files.</li>
+  <li>Minimum storage durations and retrieval fees make archive classes wrong for small, often-read files.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Upload, share with a presigned URL, and age out with a lifecycle rule <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">s3 = boto3.client("s3")
+bucket = f"{PREFIX}-docs"
+s3.create_bucket(Bucket=bucket)
+
+with open("notes.txt", "w") as f:
+    f.write("hello from the lab\n")
+s3.upload_file("notes.txt", bucket, "raw/notes.txt")     # switches to multipart for big files
+url = s3.generate_presigned_url("get_object", Params={"Bucket": bucket, "Key": "raw/notes.txt"},
+                                ExpiresIn=900)                     # a link that works for 15 minutes
+print(url[:70], "...")
+
+s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Rules": [{
+    "ID": "age-out-raw", "Status": "Enabled", "Filter": {"Prefix": "raw/"},
+    "Transitions": [{"Days": 30, "StorageClass": "STANDARD_IA"},
+                    {"Days": 180, "StorageClass": "DEEP_ARCHIVE"}],
+    "Expiration": {"Days": 2555},                                  # about 7 years
+    "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}}]})</code></pre></div>
+<div class="explain" data-explain="47922e5de5"><p class="explain-head">What this does</p><p>Creates a bucket, uploads a file, makes a 15-minute download link, and adds a lifecycle rule that moves old files to cheaper storage.</p><ol><li><code>upload_file</code> uploads a local file; for big files it switches to multipart and parallel parts automatically.</li><li><code>generate_presigned_url</code> creates a link that lets anyone holding it download that one object for 15 minutes, using your permissions.</li><li>The lifecycle rule moves objects under <code>raw/</code> to Standard-IA after 30 days and Deep Archive after 180, deletes them after about 7 years, and cleans up abandoned multipart uploads after 7 days.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong><abbr title="Simple Storage Service">S3</abbr> vs <abbr title="Elastic Block Store">EBS</abbr> vs <abbr title="Elastic File System">EFS</abbr>?</strong> <abbr title="Simple Storage Service">S3</abbr>: objects over <abbr title="HTTP Secure">HTTPS</abbr>, unlimited, Region-wide. <abbr title="Elastic Block Store">EBS</abbr>: a block disk for one instance in one AZ (Availability Zone). <abbr title="Elastic File System">EFS</abbr>: an <abbr title="Network File System">NFS</abbr> file system shared by many instances across <abbr title="Availability Zones">AZs</abbr>.</li>
+  <li><strong>How do you secure a bucket?</strong> Block Public Access, bucket owner enforced (no <abbr title="Access Control Lists">ACLs</abbr>), least-privilege policies, <abbr title="Server-Side Encryption">SSE</abbr>-KMS for sensitive data, deny non-TLS, versioning, access logging.</li>
+  <li><strong>How do you share a private file temporarily?</strong> A presigned <abbr title="Uniform Resource Locator">URL</abbr>: time-limited, for one object and one operation, signed with the creator's credentials.</li>
+  <li><strong>How do you cut <abbr title="Simple Storage Service">S3</abbr> cost?</strong> Lifecycle to cheaper classes, Intelligent-Tiering for unknown patterns, expire old versions and incomplete uploads, compress, and delete what nobody needs.</li>
+  <li><strong>Is <abbr title="Simple Storage Service">S3</abbr> eventually consistent?</strong> Not since December 2020: reads after writes and lists are strongly consistent.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#s3-basics"><abbr title="Simple Storage Service">S3</abbr> basics</a> · <a href="./aws-guide.html#presigned">Presigned <abbr title="Uniform Resource Locators">URLs</abbr></a> · <a href="./aws-guide.html#s3-lifecycle">Lifecycle</a> · <a href="./aws-guide.html#s3-restore">Point-in-time restore</a> · <a href="./aws-guide.html#ebs-efs"><abbr title="Elastic Block Store">EBS</abbr> and <abbr title="Elastic File System">EFS</abbr></a></p>
+</section>
+
+<!-- 6. DATABASES -->
+<section id="aws101-databases">
+<h2><span class="num">6 ·</span> Databases</h2>
+<div class="background">
+<p class="background-head">Background · Relational and NoSQL databases</p>
+<p>A <strong>relational database</strong> keeps data in tables of rows and columns, linked by keys, and you query it with SQL (Structured Query Language). Transactions keep the data correct even when many changes run at once : the ACID (Atomicity, Consistency, Isolation, Durability) guarantees. It is the right default when you need flexible queries and joins.</p>
+<p>A <strong>NoSQL key-value database</strong> looks items up by key. It stays fast at any traffic level, but you design the tables around the questions you will ask, up front. A <strong>cache</strong> keeps frequently read data in memory for sub-millisecond reads. A <strong>replica</strong> is a copy kept up to date, for extra reads or for failover.</p>
+<p>A <strong>managed</strong> database means the provider installs, patches, backs up, and fails it over; you choose the size and the settings.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Relational database</td><td><strong>RDS (Relational Database Service)</strong> for PostgreSQL, MySQL, MariaDB, Oracle, or <abbr title="Structured Query Language">SQL</abbr> Server; and <strong>Aurora</strong>, AWS's faster engine compatible with PostgreSQL and MySQL</td></tr>
+<tr><td>Key-value and document database</td><td><strong>DynamoDB</strong></td></tr>
+<tr><td>In-memory cache</td><td><strong>ElastiCache</strong> (Valkey, Redis OSS, or Memcached)</td></tr>
+<tr><td>Warehouse for analytics</td><td><strong>Redshift</strong></td></tr>
+<tr><td>A standby copy in another building</td><td><strong>Multi-AZ</strong>: automatic failover in a minute or two</td></tr>
+<tr><td>Copies for extra reads</td><td><strong>Read replicas</strong></td></tr>
+</tbody></table>
+</div>
+<p>AWS runs databases for you: patching, backups, replication, and failover. Choose by the shape of the data and how you will read it, not by habit.</p>
+<figure class="diagram"><img src="./aws-101/databases.svg" width="760" height="340" loading="lazy" alt="Decision tree from 'What does the data look like?' to RDS, Aurora, DynamoDB, ElastiCache, and Redshift or Athena."><figcaption>Start from the access pattern: relational queries, key lookups at scale, caching, or analytics.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><strong><abbr title="Relational Database Service">RDS</abbr> / Aurora</strong>: relational. Multi-AZ for availability, read replicas for scale, point-in-time recovery for mistakes.</li>
+  <li><strong>DynamoDB</strong>: key-value at any scale. Design keys from your queries: partition key spreads load, sort key orders items. Query, don't Scan.</li>
+  <li>DynamoDB items are up to 400 KB; GSIs (Global Secondary Indexes) are eventually consistent; transactions cover up to 100 items; TTL (Time To Live) deletes for free.</li>
+  <li><strong>ElastiCache</strong> for hot reads and sessions; <strong><abbr title="Relational Database Service">RDS</abbr> Proxy</strong> when many Lambdas connect to a relational database.</li>
+  <li>Replicas are not backups: a bad <code>DELETE</code> replicates in seconds.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · DynamoDB: design the keys, write safely, query newest first <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from boto3.dynamodb.conditions import Key
+
+ddb = boto3.resource("dynamodb")
+table = ddb.create_table(
+    TableName=f"{PREFIX}-orders", BillingMode="PAY_PER_REQUEST",
+    KeySchema=[{"AttributeName": "customer", "KeyType": "HASH"},       # partition key: spreads the data
+               {"AttributeName": "order_date", "KeyType": "RANGE"}],   # sort key: orders items per customer
+    AttributeDefinitions=[{"AttributeName": "customer", "AttributeType": "S"},
+                          {"AttributeName": "order_date", "AttributeType": "S"}])
+table.wait_until_exists()
+
+for d, total in [("2026-01-05", "19.99"), ("2026-02-11", "5.00"), ("2026-03-02", "42.50")]:
+    table.put_item(Item={"customer": "c-42", "order_date": d, "total": Decimal(total)},
+                   ConditionExpression="attribute_not_exists(order_date)")   # never overwrite silently
+
+resp = table.query(KeyConditionExpression=Key("customer").eq("c-42") &amp; Key("order_date").begins_with("2026-0"),
+                   ScanIndexForward=False, Limit=2)                       # newest two, no Scan
+print([(i["order_date"], str(i["total"])) for i in resp["Items"]])</code></pre></div>
+<div class="explain" data-explain="10b6702bd9"><p class="explain-head">What this does</p><p>Creates an orders table keyed by customer and date, writes three orders without overwriting, and reads a customer's newest two orders with a Query.</p><ol><li>The partition key <code>customer</code> spreads data across partitions; the sort key <code>order_date</code> keeps each customer's orders in date order.</li><li>Each <code>put_item</code> has a condition, so it fails instead of silently overwriting an existing order.</li><li>The query reads one customer's orders whose dates start with <code>2026-0</code>, newest first, and stops at two. It never reads other customers' data, unlike a Scan.</li><li>Money is stored as <code>Decimal</code>, because DynamoDB numbers don't accept Python floats.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong><abbr title="Relational Database Service">RDS</abbr> vs Aurora vs DynamoDB?</strong> <abbr title="Relational Database Service">RDS</abbr> for relational workloads at moderate scale; Aurora for more throughput, faster failover, many replicas, Global Database; DynamoDB for key-based access at any scale with no servers.</li>
+  <li><strong>Multi-AZ vs read replica?</strong> Multi-AZ: a synchronous standby for automatic failover (availability). Read replica: an asynchronous readable copy (scale, cross-Region <abbr title="Disaster Recovery">DR</abbr>).</li>
+  <li><strong>Query vs Scan?</strong> Query reads one partition key's items, cheaply. Scan reads the whole table and filters afterwards, paying for everything read.</li>
+  <li><strong>What is a hot partition?</strong> One partition key gets far more traffic than others. Fix with a higher-cardinality key, write sharding, or a cache.</li>
+  <li><strong><abbr title="Global Secondary Index">GSI</abbr> vs LSI (Local Secondary Index)?</strong> <abbr title="Global Secondary Index">GSI</abbr>: different partition and sort key, added any time, eventually consistent. <abbr title="Local Secondary Index">LSI</abbr>: same partition key, different sort key, created with the table, strongly consistent reads possible.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#db-choose">Choose a database</a> · <a href="./aws-guide.html#dynamodb-design">DynamoDB modelling</a> · <a href="./aws-guide.html#rds-ops"><abbr title="Relational Database Service">RDS</abbr> operations</a></p>
+</section>
+
+<!-- 7. MESSAGING AND EVENTS -->
+<section id="aws101-messaging">
+<h2><span class="num">7 ·</span> Messaging and events</h2>
+<div class="background">
+<p class="background-head">Background · Why not call the other service directly?</p>
+<p>If service A calls service B directly and B is slow or down, A is stuck too: they are <strong>tightly coupled</strong>. A <strong>message queue</strong> sits between them. A drops a message and carries on; B picks it up when it is ready. Bursts are absorbed, and B can be stopped for maintenance without losing work.</p>
+<p>There are a few shapes. A <strong>queue</strong> gives each message to one worker (sharing out jobs). <strong>Publish/subscribe</strong> copies each message to every subscriber (fan-out). An <strong>event bus</strong> routes events to targets by rules. A <strong>stream</strong> is an ordered log that many readers can read and replay. A message that keeps failing is moved to a <strong>dead-letter queue</strong> so it can be inspected instead of blocking the rest.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>A queue</td><td><strong>SQS (Simple Queue Service)</strong>: standard queues, or FIFO (First In, First Out) queues for strict order</td></tr>
+<tr><td>Publish/subscribe</td><td><strong>SNS (Simple Notification Service)</strong></td></tr>
+<tr><td>An event bus with rules</td><td><strong>EventBridge</strong></td></tr>
+<tr><td>A stream</td><td><strong>Kinesis Data Streams</strong>, or MSK (Managed Streaming for Apache Kafka) for Apache Kafka</td></tr>
+<tr><td>Where failed messages go</td><td>A DLQ (Dead-Letter Queue): an <abbr title="Simple Queue Service">SQS</abbr> queue set as the target for failures</td></tr>
+<tr><td>A workflow of several steps</td><td><strong>Step Functions</strong></td></tr>
+</tbody></table>
+</div>
+<p>Messaging lets parts of a system work independently: the producer doesn't wait for the consumer, and a slow or failed consumer doesn't break the producer. AWS has four main shapes, and picking the right one is a common interview question.</p>
+<figure class="diagram"><img src="./aws-101/messaging.svg" width="760" height="370" loading="lazy" alt="Four lanes: an SQS queue with workers, SNS fanning out to two queues, an EventBridge bus routing by rules, and a Kinesis stream read by two consumers."><figcaption>Queue work, fan out copies, route events by content, or stream ordered records.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Delivery is <strong>at least once</strong> almost everywhere, so consumers must be idempotent.</li>
+  <li><abbr title="Simple Queue Service">SQS</abbr> <strong>visibility timeout</strong>: a received message is hidden until deleted or the timeout passes. Set it to at least 6× the Lambda timeout.</li>
+  <li>A <strong><abbr title="Dead-Letter Queue">DLQ</abbr></strong> catches messages that fail repeatedly. Alarm on its depth.</li>
+  <li><abbr title="First In, First Out">FIFO</abbr> queues keep order per message group and remove duplicates, at lower throughput.</li>
+  <li>For large payloads, store the data in S3 (Simple Storage Service) and send the key (claim check).</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Fan out one event to two queues with SNS <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">sns, sqs = boto3.client("sns"), boto3.client("sqs")
+topic = sns.create_topic(Name=f"{PREFIX}-order-placed")["TopicArn"]
+
+queues = {}
+for consumer in ("billing", "email"):                     # one queue per consumer: fan-out
+    url = sqs.create_queue(QueueName=f"{PREFIX}-{consumer}")["QueueUrl"]
+    arn = sqs.get_queue_attributes(QueueUrl=url, AttributeNames=["QueueArn"])["Attributes"]["QueueArn"]
+    sns.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=arn, Attributes={"RawMessageDelivery": "true"})
+    queues[consumer] = url          # (real AWS also needs a queue policy allowing the topic to send)
+
+sns.publish(TopicArn=topic, Message=json.dumps({"order_id": "o-1001", "total": 42.5}))
+
+for consumer, url in queues.items():
+    for msg in sqs.receive_message(QueueUrl=url, WaitTimeSeconds=1).get("Messages", []):   # long polling
+        print(consumer, "got", json.loads(msg["Body"]))
+        sqs.delete_message(QueueUrl=url, ReceiptHandle=msg["ReceiptHandle"])   # delete only after success</code></pre></div>
+<div class="explain" data-explain="bcb6d6b49b"><p class="explain-head">What this does</p><p>Publishes one order event to an SNS topic, which delivers a copy to two SQS queues, one per consumer; each consumer reads and deletes its copy.</p><ol><li>Creates an SNS topic and two queues, one for billing and one for email, and subscribes both queues to the topic.</li><li><code>RawMessageDelivery</code> delivers the message body as-is instead of wrapped in SNS's envelope.</li><li>Publishes one event. Each queue gets its own copy, so a slow email service never delays billing.</li><li>Each consumer receives with long polling and deletes the message only after processing it. In a real account the queues also need a policy allowing the topic to send to them.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong><abbr title="Simple Queue Service">SQS</abbr> vs <abbr title="Simple Notification Service">SNS</abbr> vs EventBridge vs Kinesis?</strong> <abbr title="Simple Queue Service">SQS</abbr> queues work for one consumer group; <abbr title="Simple Notification Service">SNS</abbr> pushes copies to many subscribers; EventBridge routes events by content with rules, schedules, and replay; Kinesis is an ordered, replayable stream for high-volume data.</li>
+  <li><strong>How do you handle duplicate messages?</strong> Make the consumer idempotent: record a business key with a conditional write before doing side effects, and skip if it already exists.</li>
+  <li><strong>Standard vs <abbr title="First In, First Out">FIFO</abbr> queue?</strong> Standard: nearly unlimited throughput, at-least-once, best-effort order. <abbr title="First In, First Out">FIFO</abbr>: strict order per group and deduplication, lower throughput.</li>
+  <li><strong>What is a dead-letter queue?</strong> A queue that receives messages after <code>maxReceiveCount</code> failed attempts, so one bad message doesn't block or loop forever.</li>
+  <li><strong>When would you use Step Functions?</strong> For multi-step workflows with retries, branches, waits, parallel steps, human approval, or compensation, with a visual history of each run.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#integration-choose">Choose a messaging service</a> · <a href="./aws-guide.html#sqs"><abbr title="Simple Queue Service">SQS</abbr></a> · <a href="./aws-guide.html#fan-out">Fan-out</a> · <a href="./aws-guide.html#eventbridge">EventBridge</a> · <a href="./aws-guide.html#step-functions">Step Functions</a></p>
+</section>
+
+<!-- 8. SERVERLESS APPLICATIONS -->
+<section id="aws101-serverless">
+<h2><span class="num">8 ·</span> Serverless applications</h2>
+<div class="background">
+<p class="background-head">Background · What does serverless really mean?</p>
+<p>There are still servers, but you never see, patch, or size them. You write small pieces of code and some configuration; the platform runs them when requests or events arrive, scales from zero to thousands of copies on its own, and bills per request and per millisecond. The trade-offs: a short delay when a new copy starts (a <strong>cold start</strong>), time and size limits, and less control.</p>
+<p>Most apps expose an API (Application Programming Interface): a set of URLs (Uniform Resource Locators) that other programs call, usually over HTTPS (HTTP Secure), sending and receiving JSON (JavaScript Object Notation). A call is <strong>synchronous</strong> when the caller waits for the answer, and <strong>asynchronous</strong> when it hands the work off and gets the result later.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>The front door for an HTTP (Hypertext Transfer Protocol) <abbr title="Application Programming Interface">API</abbr></td><td><strong><abbr title="Application Programming Interface">API</abbr> Gateway</strong> (or a Lambda function <abbr title="Uniform Resource Locator">URL</abbr>)</td></tr>
+<tr><td>Your code</td><td><strong>Lambda</strong> functions</td></tr>
+<tr><td>Data and files</td><td>DynamoDB and S3 (Simple Storage Service)</td></tr>
+<tr><td>Background work</td><td>SQS (Simple Queue Service) feeding a Lambda function</td></tr>
+<tr><td>Defining it all as code</td><td>SAM (Serverless Application Model) or CDK (Cloud Development Kit)</td></tr>
+</tbody></table>
+</div>
+<p>Serverless means no servers to manage and no cost when idle: <abbr title="Application Programming Interface">API</abbr> Gateway, Lambda, DynamoDB, <abbr title="Simple Storage Service">S3</abbr>, <abbr title="Simple Queue Service">SQS</abbr>, and EventBridge scale on their own and bill per use. Two shapes cover most apps: a synchronous <abbr title="Application Programming Interface">API</abbr>, and asynchronous background processing.</p>
+<figure class="diagram"><img src="./aws-101/serverless.svg" width="760" height="260" loading="lazy" alt="Top row: client, API Gateway, Lambda, DynamoDB, EventBridge. Bottom row: client uploads to S3 with a presigned URL, S3 event to SQS, Lambda worker, and a DLQ with an alarm."><figcaption>Answer requests quickly; push slow or bursty work through a queue.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><abbr title="Application Programming Interface">API</abbr> Gateway times out after 29 seconds by default; long work should return <code>202</code> and continue asynchronously.</li>
+  <li>Upload files straight to <abbr title="Simple Storage Service">S3</abbr> with presigned <abbr title="Uniform Resource Locators">URLs</abbr> instead of through Lambda (payload limits).</li>
+  <li><abbr title="Simple Storage Service">S3</abbr> → <abbr title="Simple Queue Service">SQS</abbr> → Lambda is more robust than <abbr title="Simple Storage Service">S3</abbr> → Lambda: batching, retries, and a DLQ (Dead-Letter Queue).</li>
+  <li>Use <abbr title="Serverless Application Model">SAM</abbr> or <abbr title="Cloud Development Kit">CDK</abbr> to define functions, <abbr title="Application Programming Interfaces">APIs</abbr>, tables, and least-privilege roles as code.</li>
+  <li>Write output to a different prefix from the trigger, or the function triggers itself forever.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>YAML · A serverless API in a SAM template <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: app.handler
+      CodeUri: src/
+      MemorySize: 512
+      Timeout: 10
+      Architectures: [arm64]
+      Environment:
+        Variables: {TABLE: !Ref Orders}
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref Orders}   # least privilege, generated for you
+      Events:
+        Api:
+          Type: HttpApi
+          Properties: {Path: /orders, Method: post}
+  Orders:
+    Type: AWS::Serverless::SimpleTable</code></pre></div>
+<div class="explain" data-explain="8786be657b"><p class="explain-head">What this does</p><p>A SAM template that creates an HTTP API, a Python Lambda function behind it, and a DynamoDB table the function can read and write.</p><ol><li><code>Transform: AWS::Serverless</code> tells CloudFormation to expand the short SAM resource types.</li><li>The function runs Python 3.12 on arm64 with 512 MB and a 10-second timeout; the table name reaches the code as an environment variable.</li><li><code>DynamoDBCrudPolicy</code> grants access to that one table only.</li><li>The <code>HttpApi</code> event creates an API that sends <code>POST /orders</code> to the function.</li><li>Deploy with <code>sam build &amp;&amp; sam deploy --guided</code>.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>Walk me through a serverless REST (Representational State Transfer) <abbr title="Application Programming Interface">API</abbr>.</strong> <abbr title="Application Programming Interface">API</abbr> Gateway (auth, throttling) → Lambda (logic) → DynamoDB; events to EventBridge for other services; CloudWatch and X-Ray for observability; <abbr title="Serverless Application Model">SAM</abbr> or <abbr title="Cloud Development Kit">CDK</abbr> to deploy.</li>
+  <li><strong>Sync vs async Lambda invocations: how do retries differ?</strong> Sync: the caller sees the error and retries. Async: Lambda retries twice, then sends to an on-failure destination or <abbr title="Dead-Letter Queue">DLQ</abbr>. <abbr title="Simple Queue Service">SQS</abbr>/stream sources: the batch is retried until it succeeds or hits the <abbr title="Dead-Letter Queue">DLQ</abbr> or expiry.</li>
+  <li><strong>How do you handle a partial batch failure from <abbr title="Simple Queue Service">SQS</abbr>?</strong> Turn on <code>ReportBatchItemFailures</code> and return the failed message IDs, so only those are retried.</li>
+  <li><strong>Reserved vs provisioned concurrency?</strong> Reserved caps a function and guarantees it capacity; provisioned keeps environments warm to remove cold starts.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#serverless-app">A serverless app, end to end</a> · <a href="./aws-guide.html#api-gateway"><abbr title="Application Programming Interface">API</abbr> Gateway</a> · <a href="./aws-guide.html#sam"><abbr title="Serverless Application Model">SAM</abbr></a> · <a href="./aws-guide.html#r-s3-lambda">Recipe: <abbr title="Simple Storage Service">S3</abbr> → Lambda</a></p>
+</section>
+
+<!-- 9. DATA AND ANALYTICS -->
+<section id="aws101-data">
+<h2><span class="num">9 ·</span> Data and analytics</h2>
+<div class="background">
+<p class="background-head">Background · From raw data to answers</p>
+<p>Analytics pipelines follow <strong>ETL (Extract, Transform, Load)</strong>: pull data from its sources, clean and reshape it, and load it where analysts can query it. A <strong>data warehouse</strong> is a database built for big analytic queries. A <strong>data lake</strong> keeps files of any type in cheap object storage, where many tools can read them.</p>
+<p>Two tricks make lakes fast. <strong>Columnar files</strong> such as Parquet store each column together, so a query that needs 3 of 100 columns reads about 3% of the data. <strong>Partitioning</strong> puts files in folders such as <code>dt=2026-12-16/</code>, so a query for one day skips the rest. A <strong>catalog</strong> records each table's columns and file location, so every tool agrees on what a table is.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Lake storage</td><td>S3 (Simple Storage Service)</td></tr>
+<tr><td>The catalog</td><td>The <strong>Glue Data Catalog</strong></td></tr>
+<tr><td><abbr title="Extract, Transform, Load">ETL</abbr> jobs</td><td><strong>Glue</strong> (serverless Spark) or <abbr title="Elastic MapReduce">EMR</abbr> (managed Spark and Hadoop clusters)</td></tr>
+<tr><td>SQL (Structured Query Language) directly on files</td><td><strong>Athena</strong></td></tr>
+<tr><td>A warehouse</td><td><strong>Redshift</strong></td></tr>
+<tr><td>Dashboards</td><td>QuickSight, for BI (Business Intelligence)</td></tr>
+<tr><td>Streaming data in</td><td>Kinesis and Amazon Data Firehose</td></tr>
+<tr><td>Table-level permissions</td><td>Lake Formation</td></tr>
+</tbody></table>
+</div>
+<p>On AWS, analytics usually starts with an <strong><abbr title="Simple Storage Service">S3</abbr> data lake</strong>: cheap, durable storage that many engines can read. Data lands raw, gets cleaned into columnar tables, and is queried by Athena, Redshift, Spark, and <abbr title="Business Intelligence">BI</abbr> tools, all sharing one catalog of table definitions.</p>
+<figure class="diagram"><img src="./aws-101/datalake.svg" width="760" height="300" loading="lazy" alt="Pipeline: sources, ingest, S3 raw, Glue or EMR, S3 curated, and consumers, with the Glue Data Catalog, Lake Formation, and an orchestration bar underneath."><figcaption>Raw data stays unchanged; curated tables are Parquet or Iceberg, partitioned, and catalogued.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Zones: <strong>raw</strong> (immutable), <strong>clean</strong>, <strong>curated</strong>. Separate prefixes or buckets, with lifecycle rules per zone.</li>
+  <li>Parquet plus partitions on filter columns (usually date) cut scans and cost by 10–100×. Aim for files of roughly 128 MB–1 GB.</li>
+  <li>Iceberg (or Delta, Hudi) adds ACID (Atomicity, Consistency, Isolation, Durability) writes, time travel, schema evolution, and <code>MERGE</code> on <abbr title="Simple Storage Service">S3</abbr>.</li>
+  <li>Glue for serverless <abbr title="Extract, Transform, Load">ETL</abbr>; EMR (Elastic MapReduce) for large or tuned Spark; Athena for ad-hoc <abbr title="Structured Query Language">SQL</abbr>; Redshift for fast <abbr title="Business Intelligence">BI</abbr>; Firehose and Kinesis for streaming.</li>
+  <li>Make jobs re-runnable: each run replaces its own partition.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Run an Athena query and get the rows <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import time
+import boto3
+
+athena = boto3.client("athena")
+
+def run_query(sql, database="analytics", output="s3://my-athena-results/"):
+    qid = athena.start_query_execution(
+        QueryString=sql, QueryExecutionContext={"Database": database},
+        ResultConfiguration={"OutputLocation": output})["QueryExecutionId"]
+    while True:                                                   # no waiter for Athena: poll
+        status = athena.get_query_execution(QueryExecutionId=qid)["QueryExecution"]["Status"]
+        if status["State"] in ("SUCCEEDED", "FAILED", "CANCELLED"):
+            break
+        time.sleep(1)
+    if status["State"] != "SUCCEEDED":
+        raise RuntimeError(status.get("StateChangeReason", status["State"]))
+    rows = athena.get_query_results(QueryExecutionId=qid)["ResultSet"]["Rows"]
+    return [[c.get("VarCharValue") for c in r["Data"]] for r in rows]
+
+# Filter on the partition column so Athena reads one day, not the whole table
+print(run_query("SELECT status, count(*) FROM orders WHERE dt = '2026-07-17' GROUP BY status"))</code></pre></div>
+<div class="explain" data-explain="9773d48379"><p class="explain-head">What this does</p><p>Runs a SQL query on S3 data with Athena, waits for it to finish, and returns the rows.</p><ol><li><code>start_query_execution</code> starts the query in a Glue Data Catalog database and writes results to an S3 location you own.</li><li>Athena has no waiter, so the loop polls the status every second until it reaches a final state.</li><li>If the query failed, it raises with Athena's reason (for example a missing table or a syntax error).</li><li>Converts the result rows to lists of strings. The first row is the column headers.</li><li>The <code>WHERE dt = …</code> filter on the partition column means Athena reads one day's files, which is what keeps it fast and cheap.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>How would you lay out a data lake on <abbr title="Simple Storage Service">S3</abbr>?</strong> Raw, clean, and curated zones; Parquet and Iceberg; partitions on date; a Glue catalog; Lake Formation permissions; lifecycle rules; separate buckets where access differs.</li>
+  <li><strong>Glue vs <abbr title="Elastic MapReduce">EMR</abbr> vs Athena vs Redshift?</strong> Glue: serverless scheduled <abbr title="Extract, Transform, Load">ETL</abbr>. <abbr title="Elastic MapReduce">EMR</abbr>: big or tuned Spark, cheapest at scale. Athena: ad-hoc <abbr title="Structured Query Language">SQL</abbr> on <abbr title="Simple Storage Service">S3</abbr>, pay per TB scanned. Redshift: warehouse for fast, concurrent <abbr title="Business Intelligence">BI</abbr>.</li>
+  <li><strong>What is the small-files problem?</strong> Thousands of tiny files slow every engine and cost more in requests. Buffer streaming writes, coalesce before writing, and compact regularly.</li>
+  <li><strong>An <abbr title="Elastic MapReduce">EMR</abbr> job overwrote <abbr title="Simple Storage Service">S3</abbr> data and failed. Can versioning take you back?</strong> Per object, yes: restore each key to its version before the job started. Not as a consistent table: use Iceberg or Delta for table-level time travel.</li>
+  <li><strong>How do you make a daily pipeline safe to re-run?</strong> Each run overwrites (or MERGEs) only its own partition, writes to staging and commits at the end, and raw input is never changed.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#data-lake">Data-lake layout</a> · <a href="./aws-guide.html#glue">Glue</a> · <a href="./aws-guide.html#athena">Athena</a> · <a href="./aws-guide.html#data-choose">Data platform choices</a> · <a href="./aws-guide.html#s3-restore">Point-in-time restore</a></p>
+</section>
+
+<!-- 10. ENCRYPTION AND SECRETS -->
+<section id="aws101-security">
+<h2><span class="num">10 ·</span> Encryption and secrets</h2>
+<div class="background">
+<p class="background-head">Background · Keeping data secret</p>
+<p><strong>Encryption</strong> turns data into unreadable bytes that only someone holding the key can turn back. Data <strong>at rest</strong> is stored on disk; data <strong>in transit</strong> is moving over a network and is protected by <abbr title="Transport Layer Security">TLS</abbr> (the S in <abbr title="HTTP Secure">HTTPS</abbr>). The hard part is not the maths but the keys: who may use them, rotating them, and logging every use.</p>
+<p><strong>Secrets</strong> (passwords, <abbr title="Application Programming Interface">API</abbr> keys, tokens) must never be written in code or committed to Git; programs fetch them when they start. And because mistakes happen, turn on services that <strong>detect</strong> suspicious activity and risky settings.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Managing encryption keys</td><td><strong>KMS (Key Management Service)</strong></td></tr>
+<tr><td>Storing passwords, with rotation</td><td><strong>Secrets Manager</strong></td></tr>
+<tr><td>Storing configuration values</td><td>Systems Manager <strong>Parameter Store</strong></td></tr>
+<tr><td>Certificates for HTTPS (HTTP Secure)</td><td>ACM (AWS Certificate Manager), which issues free public certificates for AWS load balancers and CloudFront</td></tr>
+<tr><td>Spotting threats</td><td><strong>GuardDuty</strong>, plus Security Hub and IAM (Identity and Access Management) Access Analyzer for risky settings</td></tr>
+<tr><td>Blocking web attacks</td><td>WAF (Web Application Firewall), in front of an ALB (Application Load Balancer), API (Application Programming Interface) Gateway, or CloudFront</td></tr>
+</tbody></table>
+</div>
+<p>Encrypt data at rest and in transit, keep secrets out of code, and turn on the detective services. <strong><abbr title="Key Management Service">KMS</abbr></strong> manages encryption keys; most AWS services encrypt with it in one setting. <strong>Secrets Manager</strong> and <strong>Parameter Store</strong> hold passwords and configuration.</p>
+<figure class="diagram"><img src="./aws-101/kms.svg" width="760" height="300" loading="lazy" alt="Envelope encryption: the app asks KMS for a data key, encrypts data locally, and stores the encrypted data with the encrypted key; to decrypt, KMS decrypts the small key and the app decrypts the data."><figcaption>Envelope encryption: KMS only ever handles small data keys, so data of any size stays fast to encrypt.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><abbr title="Key Management Service">KMS</abbr> keys never leave <abbr title="Key Management Service">KMS</abbr>. Every use is checked against the key policy and logged in CloudTrail.</li>
+  <li>S3 (Simple Storage Service) options: <abbr title="Server-Side Encryption">SSE</abbr>-S3 (default), <abbr title="Server-Side Encryption">SSE</abbr>-KMS (your key, audit, cross-account control; turn on Bucket Keys), <abbr title="Dual-layer Server-Side Encryption">DSSE</abbr>-KMS, <abbr title="Server-Side Encryption">SSE</abbr>-C, client-side.</li>
+  <li>Secrets Manager: rotation, cross-account, replication; costs per secret. Parameter Store: config and simple secrets, standard tier free.</li>
+  <li>Turn on CloudTrail, GuardDuty, Security Hub, Config, and <abbr title="Identity and Access Management">IAM</abbr> Access Analyzer in every account.</li>
+  <li>In transit: TLS (Transport Layer Security) everywhere (<abbr title="AWS Certificate Manager">ACM</abbr> certificates are free), and deny non-TLS in bucket policies.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Envelope encryption with KMS, and reading a secret <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">kms, sm = boto3.client("kms"), boto3.client("secretsmanager")
+key_id = kms.create_key(Description="app data key")["KeyMetadata"]["KeyId"]
+
+# Envelope encryption: KMS hands out a data key; you encrypt locally; store only the encrypted copy of the key
+dk = kms.generate_data_key(KeyId=key_id, KeySpec="AES_256")
+print("plaintext key:", len(dk["Plaintext"]), "bytes (use it, then forget it)")
+print("encrypted key:", len(dk["CiphertextBlob"]), "bytes (store it next to the data)")
+assert kms.decrypt(CiphertextBlob=dk["CiphertextBlob"])["Plaintext"] == dk["Plaintext"]
+
+# Secrets: stored encrypted with KMS, read at runtime, never in code
+sm.create_secret(Name=f"{PREFIX}/orders-db", KmsKeyId=key_id,
+                 SecretString=json.dumps({"username": "app", "password": "example-only"}))
+secret = json.loads(sm.get_secret_value(SecretId=f"{PREFIX}/orders-db")["SecretString"])
+print("db user:", secret["username"])</code></pre></div>
+<div class="explain" data-explain="69b4ab1222"><p class="explain-head">What this does</p><p>Shows how KMS data keys work, then stores a database credential in Secrets Manager and reads it back.</p><ol><li>Creates a KMS key and asks it for a data key. You get the key twice: in plain form (to encrypt with, then throw away) and encrypted (to store next to the data).</li><li>Decrypting the encrypted copy gives back the same plain key, which is how you decrypt later.</li><li>Creates a secret encrypted with the KMS key, then reads it and parses the JSON. In real code, read secrets at startup and cache them.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>How does <abbr title="Key Management Service">KMS</abbr> envelope encryption work?</strong> <abbr title="Key Management Service">KMS</abbr> generates a data key; you encrypt data with it locally and store the encrypted data key alongside. To decrypt, <abbr title="Key Management Service">KMS</abbr> decrypts the data key. The <abbr title="Key Management Service">KMS</abbr> key never leaves <abbr title="Key Management Service">KMS</abbr>.</li>
+  <li><strong>Secrets Manager or Parameter Store?</strong> Secrets Manager for credentials that rotate or are shared across accounts; Parameter Store for configuration and simple secrets at low cost.</li>
+  <li><strong>How do you secure a bucket with personal data?</strong> Block Public Access, <abbr title="Server-Side Encryption">SSE</abbr>-KMS with a tight key policy, deny non-TLS, least-privilege roles, versioning and Object Lock if needed, CloudTrail data events, Macie to find personal data.</li>
+  <li><strong>Which security services do you turn on first?</strong> CloudTrail (audit), GuardDuty (threat detection), Security Hub (findings and best-practice checks), Config (configuration history), <abbr title="Identity and Access Management">IAM</abbr> Access Analyzer (unintended access).</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#kms"><abbr title="Key Management Service">KMS</abbr></a> · <a href="./aws-guide.html#secrets">Secrets</a> · <a href="./aws-guide.html#security-services">Security services</a> · <a href="./aws-guide.html#s3-protect">Protect <abbr title="Simple Storage Service">S3</abbr> data</a></p>
+</section>
+
+<!-- 11. MONITORING AND AUDIT -->
+<section id="aws101-observability">
+<h2><span class="num">11 ·</span> Monitoring and audit</h2>
+<div class="background">
+<p class="background-head">Background · How do you know what your system is doing?</p>
+<p>Running systems give off three kinds of signal: <strong>metrics</strong> (numbers over time, such as <abbr title="Central Processing Unit">CPU</abbr> use or errors per minute), <strong>logs</strong> (text records of events), and <strong>traces</strong> (the path of one request through many services, with the time spent in each). <strong>Alarms</strong> watch metrics and notify a person or start an action.</p>
+<p>Two more records matter for security and compliance: an <strong>audit log</strong> of who did what, and a <strong>configuration history</strong> of how each setting changed over time.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Metrics, logs, alarms, dashboards</td><td><strong>CloudWatch</strong></td></tr>
+<tr><td>Traces</td><td><strong>X-Ray</strong>, or OpenTelemetry</td></tr>
+<tr><td>Audit log of every API (Application Programming Interface) call</td><td><strong>CloudTrail</strong></td></tr>
+<tr><td>Configuration history and rules</td><td><strong>AWS Config</strong></td></tr>
+<tr><td>Notifications</td><td>SNS (Simple Notification Service), to email, chat, or paging tools</td></tr>
+</tbody></table>
+</div>
+<p>Four services answer four different questions, and in an incident you use all of them: what is broken (CloudWatch), who changed something (CloudTrail), what the setting was before (Config), and where the time went (X-Ray).</p>
+<figure class="diagram"><img src="./aws-101/observe.svg" width="760" height="280" loading="lazy" alt="A central box for your app and resources, linked to CloudWatch, CloudTrail, X-Ray, and AWS Config, with a CloudWatch alarm sending to SNS and the on-call person."><figcaption>Metrics and logs, audit, configuration history, and traces; alarms reach a person through SNS.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Log JSON (JavaScript Object Notation) with a request ID; set retention on every log group; search with Logs Insights.</li>
+  <li>Alarm on symptoms users feel: error rate, latency, throttles, DLQ (Dead-Letter Queue) depth, age of the oldest message.</li>
+  <li>CloudTrail event history keeps 90 days of management events for free; create a trail to keep them longer in S3 (Simple Storage Service).</li>
+  <li>Use metric math and composite alarms to cut noise; route alarms to <abbr title="Simple Notification Service">SNS</abbr>, then email, chat, or a pager.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · A business metric and an alarm on it <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">cw = boto3.client("cloudwatch")
+
+# A custom business metric, then an alarm that pages someone when it goes wrong
+cw.put_metric_data(Namespace="Orders", MetricData=[
+    {"MetricName": "FailedPayments", "Value": 3, "Unit": "Count",
+     "Dimensions": [{"Name": "Env", "Value": "prod"}]}])
+cw.put_metric_alarm(
+    AlarmName=f"{PREFIX}-failed-payments", Namespace="Orders", MetricName="FailedPayments",
+    Dimensions=[{"Name": "Env", "Value": "prod"}], Statistic="Sum", Period=300,
+    EvaluationPeriods=1, Threshold=5, ComparisonOperator="GreaterThanOrEqualToThreshold",
+    TreatMissingData="notBreaching",
+    AlarmActions=["arn:aws:sns:us-east-1:123456789012:oncall"])            # SNS topic → email, Slack, pager
+print(cw.describe_alarms(AlarmNames=[f"{PREFIX}-failed-payments"])["MetricAlarms"][0]["StateValue"])</code></pre></div>
+<div class="explain" data-explain="46889466f4"><p class="explain-head">What this does</p><p>Publishes a custom metric for failed payments and creates an alarm that notifies the on-call SNS topic when there are 5 or more in 5 minutes.</p><ol><li><code>put_metric_data</code> sends one data point to a custom namespace, with an environment dimension.</li><li>The alarm sums the metric over 5 minutes and fires when the sum reaches 5.</li><li><code>TreatMissingData=notBreaching</code> means no data counts as healthy, so quiet periods don't trigger it.</li><li><code>AlarmActions</code> sends a message to an SNS topic, which fans out to email, chat, or a paging tool.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>CloudWatch vs CloudTrail vs Config?</strong> CloudWatch: performance (metrics, logs, alarms). CloudTrail: who called which <abbr title="Application Programming Interface">API</abbr>. Config: how resource configuration changed and whether it's compliant.</li>
+  <li><strong>What would you alarm on for a serverless <abbr title="Application Programming Interface">API</abbr>?</strong> <abbr title="Application Programming Interface">API</abbr> 5xx rate and latency (p99), Lambda errors, throttles, and duration near the timeout, <abbr title="Dead-Letter Queue">DLQ</abbr> depth, and DynamoDB throttles.</li>
+  <li><strong>How do you trace a request across services?</strong> X-Ray (or OpenTelemetry) tracing plus a correlation ID logged by every service.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#obs-choose">Which service when</a> · <a href="./aws-guide.html#logs-insights">Logs Insights</a> · <a href="./aws-guide.html#alarms">Alarms</a> · <a href="./aws-guide.html#health-report">Health report</a></p>
+</section>
+
+<!-- 12. RELIABILITY: HA AND DR -->
+<section id="aws101-reliability">
+<h2><span class="num">12 ·</span> Reliability: HA and DR</h2>
+<div class="background">
+<p class="background-head">Background · Things will fail: plan for it</p>
+<p><strong>HA (High Availability)</strong> means staying up through small failures (a server, a disk, one building) by having no single point of failure: two or more of everything, in different places, with automatic switch-over (<strong>failover</strong>).</p>
+<p><strong>DR (Disaster Recovery)</strong> means getting back after a big failure: a whole Region down, a bad deployment that deletes data, or ransomware. Two numbers drive it: <strong>RTO (Recovery Time Objective)</strong>, how long you may be down, and <strong>RPO (Recovery Point Objective)</strong>, how much recent data (measured in time) you may lose. Backups protect against mistakes and replicas against outages; you need both, because a replica faithfully copies a mistake.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Run in more than one building</td><td><strong>Multi-AZ</strong>: a load balancer and Auto Scaling group across AZs (Availability Zones), plus a Multi-AZ database</td></tr>
+<tr><td>Backups</td><td>AWS Backup, EBS (Elastic Block Store) and RDS (Relational Database Service) snapshots, S3 (Simple Storage Service) versioning</td></tr>
+<tr><td>Copies in another Region</td><td><abbr title="Simple Storage Service">S3</abbr> replication, Aurora Global Database, DynamoDB global tables</td></tr>
+<tr><td>Send users to the healthy side</td><td>Route 53 health checks and failover records</td></tr>
+</tbody></table>
+</div>
+<p>Design for failure. Inside a Region, survive an <abbr title="Availability Zone">AZ</abbr> failure with Multi-AZ designs. Beyond that, plan for losing a Region with one of four disaster-recovery strategies, chosen by two numbers the business sets.</p>
+<figure class="diagram"><img src="./aws-101/dr.svg" width="760" height="260" loading="lazy" alt="Four disaster recovery strategies left to right: backup and restore, pilot light, warm standby, and multi-site, with RTO and RPO falling and cost rising."><figcaption>Pick the cheapest strategy that meets the RTO and RPO.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li><strong><abbr title="Recovery Time Objective">RTO</abbr></strong>: how long you can be down. <strong><abbr title="Recovery Point Objective">RPO</abbr></strong>: how much data (as time) you can lose.</li>
+  <li>High availability: load balancer and compute in 2+ <abbr title="Availability Zones">AZs</abbr>, Multi-AZ database, NAT (Network Address Translation) per <abbr title="Availability Zone">AZ</abbr>, stateless servers, health checks.</li>
+  <li>In code: timeouts, retries with backoff and jitter, idempotency, DLQs (Dead-Letter Queues), circuit breakers.</li>
+  <li>Backups belong in another account as well as another Region. Test restores and failovers.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Timeouts, retries, and an idempotent write <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># 1. Timeouts and retries with backoff, set once on the client
+cfg = Config(connect_timeout=3, read_timeout=10,
+             retries={"mode": "standard", "max_attempts": 5})      # exponential backoff with jitter
+ddb = boto3.client("dynamodb", config=cfg)
+
+# 2. Idempotency: a conditional write makes a repeated request harmless
+ddb.create_table(TableName=f"{PREFIX}-processed", BillingMode="PAY_PER_REQUEST",
+                 KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
+                 AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}])
+
+
+def process_once(message_id, work):
+    try:
+        ddb.put_item(TableName=f"{PREFIX}-processed", Item={"id": {"S": message_id}},
+                     ConditionExpression="attribute_not_exists(id)")
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return "duplicate, skipped"
+        raise
+    work()
+    return "done"
+
+
+print(process_once("msg-1", lambda: None), process_once("msg-1", lambda: None))</code></pre></div>
+<div class="explain" data-explain="497ef24b7d"><p class="explain-head">What this does</p><p>Shows two reliability basics: a client with timeouts and retries, and a function that does its work only once even if called twice.</p><ol><li>The botocore <code>Config</code> sets a 3-second connect timeout, a 10-second read timeout, and up to 5 attempts with exponential backoff and jitter.</li><li><code>process_once</code> records the message ID with a conditional write first. If the ID is already there, DynamoDB rejects the write with <code>ConditionalCheckFailedException</code> and the work is skipped.</li><li>Calling it twice with the same ID prints <code>done</code> and then <code>duplicate, skipped</code>.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>How do you make an application highly available?</strong> Remove single points of failure across 2+ <abbr title="Availability Zones">AZs</abbr> (load balancer, Auto Scaling, Multi-AZ database, <abbr title="Network Address Translation">NAT</abbr> per <abbr title="Availability Zone">AZ</abbr>), keep servers stateless, add health checks, timeouts, retries, and alarms, and test failure.</li>
+  <li><strong>What are <abbr title="Recovery Time Objective">RTO</abbr> and <abbr title="Recovery Point Objective">RPO</abbr>, and the <abbr title="Disaster Recovery">DR</abbr> strategies?</strong> Downtime and data-loss tolerance. Backup and restore, pilot light, warm standby, multi-site active-active: cheaper and slower to faster and pricier.</li>
+  <li><strong>Why add jitter to retries?</strong> So many clients that failed together don't retry together and overload the service again.</li>
+  <li><strong>What is idempotency and why does it matter on AWS?</strong> Doing an operation twice has the same effect as once. Retries and at-least-once delivery cause repeats, so writes must be safe to repeat.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#high-availability">High availability</a> · <a href="./aws-guide.html#disaster-recovery">Disaster recovery</a> · <a href="./aws-guide.html#resilience-patterns">Resilience patterns</a> · <a href="./aws-guide.html#well-architected">Well-Architected</a></p>
+</section>
+
+<!-- 13. COST -->
+<section id="aws101-cost">
+<h2><span class="num">13 ·</span> Cost</h2>
+<div class="background">
+<p class="background-head">Background · How cloud billing works</p>
+<p>There is no upfront purchase. You pay for what runs (per second or hour), what is stored (per GB per month), each request, and data that moves out of AWS or between places (<strong>data transfer</strong>). That makes it cheap to start and easy to forget things that keep running.</p>
+<p>Prices drop if you commit to steady use for one or three years, or if you use spare capacity that can be taken back at short notice. <strong>Tags</strong> (labels such as <code>team=payments</code> on each resource) let you split the bill by team or project.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>See where money goes</td><td><strong>Cost Explorer</strong> and the Cost and Usage Report</td></tr>
+<tr><td>Alerts before the bill surprises you</td><td><strong>AWS Budgets</strong></td></tr>
+<tr><td>A discount for committing</td><td>Savings Plans and Reserved Instances (<abbr title="Reserved Instances">RIs</abbr>)</td></tr>
+<tr><td>Spare capacity, up to about 90% off</td><td><strong>Spot Instances</strong></td></tr>
+<tr><td>Right-sizing advice</td><td>Compute Optimizer</td></tr>
+<tr><td>Company-wide guard rails</td><td>SCPs (Service Control Policies) in AWS Organizations</td></tr>
+</tbody></table>
+</div>
+<p>AWS bills for what runs, what is stored, and what moves. Control comes in three steps: see where money goes, put guard rails up, then optimize the biggest items.</p>
+<ol class="flow">
+  <li>See<span class="flow-note">tags, Cost Explorer</span></li>
+  <li>Guard<span class="flow-note">budgets, anomaly alerts</span></li>
+  <li>Right-size<span class="flow-note">Compute Optimizer</span></li>
+  <li>Commit<span class="flow-note">Savings Plans, RIs (Reserved Instances)</span></li>
+  <li>Clean up<span class="flow-note">idle, old, unattached</span></li>
+</ol>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Budgets and Cost Anomaly Detection on day one; tags (<code>team</code>, <code>app</code>, <code>env</code>) activated as cost allocation tags.</li>
+  <li>Usual surprises: NAT (Network Address Translation) gateway data, idle resources, logs kept forever, cross-AZ and internet data transfer, Athena scanning raw CSV (Comma-Separated Values).</li>
+  <li>Levers: right-size, Savings Plans, Spot, Graviton, serverless for spiky load, S3 (Simple Storage Service) lifecycle and Intelligent-Tiering, VPC (Virtual Private Cloud) endpoints.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Shell · Last month's cost by service, then by team <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Who is spending what? Last month by service, then by team tag (Cost Explorer lives in us-east-1)
+aws ce get-cost-and-usage --region us-east-1 \
+  --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY \
+  --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
+  --query "ResultsByTime[0].Groups[].[Keys[0],Metrics.UnblendedCost.Amount]" --output table
+
+aws ce get-cost-and-usage --region us-east-1 \
+  --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY \
+  --metrics UnblendedCost --group-by Type=TAG,Key=team --output table</code></pre></div>
+<div class="explain" data-explain="475b695f05"><p class="explain-head">What this does</p><p>Two Cost Explorer queries from the CLI: last month's spend per service, then per value of the <code>team</code> tag.</p><ol><li>Cost Explorer has one endpoint, so the commands use <code>--region us-east-1</code>.</li><li>The first groups November's unblended cost by service and prints a two-column table.</li><li>The second groups the same month by the <code>team</code> tag. It only works after the tag is activated for cost allocation; untagged spend shows with an empty value.</li><li>Each API request costs $0.01; the console is free.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>How do you control AWS cost?</strong> Visibility (tags, Cost Explorer), guard rails (budgets, anomaly detection, <abbr title="Service Control Policies">SCPs</abbr>), then optimization (right-size, commit, Spot, Graviton, lifecycle, cleanup).</li>
+  <li><strong>The bill doubled overnight. What do you do?</strong> Cost Explorer by service, then usage type, account, and tag, daily, to find the line that changed. Fix it, then add budgets and anomaly alerts.</li>
+  <li><strong>Savings Plans vs Reserved Instances?</strong> Savings Plans commit to dollars per hour across instance families, Regions, Fargate, and Lambda (Compute <abbr title="Savings Plan">SP</abbr>). Reserved Instances commit to a specific instance type, and also exist for RDS (Relational Database Service), ElastiCache, Redshift, and OpenSearch. Check which commitment options each service offers today.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#cost">Cost section</a> · <a href="./aws-guide.html#chargeback">Cost per team</a> · <a href="./aws-guide.html#waste-report">Waste report</a> · <a href="./aws-guide.html#cost-traps">Bill surprises</a></p>
+</section>
+
+<!-- 14. PYTHON AND BOTO3 -->
+<section id="aws101-boto3">
+<h2><span class="num">14 ·</span> Python and boto3</h2>
+<div class="background">
+<p class="background-head">Background · Talking to AWS from code</p>
+<p>Everything in AWS (the web console, the command line, Terraform) is a call to a web API (Application Programming Interface). An SDK (Software Development Kit) is a library that makes those calls for you: it signs each request with your credentials, sends it over HTTPS (HTTP Secure), retries when AWS asks you to slow down (<strong>throttling</strong>), and turns the reply into ordinary data structures.</p>
+<p>Credentials are found automatically, in order: environment variables, a named profile in <code>~/.aws/config</code> (often an <abbr title="Single Sign-On">SSO</abbr> login), then the role attached to the server or function the code runs on. Never paste access keys into code.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>The Python <abbr title="Software Development Kit">SDK</abbr></td><td><strong>boto3</strong> (built on botocore)</td></tr>
+<tr><td>The command line</td><td>The <strong>AWS CLI (Command Line Interface)</strong></td></tr>
+<tr><td>One object per service</td><td>A <strong>client</strong>, such as <code>boto3.client("s3")</code></td></tr>
+<tr><td>Faking AWS in tests</td><td>moto, an open-source library (not part of AWS)</td></tr>
+</tbody></table>
+</div>
+<p>boto3 is the AWS <abbr title="Software Development Kit">SDK</abbr> for Python. You create a <strong>session</strong> (who and where), get a <strong>client</strong> per service, and call <abbr title="Application Programming Interface">API</abbr> operations that return dictionaries. Four habits separate scripts that work from scripts that work in production: paginate, wait, handle errors by code, and let the <abbr title="Software Development Kit">SDK</abbr> retry.</p>
+<figure class="diagram"><img src="./aws-101/boto3.svg" width="760" height="300" loading="lazy" alt="Left: six places boto3 looks for credentials, in order. Right: session, then client, then API call, with helpers listed below."><figcaption>The first credentials found win, which is why a stale environment variable can override your profile.</figcaption></figure>
+<p><strong>Key ideas</strong></p>
+<ul>
+  <li>Reuse clients: creating one is slow. Clients are thread-safe; sessions and resources are not.</li>
+  <li>List calls return one page; use paginators. Wait for state with waiters.</li>
+  <li>Catch <code>ClientError</code> and branch on <code>e.response["Error"]["Code"]</code>.</li>
+  <li>Use <code>standard</code> or <code>adaptive</code> retry mode; make non-idempotent writes safe to retry.</li>
+  <li>Test with Stubber, moto, or LocalStack; validate the account and Region before changing anything.</li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Session, client, waiter, paginator, and error codes <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">session = boto3.Session(region_name=REGION)             # profile_name="dev" on a laptop
+s3 = session.client("s3")                               # create once, reuse
+
+s3.create_bucket(Bucket=f"{PREFIX}-b3")
+s3.get_waiter("bucket_exists").wait(Bucket=f"{PREFIX}-b3")          # wait for a state
+for i in range(3):
+    s3.put_object(Bucket=f"{PREFIX}-b3", Key=f"logs/{i}.txt", Body=b"x")
+
+keys = [o["Key"]                                                    # every page, not just the first
+        for page in s3.get_paginator("list_objects_v2").paginate(Bucket=f"{PREFIX}-b3", Prefix="logs/")
+        for o in page.get("Contents", [])]
+print(keys)
+
+try:
+    s3.head_object(Bucket=f"{PREFIX}-b3", Key="missing.txt")
+except ClientError as e:                                            # branch on the error code
+    print("error code:", e.response["Error"]["Code"])               # 404</code></pre></div>
+<div class="explain" data-explain="47550579f8"><p class="explain-head">What this does</p><p>The everyday boto3 patterns in one place: a session and client, waiting for a resource, reading every page of a list, and handling an error by its code.</p><ol><li>Creates a session for a Region (add <code>profile_name</code> on a laptop) and one S3 client to reuse.</li><li>Creates a bucket and waits until it exists with a waiter.</li><li>Lists every key under <code>logs/</code> with a paginator, so it works for 3 objects or 3 million.</li><li>Calls <code>head_object</code> on a missing key and prints the error code, <code>404</code>, from the <code>ClientError</code>.</li></ol></div><!--/explain-->
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>Session vs client vs resource?</strong> Session holds credentials and Region; a client maps the service <abbr title="Application Programming Interface">API</abbr> one-to-one and returns dicts; resources are an older object layer for a few services that gets no new features.</li>
+  <li><strong>Why does my script return only 1,000 objects?</strong> List <abbr title="Application Programming Interfaces">APIs</abbr> return pages. Use a paginator and test with more than one page.</li>
+  <li><strong>How do retries work?</strong> botocore retries throttling, 5xx, and connection errors with backoff. Standard mode is the recommended default; adaptive adds client-side rate limiting.</li>
+  <li><strong>Is boto3 thread-safe?</strong> Clients, yes: share one across threads and raise <code>max_pool_connections</code>. Sessions and resources: create one per thread.</li>
+  <li><strong>How do you test AWS code?</strong> Stubber for exact calls, moto for in-memory fakes, LocalStack for local integration, and a sandbox account for IAM (Identity and Access Management) and networking.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#clients">Sessions and clients</a> · <a href="./aws-guide.html#pagination">Paginators</a> · <a href="./aws-guide.html#errors-retries">Errors and retries</a> · <a href="./aws-guide.html#testing">Testing</a> · <a href="./aws-guide.html#safe-automation">Safe automation</a></p>
+</section>
+
+<!-- 15. SYSTEM DESIGN INTERVIEWS -->
+<section id="aws101-design">
+<h2><span class="num">15 ·</span> System design interviews</h2>
+<div class="background">
+<p class="background-head">Background · What a system design interview tests</p>
+<p>The interviewer gives a vague product ("design a <abbr title="Uniform Resource Locator">URL</abbr> shortener") and watches how you work: clarify the requirements, estimate the scale, sketch the parts, and reason about trade-offs such as consistency against availability, cost against speed, or build against buy.</p>
+<p>Words to use precisely: <strong>latency</strong> (time for one request), <strong>throughput</strong> (requests per second), <strong>SLA (Service Level Agreement)</strong>, a promised uptime (99.9% allows about 8.8 hours down a year), <strong>bottleneck</strong>, and <strong>single point of failure</strong>.</p>
+<p class="background-sub">How AWS does it</p>
+<table class="bg-map"><thead><tr><th scope="col">The idea</th><th scope="col">On AWS</th></tr></thead><tbody>
+<tr><td>Front door</td><td>CloudFront as the CDN (Content Delivery Network), then an ALB (Application Load Balancer) or API (Application Programming Interface) Gateway</td></tr>
+<tr><td>Compute</td><td>ECS (Elastic Container Service) on Fargate, or Lambda</td></tr>
+<tr><td>Data</td><td>RDS (Relational Database Service) or Aurora, DynamoDB, ElastiCache, S3 (Simple Storage Service)</td></tr>
+<tr><td>Background work</td><td>SQS (Simple Queue Service), SNS (Simple Notification Service), EventBridge</td></tr>
+<tr><td>Operations and security</td><td>CloudWatch, IAM (Identity and Access Management) roles, KMS (Key Management Service), WAF (Web Application Firewall)</td></tr>
+</tbody></table>
+</div>
+<p>In a system-design interview, the structure of your answer matters as much as the services you pick. Spend the first minutes asking questions, then build the design up in this order, saying the trade-offs out loud.</p>
+<ol class="flow">
+  <li>Requirements<span class="flow-note">users, load, latency, data, <abbr title="Recovery Time Objective">RTO</abbr>/RPO</span></li>
+  <li>Draw<span class="flow-note">boxes and data flow</span></li>
+  <li>Walk a request<span class="flow-note">end to end</span></li>
+  <li>Failure<span class="flow-note">AZ (Availability Zone) loss, retries, DLQs (Dead-Letter Queues)</span></li>
+  <li>Security<span class="flow-note"><abbr title="Identity and Access Management">IAM</abbr>, network, encryption</span></li>
+  <li>Scale<span class="flow-note">what breaks at 10×?</span></li>
+  <li>Observe<span class="flow-note">metrics, logs, alarms</span></li>
+  <li>Cost<span class="flow-note">and the trade-offs</span></li>
+</ol>
+<div class="asked" role="note"><p class="asked-head">Asked in interviews</p>
+<ul>
+  <li><strong>Design a highly available web app.</strong> Route 53 → CloudFront + <abbr title="Web Application Firewall">WAF</abbr> → <abbr title="Application Load Balancer">ALB</abbr> in 3 <abbr title="Availability Zones">AZs</abbr> → <abbr title="Elastic Container Service">ECS</abbr> Fargate with auto scaling → Aurora with a replica in another <abbr title="Availability Zone">AZ</abbr>; ElastiCache for sessions; <abbr title="Simple Queue Service">SQS</abbr> for slow work; backups to another account and Region. <a href="./aws-guide.html#ra-web">Diagram</a>.</li>
+  <li><strong>Design a pipeline for files customers upload.</strong> Presigned URL (Uniform Resource Locator) upload to <abbr title="Simple Storage Service">S3</abbr> → <abbr title="Simple Queue Service">SQS</abbr> → Lambda in batches → output to another prefix; status in DynamoDB keyed on object version; <abbr title="Dead-Letter Queue">DLQ</abbr> with alarm; Step Functions and Fargate for big files. <a href="./aws-guide.html#ra-files">Diagram</a>.</li>
+  <li><strong>Design event-driven order processing.</strong> <abbr title="Application Programming Interface">API</abbr> → Lambda → DynamoDB; Streams publish OrderPlaced to EventBridge; one <abbr title="Simple Queue Service">SQS</abbr> queue per consumer; idempotent consumers; a Step Functions saga for payment failure. <a href="./aws-guide.html#ra-orders">Diagram</a>.</li>
+  <li><strong>Design a data lake with a 6 a.m. <abbr title="Service Level Agreement">SLA</abbr>.</strong> Ingest to <abbr title="Simple Storage Service">S3</abbr> raw; a scheduled workflow waits for inputs with a deadline, runs Glue or EMR (Elastic MapReduce) to Iceberg tables, checks quality, refreshes BI (Business Intelligence); alerts before the <abbr title="Service Level Agreement">SLA</abbr> is missed. <a href="./aws-guide.html#ra-lake">Diagram</a>.</li>
+  <li><strong>Design multi-Region DR (Disaster Recovery) for a critical <abbr title="Application Programming Interface">API</abbr>.</strong> Pick by <abbr title="Recovery Time Objective">RTO</abbr>/RPO; usually warm standby: Aurora Global Database or DynamoDB global tables, <abbr title="Simple Storage Service">S3</abbr> replication, IaC in both Regions, Route 53 failover, and a quarterly game day.</li>
+  <li><strong>Design a tool that inventories 50 accounts.</strong> Central scheduled workflow assumes a read-only role in each account (StackSets), lists resources per Region with paginators, writes to <abbr title="Simple Storage Service">S3</abbr>, Athena on top; cleanup is separate, tag-driven, dry-run first.</li>
+</ul></div>
+<p class="sources">Go deeper: <a href="./aws-guide.html#architecture">Architecture section</a> · <a href="./aws-guide.html#arch-patterns">Pattern catalog</a> · <a href="./aws-guide.html#ref-architectures">Reference architectures</a></p>
+</section>
+
+<!-- 16. OUTDATED ANSWERS THAT COST POINTS -->
+<section id="iv-outdated">
+<h2><span class="num">16 ·</span> Outdated answers that cost points</h2>
+<p>AWS changes quickly, and many blog posts, courses, and notes still repeat old facts. Saying one of these in an interview suggests your knowledge is dated.</p>
+<table class="three">
+<thead><tr><th scope="col">If you hear yourself say…</th><th scope="col">Say this instead</th></tr></thead>
+<tbody>
+<tr><th scope="row">"S3 (Simple Storage Service) is eventually consistent, so we wait after writing."</th><td><abbr title="Simple Storage Service">S3</abbr> has had strong read-after-write consistency for all operations since December 2020. You need idempotency for duplicate <em>events</em>, not for consistency.</td></tr>
+<tr><th scope="row">"Randomize key prefixes (hashes) for <abbr title="Simple Storage Service">S3</abbr> performance."</th><td>Not needed since 2018. <abbr title="Simple Storage Service">S3</abbr> handles at least 3,500 writes and 5,500 reads per second per prefix and scales by adding prefixes; use natural prefixes such as dates.</td></tr>
+<tr><th scope="row">"Lambda in a VPC (Virtual Private Cloud) adds 10+ seconds of cold start."</th><td>Fixed in 2019 with shared network interfaces. The real <abbr title="Virtual Private Cloud">VPC</abbr> issue is that the function needs a NAT (Network Address Translation) gateway or <abbr title="Virtual Private Cloud">VPC</abbr> endpoints to reach the internet or AWS APIs (Application Programming Interfaces).</td></tr>
+<tr><th scope="row">"Put the ExternalId condition in the bucket policy."</th><td>ExternalId is a condition on <code>sts:AssumeRole</code>, so it goes in a role's trust policy. For AWS services use <code>aws:SourceArn</code> / <code>aws:SourceAccount</code>.</td></tr>
+<tr><th scope="row">"Give the application an IAM (Identity and Access Management) user's access keys."</th><td>Use roles (instance profile, execution or task role), OIDC (OpenID Connect) for CI (Continuous Integration), and <abbr title="Identity and Access Management">IAM</abbr> Identity Center for people.</td></tr>
+<tr><th scope="row">"Use bucket and object ACLs (Access Control Lists) to share data."</th><td><abbr title="Access Control Lists">ACLs</abbr> are disabled by default for new buckets since 2023 (bucket owner enforced). Use bucket policies, access points, or roles.</td></tr>
+<tr><th scope="row">"New <abbr title="Simple Storage Service">S3</abbr> objects are unencrypted unless we turn it on."</th><td>Since January 2023 every new object is encrypted with <abbr title="Server-Side Encryption">SSE</abbr>-S3 by default. Choose <abbr title="Server-Side Encryption">SSE</abbr>-KMS when you need key control and audit.</td></tr>
+<tr><th scope="row">"Cold starts make Lambda unusable for Java or Python <abbr title="Application Programming Interfaces">APIs</abbr>."</th><td>Provisioned concurrency and SnapStart (Java, Python, .NET) remove most cold-start latency.</td></tr>
+<tr><th scope="row">"Use CloudWatch Events for schedules."</th><td>CloudWatch Events became EventBridge. Use EventBridge Scheduler for schedules (time zones, one-off schedules, retries).</td></tr>
+<tr><th scope="row">"Kinesis Data Analytics" / "Kinesis Data Firehose"</th><td>Now Amazon Managed Service for Apache Flink and Amazon Data Firehose.</td></tr>
+<tr><th scope="row">"We'll orchestrate it with AWS Data Pipeline."</th><td>Data Pipeline is closed to new customers. Use Step Functions, <abbr title="Managed Workflows for Apache Airflow">MWAA</abbr> (managed Airflow), or Glue workflows.</td></tr>
+<tr><th scope="row">"IMDSv1 is fine."</th><td>Require <abbr title="Instance Metadata Service version 2">IMDSv2</abbr> (session tokens), which blocks a class of SSRF (Server-Side Request Forgery) credential theft.</td></tr>
+</tbody></table>
+</section>
+
+<!-- 17. INTERVIEW DAY -->
+<section id="iv-day">
+<h2><span class="num">17 ·</span> Interview day</h2>
+<table class="three">
+<thead><tr><th scope="col">Question type</th><th scope="col">How to structure the answer</th><th scope="col">What interviewers listen for</th></tr></thead>
+<tbody>
+<tr><th scope="row">Knowledge ("What is…?", "X vs Y?")</th><td>One-sentence definition → when you'd use it → the trade-off → a short example from your work.</td><td>That you know <em>when not</em> to use it.</td></tr>
+<tr><th scope="row">Scenario ("It's broken…")</th><td>Clarify the symptom → cheap checks first (identity, Region, recent change) → logs and metrics → fix → prevent.</td><td>A method, and stopping the bleeding before the root cause.</td></tr>
+<tr><th scope="row">System design</th><td>The eight steps in <a href="#aws101-design">system design interviews</a>.</td><td>Questions first, design for failure, trade-offs said out loud.</td></tr>
+<tr><th scope="row">Behavioural ("Tell me about a time…")</th><td>STAR (Situation, Task, Action, Result): Situation, Task, Action (what <em>you</em> did), Result with a number.</td><td>Ownership, judgement, and what you learned.</td></tr>
+</tbody></table>
+<div class="callout"><p><strong>Prepare three stories</strong>, each with numbers:</p>
+<ul>
+  <li><strong>A system you designed or rebuilt:</strong> the problem, the options you rejected and why, the result (latency, cost, reliability, time saved).</li>
+  <li><strong>A performance or cost win:</strong> how you measured first, what you changed, before and after.</li>
+  <li><strong>An incident or failure:</strong> what broke, how you found it, the fix, and the change that stopped it happening again.</li>
+</ul>
+<p><strong>The day before:</strong> map each service in the job description to a topic above or a story; look at every picture on this page and say its key ideas out loud; read the <a href="#iv-outdated">outdated answers</a>; prepare two questions to ask them.</p></div>
+<p class="tip">More practice material: <a href="./aws-guide.html#repo-interview">the 123ofaws interview notes</a>.</p>
+</section>
+
+
+
+<!-- GLOSSARY -->
+<section id="aws101-glossary">
+<h2><span class="num">18 ·</span> Glossary: AWS acronyms</h2>
+<p class="lead">AWS uses a lot of acronyms. Each one is spelled out the first time it appears in a topic on this page; this table has them all in one place. Press <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>F</kbd> on a Mac) to find one quickly.</p>
+<div class="table-wrap"><table class="glossary"><thead><tr><th scope="col">Acronym</th><th scope="col">Stands for</th><th scope="col">What it is</th></tr></thead><tbody>
+<tr><th scope="row"><abbr title="Atomicity, Consistency, Isolation, Durability">ACID</abbr></th><td>Atomicity, Consistency, Isolation, Durability</td><td>The guarantees a database transaction gives: all or nothing, always valid, not disturbed by others, and kept once committed.</td></tr>
+<tr><th scope="row"><abbr title="Access Control List">ACL</abbr></th><td>Access Control List</td><td>A list of allow or deny rules. In a VPC, a network ACL filters traffic at the subnet edge; in S3, ACLs are an old way to share objects.</td></tr>
+<tr><th scope="row"><abbr title="AWS Certificate Manager">ACM</abbr></th><td>AWS Certificate Manager</td><td>Issues and renews TLS certificates for HTTPS on load balancers and CloudFront.</td></tr>
+<tr><th scope="row"><abbr title="Application Load Balancer">ALB</abbr></th><td>Application Load Balancer</td><td>Spreads web traffic (HTTP, HTTPS) across servers or containers, and can route by URL path or host name.</td></tr>
+<tr><th scope="row"><abbr title="Amazon Machine Image">AMI</abbr></th><td>Amazon Machine Image</td><td>A saved disk image (operating system and software) that EC2 instances start from.</td></tr>
+<tr><th scope="row"><abbr title="Application Programming Interface">API</abbr></th><td>Application Programming Interface</td><td>A set of operations that programs call. Every AWS action is an API call.</td></tr>
+<tr><th scope="row"><abbr title="Amazon Resource Name">ARN</abbr></th><td>Amazon Resource Name</td><td>The unique name of an AWS resource, such as <code>arn:aws:s3:::my-bucket</code>.</td></tr>
+<tr><th scope="row"><abbr title="Amazon Web Services">AWS</abbr></th><td>Amazon Web Services</td><td>Amazon's cloud platform.</td></tr>
+<tr><th scope="row"><abbr title="Availability Zone">AZ</abbr></th><td>Availability Zone</td><td>One or more separate data centres in a Region, with its own power and network.</td></tr>
+<tr><th scope="row"><abbr title="Business Intelligence">BI</abbr></th><td>Business Intelligence</td><td>Dashboards and reports built on top of data.</td></tr>
+<tr><th scope="row"><abbr title="Cloud Development Kit">CDK</abbr></th><td>Cloud Development Kit</td><td>Define AWS infrastructure in a programming language such as Python or TypeScript.</td></tr>
+<tr><th scope="row"><abbr title="Content Delivery Network">CDN</abbr></th><td>Content Delivery Network</td><td>Servers near users that cache and deliver content quickly. On AWS: CloudFront.</td></tr>
+<tr><th scope="row"><abbr title="Continuous Integration">CI</abbr></th><td>Continuous Integration</td><td>Automatically building and testing every change (CI/CD adds continuous delivery).</td></tr>
+<tr><th scope="row"><abbr title="Classless Inter-Domain Routing">CIDR</abbr></th><td>Classless Inter-Domain Routing</td><td>The notation for an IP address range, such as <code>10.0.0.0/16</code>.</td></tr>
+<tr><th scope="row"><abbr title="Command Line Interface">CLI</abbr></th><td>Command Line Interface</td><td>The <code>aws</code> command you type in a terminal.</td></tr>
+<tr><th scope="row"><abbr title="Central Processing Unit">CPU</abbr></th><td>Central Processing Unit</td><td>The processor; EC2 sizes are counted in virtual CPUs (vCPUs).</td></tr>
+<tr><th scope="row"><abbr title="Comma-Separated Values">CSV</abbr></th><td>Comma-Separated Values</td><td>A plain-text table format.</td></tr>
+<tr><th scope="row"><abbr title="Dead-Letter Queue">DLQ</abbr></th><td>Dead-Letter Queue</td><td>Where messages go after failing too many times, so they can be inspected.</td></tr>
+<tr><th scope="row"><abbr title="Domain Name System">DNS</abbr></th><td>Domain Name System</td><td>Turns names like <code>example.com</code> into IP addresses. On AWS: Route 53.</td></tr>
+<tr><th scope="row"><abbr title="Disaster Recovery">DR</abbr></th><td>Disaster Recovery</td><td>Getting a system back after a major failure.</td></tr>
+<tr><th scope="row"><abbr title="Dual-layer Server-Side Encryption">DSSE</abbr></th><td>Dual-layer Server-Side Encryption</td><td>S3 encryption with two layers of KMS-based encryption (DSSE-KMS).</td></tr>
+<tr><th scope="row"><abbr title="Elastic Block Store">EBS</abbr></th><td>Elastic Block Store</td><td>Disks (volumes) for EC2 instances.</td></tr>
+<tr><th scope="row"><abbr title="Elastic Compute Cloud">EC2</abbr></th><td>Elastic Compute Cloud</td><td>Virtual servers (instances).</td></tr>
+<tr><th scope="row"><abbr title="Elastic Container Registry">ECR</abbr></th><td>Elastic Container Registry</td><td>Stores container images.</td></tr>
+<tr><th scope="row"><abbr title="Elastic Container Service">ECS</abbr></th><td>Elastic Container Service</td><td>AWS's service for running containers.</td></tr>
+<tr><th scope="row"><abbr title="Elastic File System">EFS</abbr></th><td>Elastic File System</td><td>A shared network file system for Linux.</td></tr>
+<tr><th scope="row"><abbr title="Elastic Kubernetes Service">EKS</abbr></th><td>Elastic Kubernetes Service</td><td>Managed Kubernetes for running containers.</td></tr>
+<tr><th scope="row"><abbr title="Elastic MapReduce">EMR</abbr></th><td>Elastic MapReduce</td><td>Managed clusters for Spark, Hadoop, and similar big-data tools.</td></tr>
+<tr><th scope="row"><abbr title="Extract, Transform, Load">ETL</abbr></th><td>Extract, Transform, Load</td><td>Pull data from sources, clean and reshape it, and load it for analysis.</td></tr>
+<tr><th scope="row"><abbr title="First In, First Out">FIFO</abbr></th><td>First In, First Out</td><td>Messages are delivered in the order they were sent.</td></tr>
+<tr><th scope="row"><abbr title="Graphics Processing Unit">GPU</abbr></th><td>Graphics Processing Unit</td><td>A processor for graphics and machine learning.</td></tr>
+<tr><th scope="row"><abbr title="Global Secondary Index">GSI</abbr></th><td>Global Secondary Index</td><td>A DynamoDB index with a different key, so you can query the table another way.</td></tr>
+<tr><th scope="row"><abbr title="High Availability">HA</abbr></th><td>High Availability</td><td>Staying up through component failures.</td></tr>
+<tr><th scope="row"><abbr title="Hypertext Transfer Protocol">HTTP</abbr></th><td>Hypertext Transfer Protocol</td><td>The protocol of the web.</td></tr>
+<tr><th scope="row"><abbr title="HTTP Secure">HTTPS</abbr></th><td>HTTP Secure</td><td>HTTP encrypted with TLS.</td></tr>
+<tr><th scope="row"><abbr title="Infrastructure as a Service">IaaS</abbr></th><td>Infrastructure as a Service</td><td>Rented virtual servers, storage, and networks that you manage.</td></tr>
+<tr><th scope="row"><abbr title="Identity and Access Management">IAM</abbr></th><td>Identity and Access Management</td><td>Users, roles, and the policies that decide who can do what in AWS.</td></tr>
+<tr><th scope="row"><abbr title="Instance Metadata Service">IMDS</abbr></th><td>Instance Metadata Service</td><td>The address an EC2 instance calls to get its own details and role credentials; use IMDSv2.</td></tr>
+<tr><th scope="row"><abbr title="Internet Protocol">IP</abbr></th><td>Internet Protocol</td><td>The addressing system of networks; every machine has an IP address.</td></tr>
+<tr><th scope="row"><abbr title="JavaScript Object Notation">JSON</abbr></th><td>JavaScript Object Notation</td><td>A text format for data, used by AWS APIs and IAM policies.</td></tr>
+<tr><th scope="row"><abbr title="Key Management Service">KMS</abbr></th><td>Key Management Service</td><td>Creates and controls encryption keys and logs every use.</td></tr>
+<tr><th scope="row"><abbr title="Local Secondary Index">LSI</abbr></th><td>Local Secondary Index</td><td>A DynamoDB index with the same partition key and a different sort key.</td></tr>
+<tr><th scope="row"><abbr title="Multi-Factor Authentication">MFA</abbr></th><td>Multi-Factor Authentication</td><td>A second proof of identity, such as a code from a phone app or a security key.</td></tr>
+<tr><th scope="row"><abbr title="Managed Streaming for Apache Kafka">MSK</abbr></th><td>Managed Streaming for Apache Kafka</td><td>Managed Kafka clusters.</td></tr>
+<tr><th scope="row"><abbr title="Managed Workflows for Apache Airflow">MWAA</abbr></th><td>Managed Workflows for Apache Airflow</td><td>Managed Airflow for scheduling data pipelines.</td></tr>
+<tr><th scope="row"><abbr title="Network Access Control List">NACL</abbr></th><td>Network Access Control List</td><td>A stateless firewall at the edge of a subnet.</td></tr>
+<tr><th scope="row"><abbr title="Network Address Translation">NAT</abbr></th><td>Network Address Translation</td><td>Lets machines with private addresses reach the internet without being reachable from it.</td></tr>
+<tr><th scope="row"><abbr title="Network File System">NFS</abbr></th><td>Network File System</td><td>A standard way to share a file system over a network.</td></tr>
+<tr><th scope="row"><abbr title="Network Load Balancer">NLB</abbr></th><td>Network Load Balancer</td><td>A very fast load balancer for TCP and UDP traffic, with fixed IP addresses.</td></tr>
+<tr><th scope="row"><abbr title="OpenID Connect">OIDC</abbr></th><td>OpenID Connect</td><td>A standard sign-in protocol; lets CI systems such as GitHub Actions get AWS credentials without stored keys.</td></tr>
+<tr><th scope="row"><abbr title="Operating System">OS</abbr></th><td>Operating System</td><td>Linux, Windows, and so on.</td></tr>
+<tr><th scope="row"><abbr title="Platform as a Service">PaaS</abbr></th><td>Platform as a Service</td><td>The provider runs the servers; you bring code or data.</td></tr>
+<tr><th scope="row"><abbr title="Relational Database Service">RDS</abbr></th><td>Relational Database Service</td><td>Managed relational databases.</td></tr>
+<tr><th scope="row"><abbr title="Representational State Transfer">REST</abbr></th><td>Representational State Transfer</td><td>A common style of web API using URLs and HTTP methods.</td></tr>
+<tr><th scope="row"><abbr title="Reserved Instance">RI</abbr></th><td>Reserved Instance</td><td>A one- or three-year commitment to an instance type for a discount.</td></tr>
+<tr><th scope="row"><abbr title="Recovery Point Objective">RPO</abbr></th><td>Recovery Point Objective</td><td>The most data, measured in time, that you can afford to lose.</td></tr>
+<tr><th scope="row"><abbr title="Recovery Time Objective">RTO</abbr></th><td>Recovery Time Objective</td><td>The longest you can afford to be down.</td></tr>
+<tr><th scope="row"><abbr title="Simple Storage Service">S3</abbr></th><td>Simple Storage Service</td><td>Object storage: files in buckets.</td></tr>
+<tr><th scope="row"><abbr title="Software as a Service">SaaS</abbr></th><td>Software as a Service</td><td>A finished application you use over the web.</td></tr>
+<tr><th scope="row"><abbr title="Serverless Application Model">SAM</abbr></th><td>Serverless Application Model</td><td>A shorter template format and CLI for serverless apps, built on CloudFormation.</td></tr>
+<tr><th scope="row"><abbr title="Service Control Policy">SCP</abbr></th><td>Service Control Policy</td><td>An AWS Organizations rule that limits what accounts can do, even for admins.</td></tr>
+<tr><th scope="row"><abbr title="Software Development Kit">SDK</abbr></th><td>Software Development Kit</td><td>A library for calling AWS from a programming language, such as boto3 for Python.</td></tr>
+<tr><th scope="row"><abbr title="Service Level Agreement">SLA</abbr></th><td>Service Level Agreement</td><td>A promised level of service, such as 99.9% uptime.</td></tr>
+<tr><th scope="row"><abbr title="Simple Notification Service">SNS</abbr></th><td>Simple Notification Service</td><td>Publish/subscribe messaging: one message to many subscribers.</td></tr>
+<tr><th scope="row"><abbr title="Savings Plan">SP</abbr></th><td>Savings Plan</td><td>A commitment to spend an amount per hour for a discount.</td></tr>
+<tr><th scope="row"><abbr title="Structured Query Language">SQL</abbr></th><td>Structured Query Language</td><td>The language for querying relational databases.</td></tr>
+<tr><th scope="row"><abbr title="Simple Queue Service">SQS</abbr></th><td>Simple Queue Service</td><td>Message queues.</td></tr>
+<tr><th scope="row"><abbr title="Server-Side Encryption">SSE</abbr></th><td>Server-Side Encryption</td><td>AWS encrypts data when it stores it (SSE-S3, SSE-KMS).</td></tr>
+<tr><th scope="row"><abbr title="Secure Shell">SSH</abbr></th><td>Secure Shell</td><td>Encrypted remote login to a server's command line.</td></tr>
+<tr><th scope="row"><abbr title="Single Sign-On">SSO</abbr></th><td>Single Sign-On</td><td>One login for many accounts and apps; on AWS, IAM Identity Center.</td></tr>
+<tr><th scope="row"><abbr title="Server-Side Request Forgery">SSRF</abbr></th><td>Server-Side Request Forgery</td><td>An attack that tricks a server into calling an address for the attacker.</td></tr>
+<tr><th scope="row"><abbr title="Situation, Task, Action, Result">STAR</abbr></th><td>Situation, Task, Action, Result</td><td>A structure for telling interview stories.</td></tr>
+<tr><th scope="row"><abbr title="Security Token Service">STS</abbr></th><td>Security Token Service</td><td>Issues temporary credentials, for example when you assume a role.</td></tr>
+<tr><th scope="row"><abbr title="Transmission Control Protocol">TCP</abbr></th><td>Transmission Control Protocol</td><td>Reliable, ordered network connections; HTTP runs on it.</td></tr>
+<tr><th scope="row"><abbr title="Transport Layer Security">TLS</abbr></th><td>Transport Layer Security</td><td>Encryption for data in transit; the S in HTTPS.</td></tr>
+<tr><th scope="row"><abbr title="Time To Live">TTL</abbr></th><td>Time To Live</td><td>How long something lasts before it expires, such as a DynamoDB item or a DNS record.</td></tr>
+<tr><th scope="row"><abbr title="User Datagram Protocol">UDP</abbr></th><td>User Datagram Protocol</td><td>Fast network messages without delivery guarantees.</td></tr>
+<tr><th scope="row"><abbr title="Uniform Resource Locator">URL</abbr></th><td>Uniform Resource Locator</td><td>A web address.</td></tr>
+<tr><th scope="row"><abbr title="Virtual Private Cloud">VPC</abbr></th><td>Virtual Private Cloud</td><td>Your private network in AWS.</td></tr>
+<tr><th scope="row"><abbr title="Web Application Firewall">WAF</abbr></th><td>Web Application Firewall</td><td>Filters web requests to block attacks such as SQL injection.</td></tr>
+</tbody></table></div>
+</section>
+
+  </main>
+</div>
+<a class="back" href="#top">↑ Back to top</a>
+<script>
+  // ---- Syntax highlighting for Python and shell snippets ----
+  const pythonTokens = /(?<comment>#[^\n]*)|(?<string>(?:[fFrRbBuU]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(?<keyword>\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b)|(?<literal>\b(?:True|False|None|\d[\d_]*(?:\.\d+)?)\b)|(?<call>\b[A-Za-z_]\w*(?=\s*\())/g;
+  const shellTokens = /(?<comment>#[^\n]*)|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<keyword>\b(?:export|source)\b)|(?<literal>(?<=\s)--?[A-Za-z][\w-]*)|(?<call>\b(?:aws|sam|cdk|terraform|serverless|docker|npm|python3(?:\.\d+)?|python|pip|curl|cfn-lint)\b)/g;
+  for (const code of document.querySelectorAll('pre > code[data-language="python"], pre > code[data-language="shell"]')) {
+    const source = code.textContent;
+    const tokens = code.dataset.language === "shell" ? shellTokens : pythonTokens;
+    const out = document.createDocumentFragment();
+    let cursor = 0;
+    for (const match of source.matchAll(tokens)) {
+      out.append(source.slice(cursor, match.index));
+      const span = document.createElement("span");
+      span.className = "syntax-" + Object.keys(match.groups).find(g => match.groups[g] !== undefined);
+      span.textContent = match[0];
+      out.append(span);
+      cursor = match.index + match[0].length;
+    }
+    out.append(source.slice(cursor));
+    code.replaceChildren(out);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const back = document.querySelector(".back");
+    new IntersectionObserver(([entry]) => { back.hidden = entry.isIntersecting; })
+      .observe(document.getElementById("top"));
+  }
+
+  // ---- Search ----
+  const searchBox = document.querySelector(".guide-search");
+  const searchInput = document.getElementById("guide-search-input");
+  const searchMatches = document.getElementById("guide-search-matches");
+  const searchStatus = document.getElementById("guide-search-status");
+  const searchResults = document.getElementById("guide-search-results");
+  const searchableTasks = [...document.querySelectorAll(".task-index a[data-search]")].map(link => ({
+    id: link.hash.slice(1),
+    title: link.textContent,
+    command: link.closest("tr").querySelector("code").textContent,
+    terms: link.dataset.search,
+  }));
+  const searchableTopics = [...document.querySelectorAll("main section[id]")].map(section => ({
+    id: section.id,
+    title: section.querySelector("h2").textContent.replace(/^\d+\s*·\s*/, ""),
+    blocks: [...section.querySelectorAll("h3, h4, p, li, tr, summary, .snippet-head span, pre")]
+      .filter(node => !node.closest(".task-index"))
+      .map(node => ({ node, text: node.textContent.trim().replace(/\s+/g, " ") })),
+  }));
+
+  searchBox.hidden = false;
+  document.addEventListener("keydown", event => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (event.key === "/" && !typing) { event.preventDefault(); searchInput.focus(); }
+  });
+  searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) searchMatches.hidden = false; });
+  searchInput.addEventListener("keydown", event => {
+    if (event.key === "Escape") { searchMatches.hidden = true; searchInput.blur(); }
+    if (event.key === "Enter") searchResults.querySelector("a")?.click();
+  });
+
+  function revealDetails(node) {
+    for (let detail = node?.closest("details"); detail; detail = detail.parentElement.closest("details")) detail.open = true;
+  }
+  function revealAnchor() { revealDetails(document.getElementById(location.hash.slice(1))); }
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) revealDetails(document.getElementById(link.hash.slice(1)));
+  });
+  window.addEventListener("hashchange", revealAnchor);
+  revealAnchor();
+
+  function showResult(title, id, preview, node) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + id;
+    link.textContent = title;
+    item.append(link);
+    if (preview) {
+      const excerpt = document.createElement("p");
+      excerpt.className = "sources";
+      excerpt.textContent = preview;
+      item.append(excerpt);
+    }
+    link.addEventListener("click", event => {
+      searchMatches.hidden = true;
+      revealDetails(node);
+      window.guideShow?.(node);
+      if (node && !node.id) {
+        event.preventDefault();
+        requestAnimationFrame(() => node.scrollIntoView({ block: "start" }));
+      }
+    });
+    searchResults.append(item);
+  }
+
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    searchResults.replaceChildren();
+    searchMatches.hidden = !query;
+    searchStatus.hidden = !query;
+    searchResults.hidden = true;
+    if (!query) return;
+
+    const stopWords = new Set(["a", "an", "can", "do", "how", "i", "in", "is", "it", "my", "of", "aws", "amazon", "the", "to", "with", "what", "why"]);
+    const words = query.split(/\s+/).filter(word => !stopWords.has(word));
+    const terms = words.length ? words : [query];
+    const answered = new Set();
+    let count = 0;
+
+    const rank = task => {
+      const title = (task.title + " " + task.command).toLowerCase();
+      const pos = task.terms.toLowerCase().indexOf(terms[0]);
+      return (terms.every(word => title.includes(word)) ? 0 : 1000) + (pos < 0 ? 999 : pos);
+    };
+    searchableTasks
+      .filter(task => terms.every(word => [task.title, task.command, task.terms].join(" ").toLowerCase().includes(word)))
+      .sort((x, y) => rank(x) - rank(y))
+      .forEach(task => {
+        const target = document.getElementById(task.id);
+        showResult(task.title, task.id, task.command, target);
+        answered.add(target.closest("section").id);
+        count += 1;
+      });
+
+    for (const topic of searchableTopics) {
+      if (answered.has(topic.id)) continue;
+      const whole = topic.blocks.map(block => block.text.toLowerCase()).join(" ");
+      if (!terms.every(word => whole.includes(word))) continue;
+      const exact = topic.blocks.find(block => block.text.toLowerCase().includes(query));
+      const match = exact || topic.blocks.find(block => terms.every(word => block.text.toLowerCase().includes(word)))
+                          || topic.blocks.find(block => block.text.toLowerCase().includes(terms[0]));
+      let preview = "";
+      if (match) {
+        const foundAt = match.text.toLowerCase().indexOf(exact ? query : terms[0]);
+        const start = Math.max(0, foundAt - 36);
+        const end = start + 140;
+        preview = (start ? "…" : "") + match.text.slice(start, end) + (match.text.length > end ? "…" : "");
+      }
+      showResult(topic.title, match?.node.id || topic.id, preview, match?.node);
+      count += 1;
+    }
+
+    searchStatus.textContent = count ? count + (count === 1 ? " result" : " results") : "No results. Try a shorter word, such as s3, role, queue, or timeout.";
+    searchResults.hidden = count === 0;
+  });
+
+  // ---- Copy buttons ----
+  document.querySelectorAll(".copy").forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const code = button.closest(".snippet").querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Copied";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        button.textContent = "Selected";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 1600);
+    });
+  });
+</script>
+<script type="module" id="ux-js">
+// ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
+const SITE = [
+  ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["snowflake-guide.html", "Snowflake"],
+];
+const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
+
+// 1. Site tabs on every page
+{
+  const bar = document.createElement("nav");
+  bar.className = "sitebar";
+  bar.setAttribute("aria-label", "Guides on this site");
+  for (const [file, label] of SITE) {
+    const a = document.createElement("a");
+    a.href = "./" + file;
+    a.textContent = label;
+    if (file === "index.html") a.className = "home";
+    if (file === page) a.setAttribute("aria-current", "page");
+    bar.append(a);
+  }
+  document.body.prepend(bar);
+}
+
+// 2. One topic at a time, with previous / next (guides and PySpark 101)
+const main = document.querySelector("main");
+const sections = main && !document.querySelector(".content-section") && !document.body.hasAttribute("data-single-page")
+  ? [...main.querySelectorAll(":scope > section")] : [];
+const sectionId = s => s.id || s.querySelector("h2[id]")?.id || "";
+const sectionTitle = s => (s.querySelector("h2")?.textContent || "").replace(/^\s*\d+\s*·\s*/, "").replace(/\s*[#¶]\s*$/, "").trim();
+
+if (sections.length > 3) {
+  const KEY = "guide-view";
+  let mode = localStorage.getItem(KEY) === "all" ? "all" : "lesson";
+  let current = sections[0];
+  const bar = document.createElement("div");
+  bar.className = "view-bar";
+  bar.innerHTML = '<span class="where"></span><button type="button" data-go="-1">← Previous</button>' +
+    '<button type="button" data-go="1">Next →</button><button type="button" class="mode"></button>';
+  main.prepend(bar);
+
+  sections.forEach((s, i) => {
+    const nav = document.createElement("nav");
+    nav.className = "lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous"], [i + 1, "next", "Next →"]]) {
+      const t = sections[j];
+      if (!t) continue;
+      const a = document.createElement("a");
+      a.className = cls;
+      a.href = "#" + sectionId(t);
+      a.innerHTML = `<small>${word}</small>`;
+      a.append(sectionTitle(t));
+      nav.append(a);
+    }
+    s.append(nav);
+  });
+
+  const update = () => {
+    document.documentElement.classList.toggle("lesson-mode", mode === "lesson");
+    sections.forEach(s => s.classList.toggle("is-current", s === current));
+    const i = sections.indexOf(current);
+    bar.querySelector(".where").innerHTML = mode === "lesson" ? "Now reading: <strong></strong>" : "All topics on one page";
+    if (mode === "lesson") bar.querySelector(".where strong").textContent =
+      (current.querySelector("h2")?.textContent || "").replace(/\s*[#¶]\s*$/, "").replace(/\s+/g, " ").trim();
+    bar.querySelector('[data-go="-1"]').disabled = mode !== "lesson" || i === 0;
+    bar.querySelector('[data-go="1"]').disabled = mode !== "lesson" || i === sections.length - 1;
+    bar.querySelector(".mode").textContent = mode === "lesson" ? "Show all on one page" : "One topic at a time";
+    bar.querySelector(".mode").title = mode === "lesson"
+      ? "Show every topic on one long page (useful for printing or your browser's Find)" : "Show one topic with previous and next buttons";
+    for (const a of document.querySelectorAll('nav a[href^="#"]')) {
+      if (a.closest(".lesson-nav")) continue;
+      if (a.hash === "#" + sectionId(current)) a.setAttribute("aria-current", "location");
+      else if (a.getAttribute("aria-current") === "location") a.removeAttribute("aria-current");
+    }
+  };
+  const scrollTo = el => requestAnimationFrame(() => {
+    if (el && el !== current && el.closest("main > section")) el.scrollIntoView({ block: "start" });
+    else if (el && !el.closest("main")) el.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + scrollY - 12) });
+  });
+  const show = (el, scroll = true) => {
+    current = el?.closest?.("main > section") || (el ? current : sections[0]) || sections[0];
+    if (el && !el.closest("main")) current = sections[0];
+    update();
+    if (scroll) scrollTo(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new Event("scroll"))));   // refresh page highlighters
+  };
+  window.guideShow = el => show(el, false);   // used by the guides' own search results
+  const byHash = hash => hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+
+  bar.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]");
+    if (go) { const t = sections[sections.indexOf(current) + Number(go.dataset.go)]; if (t) location.hash = sectionId(t); }
+    if (e.target.closest(".mode")) {
+      mode = mode === "lesson" ? "all" : "lesson";
+      localStorage.setItem(KEY, mode);
+      update();
+      scrollTo(current);
+    }
+  });
+  window.addEventListener("hashchange", () => show(byHash(location.hash)));
+  document.addEventListener("click", e => {        // clicking a link to the hash you're already on
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) show(byHash(a.hash));
+  });
+  show(byHash(location.hash), Boolean(location.hash));
+}
+
+// 3a. sql.html: give every topic heading a stable id, so search results can open the exact question.
+// Same rule as search-index/extract_docs.py (sql_heading_ids): "<section id>--<slug of heading text>", -2, -3… for repeats.
+{
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  const seen = new Set();
+  let added = false;
+  for (const h of document.querySelectorAll(".content-section[id] h2, .content-section[id] h3")) {
+    if (h.id || h.closest("details")) continue;
+    const base = `${h.closest(".content-section[id]").id}--${slug(h.textContent) || "topic"}`;
+    let id = base;
+    for (let n = 2; seen.has(id) || document.getElementById(id); n++) id = `${base}-${n}`;
+    seen.add(id);
+    h.id = id;
+    added = true;
+  }
+  // The page opened its #hash before these ids existed (e.g. a link from another guide): open it again.
+  if (added && location.hash.includes("--") && typeof window.openGuideSearchResult === "function") window.openGuideSearchResult();
+}
+
+// 3. sql.html: previous / next under each topic
+for (const panel of document.querySelectorAll(".track")) {
+  const items = [...panel.querySelectorAll(".nav-item[data-section]")];
+  items.forEach((item, i) => {
+    const section = document.getElementById(item.dataset.section);
+    if (!section) return;
+    const nav = document.createElement("nav");
+    nav.className = "sql-lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous: "], [i + 1, "next", "Next: "]]) {
+      const target = items[j];
+      if (!target) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = word + target.textContent.trim() + (cls === "next" ? " →" : "");
+      b.addEventListener("click", () => {
+        target.click();
+        (panel.querySelector(".main-container") || window).scrollTo?.({ top: 0 });
+      });
+      nav.append(b);
+    }
+    section.append(nav);
+  });
+}
+
+// 4. Smart search: match questions by meaning with a small language model running in the browser
+const input = document.getElementById("guide-search-input");
+const results = document.getElementById("guide-search-results");
+const status = document.getElementById("guide-search-status");
+const matchesBox = document.getElementById("guide-search-matches");
+if (input && results) {
+  const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+  const GOOD = 0.45, MAYBE = 0.32;          // calibrated: on-topic questions score 0.45–0.8, unrelated ones under 0.25
+  const STOP = new Set("a an and are as at be by can do does for from get how i in is it my of on or should the to use what when where which who why with you your me let's lets add".split(" "));
+  let engine;                               // { embed, index, vectors }
+  let loading;
+  let failed = false;
+  const load = () => loading ??= (async () => {
+    const [tf, index] = await Promise.all([
+      import(CDN),
+      fetch("./search-index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    ]);
+    tf.env.allowLocalModels = false;
+    const embed = await tf.pipeline("feature-extraction", index.model, { dtype: index.dtype });
+    const bytes = Uint8Array.from(atob(index.vectors), c => c.charCodeAt(0));
+    engine = { embed, index, vectors: new Int8Array(bytes.buffer) };
+  })().catch(err => { failed = true; console.info("Smart search unavailable, keyword search still works:", err); });
+
+  const boost = (words, d) => {           // small bonus when the query's words appear in the title
+    if (!words.length) return 0;
+    const title = (d.t + " " + d.s).toLowerCase(), text = (d.x || "").toLowerCase();
+    const hit = words.filter(w => title.includes(w)).length;
+    const soft = words.filter(w => !title.includes(w) && text.includes(w)).length;
+    const hub = /^(Jump to a task|Recipes|How to use|Cheat sheet)/.test(d.t) || (!d.s && d.p !== "SQL") ? 0.04 : 0;
+    return 0.08 * hit / words.length + 0.03 * soft / words.length - hub;
+  };
+
+  async function rank(query) {
+    const out = await engine.embed(query, { pooling: "mean", normalize: true });
+    const q = out.data, { index, vectors } = engine, dims = index.dims;
+    const words = (query.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 2);
+    const scored = index.docs.map((d, i) => {
+      let s = 0;
+      for (let k = 0; k < dims; k++) s += vectors[i * dims + k] * q[k];
+      return { d, score: s / index.scale + boost(words, d) };
+    });
+    return scored.sort((a, b) => b.score - a.score);
+  }
+
+  const clearSmart = () => results.querySelectorAll(".smart").forEach(n => n.remove());
+  const li = (cls, html) => { const n = document.createElement("li"); n.className = "smart " + cls; if (html) n.innerHTML = html; return n; };
+  const showList = () => { results.hidden = false; if (matchesBox) matchesBox.hidden = false; if (status) status.hidden = false; };
+
+  function render(query, ranked) {
+    clearSmart();
+    const keywordCount = results.querySelectorAll("li:not(.smart)").length;
+    const best = ranked[0]?.score ?? 0;
+    const good = ranked.filter(r => r.score >= GOOD && r.score >= best - 0.12).slice(0, 5);   // close to the best only
+    const maybe = good.length ? [] : ranked.filter(r => r.score >= MAYBE).slice(0, 3);
+    const hits = good.length ? good : maybe;
+    if (!hits.length) {
+      const none = li("smart-none");
+      none.innerHTML = "<strong>No close match.</strong><p></p>";
+      none.querySelector("p").textContent = keywordCount
+        ? "Nothing matches the meaning of your question closely; the exact word matches are shown above."
+        : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
+      results.append(none);
+      showList();
+      return;
+    }
+    // Meaning matches go first: below a long list of exact-word matches nobody would see them.
+    const firstKeyword = results.querySelector("li:not(.smart)");
+    const place = n => firstKeyword ? firstKeyword.before(n) : results.append(n);
+    place(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    for (const { d, score } of hits) {
+      const [file, hash] = d.u.split("#");
+      const item = li("smart-hit");
+      const a = document.createElement("a");
+      a.href = file === page ? "#" + hash : "./" + d.u;
+      a.textContent = d.t;
+      const fit = document.createElement("span");
+      fit.className = "fit" + (score >= GOOD ? "" : " weak");
+      fit.textContent = score >= GOOD ? "good match" : "possible";
+      fit.title = "Similarity " + score.toFixed(2);
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = d.p + (d.s ? " · " + d.s : "") + (file === page ? "" : " · opens " + (SITE.find(s => s[0] === file)?.[1] || file));
+      item.append(a, fit, meta);
+      a.addEventListener("click", e => {
+        if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
+        if (matchesBox) matchesBox.hidden = true;
+      });
+      place(item);
+    }
+    if (firstKeyword) place(li("smart-head", "Exact word matches"));
+    if (keywordCount && status) status.textContent = `${hits.length} by meaning · ` + status.textContent.replace(/^\d+ by meaning · /, "");
+    if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
+    showList();
+  }
+
+  let timer;
+  const run = () => {
+    clearTimeout(timer);
+    const query = input.value.trim();
+    clearSmart();
+    if (query.length < 3 || failed) return;
+    timer = setTimeout(async () => {
+      if (!engine) {
+        if (status && !results.querySelector("li")) { status.hidden = false; status.textContent = "Loading smart search (about 23 MB, first time only)…"; }
+        await load();
+        if (!engine) { if (status && !results.querySelector("li")) status.textContent = "No results."; return; }
+      }
+      const ranked = await rank(query);
+      if (input.value.trim() === query) render(query, ranked);
+    }, 300);
+  };
+  input.addEventListener("input", run);
+  input.addEventListener("focus", () => { load(); }, { once: true });
+  document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
+</script>
+<script id="back-button">
+{
+  const host = document.querySelector(".guide-title, header.bar > div:first-child, .site-brand");
+  if (host) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hdr-back";
+    button.textContent = "← Back";
+    button.title = "Go back to where you were";
+    button.hidden = true;
+    const here = () => history.state?.backStep;
+    if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: 0 }, "");
+    let top = here();
+    const update = () => { button.hidden = !(here() > 0); };
+    const push = history.pushState.bind(history);        // links that change the URL without a hashchange
+    history.pushState = (state, title, url) => { push({ ...(state || {}), backStep: ++top }, title, url); update(); };
+    addEventListener("hashchange", () => {
+      if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: ++top }, "");
+      update();
+    });
+    addEventListener("popstate", () => setTimeout(update));
+    button.addEventListener("click", () => history.back());
+    const title = host.querySelector("h1, .site-title");
+    (title || host).after(button);
+    update();
+  }
+}
+</script>
+</body>
+</html>

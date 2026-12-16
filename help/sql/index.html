@@ -117,10 +117,16 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
                 <span class="name">Snowflake Developer Guide</span>
                 <span class="description">Runnable Snowflake SQL for S3 loads, pipelines, performance, and recovery.</span>
             </a>
-            <a href="./aws-guide.html" target="_blank" rel="noopener">
-                <span class="name">AWS Developer Guide</span>
-                <span class="description">Core AWS services with Python, Infrastructure as Code, debugging, and copy-ready recipes.</span>
-            </a>
+            <section class="workbook-group" aria-label="AWS guides">
+                <a href="./aws-101.html" target="_blank" rel="noopener">
+                    <span class="name">AWS 101</span>
+                    <span class="description">Start here if you are new to AWS: the ideas in plain words and pictures. Also a refresher and interview prep.</span>
+                </a>
+                <a href="./aws-guide.html" target="_blank" rel="noopener">
+                    <span class="name">AWS Developer Guide</span>
+                    <span class="description">Core AWS services with Python, Infrastructure as Code, debugging, and copy-ready recipes.</span>
+                </a>
+            </section>
         </nav>
         <p class="hint" id="tab-hint">Each workbook opens in a new tab.</p>
     </main>
@@ -128,7 +134,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
@@ -338,13 +344,16 @@ if (input && results) {
       const none = li("smart-none");
       none.innerHTML = "<strong>No close match.</strong><p></p>";
       none.querySelector("p").textContent = keywordCount
-        ? "Nothing matches the meaning of your question closely, so only exact word matches are shown above."
+        ? "Nothing matches the meaning of your question closely; the exact word matches are shown above."
         : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
       results.append(none);
       showList();
       return;
     }
-    results.append(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    // Meaning matches go first: below a long list of exact-word matches nobody would see them.
+    const firstKeyword = results.querySelector("li:not(.smart)");
+    const place = n => firstKeyword ? firstKeyword.before(n) : results.append(n);
+    place(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
     for (const { d, score } of hits) {
       const [file, hash] = d.u.split("#");
       const item = li("smart-hit");
@@ -363,8 +372,10 @@ if (input && results) {
         if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
         if (matchesBox) matchesBox.hidden = true;
       });
-      results.append(item);
+      place(item);
     }
+    if (firstKeyword) place(li("smart-head", "Exact word matches"));
+    if (keywordCount && status) status.textContent = `${hits.length} by meaning · ` + status.textContent.replace(/^\d+ by meaning · /, "");
     if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
     showList();
   }

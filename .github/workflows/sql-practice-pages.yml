@@ -26,12 +26,14 @@ jobs:
       - name: Verify practice workbook files
         shell: bash
         run: |
-          expected=(index.html sql.html pyspark-101.html pyspark-101.ipynb pyspark-101-examples.md pyspark-dataframe-cheatsheet.html snowflake-guide.html aws-guide.html search-index.json sql_practice.db)
+          expected=(index.html sql.html pyspark-101.html pyspark-101.ipynb pyspark-101-examples.md pyspark-dataframe-cheatsheet.html snowflake-guide.html aws-guide.html aws-101.html search-index.json sql_practice.db)
           shopt -s dotglob nullglob
           files=()
           for f in help/sql/*; do
             # help/sql/search-index/ holds the index build scripts; it is checked in but never published
             [[ "$f" == help/sql/search-index && -d "$f" && ! -L "$f" ]] && continue
+            # help/sql/aws-101/ holds the AWS 101 diagrams; checked and published below
+            [[ "$f" == help/sql/aws-101 && -d "$f" && ! -L "$f" ]] && continue
             files+=("$f")
           done
           if [[ ${#files[@]} -ne ${#expected[@]} ]]; then
@@ -50,6 +52,16 @@ jobs:
           # Publish only the allowlisted files
           mkdir _site
           for name in "${expected[@]}"; do cp "help/sql/$name" _site/; done
+
+          # The AWS 101 diagrams: plain SVG files only
+          mkdir _site/aws-101
+          for f in help/sql/aws-101/*; do
+            if [[ ! -f "$f" || -L "$f" || "$f" != *.svg ]]; then
+              echo "::error::help/sql/aws-101 must contain only .svg files: $f"
+              exit 1
+            fi
+            cp "$f" _site/aws-101/
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

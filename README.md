@@ -25,6 +25,7 @@ Practical, copy-ready guides for everyday work, for beginners and experienced de
 | [SQL](help/sql/sql.html) | SQL cheat sheet and interview practice, with a practice database |
 | [PySpark 101](help/sql/pyspark-101.html) | Step-by-step PySpark for SQL users, with a [notebook](help/sql/pyspark-101.ipynb) |
 | [PySpark & Databricks](help/sql/pyspark-dataframe-cheatsheet.html) | DataFrame recipes, performance, and Databricks |
+| [AWS 101](help/sql/aws-101.html) | AWS in pictures: a quick refresher and interview prep, with key ideas, code, and the questions asked most |
 | [AWS](help/sql/aws-guide.html) | Core AWS services with Python and Infrastructure as Code, debugging, and copy-and-run recipes (S3 → Lambda, Glacier, alarms, job-failure alerts, CloudTrail) |
 | [Snowflake](help/sql/snowflake-guide.html) | Loading, pipelines, caching, clustering and search optimization, cost control, clone and SWAP |
 
