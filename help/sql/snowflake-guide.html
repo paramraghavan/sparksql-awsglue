@@ -167,6 +167,15 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .smart-none p { margin: .25rem 0 0; font-size: .88rem; color: var(--muted, #4b5973); }
 .smart-note { font-size: .78rem; color: var(--muted, #4b5973); }
 .topics a[aria-current="location"] { background: var(--wash, #edf3ff); box-shadow: inset 3px 0 0 var(--blue, #284586); }
+
+/* Plain-English explanation under a script */
+.explain { margin: .55rem 0 1.1rem; padding: .7rem .95rem; border: 1px solid #d9e2f2; border-left: 4px solid #6b7fd7;
+  border-radius: 0 8px 8px 0; background: #f7f9ff; font-size: .95rem; line-height: 1.55; }
+.explain .explain-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #4b5973; }
+.explain p { margin: 0 0 .3rem; }
+.explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
+.explain li { margin: .2rem 0; }
+.explain code { font-size: .88em; }
 </style>
 </head>
 <body>
@@ -286,6 +295,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 <tr><th scope="row"><a href="#recover-table" data-search="restore recover accidentally dropped table delete update clone undrop">Undo a bad write or drop</a></th><td><code>Time Travel / UNDROP</code></td></tr>
 <tr><th scope="row"><a href="#cache-query-changes" data-search="cache result cache warehouse cache local disk metadata query changes cold warm instant second run faster">Understand which cache a query used</a></th><td><code>percentage_scanned_from_cache</code></td></tr>
 <tr><th scope="row"><a href="#keys" data-search="cluster by clustering key search optimization search key index point lookup pruning recluster cost downside">Decide on a clustering key or search optimization</a></th><td><code>CLUSTER BY / ADD SEARCH OPTIMIZATION</code></td></tr>
+<tr><th scope="row"><a href="#credits" data-search="credit what is a credit price per credit compute cost calculate estimate bill warehouse size credits per hour formula dollars">What a credit is and how to calculate compute cost</a></th><td><code>credits/hour × hours × price</code></td></tr>
 <tr><th scope="row"><a href="#cost-tips" data-search="cost reduce save money credits bill right size auto suspend stop warehouse small xsmall idle">Reduce warehouse cost</a></th><td><code>AUTO_SUSPEND = 60</code></td></tr>
 <tr><th scope="row"><a href="#suspend-billing" data-search="suspend resume start stop billing 60 seconds minimum startup cost auto suspend">Does suspending and resuming cost money?</a></th><td><code>60-second minimum per resume</code></td></tr>
 <tr><th scope="row"><a href="#swap" data-search="swap atomic rename blue green deploy replace table rollback publish">Replace a table atomically</a></th><td><code>ALTER TABLE … SWAP WITH</code></td></tr>
@@ -315,8 +325,10 @@ FROM VALUES
     (103, '2025-04-01',  40.00, 'paid',    1);
 
 SELECT * FROM orders ORDER BY order_id;</code></pre></div>
+<div class="explain" data-explain="62859576be"><p class="explain-head">What this does</p><p>Sets up the small practice table that the guide's examples use.</p><ol><li>Shows your current role, warehouse, and database, so you know where the lab will be created.</li><li>Creates the schema <code>SNOWFLAKE_GUIDE</code> if it doesn't exist and switches to it.</li><li>Creates the table <code>orders</code> from three inline rows, converting each column to the right type (number, date, decimal, text).</li><li>Shows the rows to confirm.</li></ol></div><!--/explain-->
 <p>When you switch worksheets or clients, re-check <code>CURRENT_DATABASE()</code> and <code>CURRENT_SCHEMA()</code>. Wrong context causes the most common Snowflake error: <a href="#common-errors">"Object does not exist or not authorized"</a>.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Clean up the lab when you are done</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- DROP SCHEMA IF EXISTS SNOWFLAKE_GUIDE;   -- recoverable with UNDROP SCHEMA during Time Travel</code></pre></div>
+<div class="explain" data-explain="738c7b60fe"><p class="explain-head">What this does</p><p>Deletes the whole practice schema when you're done. It's commented out so you don't run it by accident.</p><ol><li>A dropped schema can still be brought back with <code>UNDROP SCHEMA</code> during its Time Travel period.</li></ol></div><!--/explain-->
 </details>
 </section>
 
@@ -403,6 +415,7 @@ LIMIT 20;
 
 -- Turn the result cache off while benchmarking:
 ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
+<div class="explain" data-explain="cb77a6c70c"><p class="explain-head">What this does</p><p>Shows how to tell which cache answered a query, right away and later for many queries.</p><ol><li>The comments explain what to look for in Query Profile: a single <code>QUERY RESULT REUSE</code> step means the result cache answered (no warehouse used); "Percentage scanned from cache" shows the warehouse's local disk cache.</li><li>The query lists your last 2 hours of queries from <code>ACCOUNT_USAGE.QUERY_HISTORY</code> (which lags up to 45 minutes): the first 60 characters of each query, its warehouse, run time in seconds, the percentage read from the warehouse cache, and bytes scanned (0 for a result-cache hit).</li><li><code>USE_CACHED_RESULT = FALSE</code> turns the result cache off for your session, so timings while benchmarking are real.</li></ol></div><!--/explain-->
 <p class="tip"><strong>Practical rules.</strong> Dashboards that send identical SQL get free result-cache hits, so don't add <code>CURRENT_TIMESTAMP()</code> to them. For BI warehouses that run many <em>similar</em> queries, a longer <code>AUTO_SUSPEND</code> keeps the warehouse cache warm (see <a href="#suspend-billing">suspend and resume billing</a>). For nightly ETL, the cache matters little: suspend fast.</p>
 
 <h3 id="editions">Editions: which features need what</h3>
@@ -442,6 +455,7 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY status ORDER BY order_date DESC) = 1;
 
 SELECT order_id, amount FROM orders
 QUALIFY RANK() OVER (ORDER BY amount DESC) &lt;= 2;</code></pre></div>
+<div class="explain" data-explain="679fc87f32"><p class="explain-head">What this does</p><p>Uses <code>QUALIFY</code> to filter on a window function without a subquery.</p><ol><li>The first query numbers each status's orders from newest to oldest and keeps only number 1: the latest order per status.</li><li>The second ranks all orders by amount and keeps ranks 1 and 2. With <code>RANK</code>, ties share a rank, so you can get more than 2 rows.</li></ol></div><!--/explain-->
 
 <h4 id="iff">IFF: a one-line CASE with exactly two outcomes</h4>
 <p><code>IFF(condition, value_if_true, value_if_false)</code> is shorthand for <code>CASE WHEN condition THEN a ELSE b END</code>. Use <code>CASE</code> when there are three or more outcomes.</p>
@@ -462,12 +476,14 @@ GROUP BY order_date
 ORDER BY order_date;
 
 SELECT order_id, amount, IFF(amount &gt;= 100, 'large', 'small') AS size_bucket FROM orders;</code></pre></div>
+<div class="explain" data-explain="177cb95ebc"><p class="explain-head">What this does</p><p>Uses <code>IFF</code> and <code>COUNT_IF</code> to split revenue by status in a single pass over the table.</p><ol><li>For each day: counts all orders, sums only paid amounts and only pending amounts (<code>IFF</code> returns the amount or 0), and counts pending orders.</li><li><code>paid_share</code> is paid revenue divided by total revenue, rounded to 2 decimals. The outer <code>IFF</code> returns NULL when the total is 0, to avoid dividing by zero.</li><li>The second query labels each order <code>large</code> (100 or more) or <code>small</code>.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>NULL trap:</strong> if the condition is <code>NULL</code> (e.g. <code>amount &gt;= 100</code> when <code>amount</code> is NULL), <code>IFF</code> returns the <em>false</em> branch. Use <code>CASE WHEN amount IS NULL THEN 'unknown' ...</code> when NULL needs its own label. Related shortcuts: <code>DIV0(a, b)</code> returns 0 instead of a divide-by-zero error, <code>NVL(x, 0)</code> / <code>COALESCE</code> replace NULLs, and <code>ZEROIFNULL(x)</code> does the same for numbers.</p></div>
 
 <h4 id="ilike">ILIKE: case-insensitive pattern match</h4>
 <p><strong>Use it when</strong> values come from people or from many source systems and their case is inconsistent (<code>Paid</code>, <code>PAID</code>, <code>paid</code>). <code>%</code> matches any run of characters and <code>_</code> matches a single character. <code>ILIKE ANY</code> checks several patterns at once.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Find refund-like statuses regardless of case</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT order_id, status FROM orders WHERE status ILIKE 'paid%';
 SELECT order_id, status FROM orders WHERE status ILIKE ANY ('%refund%', '%chargeback%', '%cancel%');</code></pre></div>
+<div class="explain" data-explain="64e4f6b9d3"><p class="explain-head">What this does</p><p>Uses <code>ILIKE</code> to match text patterns regardless of upper or lower case.</p><ol><li>The first query finds statuses that start with <code>paid</code>, in any case.</li><li>The second finds statuses containing refund, chargeback, or cancel anywhere, in any case, with <code>ILIKE ANY</code>.</li></ol></div><!--/explain-->
 <p><strong>Tip:</strong> on large tables, normalize once in staging (<code>LOWER(TRIM(status))</code>) and use plain <code>=</code> downstream. Then every query does not have to repeat the pattern logic.</p>
 
 <h4 id="try-functions">TRY_ functions: convert, or NULL instead of failing</h4>
@@ -507,6 +523,7 @@ SELECT * FROM orders_raw_text
 WHERE TRY_TO_NUMBER(order_id) IS NULL
    OR TRY_TO_DATE(order_date) IS NULL
    OR TRY_TO_NUMBER(amount, 12, 2) IS NULL;</code></pre></div>
+<div class="explain" data-explain="54cd215d7a"><p class="explain-head">What this does</p><p>Converts a batch of raw text into typed columns, keeping good rows and setting bad ones aside instead of failing the whole batch.</p><ol><li>Creates a temporary table of three text rows: one valid, one with month 13, and one with a bad ID and amount.</li><li><strong>1.</strong> For each row, shows which columns fail to convert. <code>TRY_TO_NUMBER</code> and <code>TRY_TO_DATE</code> return NULL instead of raising an error.</li><li><strong>2.</strong> Saves the rows where all three convert, as real number, date, and decimal columns.</li><li><strong>3.</strong> Saves every other row, unchanged, to a rejects table for follow-up.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>Scale trap:</strong> <code>TRY_TO_NUMBER('42.10')</code> returns <code>42</code>, because the default is <code>NUMBER(38, 0)</code>. Always pass the precision and scale for decimals: <code>TRY_TO_NUMBER(amount, 12, 2)</code>.</p></div>
 
 <h4 id="variables">Session variables: parameterize a script</h4>
@@ -517,6 +534,7 @@ SELECT COUNT(*), SUM(amount) FROM orders
 WHERE order_date &gt;= $start_date AND order_date &lt; $end_date;
 
 SHOW VARIABLES;</code></pre></div>
+<div class="explain" data-explain="2c8440ec1b"><p class="explain-head">What this does</p><p>Stores a date range in session variables so you set it once and reuse it in every query.</p><ol><li><code>SET</code> creates two variables at once: <code>start_date</code> and <code>end_date</code>.</li><li>The query counts and sums March's orders, referring to the variables as <code>$start_date</code> and <code>$end_date</code>.</li><li><code>SHOW VARIABLES</code> lists the variables in your session.</li></ol></div><!--/explain-->
 
 <h4 id="generator">GENERATOR: make rows from nothing</h4>
 <p><strong>Use it for</strong> a <em>date spine</em>, so that reports show days with zero orders instead of skipping them, or to create test data.</p>
@@ -528,6 +546,7 @@ SELECT d AS order_date, COUNT(o.order_id) AS orders, ZEROIFNULL(SUM(o.amount)) A
 FROM days d
 LEFT JOIN orders o ON o.order_date = d.d
 GROUP BY d ORDER BY d;</code></pre></div>
+<div class="explain" data-explain="f97e52d12f"><p class="explain-head">What this does</p><p>Builds a list of every day in March and joins orders to it, so days with no orders show 0 instead of disappearing.</p><ol><li><code>GENERATOR(ROWCOUNT => 31)</code> produces 31 empty rows; <code>ROW_NUMBER</code> numbers them 1 to 31, and <code>DATEADD</code> turns them into 1 to 31 March.</li><li>Left-joins the orders on the date, so every day is kept.</li><li>Counts orders and sums revenue per day. <code>ZEROIFNULL</code> turns the empty days' NULL into 0.</li></ol></div><!--/explain-->
 <p><code>SEQ4()</code> alone can have gaps, so wrap it in <code>ROW_NUMBER()</code> when you need consecutive numbers.</p>
 
 <h4 id="result-scan">RESULT_SCAN: query the output of SHOW and DESC</h4>
@@ -536,6 +555,7 @@ GROUP BY d ORDER BY d;</code></pre></div>
 SELECT "name", "size", "state" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID())) WHERE "state" = 'STARTED';
 
 SHOW WAREHOUSES -&gt;&gt; SELECT "name", "size" FROM $1 WHERE "state" = 'STARTED';</code></pre></div>
+<div class="explain" data-explain="51266fb779"><p class="explain-head">What this does</p><p>Filters the output of a <code>SHOW</code> command with SQL, here to list running warehouses.</p><ol><li><code>SHOW WAREHOUSES</code> lists all warehouses.</li><li><code>RESULT_SCAN(LAST_QUERY_ID())</code> reads that output as a table, so you can select the name, size, and state of those that are <code>STARTED</code>. The column names are lowercase and need double quotes.</li><li>The last line does the same in one statement with the pipe operator <code>-&gt;&gt;</code>, where <code>$1</code> means "the previous result".</li></ol></div><!--/explain-->
 <p>SHOW output columns are lower case, so they must be quoted: <code>"name"</code>, not <code>name</code>.</p>
 
 <h4>More everyday functions</h4>
@@ -563,6 +583,7 @@ SELECT payload:order_id::NUMBER        AS order_id,
        i.value:qty::NUMBER             AS qty
 FROM events,
      LATERAL FLATTEN(INPUT =&gt; payload:items) i;</code></pre></div>
+<div class="explain" data-explain="90024413a1"><p class="explain-head">What this does</p><p>Reads values out of nested JSON, and turns a JSON array into one row per element.</p><ol><li>Creates a temporary table with one JSON document: an order with a customer and two items.</li><li><code>payload:order_id</code> and <code>payload:customer.tier</code> read fields by path; <code>::NUMBER</code> and <code>::VARCHAR</code> convert them to normal types.</li><li><code>LATERAL FLATTEN</code> expands the <code>items</code> array into one row per item, so the result has two rows, each with the SKU and quantity.</li></ol></div><!--/explain-->
 <p>Missing paths return <code>NULL</code> rather than an error. Always cast with <code>::</code>, or you compare <code>VARIANT</code> values (strings keep their quotes). Build JSON with <code>OBJECT_CONSTRUCT</code> and <code>ARRAY_AGG</code>. If you filter on a path often, extract it into a typed column.</p>
 
 <h3 id="clone">Zero-copy cloning: how it works and what it costs</h3>
@@ -576,6 +597,7 @@ SELECT 'orders_dev', amount FROM orders_dev WHERE order_id = 101;
 -- Clone a point in the past (combines with Time Travel)
 CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 -- Whole environments: CREATE DATABASE dev_db CLONE prod_db;</code></pre></div>
+<div class="explain" data-explain="56139f4b20"><p class="explain-head">What this does</p><p>Makes an instant copy of a table, changes the copy, and shows the original is untouched.</p><ol><li><code>CLONE</code> creates <code>orders_dev</code> in seconds, even for terabytes: it shares the original's storage instead of copying it.</li><li>Updates one order in the clone, then shows that order's amount in both tables: only the clone changed.</li><li>Clones the table as it was 24 hours ago (86,400 seconds), combining cloning with Time Travel.</li><li>The comment shows the same for a whole database.</li></ol></div><!--/explain-->
 
 <h4 id="clone-when">When to use a clone, and when not to</h4>
 <table>
@@ -609,6 +631,7 @@ CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 FROM INFORMATION_SCHEMA.TABLE_STORAGE_METRICS
 WHERE table_schema = 'SNOWFLAKE_GUIDE'
   AND table_name IN ('ORDERS', 'ORDERS_DEV');   -- same clone_group_id = sharing partitions</code></pre></div>
+<div class="explain" data-explain="9561a3ff40"><p class="explain-head">What this does</p><p>Shows how much storage each table is responsible for, to see what a clone really costs.</p><ol><li>Reads <code>TABLE_STORAGE_METRICS</code> for <code>ORDERS</code> and <code>ORDERS_DEV</code>: active bytes, bytes kept for Time Travel and Fail-safe, and bytes kept because a clone still uses them.</li><li>Both tables share the same <code>clone_group_id</code>. A fresh clone shows almost no active bytes of its own; it grows only as you change it.</li></ol></div><!--/explain-->
 
 <h4>A clone is a point-in-time copy, but not identical in every way</h4>
 <ul>
@@ -651,6 +674,7 @@ ALTER TABLE orders SWAP WITH orders_new;
 
 -- 4b. All good after a day? Drop the old version
 -- DROP TABLE orders_new;</code></pre></div>
+<div class="explain" data-explain="b9e8573ac0"><p class="explain-head">What this does</p><p>Replaces a live table with a new version in one atomic step, with a check before and an instant rollback after.</p><ol><li><strong>1. Build:</strong> drops any leftover <code>orders_new</code>, creates it as a clone of <code>orders</code> with the same grants, then replaces its rows with the new data from <code>staging_orders</code>. Users still see the old <code>orders</code>.</li><li><strong>2. Validate:</strong> compares row counts and checks for missing keys. If something's wrong, stop here; nothing has changed for users.</li><li><strong>3. Go live:</strong> <code>SWAP WITH</code> exchanges the two tables' names in one step. Queries see either the old or the new table, never a half-loaded one.</li><li><strong>4a. Roll back:</strong> running the same <code>SWAP</code> again puts the old data back in milliseconds.</li><li><strong>4b. Clean up:</strong> once you're confident, drop <code>orders_new</code>, which now holds the old data.</li></ol></div><!--/explain-->
 <ul>
   <li><strong>Grants, comments, and policies stay with the table object, not the name.</strong> Use <code>COPY GRANTS</code> when you create the new table, or re-grant after the swap.</li>
   <li><strong>Views</strong> look up tables by name, so they read the new data right away. <strong>Streams</strong> follow the object, so a stream on <code>orders</code> now tracks the renamed old table. Recreate it after the swap.</li>
@@ -695,6 +719,7 @@ ALTER TABLE orders SWAP WITH orders_new;
 CREATE TRANSIENT TABLE IF NOT EXISTS orders_landing LIKE orders;
 CREATE TABLE           IF NOT EXISTS orders_tx_lab AS
 SELECT 101::NUMBER AS order_id, 'pending'::VARCHAR AS status, 1::NUMBER AS row_version;</code></pre></div>
+<div class="explain" data-explain="efd43c0189"><p class="explain-head">What this does</p><p>Creates one table of each type, so you can compare them.</p><ol><li><code>TEMP</code> (<code>orders_scratch</code>): exists only in your session and disappears when it ends. No Fail-safe.</li><li><code>TRANSIENT</code> (<code>orders_landing</code>): stays until dropped, but has no Fail-safe and at most 1 day of Time Travel, so it costs less to store. Good for data you can reload.</li><li>Plain <code>TABLE</code> (<code>orders_tx_lab</code>): permanent, with full Time Travel and 7 days of Fail-safe. Created here from one inline row.</li><li><code>LIKE orders</code> copies the column definitions, not the data.</li></ol></div><!--/explain-->
 <p>Tip: create a <code>TRANSIENT</code> schema or database for staging. Every table inside it is then transient by default.</p>
 
 <h3 id="views">Views</h3>
@@ -711,6 +736,7 @@ SELECT order_date, COUNT(*) AS paid_orders, SUM(amount) AS revenue
 FROM orders
 WHERE status = 'paid'
 GROUP BY order_date;</code></pre></div>
+<div class="explain" data-explain="4c9bfb27b0"><p class="explain-head">What this does</p><p>Creates a reporting view of paid orders per day.</p><ol><li>Counts paid orders and sums their revenue per day.</li><li><code>SECURE</code> hides the view's SQL from users who only have access to query it, and stops some optimizations that could reveal hidden rows.</li><li><code>COPY GRANTS</code> keeps the existing grants when you replace the view, so users don't lose access.</li></ol></div><!--/explain-->
 
 <h3 id="special-tables">Iceberg, hybrid, and external tables</h3>
 <table>
@@ -748,6 +774,7 @@ GROUP BY order_date;</code></pre></div>
 <p>Save this as <code>orders.csv</code>. <code>PUT</code> runs from the <a href="#cli">Snowflake CLI</a>, SnowSQL, or a driver, but not from a Snowsight worksheet. In Snowsight, use <strong>Data → Add Data → Load files</strong> instead.</p>
 <div class="snippet"><div class="snippet-head"><span>CSV · orders.csv</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>order_id,order_date,amount,status,source_seq
 104,2025-03-10,89.50,paid,1</code></pre></div>
+<div class="explain" data-explain="3e2843e9ec"><p class="explain-head">What this does</p><p>A one-row sample CSV file to load: a header line and one order.</p></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · File format, load table, and stage</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE FILE FORMAT IF NOT EXISTS orders_csv
   TYPE = CSV
   SKIP_HEADER = 1
@@ -757,7 +784,9 @@ GROUP BY order_date;</code></pre></div>
 
 CREATE TEMP TABLE IF NOT EXISTS orders_load LIKE orders;
 CREATE STAGE IF NOT EXISTS orders_local FILE_FORMAT = orders_csv;</code></pre></div>
+<div class="explain" data-explain="ae82d15fc2"><p class="explain-head">What this does</p><p>Creates the three things a file load needs: a file format, a table to load into, and a stage to upload the file to.</p><ol><li><strong>File format</strong> <code>orders_csv</code>: CSV, skip the header line, values may be wrapped in double quotes, empty text or <code>NULL</code> becomes NULL, and dates look like 2025-03-10.</li><li><strong>Table</strong> <code>orders_load</code>: a temporary table with the same columns as <code>orders</code>.</li><li><strong>Stage</strong> <code>orders_local</code>: a storage area inside Snowflake for uploaded files, using that file format by default.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>CLI · Upload (compresses to .gz automatically)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>PUT file:///absolute/path/orders.csv @orders_local;</code></pre></div>
+<div class="explain" data-explain="6d610a1605"><p class="explain-head">What this does</p><p>Uploads a file from your computer to the stage. Run it in SnowSQL or the Snowflake CLI; it doesn't work in a worksheet.</p><ol><li>Use the file's full path. Snowflake compresses it to <code>orders.csv.gz</code> on upload.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Inspect, preview, and load</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>LIST @orders_local;
 SELECT $1, $2, $3 FROM @orders_local (FILE_FORMAT =&gt; 'orders_csv');   -- peek before loading
 
@@ -766,6 +795,7 @@ COPY INTO orders_load
   ON_ERROR = ABORT_STATEMENT;
 
 SELECT * FROM orders_load;</code></pre></div>
+<div class="explain" data-explain="be1e06dc42"><p class="explain-head">What this does</p><p>Checks the uploaded file, previews it, loads it, and shows the result.</p><ol><li><code>LIST</code> shows the files in the stage, with sizes.</li><li>The <code>SELECT $1, $2, $3</code> reads the first three columns straight from the file, without loading, to check it parses the way you expect.</li><li><code>COPY INTO</code> loads the file into <code>orders_load</code>. <code>ON_ERROR = ABORT_STATEMENT</code> stops the whole load at the first bad row, so you never get a partial load.</li><li>Shows the loaded rows.</li></ol></div><!--/explain-->
 
 <h3 id="external-stage">Connect an S3 bucket</h3>
 <p>A <strong>storage integration</strong> lets Snowflake assume an IAM role in your AWS account, so no keys are stored in SQL. Create it once (admin), then any granted role can create stages on the allowed prefixes.</p>
@@ -785,6 +815,7 @@ SELECT * FROM orders_load;</code></pre></div>
 
 DESC INTEGRATION orders_s3_integration;
 GRANT USAGE ON INTEGRATION orders_s3_integration TO ROLE YOUR_LOAD_ROLE;</code></pre></div>
+<div class="explain" data-explain="7de997aa94"><p class="explain-head">What this does</p><p>Connects Snowflake to your S3 bucket through an IAM role, without storing any AWS keys in Snowflake.</p><ol><li>Creates a storage integration that uses your IAM role and may only access the two listed S3 folders.</li><li><code>DESC INTEGRATION</code> shows <code>STORAGE_AWS_IAM_USER_ARN</code> and <code>STORAGE_AWS_EXTERNAL_ID</code>. Put both in the IAM role's trust policy in AWS, so Snowflake can assume the role.</li><li>Grants the load role permission to use the integration.</li></ol></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/data-load-s3-config-storage-integration">AWS IAM trust setup</a></p>
 </details>
 <div class="snippet"><div class="snippet-head"><span>SQL · Inbound and outbound stages</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE STAGE IF NOT EXISTS orders_in
@@ -797,12 +828,14 @@ CREATE STAGE IF NOT EXISTS orders_out
   STORAGE_INTEGRATION = orders_s3_integration;
 
 LIST @orders_in;   -- empty or "access denied"? See troubleshooting below</code></pre></div>
+<div class="explain" data-explain="2c190d6d08"><p class="explain-head">What this does</p><p>Creates two stages that point at S3 folders: one to load from, one to export to.</p><ol><li><code>orders_in</code> points at <code>incoming/</code>, uses the integration for access, and reads files as CSV by default.</li><li><code>orders_out</code> points at <code>exports/</code>, for unloading query results.</li><li><code>LIST @orders_in</code> tests the connection: a list of files (or an empty result) means it works; "access denied" means the IAM role or trust policy needs fixing.</li></ol></div><!--/explain-->
 
 <h3 id="s3-load">COPY INTO: the options that matter</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Load one batch prefix</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>COPY INTO orders_load
   FROM @orders_in/2025-03-10/          -- one prefix per batch keeps loads replayable
   PATTERN = '.*orders.*[.]csv[.]gz'
   ON_ERROR = ABORT_STATEMENT;</code></pre></div>
+<div class="explain" data-explain="15b08ac315"><p class="explain-head">What this does</p><p>Loads one day's batch of files from S3.</p><ol><li>Reads only the <code>2025-03-10/</code> folder, so each batch can be reloaded on its own.</li><li><code>PATTERN</code> picks only gzipped CSV files whose name contains <code>orders</code>.</li><li>Stops the whole load at the first error. Snowflake also remembers which files it loaded (for 64 days), so re-running this skips files already loaded.</li></ol></div><!--/explain-->
 <table>
 <thead><tr><th scope="col">Option</th><th scope="col">Effect</th></tr></thead>
 <tbody>
@@ -827,6 +860,7 @@ CREATE TABLE IF NOT EXISTS orders_parquet USING TEMPLATE (
 COPY INTO orders_parquet FROM @orders_in/parquet/
   FILE_FORMAT = (FORMAT_NAME = 'parquet_fmt')
   MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;</code></pre></div>
+<div class="explain" data-explain="fea32a48d7"><p class="explain-head">What this does</p><p>Creates a table with the right columns by reading them from Parquet files, then loads the files.</p><ol><li>Creates a Parquet file format.</li><li><code>INFER_SCHEMA</code> lists the column names and types found in the files under <code>parquet/</code>, so you can check them.</li><li><code>CREATE TABLE … USING TEMPLATE</code> creates <code>orders_parquet</code> with exactly those columns.</li><li>Loads the files, matching file columns to table columns by name (ignoring case) instead of by position.</li></ol></div><!--/explain-->
 <details><summary>Load JSON into VARIANT, and how CSV and JSON behave on stages</summary>
 <table>
 <thead><tr><th scope="col">Step</th><th scope="col">CSV</th><th scope="col">JSON</th></tr></thead>
@@ -843,6 +877,7 @@ COPY INTO orders_json_raw (payload, src_file)
 
 SELECT payload:order_id::NUMBER AS order_id, payload:status::VARCHAR AS status
 FROM orders_json_raw;</code></pre></div>
+<div class="explain" data-explain="b455a5eef5"><p class="explain-head">What this does</p><p>Loads JSON files as they are into one VARIANT column, keeping each row's source file name, then reads fields from it.</p><ol><li>Creates a table with a <code>payload</code> column for the JSON and a <code>src_file</code> column.</li><li>Loads every file under <code>json/</code>. <code>$1</code> is the whole JSON document; <code>METADATA$FILENAME</code> is the file it came from. <code>STRIP_OUTER_ARRAY</code> turns a file holding one big JSON array into one row per element.</li><li>Reads <code>order_id</code> and <code>status</code> out of the JSON as normal columns.</li></ol></div><!--/explain-->
 </details>
 
 <h3 id="snowpipe">Snowpipe: load continuously as files arrive</h3>
@@ -855,6 +890,7 @@ CREATE PIPE IF NOT EXISTS orders_pipe AUTO_INGEST = TRUE AS
 SHOW PIPES LIKE 'ORDERS_PIPE';     -- copy notification_channel (an SQS ARN) into the bucket's event notification
 SELECT SYSTEM$PIPE_STATUS('orders_pipe');
 ALTER PIPE orders_pipe REFRESH;    -- queue files staged in the last 7 days that were missed</code></pre></div>
+<div class="explain" data-explain="d5fc4139eb"><p class="explain-head">What this does</p><p>Loads new files automatically within about a minute of them landing in S3, using Snowpipe.</p><ol><li>Creates a transient landing table with the same columns as <code>orders</code>.</li><li>Creates a pipe: a saved <code>COPY INTO</code> that runs each time S3 reports a new file (<code>AUTO_INGEST = TRUE</code>). It's billed as serverless compute.</li><li><code>SHOW PIPES</code> shows the pipe's <code>notification_channel</code>, an SQS queue ARN. Add it as an event notification on your S3 bucket; that's what tells Snowpipe a file arrived.</li><li><code>SYSTEM$PIPE_STATUS</code> shows whether the pipe is running and how many files are waiting.</li><li><code>REFRESH</code> loads files added in the last 7 days that the pipe missed, for example ones that arrived before the notification was set up.</li></ol></div><!--/explain-->
 <p>For row-level streaming from Kafka or applications, with latency in seconds and no files, use <strong>Snowpipe Streaming</strong> (the Kafka connector or the Streaming SDK).</p>
 
 <h3 id="check-file-load">Troubleshoot a failed or missing load</h3>
@@ -872,6 +908,7 @@ FROM TABLE(INFORMATION_SCHEMA.COPY_HISTORY(
   TABLE_NAME =&gt; 'ORDERS_LANDING',
   START_TIME =&gt; DATEADD('hour', -24, CURRENT_TIMESTAMP())))
 ORDER BY last_load_time DESC;</code></pre></div>
+<div class="explain" data-explain="da0dfe5b6b"><p class="explain-head">What this does</p><p>Checks files for errors without loading them, then shows what happened to recent loads.</p><ol><li><code>VALIDATION_MODE = 'RETURN_ERRORS'</code> reads and parses every file in the stage and returns the errors, but loads nothing.</li><li><code>COPY_HISTORY</code> lists the last 24 hours of loads into <code>ORDERS_LANDING</code>: each file's status, rows loaded, number of errors, and the first error message, newest first. A file missing from this list never reached the load (check the pipe or notification).</li></ol></div><!--/explain-->
 <p><code>INFORMATION_SCHEMA.COPY_HISTORY</code> covers 14 days. <code>SNOWFLAKE.ACCOUNT_USAGE.COPY_HISTORY</code> covers 365 days, with up to 2 hours of lag.</p>
 
 <h3 id="s3-export">Unload query results to S3</h3>
@@ -887,6 +924,7 @@ COPY INTO @orders_out/json/ FROM (SELECT OBJECT_CONSTRUCT(*) FROM orders)
   FILE_FORMAT = (TYPE = JSON) INCLUDE_QUERY_ID = TRUE;
 
 LIST @orders_out/paid_orders/;</code></pre></div>
+<div class="explain" data-explain="1e281c5450"><p class="explain-head">What this does</p><p>Exports query results from Snowflake to S3 as Parquet, gzipped CSV, and JSON files.</p><ol><li>Writes paid orders to <code>paid_orders/</code> as Parquet. <code>INCLUDE_QUERY_ID</code> adds the query's ID to the file names, so re-running never overwrites earlier files.</li><li>Writes all orders as gzipped CSV with a header row.</li><li>Writes all orders as JSON: <code>OBJECT_CONSTRUCT(*)</code> turns each row into a JSON object.</li><li>Lists the Parquet files that were written.</li></ol></div><!--/explain-->
 <p>Add <code>SINGLE = TRUE</code> and <code>MAX_FILE_SIZE</code> for one output file, or <code>PARTITION BY (TO_VARCHAR(order_date))</code> for Hive-style folders. Use <code>GET</code> to download from an internal stage.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/copy-into-table">COPY INTO table</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/copy-into-location">COPY INTO location</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/infer_schema">INFER_SCHEMA</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-snowpipe-auto-s3">Snowpipe auto-ingest</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-snowpipe-streaming-overview">Snowpipe Streaming</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare">File sizing</a></p>
 </section>
@@ -920,6 +958,7 @@ FROM orders_load;
 
 SELECT order_id, source_seq, COUNT(*) AS dupes      -- must return zero rows
 FROM orders_load GROUP BY 1, 2 HAVING COUNT(*) &gt; 1;</code></pre></div>
+<div class="explain" data-explain="8a78ea8b2a"><p class="explain-head">What this does</p><p>Checks a freshly loaded batch before publishing it.</p><ol><li>The first query counts the rows loaded and how many are missing an order ID, date, or sequence number. <code>invalid_rows</code> should be 0.</li><li>The second looks for the same order and sequence number appearing more than once. It must return no rows; any row it returns is a duplicate.</li></ol></div><!--/explain-->
 <p id="publish-orders"><strong>Step 2 · Publish.</strong> Choose one:</p>
 <ul>
   <li><strong>Complete snapshot</strong> (every order, one row each): replace the table atomically. Orders absent from the file disappear, so only do this after reconciling counts with the source.</li>
@@ -927,6 +966,7 @@ FROM orders_load GROUP BY 1, 2 HAVING COUNT(*) &gt; 1;</code></pre></div>
 </ul>
 <div class="snippet"><div class="snippet-head"><span>SQL · Full refresh from a verified snapshot (destructive)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>INSERT OVERWRITE INTO orders (order_id, order_date, amount, status, source_seq)
 SELECT order_id, order_date, amount, status, source_seq FROM orders_load;</code></pre></div>
+<div class="explain" data-explain="b7681bbba0"><p class="explain-head">What this does</p><p>Replaces the whole <code>orders</code> table with the verified batch, in one step.</p><ol><li><code>INSERT OVERWRITE</code> deletes every existing row and inserts the batch, as one transaction: readers see either the old data or the new, never an empty table.</li><li>It's destructive: use it only for a full, checked snapshot. The old rows can still be recovered with Time Travel.</li></ol></div><!--/explain-->
 
 <h3 id="merge">Incremental MERGE (inserts, updates, deletes)</h3>
 <p>Keep only the newest event per key with <code>QUALIFY</code>, and apply it only if it is newer than the existing row. The demo updates 101, inserts 104, and deletes 103. Drop the delete branch if your feed has no <code>op</code> column.</p>
@@ -955,6 +995,7 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'D' THEN
   VALUES (s.order_id, s.order_date, s.amount, s.status, s.source_seq);
 
 SELECT * FROM orders ORDER BY order_id;</code></pre></div>
+<div class="explain" data-explain="43da2a3df9"><p class="explain-head">What this does</p><p>Applies a batch of inserts, updates, and deletes to <code>orders</code> with one <code>MERGE</code>, and is safe to run twice.</p><ol><li>Creates a temporary table of changes: two updates to order 101 (sequence 2 and 3), a new order 104, and a delete of order 103. <code>op</code> says which.</li><li>The <code>USING</code> part keeps only the newest change per order (highest <code>source_seq</code>), so order 101 gets only the sequence 3 update.</li><li><strong>Delete:</strong> if the order exists, the change is a delete, and it's newer than what's stored, the row is removed.</li><li><strong>Update:</strong> if the order exists and the change is newer, the row's values and sequence are updated.</li><li><strong>Insert:</strong> if the order doesn't exist and the change isn't a delete, the row is added.</li><li>Because every action requires a newer sequence number, running the same batch again changes nothing.</li><li>Shows the result.</li></ol></div><!--/explain-->
 <div class="callout"><p><strong>Why each piece matters:</strong> without <code>QUALIFY</code>, two source rows for one key make the MERGE fail with <a href="#common-errors">"Duplicate row detected"</a>. Without the <code>source_seq</code> check, replaying an old batch overwrites newer data. To stop a late delete event from recreating a row, keep tombstones (the last delete sequence for each key).</p></div>
 
 <h3 id="streams-tasks">Streams + Tasks: incremental processing on a schedule</h3>
@@ -981,6 +1022,7 @@ AS
 
 ALTER TASK merge_orders_task RESUME;    -- tasks are created suspended
 EXECUTE TASK merge_orders_task;         -- run once now to test</code></pre></div>
+<div class="explain" data-explain="47425c21fa"><p class="explain-head">What this does</p><p>Builds a small pipeline: rows land in a table, a stream tracks the new ones, and a task merges them into <code>orders</code> every 5 minutes.</p><ol><li>Creates a transient landing table, and an append-only stream on it. The stream remembers which rows were added since they were last processed.</li><li>Creates a task that runs every 5 minutes on <code>YOUR_ETL_WH</code>, but only when the stream has new rows. Skipped runs cost nothing.</li><li>The task's <code>MERGE</code> takes the newest row per order from the stream, updates existing orders that have a newer sequence, and inserts new orders. Reading the stream inside a committed statement marks those rows as processed.</li><li><code>RESUME</code> starts the schedule (tasks are created suspended). <code>EXECUTE TASK</code> runs it once now, to test.</li></ol></div><!--/explain-->
 <ul>
   <li><strong>The stream offset</strong> advances only when a DML statement that reads the stream commits. A plain <code>SELECT</code> does not consume it.</li>
   <li><strong>Stale streams:</strong> a stream that is not consumed within the table's data retention period (at least 14 days) becomes stale and must be recreated. Monitor <code>SHOW STREAMS</code> → <code>stale_after</code>.</li>
@@ -1011,6 +1053,7 @@ FROM TABLE(INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY())
 ORDER BY data_timestamp DESC LIMIT 20;
 
 -- ALTER DYNAMIC TABLE paid_orders_live SUSPEND;   -- stop compute after the lab</code></pre></div>
+<div class="explain" data-explain="4f75f76e54"><p class="explain-head">What this does</p><p>Builds a two-step pipeline with Dynamic Tables: you write the SELECT, and Snowflake keeps the results up to date.</p><ol><li><code>orders_clean</code> keeps the newest row per order from the landing table and lowercases the status. <code>TARGET_LAG = DOWNSTREAM</code> means it refreshes only when a table that reads from it needs fresh data.</li><li><code>paid_orders_live</code> sums paid revenue per day from <code>orders_clean</code>, and must never be more than 15 minutes behind. Snowflake schedules both refreshes to meet that, refreshing incrementally where it can.</li><li>The history query shows recent refreshes: state, whether each was incremental or full, what triggered it, and how current the data is.</li><li>The commented line suspends refreshes after the lab, so they stop using the warehouse.</li></ol></div><!--/explain-->
 <p>Check <code>refresh_mode</code> in <code>SHOW DYNAMIC TABLES</code>. If it says <code>FULL</code>, some construct in the query prevents incremental refresh, which costs more on large tables.</p>
 
 <h3 id="transactions">Transactions and locking</h3>
@@ -1020,6 +1063,7 @@ UPDATE orders_tx_lab SET status = 'paid' WHERE order_id = 101;
 SELECT status FROM orders_tx_lab WHERE order_id = 101;  -- paid
 ROLLBACK;
 SELECT status FROM orders_tx_lab WHERE order_id = 101;  -- pending</code></pre></div>
+<div class="explain" data-explain="032f469d68"><p class="explain-head">What this does</p><p>Shows that a change inside a transaction can be undone with <code>ROLLBACK</code>.</p><ol><li><code>BEGIN</code> starts a transaction.</li><li>Sets order 101 to <code>paid</code>, and reading it back inside the transaction shows <code>paid</code>.</li><li><code>ROLLBACK</code> cancels everything since <code>BEGIN</code>, so reading it again shows <code>pending</code>.</li></ol></div><!--/explain-->
 <ul>
   <li><strong>DDL commits</strong> any open transaction. If one statement fails, earlier ones are <em>not</em> rolled back automatically; issue <code>ROLLBACK</code> yourself.</li>
   <li><strong>Standard tables:</strong> concurrent <code>UPDATE</code>, <code>DELETE</code>, and <code>MERGE</code> on the same table usually wait for each other, even when they touch different rows. <code>INSERT</code> and <code>COPY</code> run concurrently. Design pipelines to have a single writer per table.</li>
@@ -1030,6 +1074,7 @@ SELECT status FROM orders_tx_lab WHERE order_id = 101;  -- pending</code></pre><
 <div class="snippet"><div class="snippet-head"><span>SQL · Updates 1 row the first time and 0 on replay</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>UPDATE orders_tx_lab
 SET status = 'paid', row_version = row_version + 1
 WHERE order_id = 101 AND row_version = 1;   -- use the version your app read earlier</code></pre></div>
+<div class="explain" data-explain="c567a5667d"><p class="explain-head">What this does</p><p>An update that applies only once, even if it's sent twice (optimistic locking with a version number).</p><ol><li>It changes the row only if <code>row_version</code> is still 1, the version your app read earlier, and increases the version to 2.</li><li>If it runs again, or someone else changed the row first, the version no longer matches and it updates 0 rows. Your app checks the count to see whether its change applied.</li></ol></div><!--/explain-->
 <p>If zero rows were updated, someone else changed the row. Reload it and decide whether to retry. Every writer must increment the version.</p>
 </details>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/merge">MERGE</a> · <a href="https://docs.snowflake.com/en/user-guide/streams-intro">Streams</a> · <a href="https://docs.snowflake.com/en/user-guide/tasks-intro">Tasks</a> · <a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a> · <a href="https://docs.snowflake.com/en/sql-reference/transactions">Transactions</a></p>
@@ -1079,6 +1124,7 @@ END;
 $$;
 
 CALL purge_landing(30);   -- needs orders_landing from the Snowpipe or Streams example</code></pre></div>
+<div class="explain" data-explain="40ad606fe5"><p class="explain-head">What this does</p><p>Creates a SQL function, a Python function, and a stored procedure, and uses them.</p><ol><li><code>net_amount</code> (SQL): removes tax from an amount: amount ÷ (1 + tax rate).</li><li><code>normalize_status</code> (Python 3.11): trims spaces and lowercases a status; a NULL becomes an empty string.</li><li>The <code>SELECT</code> applies both to every order, with 8% tax.</li><li><code>purge_landing</code> (Snowflake Scripting): deletes landing rows older than the given number of days, then returns how many it deleted. If anything fails, it returns the error message instead of raising it.</li><li><code>CALL purge_landing(30)</code> deletes rows older than 30 days.</li></ol></div><!--/explain-->
 <p>Procedures run with the owner's rights by default (<code>EXECUTE AS OWNER</code>). Use <code>EXECUTE AS CALLER</code> when the procedure must respect the caller's privileges. Inside Snowflake Scripting, prefix variables with <code>:</code> when you use them in SQL.</p>
 
 <h3 id="clients">Choose a client: Python, Snowpark, Spark, or dbt</h3>
@@ -1104,6 +1150,7 @@ with snowflake.connector.connect(
 ) as conn, conn.cursor() as cur:
     cur.execute("SELECT order_id, amount FROM orders WHERE order_id = %s", (101,))   # always bind parameters
     print(cur.fetchall())</code></pre></div>
+<div class="explain" data-explain="a594dc9f34"><p class="explain-head">What this does</p><p>Connects to Snowflake from Python with single sign-on and runs a parameterized query.</p><ol><li>Reads the account, user, warehouse, and database from environment variables, so no secrets are in the code.</li><li><code>externalbrowser</code> opens your browser to sign in with SSO. Service accounts should use key-pair authentication instead.</li><li>Sets a query tag (<code>orders_report</code>) on every query, so you can find them in query history and cost reports.</li><li>Runs the query with the order ID passed as a bound parameter (<code>%s</code>), never pasted into the SQL, which prevents SQL injection. Prints the rows.</li><li>The <code>with</code> block closes the cursor and connection automatically.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Snowpark · Python worksheet or local session</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>from snowflake.snowpark.functions import col, sum as sum_
 
 def main(session):
@@ -1111,6 +1158,7 @@ def main(session):
             .filter(col("STATUS") == "paid")
             .group_by("ORDER_DATE")
             .agg(sum_("AMOUNT").alias("REVENUE")))</code></pre></div>
+<div class="explain" data-explain="414ab8d231"><p class="explain-head">What this does</p><p>A Snowpark Python function that computes paid revenue per day. It's turned into SQL and runs inside Snowflake.</p><ol><li>Reads the <code>ORDERS</code> table, keeps paid orders, groups by date, and sums the amount as <code>REVENUE</code>.</li><li>Nothing runs until the result is needed. Snowpark then sends one SQL query to the warehouse; the data never comes to your machine.</li><li>In a Python worksheet, <code>main(session)</code> is called for you and the returned table is shown.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>PySpark · Snowflake Spark Connector</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>import os
 
 sf_options = {
@@ -1122,6 +1170,7 @@ sf_options = {
 df = (spark.read.format("net.snowflake.spark.snowflake").options(**sf_options)
       .option("query", "SELECT order_id, amount FROM orders WHERE status = 'paid'").load())
 df.show()</code></pre></div>
+<div class="explain" data-explain="d93b3e7bfe"><p class="explain-head">What this does</p><p>Reads Snowflake data into a Spark DataFrame with the Snowflake Spark Connector.</p><ol><li>Builds the connection settings from environment variables, using an OAuth token rather than a password.</li><li>Runs a query in Snowflake (paid orders) and loads the result into Spark. The connector pushes the query down, so filtering happens in Snowflake.</li><li>Shows the first rows.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>dbt · Incremental model (models/orders.sql)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>{{ config(materialized='incremental', unique_key='order_id', incremental_strategy='merge') }}
 
 select order_id, order_date, amount, status, source_seq
@@ -1130,6 +1179,7 @@ from {{ ref('stg_orders') }}
 where source_seq &gt; (select coalesce(max(source_seq), 0) from {{ this }})
 {% endif %}
 qualify row_number() over (partition by order_id order by source_seq desc) = 1</code></pre></div>
+<div class="explain" data-explain="7cd22968b1"><p class="explain-head">What this does</p><p>A dbt model that builds <code>orders</code> incrementally, merging only new changes on each run.</p><ol><li>The config makes it an incremental model that merges on <code>order_id</code>.</li><li>Selects from the staging model <code>stg_orders</code>.</li><li>On incremental runs only, keeps rows with a higher <code>source_seq</code> than the current maximum in the table (<code>{{ this }}</code>). The first run loads everything.</li><li><code>qualify</code> keeps only the newest row per order, so the merge never sees two rows for the same key.</li></ol></div><!--/explain-->
 <p>In dbt, add <code>unique</code> and <code>not_null</code> tests on <code>order_id</code>, and handle deletes explicitly. The <code>is_incremental()</code> filter above assumes <code>source_seq</code> only ever increases across the whole feed. Use a load timestamp if it is per-key.</p>
 
 <h3 id="cli">Snowflake CLI (<code>snow</code>)</h3>
@@ -1140,6 +1190,7 @@ snow connection test
 snow sql -q "SELECT CURRENT_VERSION()"
 snow sql -f deploy.sql             # run a file, e.g. in CI
 snow stage copy ./orders.csv @orders_local</code></pre></div>
+<div class="explain" data-explain="f35570866a"><p class="explain-head">What this does</p><p>Installs the Snowflake CLI, connects, and runs SQL from the terminal.</p><ol><li>Installs the CLI with pip or Homebrew.</li><li><code>snow connection add</code> asks for your account details and saves them in <code>~/.snowflake/config.toml</code>; <code>connection test</code> checks they work.</li><li><code>snow sql -q</code> runs one query; <code>snow sql -f</code> runs a whole file, which is useful in CI.</li><li><code>snow stage copy</code> uploads a local file to a stage.</li></ol></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/developer-guide/udf/udf-overview">UDFs</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index">Snowflake Scripting</a> · <a href="https://docs.snowflake.com/en/developer-guide/python-connector/python-connector">Python Connector</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowpark/python/index">Snowpark Python</a> · <a href="https://docs.snowflake.com/en/user-guide/spark-connector-use">Spark Connector</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-cli/index">Snowflake CLI</a></p>
 </section>
 
@@ -1201,12 +1252,14 @@ SELECT SUM(amount) FROM orders WHERE TO_CHAR(order_date, 'YYYY-MM') = '2025-03';
 EXPLAIN USING TEXT
 SELECT SUM(amount) FROM orders
 WHERE order_date &gt;= '2025-03-01' AND order_date &lt; '2025-04-01';                   -- prunes</code></pre></div>
+<div class="explain" data-explain="7fa45e44cc"><p class="explain-head">What this does</p><p>Compares two ways of filtering by month, to show which one lets Snowflake skip data.</p><ol><li>Turns off the result cache so the tests are fair.</li><li>The first plan wraps the column in <code>TO_CHAR</code>. Snowflake can't use its min/max metadata on a transformed column, so it has to scan every micro-partition.</li><li>The second uses a plain date range on the column itself. Snowflake can skip partitions whose dates fall outside the range (pruning). Compare the partitions assigned in the two plans.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Operator stats for any query from the last 14 days</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT SUM(amount) FROM orders WHERE order_date &gt;= '2025-03-01' AND order_date &lt; '2025-04-01';
 SET qid = LAST_QUERY_ID();     -- or paste an ID from Query History
 
 SELECT operator_id, operator_type, operator_statistics, execution_time_breakdown
 FROM TABLE(GET_QUERY_OPERATOR_STATS($qid))
 ORDER BY operator_id;</code></pre></div>
+<div class="explain" data-explain="bdbd190314"><p class="explain-head">What this does</p><p>Shows where a query spent its time, step by step.</p><ol><li>Runs a query and saves its ID in the variable <code>qid</code>. You can paste any query ID from the last 14 days instead.</li><li><code>GET_QUERY_OPERATOR_STATS</code> lists each step in the plan (scan, filter, aggregate, …) with its statistics (rows, bytes, partitions scanned, spilling) and how its time was split.</li></ol></div><!--/explain-->
 
 <h3 id="storage-tuning">Change the table layout only when the evidence says so</h3>
 <table>
@@ -1221,6 +1274,7 @@ ORDER BY operator_id;</code></pre></div>
 -- ALTER TABLE big_orders CLUSTER BY (order_date);
 -- ALTER TABLE big_orders ADD SEARCH OPTIMIZATION ON EQUALITY(order_id);
 -- SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS('BIG_ORDERS', 'EQUALITY(ORDER_ID)');</code></pre></div>
+<div class="explain" data-explain="e9ecae3632"><p class="explain-head">What this does</p><p>Checks how well a table is clustered before you decide to change its layout.</p><ol><li><code>SYSTEM$CLUSTERING_INFORMATION</code> reports how much the micro-partitions overlap on <code>order_date</code>. A low <code>average_depth</code> means filters on that column already skip data well.</li><li>The commented lines are the options to consider only if it's poor: a clustering key, search optimization for lookups by ID, and a cost estimate for search optimization.</li></ol></div><!--/explain-->
 
 <h3 id="keys">Clustering keys and search optimization: when to add them, and what they cost</h3>
 <p>Snowflake has no indexes. The word "key" means three different things here, and only the first two change performance:</p>
@@ -1267,6 +1321,7 @@ ALTER TABLE big_orders RESUME RECLUSTER;
 
 -- Append-only table? Sort once while loading, with no ongoing service cost:
 -- INSERT INTO big_orders SELECT * FROM staging_orders ORDER BY order_ts;</code></pre></div>
+<div class="explain" data-explain="add5aff761"><p class="explain-head">What this does</p><p>Adds a clustering key the careful way: check first, then track what it costs, and pause it when needed.</p><ol><li><strong>1.</strong> Checks clustering on the expression you filter by (the order date). A high <code>average_depth</code> means poor pruning.</li><li><strong>2.</strong> Sets the clustering key to date and region. The command is instant; Snowflake then reorganizes the data in the background and bills credits for it.</li><li><strong>3.</strong> Shows reclustering credits and rows moved per day, from <code>AUTOMATIC_CLUSTERING_HISTORY</code>.</li><li><strong>4.</strong> Suspends reclustering during a big backfill, resumes it afterwards, or drops the key entirely.</li><li>The last comment: for a table that's only appended to, sorting the data as you insert it often gives good clustering at no ongoing cost.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Search optimization: estimate first, then add only what you need</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- What would it cost to build and maintain? (Enterprise+)
 SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS('BIG_EVENTS', 'EQUALITY(customer_id)');
 
@@ -1278,6 +1333,7 @@ SHOW TABLES LIKE 'BIG_EVENTS';   -- columns search_optimization_progress and sea
 
 -- Remove it if lookups didn't get faster
 -- ALTER TABLE big_events DROP SEARCH OPTIMIZATION ON EQUALITY(customer_id);</code></pre></div>
+<div class="explain" data-explain="5768ea088d"><p class="explain-head">What this does</p><p>Adds search optimization for fast lookups, after estimating its cost.</p><ol><li>Estimates the cost to build and maintain search optimization for equality lookups on <code>customer_id</code> (Enterprise edition and above).</li><li>Adds it only for equality on <code>customer_id</code> and substring searches on <code>url</code>, not every column.</li><li><code>SHOW TABLES</code> shows how far the build has got and how much storage it uses.</li><li>The comment shows how to remove it if lookups didn't get faster.</li></ol></div><!--/explain-->
 <p class="tip"><strong>Rule of thumb:</strong> measure partitions scanned with <a href="#slow-query">Query Profile</a> before adding either one, and again a week later. Keep it only if queries got faster by more than the credits and storage it now costs.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/tables-clustering-keys">Clustering keys</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-auto-reclustering">Automatic Clustering</a> · <a href="https://docs.snowflake.com/en/user-guide/search-optimization-service">Search optimization</a> · <a href="https://docs.snowflake.com/en/sql-reference/constraints-overview">Constraints</a></p>
 
@@ -1346,6 +1402,7 @@ WHERE start_time &gt;= DATEADD('hour', -2, CURRENT_TIMESTAMP())
   -- AND query_tag = 'orders_etl_run_123'
 ORDER BY total_elapsed_time DESC
 LIMIT 20;</code></pre></div>
+<div class="explain" data-explain="ffae1f37fb"><p class="explain-head">What this does</p><p>Lists the 20 slowest statements on one warehouse in the last 2 hours, with the reason each was slow.</p><ol><li>Reads <code>ACCOUNT_USAGE.QUERY_HISTORY</code>, which covers the whole account but lags up to 45 minutes.</li><li>For each query: total time, time queued (warehouse too busy), time blocked by locks, and actual run time, all in seconds.</li><li>Partitions scanned out of the total (poor pruning if close), bytes spilled to remote storage (warehouse too small), and the start of the SQL.</li><li>Uncomment the <code>query_tag</code> line to see only one job run's statements.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Tag your own session and check it immediately (no lag)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>ALTER SESSION SET QUERY_TAG = 'snowflake_guide_orders';
 SELECT status, COUNT(*) FROM orders GROUP BY status;
 
@@ -1355,6 +1412,7 @@ WHERE query_tag = 'snowflake_guide_orders'
 ORDER BY start_time DESC;
 
 ALTER SESSION UNSET QUERY_TAG;</code></pre></div>
+<div class="explain" data-explain="4476990d4c"><p class="explain-head">What this does</p><p>Tags your session's queries, runs one, and finds it in history immediately.</p><ol><li>Sets a query tag for your session; every query you run now carries it.</li><li>Runs a query.</li><li><code>QUERY_HISTORY_BY_SESSION</code> has no lag, unlike <code>ACCOUNT_USAGE</code>. It lists your tagged queries with status, run time, and partitions scanned.</li><li>Removes the tag.</li></ol></div><!--/explain-->
 <p><strong>Best practice:</strong> every job sets a unique <code>QUERY_TAG</code> (for example <code>pipeline=orders;run=123</code>). This makes debugging, cost attribution, and lineage simple.</p>
 
 <h3 id="task-troubleshooting">Check a failed or missing task run</h3>
@@ -1365,6 +1423,7 @@ FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY(
 ORDER BY scheduled_time DESC;
 
 SHOW TASKS LIKE 'MERGE_ORDERS_TASK';   -- state must be 'started'</code></pre></div>
+<div class="explain" data-explain="68ab05a606"><p class="explain-head">What this does</p><p>Shows the last 24 hours of runs for a task, to find out why it failed or didn't run.</p><ol><li><code>TASK_HISTORY</code> lists each run's scheduled and completed time, state (SUCCEEDED, FAILED, SKIPPED), error code and message, and the query ID to investigate.</li><li><code>SHOW TASKS</code> confirms the task's state is <code>started</code>. A suspended task doesn't run at all, so it has no history.</li></ol></div><!--/explain-->
 <ul>
   <li><strong>State <code>FAILED</code>:</strong> read <code>error_message</code>, then open <code>query_id</code> in Query History.</li>
   <li><strong>State <code>SKIPPED</code>:</strong> the previous run was still going, or the <code>WHEN</code> condition was false (normal when a stream is empty).</li>
@@ -1383,6 +1442,7 @@ SHOW TASKS LIKE 'MERGE_ORDERS_TASK';   -- state must be 'started'</code></pre></
                               'Snowflake task failed', 'Check TASK_HISTORY');
 
 ALTER ALERT orders_task_failed RESUME;</code></pre></div>
+<div class="explain" data-explain="9220720185"><p class="explain-head">What this does</p><p>Emails on-call when any task fails, by checking every 10 minutes.</p><ol><li>Creates an alert that runs every 10 minutes on <code>YOUR_ETL_WH</code>.</li><li>Its condition checks whether any task run in the last 10 minutes has state <code>FAILED</code>.</li><li>If so, it sends an email through your email notification integration. Replace the address and integration name.</li><li><code>RESUME</code> turns the alert on (alerts are created suspended). Each check uses a little warehouse time.</li></ol></div><!--/explain-->
 
 <h3 id="query-lineage">Trace which tables a job touched</h3>
 <table>
@@ -1398,6 +1458,7 @@ SELECT query_id, direct_objects_accessed, base_objects_accessed, objects_modifie
 FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY
 WHERE query_start_time &gt;= DATEADD('day', -1, CURRENT_TIMESTAMP())
 ORDER BY query_start_time DESC LIMIT 10;</code></pre></div>
+<div class="explain" data-explain="d7622484a3"><p class="explain-head">What this does</p><p>Shows which tables feed a table (lineage), and which tables recent queries read and wrote.</p><ol><li><code>GET_LINEAGE</code> lists the objects up to 2 steps upstream of <code>ORDERS</code>: the tables its data came from.</li><li><code>ACCESS_HISTORY</code> lists the 10 newest queries from the last day with the objects each read directly, the underlying tables behind any views, and the objects it modified (Enterprise edition and above).</li></ol></div><!--/explain-->
 <details id="job-lineage-script"><summary>Python: write a job-run lineage report to a text file</summary>
 <p>This parses each statement in a run with <code>sqlglot</code>, lists the tables it read and wrote, and infers source → target edges. It cannot resolve dynamic SQL or expand views. Account Usage can lag up to 45 minutes. Requires Python 3.11+ and a role that can read <code>ACCOUNT_USAGE</code>.</p>
 <div class="snippet"><div class="snippet-head"><span>Text · Sample output</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>01 COPY INTO    Write: APP.RAW.ORDERS
@@ -1406,11 +1467,13 @@ ORDER BY query_start_time DESC LIMIT 10;</code></pre></div>
 
 APP.RAW.ORDERS -&gt; APP.SILVER.ORDERS
 APP.SILVER.ORDERS -&gt; APP.GOLD.ORDERS</code></pre></div>
+<div class="explain" data-explain="4c69a0c9dc"><p class="explain-head">What this does</p><p>Sample output of the lineage script: each statement in order, then the table-to-table flow.</p><ol><li>Lines 01–03: a COPY loaded <code>RAW.ORDERS</code>; a CREATE TABLE read it and wrote <code>SILVER.ORDERS</code>; a MERGE read that and wrote <code>GOLD.ORDERS</code>.</li><li>The arrows at the bottom are the dependencies it worked out: raw → silver → gold.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Terminal · Run it</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>python -m pip install snowflake-connector-python sqlglot
 export SF_ACCOUNT=your_org-your_account SF_USER=your_user SF_ROLE=your_monitoring_role SF_WAREHOUSE=your_monitoring_wh
 
 python job-lineage.py --start "2026-12-14T01:00:00-05:00" --end "2026-12-14T01:30:00-05:00" \
   --warehouse ETL_WH --query-tag orders_etl_run_123 --output job-lineage.txt</code></pre></div>
+<div class="explain" data-explain="1ba2b464c3"><p class="explain-head">What this does</p><p>Installs what the lineage script needs and runs it for one job run.</p><ol><li>Installs the Snowflake connector and <code>sqlglot</code> (a SQL parser).</li><li>Sets your account, user, role, and warehouse as environment variables.</li><li>Runs the script for a 30-minute window on warehouse <code>ETL_WH</code>, filtered by the job's query tag, and writes the report to <code>job-lineage.txt</code>.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · job-lineage.py</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>from argparse import ArgumentParser
 from datetime import datetime
 from os import environ
@@ -1542,6 +1605,7 @@ def main():
 
 if __name__ == "__main__":
     main()</code></pre></div>
+<div class="explain" data-explain="ee7134dd5b"><p class="explain-head">What this does</p><p>A Python script that rebuilds which tables a job read and wrote, by parsing the SQL of every statement it ran.</p><ol><li><code>HISTORY_SQL</code> fetches the statements from <code>QUERY_HISTORY</code> in a time window, optionally filtered by warehouse and query tag, in the order they ran.</li><li><code>object_name</code> turns a table reference into a full <code>DATABASE.SCHEMA.TABLE</code> name, filling in the database and schema the statement ran in. Unquoted names are uppercased, as Snowflake does.</li><li><code>statement_objects</code> parses one statement with sqlglot. It skips statement types it can't trace, finds the table being written (for INSERT, UPDATE, DELETE, MERGE, CREATE TABLE/VIEW, COPY), and collects every other table as a read, ignoring CTEs and stage files.</li><li><code>render_report</code> writes one block per statement: time, type, status, session, and query ID, then its reads and write. Failed statements are skipped. It collects every read → write pair as a dependency and lists them at the end.</li><li><code>main</code> reads the arguments and checks them: both times need a UTC offset, the start must be before the end, and you must give a warehouse or a query tag.</li><li>It connects with SSO, runs the history query, stops with a message if nothing matched (remember the up-to-45-minute lag), and writes the report file.</li></ol></div><!--/explain-->
 </details>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_history">QUERY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/task_history">TASK_HISTORY</a> · <a href="https://docs.snowflake.com/en/user-guide/alerts">Alerts</a> · <a href="https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview">Logging &amp; tracing</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/access_history">Access History</a> · <a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage">Lineage</a></p>
 </section>
@@ -1549,8 +1613,95 @@ if __name__ == "__main__":
 <!-- ============================== 9. WAREHOUSES ============================== -->
 <section id="warehouses">
 <h2><span class="num">9 ·</span> Warehouses &amp; cost</h2>
-<nav class="section-links" aria-label="In this section"><a href="#warehouse-sizing">Size &amp; scale</a> · <a href="#scale-up-out">Scale up vs. out</a> · <a href="#query-acceleration">Query acceleration</a> · <a href="#resource-monitor">Guardrails</a> · <a href="#warehouse-load">Find the spend</a> · <a href="#suspend-billing">Suspend billing</a> · <a href="#cost-tips">Reduce cost</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#credits">Credits &amp; cost math</a> · <a href="#warehouse-sizing">Size &amp; scale</a> · <a href="#scale-up-out">Scale up vs. out</a> · <a href="#query-acceleration">Query acceleration</a> · <a href="#resource-monitor">Guardrails</a> · <a href="#warehouse-load">Find the spend</a> · <a href="#suspend-billing">Suspend billing</a> · <a href="#cost-tips">Reduce cost</a></nav>
 <div class="callout ok remember"><p><strong>Remember:</strong> Credits = warehouse size × running time. Suspend when idle, size for the work, use one warehouse per workload, and tag every job.</p></div>
+
+<h3 id="credits">What a credit is, and how to work out compute cost</h3>
+<p>A <strong>credit</strong> is Snowflake's unit of compute. Running warehouses and serverless features use credits, and you pay a dollar price per credit. Storage and data transfer are billed separately, not in credits.</p>
+
+<table>
+<thead><tr><th scope="col">Warehouse size</th><th scope="col">Credits per hour</th><th scope="col">Typical use</th></tr></thead>
+<tbody>
+<tr><th scope="row">X-Small</th><td>1</td><td>Ad hoc queries, small loads, development</td></tr>
+<tr><th scope="row">Small</th><td>2</td><td>BI dashboards, light ETL</td></tr>
+<tr><th scope="row">Medium</th><td>4</td><td>Typical daily ETL</td></tr>
+<tr><th scope="row">Large</th><td>8</td><td>Heavy transforms and joins</td></tr>
+<tr><th scope="row">X-Large</th><td>16</td><td>Large backfills</td></tr>
+<tr><th scope="row">2X-Large to 6X-Large</th><td>32, 64, 128, 256, 512</td><td>Very large, well-parallelized jobs</td></tr>
+</tbody></table>
+<p>These are the rates for standard warehouses: each size step doubles the hourly rate. Gen2 and Snowpark-optimized warehouses use higher rates. Check the rate table for your account type.</p>
+
+<p><strong>How the billing clock works</strong></p>
+<ul>
+  <li>You're billed <strong>per second</strong>, only while the warehouse is running. A suspended warehouse costs nothing.</li>
+  <li>Each time it starts or resumes, you pay for <strong>at least 60 seconds</strong> (<a href="#suspend-billing">details</a>).</li>
+  <li>Idle time before <code>AUTO_SUSPEND</code> kicks in is billed like running time.</li>
+  <li>A multi-cluster warehouse bills <strong>each running cluster</strong>: 3 Medium clusters = 3 × 4 = 12 credits per hour.</li>
+</ul>
+
+<p><strong>The price of a credit</strong> depends on your edition, cloud and region, and on whether you pay on demand or have a contract. Typical US on-demand list prices are roughly $2 per credit for Standard, $3 for Enterprise and $4 for Business Critical. Contracts are discounted. Find your actual rate on your contract or in Snowsight under <strong>Admin → Cost Management</strong>.</p>
+
+<p class="tip"><strong>The formula:</strong> cost = credits per hour × hours running × price per credit (× clusters running, for a multi-cluster warehouse). "Hours running" is billed per second with the 60-second minimum per resume, and includes idle time before auto-suspend.</p>
+
+<h4 id="credit-examples">Worked examples (at $3 per credit)</h4>
+<table>
+<thead><tr><th scope="col">Scenario</th><th scope="col">Math</th><th scope="col">Credits</th><th scope="col">Cost</th></tr></thead>
+<tbody>
+<tr><th scope="row">Daily ETL on Medium: runs 2 hours, then 1 idle minute before auto-suspend</th><td>4 credits/h × 2.017 h</td><td>≈ 8.07 per day</td><td>≈ $24 per day, ≈ $730 per month</td></tr>
+<tr><th scope="row">One 10-second query on a suspended X-Small, <code>AUTO_SUSPEND = 60</code></th><td>10 s rounds up to the 60 s minimum, + 60 s idle = 120 s; 1 × 120 / 3600</td><td>≈ 0.033</td><td>≈ $0.10</td></tr>
+<tr><th scope="row">The same query with <code>AUTO_SUSPEND = 600</code></th><td>60 s + 600 s idle = 660 s; 1 × 660 / 3600</td><td>≈ 0.18</td><td>≈ $0.55</td></tr>
+<tr><th scope="row">A 40-minute job on Medium</th><td>4 × 40 / 60</td><td>2.67</td><td>$8.00</td></tr>
+<tr><th scope="row">The same job on Large, finishing in 20 minutes</th><td>8 × 20 / 60</td><td>2.67</td><td>$8.00: same cost, twice as fast</td></tr>
+<tr><th scope="row">The same job on Large, finishing in 30 minutes</th><td>8 × 30 / 60</td><td>4.00</td><td>$12.00: 50% more cost for 25% less time</td></tr>
+</tbody></table>
+<p><strong>Sizing up:</strong> doubling the size doubles the rate, so a bigger warehouse costs no more only when the job's time halves too. Try one size up and compare the actual credits (<a href="#scale-up-out">scale up vs. out</a>).</p>
+
+<h4 id="credits-other">Credits that aren't warehouses</h4>
+<table>
+<thead><tr><th scope="col">What</th><th scope="col">How it's billed</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cloud services (query compilation, metadata, login)</th><td>Credits, but only the part above 10% of that day's warehouse credits is billed. Usually close to zero.</td></tr>
+<tr><th scope="row">Serverless features: Snowpipe, automatic clustering, search optimization, materialized view refresh, serverless tasks, Cortex</th><td>Credits at each feature's own serverless rate, used in the background with no warehouse running. Easy to miss, so check them separately (query below). <a href="#resource-monitor">Resource monitors</a> don't cover them; use Budgets.</td></tr>
+<tr><th scope="row">Storage, including Time Travel and Fail-safe copies</th><td>Not credits: a flat price per TB per month.</td></tr>
+<tr><th scope="row">Data transfer</th><td>Not credits: a price per TB moved out of a region or cloud.</td></tr>
+</tbody></table>
+
+<div class="snippet"><div class="snippet-head"><span>SQL · Credits and estimated cost per warehouse per day</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SET credit_price = 3.00;   -- your price per credit (contract or Admin → Cost Management)
+
+-- Warehouses: credits and estimated cost per day, last 30 days
+-- (ACCOUNT_USAGE data lags by up to about 3 hours)
+SELECT warehouse_name,
+       DATE_TRUNC('day', start_time)                    AS day,
+       ROUND(SUM(credits_used_compute), 2)              AS compute_credits,
+       ROUND(SUM(credits_used_cloud_services), 2)       AS cloud_services_credits,
+       ROUND(SUM(credits_used), 2)                      AS total_credits,
+       ROUND(SUM(credits_used) * $credit_price, 2)      AS est_cost_usd
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time &gt;= DATEADD('day', -30, CURRENT_TIMESTAMP())
+GROUP BY 1, 2
+ORDER BY day DESC, total_credits DESC;
+
+-- Serverless features (Snowpipe, clustering, search optimization, ...), last 30 days
+SELECT service_type,
+       ROUND(SUM(credits_used), 2)                      AS credits,
+       ROUND(SUM(credits_used) * $credit_price, 2)      AS est_cost_usd
+FROM SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY
+WHERE usage_date &gt;= DATEADD('day', -30, CURRENT_DATE())
+GROUP BY 1
+ORDER BY credits DESC;</code></pre></div>
+<div class="explain" data-explain="f67ba72dd9"><p class="explain-head">What this does</p><p>Turns credits into money: credits and estimated cost per warehouse per day, and for serverless features, over the last 30 days.</p><ol><li><code>SET credit_price</code> stores your price per credit (from your contract, or Admin → Cost Management). Change 3.00 to your rate.</li><li>The first query reads <code>WAREHOUSE_METERING_HISTORY</code> (hourly, lagging up to about 3 hours) and, for each warehouse and day, adds up compute credits, cloud services credits, and the total.</li><li><code>est_cost_usd</code> multiplies the total by <code>$credit_price</code>. Newest day first, most expensive warehouse first.</li><li>The second query does the same per serverless service (Snowpipe, automatic clustering, search optimization, and so on) from <code>METERING_DAILY_HISTORY</code>. These use credits without any warehouse.</li></ol></div><!--/explain-->
+<p>The estimate covers warehouse and serverless credits. For the exact bill, including cloud services after the 10% adjustment, use <code>credits_billed</code> in <code>SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY</code>.</p>
+
+<h4 id="credit-estimate">Estimate a new workload before you build it</h4>
+<ol class="steps">
+  <li>Pick the size and look up its credits per hour (table above).</li>
+  <li>Multiply by the expected run time in hours (minutes ÷ 60).</li>
+  <li>Add the idle time before auto-suspend: 1 minute per run with <code>AUTO_SUSPEND = 60</code>.</li>
+  <li>Multiply by the number of runs per month.</li>
+  <li>Multiply by your price per credit.</li>
+  <li>After the first week, compare with the query above, and set a <a href="#resource-monitor">resource monitor</a> quota a little above the real number.</li>
+</ol>
+<p>Example: an hourly 5-minute job on Small, at $3 per credit: 2 × (5 + 1) / 60 = 0.2 credits per run; × 24 × 30 = 144 credits per month; × $3 = <strong>$432 per month</strong>. On X-Small, if it finishes in 9 minutes: 1 × (9 + 1) / 60 × 720 = 120 credits = $360 per month.</p>
 
 <h3 id="warehouse-sizing">Size, scale, and suspend</h3>
 <table>
@@ -1570,6 +1721,7 @@ if __name__ == "__main__":
 
 -- Multi-cluster for BI concurrency (Enterprise+):
 -- ALTER WAREHOUSE YOUR_BI_WH SET MIN_CLUSTER_COUNT = 1 MAX_CLUSTER_COUNT = 3 SCALING_POLICY = 'STANDARD';</code></pre></div>
+<div class="explain" data-explain="b9c1f47413"><p class="explain-head">What this does</p><p>Creates a warehouse with sensible defaults, so it costs nothing when idle and can't run forever.</p><ol><li>Size XSMALL: 1 credit per hour while running, the cheapest.</li><li>Suspends after 60 idle seconds, starts automatically on the next query, and stays suspended until first used, so nothing is billed until then.</li><li><code>STATEMENT_TIMEOUT_IN_SECONDS = 3600</code> cancels any query that runs over an hour.</li><li>The comment shows how to let a BI warehouse add up to 3 clusters when many users query at once (Enterprise edition and above).</li></ol></div><!--/explain-->
 
 <h3 id="scale-up-out">Scale up vs. scale out</h3>
 <p><strong>Mental model:</strong> a warehouse is a cluster of servers. <strong>Scaling up</strong> swaps it for a bigger cluster, so each query gets more power. <strong>Scaling out</strong> adds more clusters of the same size alongside it, so more queries run at once. They fix different problems, so look at where the time went first (<a href="#slow-query">queued or executing?</a>).</p>
@@ -1601,6 +1753,7 @@ WHERE start_time &gt;= DATEADD('day', -7, CURRENT_TIMESTAMP())
   AND warehouse_name IS NOT NULL
 GROUP BY 1, 2
 ORDER BY avg_queued_s DESC;</code></pre></div>
+<div class="explain" data-explain="e35d0bfeb6"><p class="explain-head">What this does</p><p>For each warehouse over the last 7 days, shows whether queries wait in a queue or spill to disk: the two signs that tell you how to resize.</p><ol><li>Counts queries per warehouse and size.</li><li><code>avg_queued_s</code>: average seconds waiting for the warehouse to be free. High means too many queries at once: scale <em>out</em> (more clusters).</li><li><code>avg_exec_s</code>: average run time.</li><li><code>local_spills</code> and <code>remote_spills</code>: queries whose data didn't fit in memory. Many spills mean the queries need more memory: scale <em>up</em> (bigger size) or make the queries leaner.</li><li>Sorted by queue time, worst first.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Apply the fix</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Slow, spilling ETL: scale up one size, re-run, compare time and credits per run
 ALTER WAREHOUSE YOUR_ETL_WH SET WAREHOUSE_SIZE = 'LARGE';
 
@@ -1614,6 +1767,7 @@ ALTER WAREHOUSE YOUR_BI_WH SET
 ALTER WAREHOUSE YOUR_BI_WH SET
   STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 600
   STATEMENT_TIMEOUT_IN_SECONDS = 1800;</code></pre></div>
+<div class="explain" data-explain="5e7c6ee0f6"><p class="explain-head">What this does</p><p>Applies the two fixes: a bigger warehouse for slow jobs, more clusters for busy ones, and time limits for both.</p><ol><li>Scales the ETL warehouse up to LARGE. Re-run the job and compare time and credits: a job that ran twice as fast on a size that costs twice as much costs the same.</li><li>Lets the BI warehouse run 1 to 4 clusters, adding clusters when queries start queuing (Enterprise edition and above).</li><li>Cancels queries that wait in the queue over 10 minutes or run over 30 minutes.</li></ol></div><!--/explain-->
 <p class="tip">Change one thing at a time and measure the same job before and after. Scale down again if the bigger size didn't cut the runtime roughly in half.</p>
 
 <h3 id="query-acceleration">Query Acceleration Service <span class="tag ed">Enterprise+</span></h3>
@@ -1630,6 +1784,7 @@ ORDER BY eligible_query_acceleration_time DESC LIMIT 20;
 ALTER WAREHOUSE YOUR_ADHOC_WH SET
   ENABLE_QUERY_ACCELERATION = TRUE
   QUERY_ACCELERATION_MAX_SCALE_FACTOR = 8;   -- cap: at most 8× the warehouse's compute</code></pre></div>
+<div class="explain" data-explain="edc22f24c2"><p class="explain-head">What this does</p><p>Checks whether Query Acceleration would help, then turns it on for a warehouse (Enterprise edition and above).</p><ol><li><code>SYSTEM$ESTIMATE_QUERY_ACCELERATION</code> says whether a past query would have been faster with acceleration. Replace <code>&lt;query_id&gt;</code>.</li><li>The second query lists the last week's eligible queries, with how much of their time could have been accelerated, largest first.</li><li>Turns acceleration on, capped at 8 times the warehouse's own compute. Snowflake adds extra serverless compute to the big scan-heavy parts of eligible queries, billed separately.</li></ol></div><!--/explain-->
 
 <h3 id="resource-monitor"><span class="tag">Admin</span> Guardrails: resource monitors and budgets</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Notify at 80%, suspend at 100% of a monthly quota</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE RESOURCE MONITOR rm_etl_monthly
@@ -1641,6 +1796,7 @@ ALTER WAREHOUSE YOUR_ADHOC_WH SET
            ON 110 PERCENT DO SUSPEND_IMMEDIATE;   -- cancels running queries
 
 ALTER WAREHOUSE YOUR_ETL_WH SET RESOURCE_MONITOR = rm_etl_monthly;</code></pre></div>
+<div class="explain" data-explain="8c4931ede2"><p class="explain-head">What this does</p><p>Caps a warehouse at 100 credits a month: warns at 80%, suspends at 100%, and stops everything at 110%.</p><ol><li>Creates a resource monitor with a monthly quota of 100 credits, starting now and resetting each month.</li><li>At 80% it notifies account admins. At 100% it suspends the warehouse after running queries finish. At 110% it suspends immediately and cancels running queries.</li><li>Assigns the monitor to the ETL warehouse. A monitor does nothing until it's assigned.</li></ol></div><!--/explain-->
 <p>Resource monitors cover warehouses only. Track serverless features (Snowpipe, tasks, clustering, search optimization, Cortex) with <strong>Budgets</strong> in Snowsight (<strong>Admin → Cost Management</strong>).</p>
 
 <h3 id="warehouse-load">Find what is driving spend</h3>
@@ -1667,6 +1823,7 @@ SELECT start_time, warehouse_name, avg_running, avg_queued_load
 FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_LOAD_HISTORY
 WHERE start_time &gt;= DATEADD('hour', -24, CURRENT_TIMESTAMP()) AND avg_queued_load &gt; 0
 ORDER BY start_time DESC;</code></pre></div>
+<div class="explain" data-explain="cc2c1c11df"><p class="explain-head">What this does</p><p>Four queries that show where credits are going.</p><ol><li><strong>By warehouse</strong>, last 7 days. This includes time a warehouse was running but idle.</li><li><strong>By service type</strong>, last 30 days, including serverless features that don't use a warehouse.</li><li><strong>By query tag</strong>, last 7 days: the jobs that use the most compute, from <code>QUERY_ATTRIBUTION_HISTORY</code>. Idle time isn't included. Tag your jobs to make this useful.</li><li><strong>When queries queued</strong>, last 24 hours: 5-minute intervals where the average queued load was above 0, per warehouse.</li></ol></div><!--/explain-->
 
 <h3 id="suspend-billing">Suspend and resume: how billing really works</h3>
 <ul>
@@ -1706,6 +1863,7 @@ ORDER BY start_time DESC;</code></pre></div>
   STATEMENT_TIMEOUT_IN_SECONDS = 900        -- kill anything running over 15 minutes
   STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 300
   COMMENT = 'Ad-hoc and dev queries; not for production';</code></pre></div>
+<div class="explain" data-explain="692289460a"><p class="explain-head">What this does</p><p>Creates a cheap, safe warehouse for ad-hoc and development queries.</p><ol><li>XSMALL size, suspends after 1 idle minute, starts on the next query, and isn't billed until first used.</li><li>Cancels queries that run over 15 minutes, or wait in the queue over 5 minutes.</li><li>The comment tells people it isn't for production.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Find warehouses wasting money</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Warehouses with auto-suspend off or long (seconds)
 SHOW WAREHOUSES;
 SELECT "name", "size", "auto_suspend", "state"
@@ -1723,6 +1881,7 @@ GROUP BY 1 ORDER BY idle_credits DESC;
 -- Fix in one line each
 ALTER WAREHOUSE YOUR_WH SET AUTO_SUSPEND = 60;
 ALTER WAREHOUSE YOUR_WH SET WAREHOUSE_SIZE = 'XSMALL';</code></pre></div>
+<div class="explain" data-explain="7d7fd55153"><p class="explain-head">What this does</p><p>Finds warehouses that cost money while doing nothing, and fixes them.</p><ol><li><code>SHOW WAREHOUSES</code> plus <code>RESULT_SCAN</code> lists warehouses whose auto-suspend is off, 0, or longer than 10 minutes. These keep billing while idle.</li><li>The second query compares each warehouse's compute credits with the credits spent on queries in the last 7 days. The difference is <code>idle_credits</code>: paid for while no query ran.</li><li>The last two lines are the usual fixes: suspend after 60 seconds, or move to a smaller size.</li></ol></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/warehouses-considerations">Warehouse considerations</a> · <a href="https://docs.snowflake.com/en/user-guide/warehouses-multicluster">Multi-cluster</a> · <a href="https://docs.snowflake.com/en/user-guide/resource-monitors">Resource monitors</a> · <a href="https://docs.snowflake.com/en/user-guide/budgets">Budgets</a> · <a href="https://docs.snowflake.com/en/user-guide/cost-exploring-compute">Exploring compute cost</a></p>
 </section>
 
@@ -1755,6 +1914,7 @@ GRANT ROLE ORDERS_READ TO ROLE ANALYST;
 GRANT USAGE ON WAREHOUSE YOUR_BI_WH TO ROLE ANALYST;
 GRANT ROLE ANALYST TO ROLE SYSADMIN;
 -- GRANT ROLE ANALYST TO USER some_user;</code></pre></div>
+<div class="explain" data-explain="b02bb624e6"><p class="explain-head">What this does</p><p>Creates a read-only role for one schema, including tables created later, and gives it to an analyst role.</p><ol><li>Creates <code>ORDERS_READ</code> and grants it access to the database and schema. <code>USAGE</code> is needed to see anything inside them.</li><li>Grants <code>SELECT</code> on every existing table and view in the schema.</li><li><code>FUTURE</code> grants give the same access to tables and views created later, automatically.</li><li>Creates <code>ANALYST</code>, which gets <code>ORDERS_READ</code> and permission to use the BI warehouse. Giving <code>ANALYST</code> to <code>SYSADMIN</code> keeps the role hierarchy tidy, so admins can manage it.</li><li>The comment shows how to give the role to a user.</li></ol></div><!--/explain-->
 <p>For schemas where only the owner should grant access, create them as <code>WITH MANAGED ACCESS</code>.</p>
 
 <h3 id="check-access">Check a permissions error</h3>
@@ -1766,6 +1926,7 @@ SHOW GRANTS OF ROLE YOUR_LOAD_ROLE;            -- who holds this role
 SHOW GRANTS ON TABLE YOUR_DB.SNOWFLAKE_GUIDE.ORDERS;
 SHOW GRANTS ON STAGE YOUR_DB.SNOWFLAKE_GUIDE.ORDERS_IN;
 SHOW FUTURE GRANTS IN SCHEMA YOUR_DB.SNOWFLAKE_GUIDE;</code></pre></div>
+<div class="explain" data-explain="4645880958"><p class="explain-head">What this does</p><p>Works out why you're getting a permissions error: which role you're using, and what that role can access.</p><ol><li>Shows your current role, secondary roles, database, schema, and warehouse. The wrong role or database is the most common cause.</li><li><code>SHOW GRANTS TO ROLE</code>: privileges the role holds directly.</li><li><code>SHOW GRANTS OF ROLE</code>: users and roles that have been given this role.</li><li><code>SHOW GRANTS ON</code> a table or stage: which roles can use it.</li><li><code>SHOW FUTURE GRANTS</code>: what new objects in the schema will automatically grant.</li></ol></div><!--/explain-->
 <p>Checklist for a load job: <code>USAGE</code> on the warehouse, database, and schema; <code>INSERT</code> (and <code>SELECT</code> for MERGE) on the table; <code>USAGE</code> on an external stage or <code>READ</code> on an internal one; <code>USAGE</code> on the file format. Remember that grants inherited through role hierarchies don't appear in <code>SHOW GRANTS TO ROLE</code>. Check the parent roles as well.</p>
 
 <h3 id="masking">Masking and row access policies <span class="tag ed">Enterprise+</span></h3>
@@ -1789,6 +1950,7 @@ CREATE OR REPLACE ROW ACCESS POLICY region_policy AS (row_region VARCHAR) RETURN
 ALTER TABLE customers ADD ROW ACCESS POLICY region_policy ON (region);
 
 SELECT * FROM customers;   -- the result depends on your roles</code></pre></div>
+<div class="explain" data-explain="00e1e3f24f"><p class="explain-head">What this does</p><p>Hides email addresses from most users, and limits each role to rows for its own region (Enterprise edition and above).</p><ol><li>Creates a sample <code>customers</code> table with emails and regions.</li><li>The masking policy shows the real email only to sessions that have the <code>PII_READER</code> role; everyone else sees <code>*****@example.com</code>. It's attached to the <code>email</code> column.</li><li>Creates a mapping table that says which role may see which region: <code>ANALYST_US</code> sees US.</li><li>The row access policy lets <code>SYSADMIN</code> see every row, and other roles only rows whose region appears for one of their roles in the mapping table. It's attached using the <code>region</code> column.</li><li><code>SELECT * FROM customers</code> returns different rows and masking depending on your roles. The policies apply to every query, view, and tool.</li></ol></div><!--/explain-->
 <p>Go further with <strong>object tags</strong> plus tag-based masking (policies that follow a tag such as <code>pii = 'email'</code>), automatic sensitive-data classification, and <code>ACCESS_HISTORY</code> for audit.</p>
 
 <h3 id="auth">Authentication and network</h3>
@@ -1804,6 +1966,7 @@ SELECT * FROM customers;   -- the result depends on your roles</code></pre></div
   DEFAULT_WAREHOUSE = YOUR_ETL_WH
   RSA_PUBLIC_KEY = 'MIIBIjANBgkqh...';    -- public key only; the private key stays in your secret manager
 GRANT ROLE ETL TO USER svc_orders_etl;</code></pre></div>
+<div class="explain" data-explain="5103c148d6"><p class="explain-head">What this does</p><p>Creates a service user for a pipeline that signs in with a key pair instead of a password.</p><ol><li><code>TYPE = SERVICE</code> marks it as a non-human user: it can't use a password or sign in through a browser.</li><li>Sets its default role and warehouse.</li><li><code>RSA_PUBLIC_KEY</code> stores only the public key. The private key stays in your secret manager, and the job uses it to sign in.</li><li>Gives the user the <code>ETL</code> role.</li></ol></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/security-access-control-overview">Access control</a> · <a href="https://docs.snowflake.com/en/user-guide/security-access-control-considerations">RBAC best practices</a> · <a href="https://docs.snowflake.com/en/user-guide/security-column-ddm-intro">Masking policies</a> · <a href="https://docs.snowflake.com/en/user-guide/security-row-intro">Row access policies</a> · <a href="https://docs.snowflake.com/en/user-guide/key-pair-auth">Key-pair auth</a> · <a href="https://docs.snowflake.com/en/user-guide/network-policies">Network policies</a></p>
 </section>
 
@@ -1822,11 +1985,13 @@ GRANT SELECT ON VIEW YOUR_DB.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY TO SHARE orders_s
 ALTER SHARE orders_share ADD ACCOUNTS = CONSUMER_ORG.CONSUMER_ACCOUNT;
 
 SHOW GRANTS TO SHARE orders_share;</code></pre></div>
+<div class="explain" data-explain="2149da271f"><p class="explain-head">What this does</p><p>In the provider account, shares a view with another Snowflake account. No data is copied.</p><ol><li>Creates the share, and grants it access to the database and schema.</li><li>Adds the secure view <code>PAID_ORDERS_DAILY</code> to the share. Sharing secure views instead of raw tables controls exactly which rows and columns the other account sees.</li><li>Adds the consumer's account to the share.</li><li><code>SHOW GRANTS TO SHARE</code> lists what the share contains.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · Consumer account</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE DATABASE SHARED_ORDERS FROM SHARE PROVIDER_ORG.PROVIDER_ACCOUNT.ORDERS_SHARE;
 GRANT IMPORTED PRIVILEGES ON DATABASE SHARED_ORDERS TO ROLE YOUR_BI_ROLE;
 
 USE ROLE YOUR_BI_ROLE;
 SELECT * FROM SHARED_ORDERS.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY LIMIT 10;</code></pre></div>
+<div class="explain" data-explain="1a095f8c59"><p class="explain-head">What this does</p><p>In the consumer account, turns the share into a read-only database and queries it.</p><ol><li>Creates the database <code>SHARED_ORDERS</code> from the provider's share. It reads the provider's data live; nothing is copied, and you pay only for your own queries.</li><li>Lets your BI role use it with <code>IMPORTED PRIVILEGES</code>.</li><li>Switches to that role and reads the shared view.</li></ol></div><!--/explain-->
 <p>An object is missing on the consumer side? Check the provider's grant on it. Only secure views (and secure UDFs) can be shared. For a partner without a Snowflake account, create a <strong>reader account</strong>, which you pay for.</p>
 
 <h3 id="cross-region-sharing">Share with a consumer in another region or cloud</h3>
@@ -1877,6 +2042,7 @@ SELECT order_id, amount FROM orders_recovery_lab WHERE order_id = 101;   -- orig
 -- 3. Dropped by mistake?
 DROP TABLE orders_recovery_fixed;
 UNDROP TABLE orders_recovery_fixed;   -- also UNDROP SCHEMA / DATABASE</code></pre></div>
+<div class="explain" data-explain="a267dae2d4"><p class="explain-head">What this does</p><p>Practises recovering from a bad update and from a dropped table, on a clone so the real table is safe.</p><ol><li>Clones <code>orders</code>, then makes a mistake: sets order 101's amount to 0. Saves that statement's query ID in <code>bad_qid</code>.</li><li><strong>1.</strong> <code>BEFORE (STATEMENT =&gt; $bad_qid)</code> reads the table as it was just before the bad update, so you can see the original amount.</li><li><strong>2.</strong> Clones that earlier state into <code>orders_recovery_fixed</code> and swaps it with the damaged table. Reading again shows the original amount.</li><li><strong>3.</strong> Drops a table and brings it back with <code>UNDROP</code>. This works for schemas and databases too, during their Time Travel period.</li></ol></div><!--/explain-->
 <ul>
   <li>Instead of a statement ID, you can use <code>AT (TIMESTAMP =&gt; ...)</code> or <code>AT (OFFSET =&gt; -3600)</code>.</li>
   <li><code>SWAP</code> is atomic and keeps the name. Grants and streams follow the table object, so check them afterwards (<a href="#swap">details</a>).</li>
@@ -1955,6 +2121,7 @@ SELECT MAX(primary_snapshot_timestamp)                                    AS dat
        DATEDIFF('minute', MAX(primary_snapshot_timestamp), CURRENT_TIMESTAMP()) AS lag_minutes
 FROM TABLE(INFORMATION_SCHEMA.REPLICATION_GROUP_REFRESH_HISTORY('prod_fg'))
 WHERE phase_name = 'COMPLETED';</code></pre></div>
+<div class="explain" data-explain="ceadcd70ec"><p class="explain-head">What this does</p><p>In the standby account (us-west-2), watches replication and measures how far behind the copy is.</p><ol><li><code>REPLICATION_GROUP_REFRESH_PROGRESS</code> shows each phase of the current or last refresh of the failover group <code>prod_fg</code>.</li><li>The second query takes the snapshot time of the newest completed refresh (<code>data_as_of</code>) and how many minutes ago that was (<code>lag_minutes</code>). If the primary failed now, that's roughly how much recent data you'd lose.</li></ol></div><!--/explain-->
 <div class="callout"><p><strong>Who does what:</strong> Snowflake copies data and metadata incrementally in the background on your schedule. You choose the schedule (your RPO), put everything you need into the group, replicate S3 data yourself, prepare the AWS side for the us-west-2 account, and alert when <code>lag_minutes</code> grows past about twice the schedule.</p></div>
 
 <div class="callout warn" id="dr-data-loss"><p><strong>Note: handling the data-loss window.</strong> With a 10-minute schedule the standby can be up to about 10 minutes (plus one refresh) behind, so a failover can miss those writes. You cannot make this zero, so design for it. <strong>Never let Snowflake hold the only copy of recent data.</strong></p>
@@ -1980,11 +2147,13 @@ COMMIT;
 
 -- After failover, in us-west-2: where did each pipeline stop? Replay from here (minus a margin).
 SELECT * FROM ops.pipeline_watermark;</code></pre></div>
+<div class="explain" data-explain="b03738ff02"><p class="explain-head">What this does</p><p>Updates the data and a "loaded through" marker in the same transaction, so after a failover you know exactly where each pipeline stopped.</p><ol><li>Creates a control table, in a replicated database, recording each pipeline's <code>loaded_through</code> time.</li><li>Between <code>BEGIN</code> and <code>COMMIT</code>: merges the staged batch into <code>sales.orders</code>, then sets the <code>orders</code> watermark to the batch's latest <code>updated_at</code>.</li><li>Because both change in one transaction, replication always delivers them together: the standby never has new data with an old watermark, or the reverse.</li><li>After failing over, reading the control table in us-west-2 tells you where each pipeline stopped. Restart from there, minus a small safety margin.</li></ol></div><!--/explain-->
 
 <h4 id="dr-setup">One-time setup: what you run in each region</h4>
 <div class="snippet"><div class="snippet-head"><span>SQL · Organization admin (ORGADMIN), once: allow both accounts to replicate</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT SYSTEM$GLOBAL_ACCOUNT_SET_PARAMETER('MYORG.PROD_USEAST', 'ENABLE_ACCOUNT_DATABASE_REPLICATION', 'true');
 SELECT SYSTEM$GLOBAL_ACCOUNT_SET_PARAMETER('MYORG.DR_USWEST',  'ENABLE_ACCOUNT_DATABASE_REPLICATION', 'true');
 SHOW REPLICATION ACCOUNTS;</code></pre></div>
+<div class="explain" data-explain="ce516d4829"><p class="explain-head">What this does</p><p>Run once by the organization admin: allows the two accounts to replicate.</p><ol><li>Turns on database replication for the primary account (<code>PROD_USEAST</code>) and the standby (<code>DR_USWEST</code>).</li><li><code>SHOW REPLICATION ACCOUNTS</code> lists the accounts that can now replicate.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · us-east-1 (PRIMARY), as ACCOUNTADMIN</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE FAILOVER GROUP prod_fg
   OBJECT_TYPES = USERS, ROLES, WAREHOUSES, RESOURCE MONITORS, DATABASES, INTEGRATIONS, NETWORK POLICIES
   ALLOWED_DATABASES = YOUR_DB
@@ -1995,6 +2164,7 @@ SHOW REPLICATION ACCOUNTS;</code></pre></div>
 CREATE CONNECTION prod_conn;
 ALTER CONNECTION prod_conn ENABLE FAILOVER TO ACCOUNTS MYORG.DR_USWEST;
 SHOW CONNECTIONS;        -- connection_url: give this URL to every app, tool, and job</code></pre></div>
+<div class="explain" data-explain="e182919f31"><p class="explain-head">What this does</p><p>In the primary account (us-east-1): chooses what to replicate, and creates a connection URL that can switch regions.</p><ol><li>Creates the failover group <code>prod_fg</code>: users, roles, warehouses, resource monitors, the database <code>YOUR_DB</code>, storage and notification integrations, and network policies.</li><li>It can be replicated only to <code>DR_USWEST</code>, every 10 minutes.</li><li>Creates the connection <code>prod_conn</code> and allows it to fail over to the standby.</li><li><code>SHOW CONNECTIONS</code> shows the connection URL. Every app, tool, and job should use that URL instead of the account URL, so a failover needs no configuration changes.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>SQL · us-west-2 (SECONDARY), as ACCOUNTADMIN</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE FAILOVER GROUP prod_fg AS REPLICA OF MYORG.PROD_USEAST.PROD_FG;
 CREATE CONNECTION prod_conn AS REPLICA OF MYORG.PROD_USEAST.PROD_CONN;
 
@@ -2005,6 +2175,7 @@ SHOW FAILOVER GROUPS;                     -- is_primary, next_scheduled_refresh
 SELECT phase_name, start_time, end_time, primary_snapshot_timestamp, total_bytes, error
 FROM TABLE(INFORMATION_SCHEMA.REPLICATION_GROUP_REFRESH_HISTORY('prod_fg'))
 ORDER BY start_time DESC LIMIT 5;</code></pre></div>
+<div class="explain" data-explain="e217dd3048"><p class="explain-head">What this does</p><p>In the standby account (us-west-2): creates the replicas, copies the data once, and checks that the standby stays current.</p><ol><li>Creates <code>prod_fg</code> and <code>prod_conn</code> as replicas of the primary's.</li><li><code>REFRESH</code> makes the first full copy. After that, refreshes follow the 10-minute schedule.</li><li><code>SHOW FAILOVER GROUPS</code> shows which side is primary and when the next refresh is due.</li><li>The history query lists the last 5 refresh phases with times, snapshot time, bytes copied, and any error.</li></ol></div><!--/explain-->
 <p><strong>Outside Snowflake, also prepare us-west-2:</strong></p>
 <ul>
   <li><strong>S3 data:</strong> external stages point to buckets in us-east-1. Use S3 Cross-Region Replication to a us-west-2 bucket, and stages or integrations that can point to it, or loads will fail after failover.</li>
@@ -2020,7 +2191,8 @@ ORDER BY start_time DESC LIMIT 5;</code></pre></div>
   <li><strong>Note the RPO.</strong> In us-west-2, record <code>primary_snapshot_timestamp</code> of the last successful refresh from <code>REPLICATION_GROUP_REFRESH_HISTORY</code>. Data written in us-east-1 after that point is not in us-west-2.</li>
   <li><strong>Promote us-west-2</strong> (run in us-west-2):
 <div class="snippet"><div class="snippet-head"><span>SQL · us-west-2: become primary</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>ALTER FAILOVER GROUP prod_fg PRIMARY;     -- databases + account objects become writable here
-ALTER CONNECTION prod_conn PRIMARY;       -- the app URL now routes to us-west-2</code></pre></div></li>
+ALTER CONNECTION prod_conn PRIMARY;       -- the app URL now routes to us-west-2</code></pre></div>
+<div class="explain" data-explain="652f048ad7"><p class="explain-head">What this does</p><p>During a us-east-1 outage, run in us-west-2: makes the standby the primary.</p><ol><li><code>ALTER FAILOVER GROUP … PRIMARY</code>: the replicated databases and account objects become writable in us-west-2.</li><li><code>ALTER CONNECTION … PRIMARY</code>: the connection URL now points to us-west-2, so apps reconnect there without any changes.</li></ol></div><!--/explain--></li>
   <li><strong>Reconnect.</strong> Apps using the connection URL reconnect automatically, though open sessions drop and must retry. Anything hard-coded to the us-east-1 account URL needs changing, which is why you use the connection URL everywhere.</li>
   <li><strong>Restart pipelines.</strong> Resume tasks, check pipes (<code>SYSTEM$PIPE_STATUS</code>), and point stages at the us-west-2 bucket if needed.</li>
   <li><strong>Close the gap.</strong> Re-run loads and jobs from their sources for the window after the last refresh. This is where <a href="#merge">replay-safe MERGE</a> pays off.</li>
@@ -2065,6 +2237,7 @@ FROM reviews;
 SELECT AI_COMPLETE('claude-sonnet-4-5',     -- any model available in your region
                    'Summarize in one sentence: ' || LISTAGG(review, ' ')) AS summary
 FROM reviews;</code></pre></div>
+<div class="explain" data-explain="ee8bb4386e"><p class="explain-head">What this does</p><p>Runs Snowflake's built-in AI functions on text in a table: sentiment, topics, translation, and a summary.</p><ol><li>Creates a temporary table with two customer reviews.</li><li>For each review: <code>SENTIMENT</code> scores it from −1 (negative) to 1 (positive); <code>AI_CLASSIFY</code> picks which of shipping, support, and product it's about; <code>TRANSLATE</code> translates it from English to German.</li><li>The last query joins all reviews with <code>LISTAGG</code> and asks a language model with <code>AI_COMPLETE</code> to summarize them in one sentence.</li><li>Each function is billed in credits by the amount of text processed, so test on a small sample first.</li></ol></div><!--/explain-->
 <table>
 <thead><tr><th scope="col">Capability</th><th scope="col">What it is for</th></tr></thead>
 <tbody>
@@ -2110,6 +2283,7 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;
 
 -- Recover
 SELECT * FROM t AT (OFFSET =&gt; -3600);   UNDROP TABLE t;   CREATE TABLE t2 CLONE t;</code></pre></div>
+<div class="explain" data-explain="8b42dc92d5"><p class="explain-head">What this does</p><p>A cheat sheet of the commands you'll use most weeks, grouped by task.</p><ol><li><strong>Context:</strong> set and check your role, warehouse, database, and schema.</li><li><strong>Discover:</strong> list objects, describe a table, get its DDL, and filter <code>SHOW</code> output with SQL.</li><li><strong>Load and unload:</strong> upload, list, and remove stage files; check files without loading; export query results.</li><li><strong>Pipelines:</strong> check pipes, tasks, streams, and dynamic tables; start or run a task.</li><li><strong>Debug:</strong> your recent queries, cancel a query, see locks and transactions, turn off the result cache.</li><li><strong>Recover:</strong> read a table as of an hour ago, undrop it, or clone it.</li></ol></div><!--/explain-->
 
 <h3 id="checklist">Production readiness checklist</h3>
 <table>

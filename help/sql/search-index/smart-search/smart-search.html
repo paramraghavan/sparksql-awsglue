@@ -69,6 +69,7 @@
 
 <section id="how">
 <h2>How it works</h2>
+<p><a href="how-smart-search-works.svg"><img src="how-smart-search-works.svg" alt="Flow diagram: at build time the guide pages become topics, the language model turns each topic into 384 numbers, and the result is saved as search-index.json. In the browser, the same model turns the question into 384 numbers, which are compared with every topic; keyword results come first, then matches by meaning above the thresholds, or No close match." style="width:100%;height:auto;border:1px solid var(--line);border-radius:8px"></a></p>
 <ol class="flow">
   <li><strong>Split the pages</strong> into one document per topic and subsection: its title, section, task keywords, and first lines.</li>
   <li><strong>Embed each document</strong> with the model: 384 numbers that capture its meaning. Similar meanings get similar numbers.</li>

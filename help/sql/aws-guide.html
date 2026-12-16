@@ -175,6 +175,15 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .smart-none p { margin: .25rem 0 0; font-size: .88rem; color: var(--muted, #4b5973); }
 .smart-note { font-size: .78rem; color: var(--muted, #4b5973); }
 .topics a[aria-current="location"] { background: var(--wash, #edf3ff); box-shadow: inset 3px 0 0 var(--blue, #284586); }
+
+/* Plain-English explanation under a script */
+.explain { margin: .55rem 0 1.1rem; padding: .7rem .95rem; border: 1px solid #d9e2f2; border-left: 4px solid #6b7fd7;
+  border-radius: 0 8px 8px 0; background: #f7f9ff; font-size: .95rem; line-height: 1.55; }
+.explain .explain-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #4b5973; }
+.explain p { margin: 0 0 .3rem; }
+.explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
+.explain li { margin: .2rem 0; }
+.explain code { font-size: .88em; }
 </style>
 </head>
 <body>
@@ -367,6 +376,7 @@ arn:aws:s3:::my-bucket/reports/2025/*          # S3: no region or account
 arn:aws:dynamodb:us-east-1:123456789012:table/orders
 arn:aws:lambda:us-east-1:123456789012:function:ingest
 arn:aws:iam::123456789012:role/app-reader        # IAM: global, no region</code></pre></div>
+<div class="explain" data-explain="7d029e33aa"><p class="explain-head">What this does</p><p>Shows how an ARN (Amazon Resource Name, the unique ID of anything in AWS) is put together, with real examples.</p><ol><li>The first line is the pattern: partition (<code>aws</code>), service, region, account ID, then the resource.</li><li>An S3 ARN leaves region and account empty, because bucket names are global. <code>/reports/2025/*</code> means every object under that folder.</li><li>DynamoDB and Lambda ARNs include the region and account, then the resource type and name.</li><li>IAM is global, so its ARN has no region, only the account.</li></ol></div><!--/explain-->
 
 <h3 id="concepts-shared">4. Shared responsibility and managed services</h3>
 <p>AWS secures the cloud (hardware, data centres, the hypervisor, the managed service itself). You secure what you put in it: IAM, network rules, encryption settings, your code, and your data. The more managed the service, the less you own:</p>
@@ -431,6 +441,7 @@ aws --version                             # aws-cli/2.x
 # Python: one virtual environment per project
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install boto3 "moto[all]" pytest</code></pre></div>
+<div class="explain" data-explain="f588a6bc60"><p class="explain-head">What this does</p><p>Installs the AWS CLI and the Python libraries used in this guide.</p><ol><li>Installs the CLI: Homebrew on macOS, AWS's zip and installer on Linux, or the MSI installer on Windows.</li><li><code>aws --version</code> confirms it works; you want version 2.x.</li><li>Creates a Python virtual environment (<code>.venv</code>) for the project and activates it, so packages don't mix with other projects.</li><li>Installs <code>boto3</code> (the AWS SDK for Python), <code>moto</code> (fake AWS for tests and the lab), and <code>pytest</code>.</li></ol></div><!--/explain-->
 
 <h3 id="sso">Log in with IAM Identity Center (SSO)</h3>
 <p>If your company uses AWS IAM Identity Center (formerly AWS SSO), this is the right way to log in: no long-lived keys on your laptop, and credentials expire on their own. Your admin gives you the <em>start URL</em> and region.</p>
@@ -444,6 +455,7 @@ pip install boto3 "moto[all]" pytest</code></pre></div>
 aws sso login --profile dev               # once per session (default 8 hours)
 aws s3 ls --profile dev
 export AWS_PROFILE=dev                     # make it the default for this shell</code></pre></div>
+<div class="explain" data-explain="f29d3d0bae"><p class="explain-head">What this does</p><p>Sets up a CLI profile that logs in through your company's single sign-on, then uses it.</p><ol><li><code>aws configure sso</code> asks for your company's SSO start URL and region, opens a browser to approve, lets you pick an account and role, and saves it all as the profile <code>dev</code>.</li><li><code>aws sso login --profile dev</code> logs in again when the session expires (usually after 8 hours). No long-lived keys are stored.</li><li><code>aws s3 ls --profile dev</code> runs a command as that profile.</li><li><code>export AWS_PROFILE=dev</code> makes it the default for the rest of this terminal session, so you can drop <code>--profile</code>.</li></ol></div><!--/explain-->
 <details><summary>No SSO? Use access keys only for a personal sandbox</summary>
 <p>For a personal learning account without Identity Center, <code>aws configure</code> stores an access key in <code>~/.aws/credentials</code>. Never use the root user's keys, never commit keys to Git, and rotate them. Inside AWS (EC2, Lambda, ECS, CodeBuild) never use keys at all: attach a role and the SDK finds its credentials automatically.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · Access keys (sandbox only) <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws configure --profile sandbox
@@ -451,6 +463,7 @@ export AWS_PROFILE=dev                     # make it the default for this shell<
 #   AWS Secret Access Key: ...
 #   Default region name:   us-east-1
 #   Default output format: json</code></pre></div>
+<div class="explain" data-explain="e5f1a18ce8"><p class="explain-head">What this does</p><p>Saves long-lived access keys as a profile. Only for a personal sandbox account; use SSO everywhere else.</p><ol><li><code>aws configure --profile sandbox</code> asks for the access key ID, secret key, default region, and output format.</li><li>It writes the keys to <code>~/.aws/credentials</code> in plain text. Anyone who reads that file can act as you, which is why SSO or temporary credentials are preferred.</li></ol></div><!--/explain-->
 </details>
 
 <h3 id="profiles">Profiles in <code>~/.aws/config</code></h3>
@@ -470,6 +483,7 @@ region = us-east-1
 sso_start_url = https://my-company.awsapps.com/start
 sso_region = us-east-1
 sso_registration_scopes = sso:account:access</code></pre></div>
+<div class="explain" data-explain="bd9e88f4d6"><p class="explain-head">What this does</p><p>A <code>~/.aws/config</code> with an SSO profile, a read-only production profile that borrows the SSO login, and the shared SSO settings.</p><ol><li><code>[profile dev]</code> logs in through the <code>my-company</code> SSO session as the <code>Developer</code> role in account 111111111111.</li><li><code>[profile prod-readonly]</code> first logs in as <code>dev</code> (<code>source_profile</code>), then switches to the <code>ReadOnly</code> role in the production account 222222222222. The CLI does the role switch for you.</li><li><code>[sso-session my-company]</code> holds the SSO start URL and region once, so every SSO profile can share it and you log in only once.</li></ol></div><!--/explain-->
 
 <h3 id="credential-process">Profiles that get credentials from Vault (<code>credential_process</code>)</h3>
 <p>On shared Linux hosts, jump boxes, and build servers, teams often want every user to have <code>dev</code>, <code>uat</code>, and <code>prod</code> profiles from the moment they log in, without keys stored on disk. Use <code>credential_process</code>. Create the profiles at login (they hold no secrets), and give each one a small script that gets credentials from HashiCorp Vault, or any encrypted store, each time the CLI or boto3 needs them. Then <code>aws s3 ls --profile uat</code> just works, and <code>~/.aws/credentials</code> stays empty.</p>
@@ -490,12 +504,14 @@ credential_process = /usr/local/bin/aws-creds uat
 [profile prod]
 region = us-east-1
 credential_process = /usr/local/bin/aws-creds prod</code></pre></div>
+<div class="explain" data-explain="4567d976b7"><p class="explain-head">What this does</p><p>Three profiles, one per environment, that get their credentials by running a helper program instead of storing keys.</p><ol><li>Each profile sets its region and a <code>credential_process</code> command.</li><li>When you run any AWS command with <code>--profile dev</code>, the CLI or boto3 runs <code>/usr/local/bin/aws-creds dev</code> and uses the credentials it prints.</li><li>The file contains no secrets, so it's safe to generate for every user or keep in version control.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · /etc/profile.d/aws-profiles.sh (runs at every login)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Give each user the team's profiles the first time they log in
 if [ ! -f "$HOME/.aws/config" ]; then
   mkdir -p "$HOME/.aws" &amp;&amp; chmod 700 "$HOME/.aws"
   cp /etc/aws/config.template "$HOME/.aws/config"
 fi
 export AWS_PROFILE="${AWS_PROFILE:-dev}"    # default profile for this shell</code></pre></div>
+<div class="explain" data-explain="50991285d2"><p class="explain-head">What this does</p><p>A login script that gives every Linux user the team's AWS profiles the first time they log in.</p><ol><li>Runs at every login because it lives in <code>/etc/profile.d/</code>.</li><li>If the user has no <code>~/.aws/config</code> yet, it creates <code>~/.aws</code> readable only by them and copies the team's template into it. It never overwrites an existing config.</li><li>Sets <code>AWS_PROFILE</code> to <code>dev</code> unless the user already chose a profile, so plain <code>aws</code> commands work right away.</li></ol></div><!--/explain-->
 <p>The script must print this JSON to stdout and exit 0. Anything it writes to stderr is shown to the user; a non-zero exit fails the AWS command. <code>SessionToken</code> and <code>Expiration</code> are needed only for temporary credentials. With <code>Expiration</code> set, boto3 calls the script again before the credentials expire.</p>
 <div class="snippet"><div class="snippet-head"><span>JSON · What credential_process must print</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
   "Version": 1,
@@ -504,6 +520,7 @@ export AWS_PROFILE="${AWS_PROFILE:-dev}"    # default profile for this shell</co
   "SessionToken": "example-token",
   "Expiration": "2026-12-15T18:00:00Z"
 }</code></pre></div>
+<div class="explain" data-explain="e3648bc6f6"><p class="explain-head">What this does</p><p>The exact JSON a <code>credential_process</code> helper must print for the AWS CLI and SDKs to accept it.</p><ol><li><code>Version</code> must be 1.</li><li><code>AccessKeyId</code>, <code>SecretAccessKey</code>, and <code>SessionToken</code> are the temporary credentials.</li><li><code>Expiration</code> tells the CLI when to run the helper again for fresh credentials. Leave out <code>SessionToken</code> and <code>Expiration</code> only for long-lived keys.</li></ol></div><!--/explain-->
 <p>This script uses Vault's AWS secrets engine. It asks Vault for one-hour STS credentials for a role per environment (<code>dev-role</code>, <code>uat-role</code>), so there are no long-lived keys anywhere. The CLI starts a new process for every command and does not cache <code>credential_process</code> output, so the script caches it in <code>$XDG_RUNTIME_DIR</code>. That folder is per-user tmpfs (memory, not disk) and is cleared at logout.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · /usr/local/bin/aws-creds (Vault AWS secrets engine) <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">#!/usr/bin/env bash
 # Usage: aws-creds ENV   (called by credential_process; prints credentials as JSON)
@@ -531,10 +548,12 @@ jq --argjson ttl "$(jq .lease_duration &lt;&lt;&lt;"$resp")" '{
   SessionToken:    .data.security_token,
   Expiration:      (now + $ttl | todate)
 }' &lt;&lt;&lt;"$resp" | tee "$cache"</code></pre></div>
+<div class="explain" data-explain="2bbb67f535"><p class="explain-head">What this does</p><p>The helper that <code>credential_process</code> runs: it asks HashiCorp Vault for short-lived AWS credentials, caches them, and prints them in the format AWS expects.</p><ol><li>Takes the environment name (dev, uat, prod) as its only argument. <code>set -euo pipefail</code> stops at the first error.</li><li>Picks a cache file for this user and environment, and makes new files readable only by this user (<code>umask 077</code>).</li><li>If cached credentials exist and are still valid for at least 5 more minutes, prints them and stops. This avoids calling Vault on every AWS command.</li><li>Otherwise asks Vault's AWS secrets engine for one-hour credentials for the <code>&lt;env&gt;-role</code> role. If that fails, prints a hint to run <code>vault login</code> and exits with an error.</li><li>Reshapes Vault's reply with <code>jq</code> into the JSON the CLI expects, including an expiry time, then prints it and saves it to the cache at the same time (<code>tee</code>).</li></ol></div><!--/explain-->
 <details><summary>Keys stored in Vault's KV store, a GPG file, or aws-vault instead</summary>
 <p>If Vault keeps static keys in its KV engine (<code>secret/aws/dev</code> with fields <code>access_key</code> and <code>secret_key</code>), replace the fetch and leave out <code>SessionToken</code> and <code>Expiration</code>. Static keys are a weaker setup: rotate them, or move to the AWS secrets engine.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · Fetch static keys from Vault KV <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">vault kv get -format=json "secret/aws/$env" |
   jq '{Version: 1, AccessKeyId: .data.data.access_key, SecretAccessKey: .data.data.secret_key}'</code></pre></div>
+<div class="explain" data-explain="e1db61981e"><p class="explain-head">What this does</p><p>A shorter variant for teams that store fixed access keys in Vault's key-value store instead of generating temporary ones.</p><ol><li>Reads the secret <code>secret/aws/&lt;env&gt;</code> from Vault as JSON.</li><li><code>jq</code> picks out the access key and secret key and prints them in <code>credential_process</code> format, without a session token or expiry, because these keys don't expire.</li></ol></div><!--/explain-->
 <p>Other encrypted stores plug in the same way. Use full paths, because the CLI does not expand <code>~</code> in <code>credential_process</code>:</p>
 <div class="snippet"><div class="snippet-head"><span>Text · ~/.aws/config (other encrypted stores)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">[profile dev]
 # aws-vault keeps keys in an encrypted keyring (pass, KWallet, or an encrypted file)
@@ -543,12 +562,14 @@ credential_process = aws-vault export --format=json dev
 [profile uat]
 # A GPG-encrypted file holding the JSON above; gpg-agent asks for the passphrase once
 credential_process = gpg --quiet --batch --decrypt /home/alice/.aws/uat.json.gpg</code></pre></div>
+<div class="explain" data-explain="4b9d475d16"><p class="explain-head">What this does</p><p>Two other ways to keep keys encrypted on disk and still use profiles: aws-vault and a GPG-encrypted file.</p><ol><li><code>[profile dev]</code> runs <code>aws-vault export</code>, which reads the keys from an encrypted keyring and prints them as JSON.</li><li><code>[profile uat]</code> decrypts a GPG file that already contains the JSON. gpg-agent asks for your passphrase once and remembers it for the session.</li></ol></div><!--/explain-->
 </details>
 <p><strong>Getting the Vault token.</strong> People run <code>vault login -method=oidc</code> (or <code>ldap</code>) once per session; the token is saved in <code>~/.vault-token</code>, which the script uses. On servers and in batch jobs, run Vault Agent with AppRole or AWS auth so the token renews itself. <strong>One login, many accounts:</strong> give a single <code>base</code> profile the <code>credential_process</code>, and make <code>dev</code>, <code>uat</code>, and <code>prod</code> <code>role_arn</code> profiles with <code>source_profile = base</code>, as in <a href="#profiles">Profiles</a>. The CLI caches assumed-role credentials for you.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · Use and check the profiles <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">vault login -method=oidc                    # once per session
 aws sts get-caller-identity --profile dev   # which account and role am I?
 aws s3 ls --profile uat
 /usr/local/bin/aws-creds dev | jq 'del(.SecretAccessKey, .SessionToken)'   # debug the helper by hand</code></pre></div>
+<div class="explain" data-explain="8acddfc15f"><p class="explain-head">What this does</p><p>Logs in to Vault, then checks that the profiles really work.</p><ol><li><code>vault login -method=oidc</code> logs in to Vault through your browser, once per session.</li><li><code>aws sts get-caller-identity --profile dev</code> prints which account and role you're using: the quickest proof the helper works.</li><li><code>aws s3 ls --profile uat</code> runs a real command with another environment's profile.</li><li>Runs the helper by hand and prints its output with the secret parts removed, to debug it without exposing secrets.</li></ol></div><!--/explain-->
 <p>The same profiles work in Python. This lab cell writes a throwaway helper and config file, then checks that boto3 gets its credentials from the helper:</p>
 <div class="snippet"><div class="snippet-head"><span>Python · credential_process from boto3 <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import os, stat, sys, tempfile
 import boto3
@@ -576,6 +597,7 @@ try:
 finally:
     if old is None: os.environ.pop("AWS_CONFIG_FILE")
     else: os.environ["AWS_CONFIG_FILE"] = old</code></pre></div>
+<div class="explain" data-explain="d345393a93"><p class="explain-head">What this does</p><p>Proves that boto3 uses <code>credential_process</code>, with a fake helper and no real AWS account.</p><ol><li>Creates a temporary folder with a tiny helper script that prints fake credentials as JSON, and makes it executable.</li><li>Writes a temporary config file with a <code>uat</code> profile that runs that helper.</li><li>Points boto3 at that config with <code>AWS_CONFIG_FILE</code>, creates a session with the <code>uat</code> profile, and prints how the credentials were found (<code>custom-process</code>) and the access key the helper returned.</li><li>Calls STS inside moto to show the session works, then restores the original <code>AWS_CONFIG_FILE</code> so the rest of your notebook is unaffected.</li></ol></div><!--/explain-->
 <p class="tip"><strong>Avoid</strong> writing keys into <code>~/.aws/credentials</code> or exporting <code>AWS_ACCESS_KEY_ID</code> from a login script. Both put plaintext keys in a file, or in the environment of every process. Exported variables also win over <code>--profile</code> in the <a href="#credential-chain">credential chain</a>, which leads to "wrong account" surprises. If your accounts are in AWS Organizations, <a href="#sso">IAM Identity Center</a> is simpler still: no Vault, no keys, and MFA built in. More in 123ofaws: <a href="https://github.com/paramraghavan/123ofaws/blob/main/iam/aws_credentials_helper.md">credentials helper</a>.</p>
 
 <h3 id="credential-chain">How the CLI and boto3 find credentials</h3>
@@ -593,11 +615,13 @@ finally:
 aws configure list                         # where each value came from (env, profile, …)
 aws configure get region
 env | grep ^AWS_                           # stray variables override your profile</code></pre></div>
+<div class="explain" data-explain="93abc66548"><p class="explain-head">What this does</p><p>Checks which account, identity, region, and settings you're actually using before you run anything else.</p><ol><li><code>aws sts get-caller-identity</code> prints the account and the ARN of the user or role you're acting as.</li><li><code>aws configure list</code> shows each setting and where it came from: environment variable, profile, or config file.</li><li><code>aws configure get region</code> prints the default region.</li><li><code>env | grep ^AWS_</code> lists AWS environment variables. A leftover <code>AWS_ACCESS_KEY_ID</code> or <code>AWS_PROFILE</code> silently overrides the profile you think you're using.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · The same check from Python <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import boto3
 
 session = boto3.Session(profile_name="dev")          # or boto3.Session() for the default chain
 print(session.region_name)
 print(session.client("sts").get_caller_identity()["Arn"])</code></pre></div>
+<div class="explain" data-explain="584e7c907c"><p class="explain-head">What this does</p><p>The same identity check from Python.</p><ol><li>Creates a boto3 session with the <code>dev</code> profile (or the default credential chain with <code>boto3.Session()</code>).</li><li>Prints the session's region and the ARN of the identity it's using.</li></ol></div><!--/explain-->
 
 <h3 id="lab">The lab: AWS in memory with moto</h3>
 <p>Run this cell once per notebook or Python session. It starts moto, which intercepts every boto3 call and fakes the service in memory. Nothing reaches AWS, nothing costs money, and everything disappears when the session ends. All <span class="tag">Lab</span> examples on this page assume this cell ran first, and they use the <code>PREFIX</code> and <code>REGION</code> names it defines.</p>
@@ -621,6 +645,7 @@ lab.start()                     # call lab.stop() to go back to real AWS
 
 PREFIX = f"lab-{uuid.uuid4().hex[:6]}"        # unique names, like you would use in a shared account
 print("Lab ready:", PREFIX, boto3.client("sts").get_caller_identity()["Account"])</code></pre></div>
+<div class="explain" data-explain="da53088c56"><p class="explain-head">What this does</p><p>Starts the in-memory AWS lab used by the Python examples in this guide. Run it once, before the other lab cells.</p><ol><li>Imports the libraries the lab cells use and sets the region to us-east-1.</li><li>Removes any real AWS profile or keys from the environment and sets fake ones, so nothing can reach your real account by mistake.</li><li>Starts moto's mock of AWS (with IAM's AWS-managed policies loaded). From now on every boto3 call goes to the in-memory fake. <code>lab.stop()</code> switches back.</li><li>Makes a random prefix such as <code>lab-1a2b3c</code> for resource names, and prints it with the fake account ID to confirm the lab is running.</li></ol></div><!--/explain-->
 <p class="tip">To run the same examples against a real sandbox account, skip this cell, log in with <code>aws sso login</code>, and define <code>REGION</code>, <code>PREFIX</code>, and the imports yourself. Examples that also need a real account are labelled <span class="tag db">AWS account</span>.</p>
 
 <h3 id="localstack">LocalStack: a local AWS in Docker</h3>
@@ -629,8 +654,10 @@ print("Lab ready:", PREFIX, boto3.client("sts").get_caller_identity()["Account"]
 export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
 aws --endpoint-url http://localhost:4566 s3 mb s3://demo
 aws --endpoint-url http://localhost:4566 s3 ls</code></pre></div>
+<div class="explain" data-explain="9f21a38e4e"><p class="explain-head">What this does</p><p>Runs LocalStack, a local copy of many AWS services in Docker, and talks to it with the normal CLI.</p><ol><li>Starts the LocalStack container in the background on port 4566.</li><li>Sets dummy credentials and a region; LocalStack accepts any values.</li><li>Creates a bucket and lists buckets with <code>--endpoint-url http://localhost:4566</code>, which sends the command to LocalStack instead of AWS.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · LocalStack client</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import boto3
 s3 = boto3.client("s3", endpoint_url="http://localhost:4566", region_name="us-east-1")</code></pre></div>
+<div class="explain" data-explain="54ada9e83d"><p class="explain-head">What this does</p><p>Points a boto3 client at LocalStack instead of AWS.</p><ol><li><code>endpoint_url</code> sends every call to LocalStack on port 4566. Everything else in your code stays the same.</li></ol></div><!--/explain-->
 </section>
 
 <!-- ============================== 3. BOTO3 ============================== -->
@@ -652,6 +679,7 @@ eu_s3 = boto3.client("s3", region_name="eu-west-1")         # explicit region
 session = boto3.Session(region_name=REGION)                 # profile_name="dev" for a real profile
 sqs = session.client("sqs")
 print(sqs.meta.region_name, sqs.meta.endpoint_url)</code></pre></div>
+<div class="explain" data-explain="a2be4cc2e7"><p class="explain-head">What this does</p><p>Shows the ways to create boto3 clients and resources, and how to choose the region and profile.</p><ol><li><code>boto3.client("s3")</code> uses the default session: default profile and region.</li><li><code>boto3.resource("dynamodb")</code> is the higher-level resource API, handy for DynamoDB items.</li><li><code>region_name="eu-west-1"</code> creates a client for a specific region.</li><li><code>boto3.Session(...)</code> creates a separate session, with its own region or profile, and makes clients from it.</li><li>Prints the SQS client's region and endpoint, to confirm where calls will go.</li></ol></div><!--/explain-->
 <div class="callout"><p><strong>Rules of thumb:</strong> create clients once and reuse them (creation is slow; clients are thread-safe, sessions and resources are not). Inside Lambda, create them <em>outside</em> the handler so warm invocations reuse them. Always set the region explicitly in libraries.</p></div>
 
 <h3 id="pagination">Paginators: never trust the first page</h3>
@@ -674,6 +702,7 @@ print("all pages:", len(keys))
 # JMESPath filter across pages
 big = paginator.paginate(Bucket=bucket).search("Contents[?Size &gt; `0`].Key")
 print(sum(1 for _ in big))</code></pre></div>
+<div class="explain" data-explain="8f54a28f66"><p class="explain-head">What this does</p><p>Shows why you must paginate list calls: the first page stops at 1,000 items.</p><ol><li>Creates a bucket and uploads 1,500 tiny files under <code>logs/</code>.</li><li>A single <code>list_objects_v2</code> call returns only the first 1,000 keys and <code>IsTruncated: True</code>.</li><li>A paginator makes the follow-up calls for you; collecting every page gives all 1,500 keys.</li><li><code>.search(…)</code> applies a JMESPath filter across all pages: here, the keys of objects larger than 0 bytes.</li></ol></div><!--/explain-->
 <p class="tip">Check if an operation can paginate with <code>client.can_paginate("list_objects_v2")</code>. The CLI paginates automatically; add <code>--max-items</code> to limit output.</p>
 
 <h3 id="waiters">Waiters: wait for a resource to be ready</h3>
@@ -682,6 +711,7 @@ print(sum(1 for _ in big))</code></pre></div>
 # Others: ec2 "instance_running", dynamodb "table_exists", cloudformation "stack_create_complete",
 # ecs "tasks_stopped", rds "db_instance_available". Tune polling:
 # waiter.wait(..., WaiterConfig={"Delay": 5, "MaxAttempts": 60})</code></pre></div>
+<div class="explain" data-explain="052298f09d"><p class="explain-head">What this does</p><p>Waits for a resource to be ready using a built-in waiter, instead of writing your own sleep loop.</p><ol><li><code>bucket_exists</code> keeps calling HeadBucket until the bucket exists, then returns. It raises an error if it gives up.</li><li>The comments list other common waiters, and how to change how often and how many times a waiter checks.</li></ol></div><!--/explain-->
 
 <h3 id="errors-retries">Errors and retries</h3>
 <p>Every service error arrives as <code>botocore.exceptions.ClientError</code>. Branch on the error <em>code</em>, not the message. Connection problems and missing credentials raise other botocore exceptions.</p>
@@ -708,6 +738,7 @@ try:
     s3.head_bucket(Bucket="no-such-bucket-" + PREFIX)
 except ClientError as err:
     print("HeadBucket:", err.response["Error"]["Code"])       # 404 (HEAD responses carry no message)</code></pre></div>
+<div class="explain" data-explain="eda7abb1bb"><p class="explain-head">What this does</p><p>Reads a file from S3 and handles each kind of error deliberately, instead of catching everything.</p><ol><li><code>read_text</code> downloads the object and returns it as text.</li><li>On an AWS error it reads the error code. A missing file (<code>NoSuchKey</code> or 404) returns <code>None</code>, because that's expected.</li><li>Access denied (<code>AccessDenied</code> or 403) becomes a clear <code>PermissionError</code> that names the bucket and key.</li><li>Any other AWS error is raised unchanged, so real problems fail loudly.</li><li>Missing credentials or no network are re-raised too: they're setup problems, not data problems.</li><li>The last part calls HeadBucket on a bucket that doesn't exist and prints the error code, <code>404</code>.</li></ol></div><!--/explain-->
 <p>boto3 already retries throttling and transient errors. Tune it, and set timeouts, with a <code>Config</code>:</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Retries and timeouts <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from botocore.config import Config
 
@@ -719,11 +750,13 @@ config = Config(
 )
 dynamodb = boto3.client("dynamodb", region_name=REGION, config=config)
 print(dynamodb.meta.config.retries)</code></pre></div>
+<div class="explain" data-explain="5f2b9be9a3"><p class="explain-head">What this does</p><p>Configures retries, timeouts, and connection pool size for a boto3 client.</p><ol><li><code>retries</code>: up to 10 attempts in <code>adaptive</code> mode, which also slows the client down when AWS starts throttling.</li><li><code>connect_timeout</code> 5 seconds, <code>read_timeout</code> 30 seconds, so a hung call fails instead of waiting forever.</li><li><code>max_pool_connections=50</code> allows more simultaneous connections, needed when many threads share the client.</li><li>Creates a DynamoDB client with these settings and prints the retry settings to confirm.</li></ol></div><!--/explain-->
 <details><summary>Debug what boto3 sends and receives</summary>
 <div class="snippet"><div class="snippet-head"><span>Python · Wire-level logging</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import logging
 import boto3
 boto3.set_stream_logger("botocore", logging.DEBUG)   # every request, header, retry, and response
 # Too noisy? Use "botocore.retryhandler" or "botocore.credentials" to see just retries or where credentials came from.</code></pre></div>
+<div class="explain" data-explain="a16f7afe97"><p class="explain-head">What this does</p><p>Turns on detailed logging of every AWS request boto3 makes, to debug what's really being sent.</p><ol><li>Logs each request, its headers, retries, and responses at DEBUG level.</li><li>The comment shows quieter loggers: only retries, or only where credentials came from.</li></ol></div><!--/explain-->
 <p>The CLI equivalent is <code>aws s3 ls --debug</code>.</p>
 </details>
 
@@ -742,6 +775,7 @@ def size_of(key):
 with ThreadPoolExecutor(max_workers=16) as pool:
     total = sum(pool.map(size_of, keys[:200]))
 print("bytes in first 200 objects:", total)</code></pre></div>
+<div class="explain" data-explain="fa52393c51"><p class="explain-head">What this does</p><p>Runs many S3 calls in parallel threads with one shared client.</p><ol><li><code>size_of</code> returns an object's size with a HeadObject call.</li><li>Runs it for the first 200 keys on 16 threads at once and adds up the sizes. boto3 clients are safe to share between threads; resources and sessions aren't.</li></ol></div><!--/explain-->
 
 <h3 id="testing">Test AWS code with moto and pytest</h3>
 <p>Write functions that take a client (or create one inside), then test them with moto. No account, no cost, and tests run in seconds.</p>
@@ -774,6 +808,7 @@ def test_archive_report(bucket):
 s3.create_bucket(Bucket="test-bucket")
 test_archive_report("test-bucket")
 print("test passed")</code></pre></div>
+<div class="explain" data-explain="d42d61a79e"><p class="explain-head">What this does</p><p>A function that writes a report to S3, and a pytest test that checks it against moto instead of real AWS.</p><ol><li><code>archive_report</code> (app.py) uploads the text as <code>reports/&lt;name&gt;.csv</code> and returns the key.</li><li>The <code>bucket</code> fixture sets fake credentials, starts moto, creates <code>test-bucket</code>, and gives its name to the test. moto stops when the test ends.</li><li><code>test_archive_report</code> calls the function, downloads the file, and checks it starts with the CSV header.</li><li>The last lines run the same test body directly in the lab, which is already mocked.</li></ol></div><!--/explain-->
 <p class="tip">Run with <code>pytest -q</code>. For error paths moto cannot produce, use <code>botocore.stub.Stubber</code> to make a client return a canned error such as <code>ThrottlingException</code>. For full integration tests, use LocalStack or a sandbox account.</p>
 </section>
 
@@ -826,6 +861,7 @@ print("test passed")</code></pre></div>
     }
   ]
 }</code></pre></div>
+<div class="explain" data-explain="cf50a5113c"><p class="explain-head">What this does</p><p>An IAM policy that lets an app list and read files under one folder of a bucket, and write only to another folder.</p><ol><li><strong>ListOnlyTheAppPrefix:</strong> allows listing the bucket, but only for keys starting with <code>app/</code>. Listing is granted on the bucket ARN, not on objects.</li><li><strong>ReadInput:</strong> allows downloading objects under <code>app/input/</code>.</li><li><strong>WriteOutput:</strong> allows uploading under <code>app/output/</code>, and cancelling unfinished multipart uploads there.</li><li>Anything not listed (deleting, reading <code>app/output/</code>, other buckets) is denied by default.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>Classic trap:</strong> <code>s3:ListBucket</code> applies to the <em>bucket</em> ARN (<code>arn:aws:s3:::my-bucket</code>); object actions like <code>s3:GetObject</code> apply to <em>object</em> ARNs (<code>arn:aws:s3:::my-bucket/*</code>). Put them on the wrong one and you get AccessDenied with a policy that "looks right".</p></div>
 
 <h3 id="policy-evaluation">How AWS decides: allow or deny</h3>
@@ -848,6 +884,7 @@ print("test passed")</code></pre></div>
     "Action": "sts:AssumeRole"
   }]
 }</code></pre></div>
+<div class="explain" data-explain="c2aef4064e"><p class="explain-head">What this does</p><p>The trust policy for a Lambda execution role: it says who may use (assume) the role.</p><ol><li>Allows the Lambda service, and only Lambda, to assume the role. What the function can then do is set by the role's separate permission policies.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · Create a role and attach an inline policy <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">iam = boto3.client("iam")
 trust = {"Version": "2012-10-17", "Statement": [{
     "Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}
@@ -862,6 +899,7 @@ iam.put_role_policy(
 iam.attach_role_policy(RoleName=f"{PREFIX}-ingest",
                        PolicyArn="arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole")
 print(role["Role"]["Arn"])</code></pre></div>
+<div class="explain" data-explain="4a52f46d0f"><p class="explain-head">What this does</p><p>Creates a role that Lambda can use, gives it permission to read input files, and adds permission to write logs.</p><ol><li>Builds the trust policy that lets Lambda assume the role, and creates the role <code>&lt;prefix&gt;-ingest</code>.</li><li>Adds an inline policy named <code>read-input</code> that allows reading objects under <code>my-bucket/input/</code>.</li><li>Attaches the AWS-managed <code>AWSLambdaBasicExecutionRole</code> policy, which lets the function write to CloudWatch Logs.</li><li>Prints the role's ARN, which you'd give to the function.</li></ol></div><!--/explain-->
 
 <h3 id="assume-role">Assume a role (cross-account access)</h3>
 <p>Your code calls STS, gets temporary credentials (15 minutes to 12 hours), and builds a session from them. In profiles, <code>role_arn</code> + <code>source_profile</code> does the same thing for you.</p>
@@ -878,6 +916,7 @@ print(role["Role"]["Arn"])</code></pre></div>
 
 other = session_for_role("arn:aws:iam::222222222222:role/ReadOnly", "report-job")
 print(other.client("sts").get_caller_identity()["Arn"])      # an assumed-role ARN</code></pre></div>
+<div class="explain" data-explain="e84dd668dc"><p class="explain-head">What this does</p><p>A helper that switches into another role (often in another account) and returns a boto3 session that acts as that role.</p><ol><li>Calls STS <code>assume_role</code> with the role ARN, a session name that shows up in CloudTrail, and a duration (default one hour).</li><li>Builds a new boto3 session from the temporary access key, secret key, and session token that STS returned.</li><li>Uses it to switch into the <code>ReadOnly</code> role in account 222222222222 and prints the identity, which is now an assumed-role ARN.</li></ol></div><!--/explain-->
 <p class="tip">Long-running jobs: credentials expire. Re-assume before expiry, or use a profile with <code>role_arn</code>, which botocore refreshes automatically.</p>
 
 <div class="figs">
@@ -919,6 +958,7 @@ aws iam simulate-principal-policy \
 
 aws cloudtrail lookup-events --max-results 20 \
   --lookup-attributes AttributeKey=EventName,AttributeValue=GetObject</code></pre></div>
+<div class="explain" data-explain="343e91c32f"><p class="explain-head">What this does</p><p>Four tools for finding out why AWS said AccessDenied.</p><ol><li><code>get-caller-identity</code>: confirms which role you're actually using. A wrong profile is the most common cause.</li><li><code>decode-authorization-message</code>: some services return an encoded error; this decodes it into readable JSON that names the action, resource, and missing permission.</li><li><code>simulate-principal-policy</code>: asks IAM whether the <code>app-reader</code> role would be allowed to read that exact file, without actually trying. Prints allowed or denied for each action.</li><li><code>cloudtrail lookup-events</code>: lists the 20 most recent <code>GetObject</code> management events, including any error codes.</li></ol></div><!--/explain-->
 </section>
 
 <!-- ============================== 5. COMPUTE ============================== -->
@@ -966,6 +1006,7 @@ def handler(event, context):
 # Lambda handlers are plain functions: test them by calling them
 sample = {"Records": [{"s3": {"bucket": {"name": "in"}, "object": {"key": "a.csv"}}}]}
 print(handler(sample, None))</code></pre></div>
+<div class="explain" data-explain="7c818350af"><p class="explain-head">What this does</p><p>A Lambda handler for S3 upload events, written the way production code should be.</p><ol><li>Sets up logging, with the level taken from the <code>LOG_LEVEL</code> environment variable.</li><li>Creates the S3 client and reads configuration once, outside the handler. That code runs only on a cold start, so warm calls are faster.</li><li><code>handler</code> loops over the S3 records in the event, takes each bucket and key (keys arrive URL-encoded), logs one line of JSON per file, and returns how many it processed.</li><li>The last lines call the handler with a hand-made sample event, which is how you test a handler: it's just a function.</li></ol></div><!--/explain-->
 <div class="callout"><p><strong>Lambda rules that prevent most problems:</strong> initialise outside the handler; keep functions small and single-purpose; make them <strong>idempotent</strong> (events can be delivered more than once); log JSON with the request ID; set timeouts and memory deliberately; and never call another Lambda synchronously in a chain. Use a queue or Step Functions instead.</p></div>
 
 <h3 id="lambda-config">Configuration that matters</h3>
@@ -992,6 +1033,7 @@ print(handler(sample, None))</code></pre></div>
   --platform manylinux2014_aarch64 --only-binary=:all: --python-version 3.13
 cp -r src/* build/ &amp;&amp; (cd build &amp;&amp; zip -qr ../function.zip .)
 aws lambda update-function-code --function-name ingest --zip-file fileb://function.zip</code></pre></div>
+<div class="explain" data-explain="e023c77625"><p class="explain-head">What this does</p><p>Packages a Python Lambda with its dependencies as a zip, using Linux builds of the libraries, and uploads it.</p><ol><li>Installs the packages from <code>requirements.txt</code> into <code>build/</code>, downloading the prebuilt Linux ARM versions for Python 3.13. This matters on a Mac or Windows, where a normal install would get the wrong binaries.</li><li>Copies your code from <code>src/</code> into the same folder and zips the folder's contents into <code>function.zip</code>.</li><li>Uploads the zip as the new code of the <code>ingest</code> function.</li></ol></div><!--/explain-->
 <p class="tip">SAM and the Serverless Framework do this for you (<code>sam build --use-container</code>, <code>serverless-python-requirements</code>). See <a href="#iac">Infrastructure as Code</a>.</p>
 
 <h3 id="lambda-debug">When a Lambda fails</h3>
@@ -1010,6 +1052,7 @@ aws lambda update-function-code --function-name ingest --zip-file fileb://functi
 aws logs tail /aws/lambda/ingest --since 15m --follow
 aws lambda get-function-configuration --function-name ingest \
   --query "{timeout:Timeout,memory:MemorySize,role:Role,runtime:Runtime}"</code></pre></div>
+<div class="explain" data-explain="7abc95c638"><p class="explain-head">What this does</p><p>Runs a Lambda function once, shows its log output, and checks its settings.</p><ol><li><code>lambda invoke … --log-type Tail</code> runs the function with <code>event.json</code>, saves the result to <code>out.json</code>, and decodes the last 4 KB of its log.</li><li><code>logs tail … --follow</code> shows the last 15 minutes of the function's logs and keeps streaming new lines.</li><li><code>get-function-configuration</code> prints the timeout, memory, role, and runtime, the settings behind most failures.</li></ol></div><!--/explain-->
 
 <h3 id="containers">Containers: ECR and ECS on Fargate</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Runs Docker containers. ECR stores images; ECS on Fargate runs them without servers.</p><p><strong>Use it for:</strong> Web APIs and workers that run continuously, jobs longer than 15 minutes, apps with large dependencies, or code that already runs in Docker.</p><p><strong>Not for:</strong> Small event handlers (Lambda is simpler). Teams already standardized on Kubernetes may prefer EKS.</p></div>
@@ -1024,6 +1067,7 @@ docker push $ACCOUNT.dkr.ecr.$REGION.amazonaws.com/$REPO:latest
 
 aws ecs run-task --cluster jobs --launch-type FARGATE --task-definition report-job \
   --network-configuration "awsvpcConfiguration={subnets=[subnet-abc],securityGroups=[sg-123],assignPublicIp=DISABLED}"</code></pre></div>
+<div class="explain" data-explain="e8cb891ea2"><p class="explain-head">What this does</p><p>Builds a Docker image, pushes it to ECR (AWS's container registry), and runs it once as a Fargate task. This costs money while the task runs.</p><ol><li>Sets the account, region, and repository name as shell variables.</li><li>Creates the ECR repository, then logs Docker in to it with a temporary password from the CLI.</li><li>Builds the image for Linux ARM, tags it with the repository's full address, and pushes it.</li><li><code>ecs run-task</code> starts one copy on Fargate (no servers to manage) in the <code>jobs</code> cluster, in the given private subnet and security group, with no public IP.</li></ol></div><!--/explain-->
 <p class="tip">ECS tasks have two roles: the <strong>task execution role</strong> (lets ECS pull the image and write logs) and the <strong>task role</strong> (what your code can call). AccessDenied from your code means the task role. A task stuck in <code>PENDING</code> or stopping with <code>CannotPullContainerError</code> usually means no route to ECR: add a NAT gateway or VPC endpoints for ECR, S3, and CloudWatch Logs.</p>
 
 <h3 id="ec2">EC2: when you need a server</h3>
@@ -1044,6 +1088,7 @@ aws ssm send-command --instance-ids i-0123456789abcdef0 --document-name AWS-RunS
 # On the instance: IMDSv2
 TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
 curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/</code></pre></div>
+<div class="explain" data-explain="1491ca7ed2"><p class="explain-head">What this does</p><p>Finds EC2 instances, connects to one without SSH keys, runs a command on it, and reads its metadata from inside.</p><ol><li><code>describe-instances</code> lists running instances tagged <code>Name=edge-node</code>, showing their ID, private IP, and type.</li><li><code>ssm start-session</code> opens a shell on the instance through Systems Manager: no SSH key or open port 22 needed.</li><li><code>ssm send-command</code> runs <code>df -h</code> and <code>uptime</code> on it remotely.</li><li>On the instance itself: gets a short-lived token for the metadata service (IMDSv2), then uses it to ask which IAM role the instance has.</li></ol></div><!--/explain-->
 
 <h3 id="batch">AWS Batch and long-running jobs</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A managed queue of containerized batch jobs that runs on Fargate or EC2 capacity it starts for you.</p><p><strong>Use it for:</strong> Thousands of independent jobs: simulations, file conversions, ML scoring, nightly work that takes minutes to hours each.</p><p><strong>Not for:</strong> Interactive or request/response work. Spark pipelines (use EMR or Glue).</p></div>
@@ -1099,6 +1144,7 @@ try:
     s3.head_object(Bucket=bucket, Key="nope.csv")
 except ClientError as err:
     print("exists:", err.response["Error"]["Code"] != "404")</code></pre></div>
+<div class="explain" data-explain="9935a6bb9f"><p class="explain-head">What this does</p><p>The basic S3 operations from Python: create a bucket, upload, download, stream, copy, list, delete, and check if a file exists.</p><ol><li><code>create_bucket</code> handles an S3 quirk: in us-east-1 you must not pass a region (<code>LocationConstraint</code>); everywhere else you must.</li><li>Uploads a small CSV to <code>raw/orders.csv</code> with a content type and custom metadata.</li><li>Downloads it and prints the first line and the metadata. Then shows how to read a big file line by line instead of all at once.</li><li>Copies it to <code>archive/</code> inside S3 (no download), lists all keys, then deletes the copy.</li><li>Checks whether <code>nope.csv</code> exists: <code>head_object</code> raises an error with code <code>404</code> when it doesn't.</li></ol></div><!--/explain-->
 
 <h3 id="presigned">Presigned URLs: temporary access without credentials</h3>
 <p>A presigned URL lets someone download or upload one object for a limited time using <em>your</em> permissions. Perfect for browser uploads and sharing reports.</p>
@@ -1111,6 +1157,7 @@ post = s3.generate_presigned_post(
     Conditions=[["content-length-range", 1, 10 * 1024 * 1024]],    # up to 10 MB
     ExpiresIn=600)
 print(post["url"], post["fields"]["key"])   # the browser form POSTs post["fields"] plus the file</code></pre></div>
+<div class="explain" data-explain="1b83522aeb"><p class="explain-head">What this does</p><p>Creates temporary links that let someone download or upload a file without AWS credentials.</p><ol><li><code>generate_presigned_url</code> makes a download link for <code>raw/orders.csv</code> that works for 15 minutes. Anyone with the link can download the file until then.</li><li><code>generate_presigned_post</code> makes an upload form for <code>uploads/</code> that accepts one file of 1 byte to 10 MB, for 10 minutes. <code>${filename}</code> keeps the uploader's file name.</li><li>Prints the URL and key. A browser form posts the returned fields plus the file to that URL.</li></ol></div><!--/explain-->
 <p class="tip">A presigned URL stops working when the credentials that signed it expire, so URLs signed with a role's temporary credentials can die early. A 403 <code>SignatureDoesNotMatch</code> usually means the URL was altered or the region or endpoint differs.</p>
 
 <h3 id="s3-large">Large files and many files</h3>
@@ -1132,6 +1179,7 @@ for k in keys:
 resp = s3.delete_objects(Bucket=bucket, Delete={"Objects": keys, "Quiet": True})
 print("errors:", resp.get("Errors", []))
 os.remove("big.bin"); os.remove("big.copy.bin")</code></pre></div>
+<div class="explain" data-explain="a16b2e39b2"><p class="explain-head">What this does</p><p>Uploads and downloads a large file in parallel parts, then deletes many files in one call.</p><ol><li>Creates a 12 MB test file of random bytes.</li><li><code>TransferConfig</code>: files over 8 MB are split into parts, sent 8 at a time.</li><li>Uploads it with server-side encryption, downloads it again, and prints the size to show it arrived whole.</li><li>Creates 5 empty files under <code>tmp/</code>, then deletes all of them with one <code>delete_objects</code> call (up to 1,000 keys per call) and prints any errors.</li><li>Removes the local test files.</li></ol></div><!--/explain-->
 <p class="tip">Copying terabytes between buckets: use S3 Batch Operations, S3 Replication, or <code>aws s3 sync</code> on a machine in the same region. Add a lifecycle rule to <em>abort incomplete multipart uploads</em> so failed uploads don't keep costing money.</p>
 
 <h3 id="s3-protect">Protect data: versioning, encryption, access</h3>
@@ -1156,6 +1204,7 @@ deny_http = {"Version": "2012-10-17", "Statement": [{
     "Resource": [f"arn:aws:s3:::{safe}", f"arn:aws:s3:::{safe}/*"],
     "Condition": {"Bool": {"aws:SecureTransport": "false"}}}]}
 s3.put_bucket_policy(Bucket=safe, Policy=json.dumps(deny_http))</code></pre></div>
+<div class="explain" data-explain="f469fdb0ff"><p class="explain-head">What this does</p><p>Locks down a bucket: keeps old versions, encrypts by default, blocks public access, and refuses unencrypted (HTTP) requests.</p><ol><li>Creates the bucket and turns on <strong>versioning</strong>, so overwrites and deletes keep the previous version.</li><li>Turns on default encryption with KMS, and a bucket key to reduce KMS request costs.</li><li>Blocks every form of public access.</li><li>Writes the same file twice and lists its versions: there are 2. You restore an old one by copying that version over the current one.</li><li>Adds a bucket policy that denies any request not made over HTTPS. In the lab, moto treats every request as HTTP, so later writes to this bucket fail there; on real AWS, normal HTTPS calls work.</li></ol></div><!--/explain-->
 <p>With versioning on, a delete only adds a <em>delete marker</em>; remove the marker to undo it. Add <strong>Object Lock</strong> for write-once retention, and <strong>Replication</strong> to copy objects to another region or account.</p>
 
 <h3 id="s3-lifecycle">Storage classes and lifecycle rules</h3>
@@ -1176,6 +1225,7 @@ s3.put_bucket_policy(Bucket=safe, Policy=json.dumps(deny_http))</code></pre></di
      "NoncurrentVersionExpiration": {"NoncurrentDays": 30}},
 ]})
 print([r["ID"] for r in s3.get_bucket_lifecycle_configuration(Bucket=bucket)["Rules"]])</code></pre></div>
+<div class="explain" data-explain="933eb9ed30"><p class="explain-head">What this does</p><p>Sets lifecycle rules that move old files to cheaper storage, delete them eventually, and clean up leftovers.</p><ol><li><strong>raw-to-ia-then-expire:</strong> files under <code>raw/</code> move to Standard-IA after 30 days, to Glacier after 180 days, and are deleted after 730 days (2 years).</li><li><strong>tidy</strong> (whole bucket): cancels multipart uploads that were never finished after 7 days, and deletes old versions of files 30 days after they were replaced.</li><li>Reads the rules back and prints their IDs to confirm.</li></ol></div><!--/explain-->
 
 <h3 id="s3-events">React to uploads</h3>
 <p>S3 can notify Lambda, SQS, SNS, or EventBridge when objects are created or deleted. For anything beyond one consumer, enable <strong>EventBridge</strong> notifications on the bucket and route with rules. Never let a function write back to the prefix that triggers it, or it will loop. Complete script with the role, function, and trigger: <a href="#r-s3-lambda">S3 → Lambda recipe</a>.</p>
@@ -1194,6 +1244,7 @@ from urllib.parse import unquote_plus
 for m in msgs:
     for rec in json.loads(m["Body"]).get("Records", []):
         print(rec["eventName"], unquote_plus(rec["s3"]["object"]["key"]))   # keys arrive URL-encoded</code></pre></div>
+<div class="explain" data-explain="b41008198e"><p class="explain-head">What this does</p><p>Sends a message to a queue every time a file is uploaded under <code>raw/</code>, and reads those messages.</p><ol><li>Creates the queue and looks up its ARN. On real AWS the queue also needs a policy allowing S3 to send to it.</li><li>Configures the bucket to notify the queue for every new object whose key starts with <code>raw/</code>.</li><li>Uploads <code>raw/new.csv</code>, then reads the queue.</li><li>For each message, prints the event name and the key. Keys arrive URL-encoded (a space becomes <code>+</code>), so it decodes them with <code>unquote_plus</code>.</li></ol></div><!--/explain-->
 
 <h3 id="s3-cli">S3 from the CLI</h3>
 <div class="snippet"><div class="snippet-head"><span>Shell · Everyday S3 commands <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws s3 ls s3://my-bucket/raw/ --recursive --human-readable --summarize
@@ -1205,6 +1256,7 @@ aws s3api head-object --bucket my-bucket --key reports/report.csv
 aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 # Danger: deletes everything under the prefix
 # aws s3 rm s3://my-bucket/tmp/ --recursive</code></pre></div>
+<div class="explain" data-explain="105357bfbf"><p class="explain-head">What this does</p><p>The S3 CLI commands you'll use most.</p><ol><li><code>ls --recursive --human-readable --summarize</code>: lists every file under <code>raw/</code> with sizes, plus the total count and size.</li><li><code>cp</code>: uploads a file, or prints a file's contents to the terminal (<code>-</code>).</li><li><code>sync … --delete</code>: makes the S3 folder match a local folder, deleting extra files in S3. Run it with <code>--dryrun</code> first to see what it would do.</li><li><code>presign</code>: makes a 15-minute download link.</li><li><code>head-object</code>: shows a file's size, type, and metadata without downloading it. <code>get-bucket-policy</code>: prints the bucket's policy.</li><li><code>rm --recursive</code> is commented out: it deletes everything under the prefix.</li></ol></div><!--/explain-->
 
 <h3 id="ebs-efs">EBS, EFS, and FSx</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Block disks (EBS) for one instance, shared file systems (EFS) for many, and FSx for Windows, Lustre, or NetApp.</p><p><strong>Use it for:</strong> EBS for EC2 boot and database disks. EFS when several containers or instances share files. FSx for Lustre for fast HPC and ML scratch data.</p><p><strong>Not for:</strong> Data lakes and archives (S3 is far cheaper).</p></div>
@@ -1263,6 +1315,7 @@ resp = table.query(
     ScanIndexForward=False,
 )
 print([i["sk"] for i in resp["Items"]])</code></pre></div>
+<div class="explain" data-explain="bc4c01c0ca"><p class="explain-head">What this does</p><p>Creates a DynamoDB table, writes three orders, reads one back, and queries one customer's orders.</p><ol><li>Creates the table with a partition key <code>pk</code> (the customer) and a sort key <code>sk</code> (order date + ID), billed per request. Waits until it exists.</li><li>Writes three orders. Numbers must be <code>Decimal</code>: the resource API rejects floats.</li><li><code>get_item</code> reads one order by its full key.</li><li><code>query</code> gets customer 42's June orders (sort key starts with <code>ORDER#2025-06</code>), newest first. The filter on status runs after the read, so you still pay for the rows it discards.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · Conditional writes, atomic counters, batch writes <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Insert only if new: protects against duplicates and makes retries safe
 try:
     table.put_item(Item={"pk": "CUSTOMER#42", "sk": "ORDER#2025-06-01#1001", "total": Decimal("1")},
@@ -1290,6 +1343,7 @@ count = sum(p["Count"] for p in paginator.paginate(
     TableName=table.name, KeyConditionExpression="pk = :pk",
     ExpressionAttributeValues={":pk": {"S": "CUSTOMER#1"}}))
 print("events for customer 1:", count)</code></pre></div>
+<div class="explain" data-explain="4006d8698b"><p class="explain-head">What this does</p><p>Writes safely to DynamoDB: insert only if new, update only if the current value is what you expect, and write many items at once.</p><ol><li>Tries to insert an order that already exists, with a condition that the key must not exist. DynamoDB refuses with <code>ConditionalCheckFailedException</code>, so retries can't create duplicates.</li><li>Updates the order's status from NEW to PAID and adds 1 to an <code>edits</code> counter, but only if the status is still NEW (optimistic locking). <code>#s</code> stands in for <code>status</code>, a reserved word. It prints the new values.</li><li><code>batch_writer</code> writes 100 items, sending them 25 at a time and retrying any that DynamoDB didn't process.</li><li>Counts customer 1's events with a paginated query, so it works no matter how many pages there are.</li></ol></div><!--/explain-->
 
 <h3 id="dynamodb-design">Data modelling rules</h3>
 <ul>
@@ -1319,6 +1373,7 @@ with psycopg.connect(host=secret["host"], port=secret.get("port", 5432), dbname=
                      user=secret["username"], password=secret["password"], sslmode="require",
                      connect_timeout=5) as conn:
     print(conn.execute("select version()").fetchone())</code></pre></div>
+<div class="explain" data-explain="23491434d4"><p class="explain-head">What this does</p><p>Connects to a PostgreSQL database (RDS or Aurora) using credentials stored in Secrets Manager.</p><ol><li>Reads the secret <code>prod/orders-db</code> and parses its JSON (host, port, database, user, password).</li><li>Connects with those values, requiring SSL and giving up after 5 seconds if the database can't be reached.</li><li>Runs <code>select version()</code> to prove the connection works. The <code>with</code> block closes the connection afterwards.</li></ol></div><!--/explain-->
 
 <h3 id="caching">Caching</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> In-memory caches (ElastiCache for Valkey, Redis OSS, or Memcached) and DynamoDB Accelerator (DAX).</p><p><strong>Use it for:</strong> Hot reads that hit the database again and again, session stores, rate limiting, leaderboards.</p><p><strong>Not for:</strong> The only copy of data you can't rebuild.</p></div>
@@ -1387,6 +1442,7 @@ ec2.authorize_security_group_ingress(GroupId=db_sg, IpPermissions=[{
 
 rules = ec2.describe_security_groups(GroupIds=[db_sg])["SecurityGroups"][0]["IpPermissions"]
 print(vpc_id, subnet_id, rules[0]["FromPort"], rules[0]["UserIdGroupPairs"][0]["GroupId"] == app_sg)</code></pre></div>
+<div class="explain" data-explain="7365701a56"><p class="explain-head">What this does</p><p>Creates a small network and lets only the app's security group reach the database port.</p><ol><li>Creates a VPC (10.20.0.0/16) and one subnet (10.20.1.0/24) in availability zone a.</li><li>Creates two security groups, <code>app</code> and <code>db</code>.</li><li>Adds a rule to <code>db</code>: allow TCP 5432 (PostgreSQL) only from members of the <code>app</code> group. Referring to a group instead of IP addresses keeps working when app servers come and go.</li><li>Reads the rule back and prints the VPC, subnet, port, and whether the source is the app group.</li></ol></div><!--/explain-->
 
 <h3 id="endpoints">VPC endpoints: private access to AWS services</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Private connections from your VPC to AWS services, without the internet or a NAT gateway.</p><p><strong>Use it for:</strong> S3 and DynamoDB traffic from private subnets (gateway endpoints are free); Secrets Manager, SQS, ECR from private subnets.</p><p><strong>Not for:</strong> Workloads with no VPC.</p></div>
@@ -1448,6 +1504,7 @@ aws ec2 describe-network-insights-analyses --network-insights-analysis-ids nia-0
 # From inside the instance (via SSM Session Manager)
 nc -vz -w 3 mydb.abc123.us-east-1.rds.amazonaws.com 5432
 dig +short sqs.us-east-1.amazonaws.com</code></pre></div>
+<div class="explain" data-explain="0716b873f9"><p class="explain-head">What this does</p><p>Tracks down why one machine can't connect to another inside AWS.</p><ol><li><code>describe-network-interfaces</code>: finds the network interface with a given private IP, and shows its subnet, security groups, and what it belongs to.</li><li><code>describe-route-tables</code>: shows the routes for that subnet. A missing route (to a NAT gateway, peering, or endpoint) is a common cause.</li><li>Reachability Analyzer: defines a path from one instance to another on TCP 5432, runs the analysis, and prints whether it's reachable and, if not, which component blocks it.</li><li>From inside the instance: <code>nc -vz</code> tests whether the database port answers within 3 seconds; <code>dig</code> checks that a service name resolves.</li></ol></div><!--/explain-->
 <p class="tip">Turn on <strong>VPC Flow Logs</strong> and look for <code>REJECT</code> records to see exactly which traffic is being dropped.</p>
 </section>
 
@@ -1494,6 +1551,7 @@ while True:
     for m in msgs:
         process(json.loads(m["Body"]))
         sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])   # only after success</code></pre></div>
+<div class="explain" data-explain="18f8aca87d"><p class="explain-head">What this does</p><p>Creates a queue with a dead-letter queue, sends three messages, and processes them the safe way.</p><ol><li>Creates the dead-letter queue and gets its ARN.</li><li>Creates the main queue: a message is hidden for 60 seconds while someone works on it, receives wait up to 20 seconds for messages (long polling, fewer empty calls), and after 5 failed receives a message goes to the dead-letter queue.</li><li>Sends three order messages in one batch call.</li><li>Loops: receives up to 10 messages, processes each one, and deletes it only after processing succeeded. If processing crashes, the message reappears after 60 seconds and is retried. Stops when the queue is empty.</li></ol></div><!--/explain-->
 <p>With a Lambda trigger, Lambda polls and deletes for you. Return <strong>partial batch failures</strong> so only the failed messages are retried (enable <code>ReportBatchItemFailures</code> on the event source mapping):</p>
 <div class="snippet"><div class="snippet-head"><span>Python · SQS-triggered Lambda with partial batch failures <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def sqs_handler(event, context):
     failures = []
@@ -1510,6 +1568,7 @@ while True:
 event = {"Records": [{"messageId": "a", "body": '{"order_id": 1}'},
                      {"messageId": "b", "body": '{"order_id": -1}'}]}
 print(sqs_handler(event, None))</code></pre></div>
+<div class="explain" data-explain="e244e5e26b"><p class="explain-head">What this does</p><p>A Lambda handler for SQS that reports exactly which messages in a batch failed, so only those are retried.</p><ol><li>Loops over the batch. Each message is parsed and processed; a negative order ID counts as bad.</li><li>Any message that fails is added to <code>batchItemFailures</code> by its message ID. The others succeed and are deleted.</li><li>Returns the list. Lambda puts only the failed messages back on the queue (needs <code>ReportBatchItemFailures</code> on the event source).</li><li>The test event has one good and one bad message; the result lists only <code>b</code>.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>SQS gotchas:</strong> standard queues can deliver a message more than once, so make consumers idempotent (a DynamoDB conditional write on the message or business ID works well). FIFO queues need a <code>MessageGroupId</code> and process each group in order, so one stuck message blocks its group. Watch the <code>ApproximateAgeOfOldestMessage</code> metric: it is the best "consumers are falling behind" alarm. To retry a DLQ, use <em>DLQ redrive</em> (console or <code>start-message-move-task</code>) after fixing the bug.</p></div>
 
 <h3 id="fan-out">SNS → SQS fan-out</h3>
@@ -1540,6 +1599,7 @@ for order_id, size in [(1, "small"), (2, "big")]:
 for name, url in [("billing", billing_url), ("big-orders", alerts_url)]:
     got = sqs.receive_message(QueueUrl=url, MaxNumberOfMessages=10).get("Messages", [])
     print(name, [json.loads(m["Body"])["order_id"] for m in got])</code></pre></div>
+<div class="explain" data-explain="05b3404716"><p class="explain-head">What this does</p><p>Publishes events to one SNS topic and delivers them to two queues: billing gets everything, the other queue only big orders.</p><ol><li>Creates the topic and a helper that creates a queue and returns its URL and ARN.</li><li>Creates the billing queue and the big-orders queue. On real AWS each queue also needs a policy allowing SNS to send to it.</li><li>Subscribes both queues to the topic with raw delivery (the message arrives as-is, without SNS's wrapper). The big-orders subscription has a filter: only messages whose <code>size</code> attribute is <code>big</code>.</li><li>Publishes order 1 (small) and order 2 (big).</li><li>Reads both queues: billing has orders 1 and 2; big-orders has only order 2.</li></ol></div><!--/explain-->
 
 <h3 id="eventbridge">EventBridge: route events and run schedules</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> An event bus that routes events by content, plus EventBridge Scheduler for timed jobs.</p><p><strong>Use it for:</strong> Reacting to AWS events (an EMR step failed, an object created), routing between services and accounts, SaaS events, cron-style schedules.</p><p><strong>Not for:</strong> High-throughput streams (use Kinesis), or work queues that need backpressure (use SQS).</p></div>
@@ -1561,11 +1621,13 @@ resp = events.put_events(Entries=[
 print("failed puts:", resp["FailedEntryCount"])
 got = sqs.receive_message(QueueUrl=target_url, MaxNumberOfMessages=10).get("Messages", [])
 print([json.loads(m["Body"])["detail"]["order_id"] for m in got])</code></pre></div>
+<div class="explain" data-explain="ffe3f30b7b"><p class="explain-head">What this does</p><p>Routes events with EventBridge: a rule on a custom bus sends only big EU orders to a queue.</p><ol><li>Creates a custom event bus for orders.</li><li>Creates a rule that matches <code>OrderPlaced</code> events from <code>shop.orders</code> whose detail has region <code>eu</code> and a total over 100, and sends matches to a queue.</li><li>Puts two events: an EU order of 250 and a US order of 900. Prints how many failed to be accepted (0).</li><li>Reads the queue: only order 7 (the EU one) arrived.</li></ol></div><!--/explain-->
 <p>For schedules, use <strong>EventBridge Scheduler</strong> (one-off or recurring, with time zones). Its cron format has six fields: <code>cron(0 6 ? * MON-FRI *)</code> runs at 06:00 on weekdays.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · A weekday schedule that invokes a Lambda <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws scheduler create-schedule --name nightly-report \
   --schedule-expression "cron(0 6 ? * MON-FRI *)" --schedule-expression-timezone "America/New_York" \
   --flexible-time-window Mode=OFF \
   --target '{"Arn":"arn:aws:lambda:us-east-1:123456789012:function:report","RoleArn":"arn:aws:iam::123456789012:role/scheduler-invoke"}'</code></pre></div>
+<div class="explain" data-explain="a191f84962"><p class="explain-head">What this does</p><p>Creates an EventBridge Scheduler schedule that runs a Lambda function at 6:00 a.m. New York time, Monday to Friday.</p><ol><li><code>cron(0 6 ? * MON-FRI *)</code> means minute 0, hour 6, any day of the month, any month, Monday to Friday.</li><li><code>--schedule-expression-timezone</code> makes it follow New York time, including daylight saving changes.</li><li><code>--flexible-time-window Mode=OFF</code> runs it exactly on time.</li><li>The target is the <code>report</code> function, invoked using the <code>scheduler-invoke</code> role, which must allow <code>lambda:InvokeFunction</code>.</li></ol></div><!--/explain-->
 
 <h3 id="step-functions">Step Functions: workflows with retries built in</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Workflows as state machines, with retries, branching, parallel steps, and waiting built in.</p><p><strong>Use it for:</strong> Multi-step pipelines (crawl, run Glue, validate, notify), human approvals, orchestrating EMR, Glue, Batch, and Lambda.</p><p><strong>Not for:</strong> A single step (just call the service), or very high-volume event processing (Express workflows or SQS).</p></div>
@@ -1594,6 +1656,7 @@ sm_arn = sfn.create_state_machine(name=f"{PREFIX}-load", definition=json.dumps(d
                                   roleArn="arn:aws:iam::123456789012:role/sfn-role")["stateMachineArn"]
 run = sfn.start_execution(stateMachineArn=sm_arn, input=json.dumps({"key": "raw/orders.csv"}))
 print(sfn.describe_execution(executionArn=run["executionArn"])["status"])</code></pre></div>
+<div class="explain" data-explain="6a2084910e"><p class="explain-head">What this does</p><p>Defines and starts a Step Functions workflow: validate a file, load it with Glue, and send an alert if validation fails.</p><ol><li><strong>Validate:</strong> calls the <code>validate</code> Lambda. If it fails, it retries up to 3 times, waiting 2, 4, then 8 seconds. If it still fails, any error goes to <code>NotifyFailure</code>.</li><li><strong>Load:</strong> starts the Glue job <code>load-orders</code> and waits for it to finish (<code>.sync</code>), then ends.</li><li><strong>NotifyFailure:</strong> publishes the error's cause to the SNS topic, then ends.</li><li>Creates the state machine with a role it runs as, starts one execution with the file key as input, and prints its status.</li></ol></div><!--/explain-->
 <p class="tip"><code>.sync</code> integrations wait for a job (Glue, ECS, Batch, EMR) to finish. Use <strong>Express</strong> workflows for high-volume, short (under 5 minutes) event processing and <strong>Standard</strong> for long, auditable processes. When a run fails, open it in the console: the graph shows the failing state, its input, and the error.</p>
 
 <h3 id="kinesis">Kinesis: real-time streams</h3>
@@ -1609,6 +1672,7 @@ kinesis.put_records(StreamName=stream, Records=[
 shard_id = kinesis.describe_stream(StreamName=stream)["StreamDescription"]["Shards"][0]["ShardId"]
 it = kinesis.get_shard_iterator(StreamName=stream, ShardId=shard_id, ShardIteratorType="TRIM_HORIZON")["ShardIterator"]
 print([json.loads(r["Data"])["user"] for r in kinesis.get_records(ShardIterator=it)["Records"]])</code></pre></div>
+<div class="explain" data-explain="c6478fd568"><p class="explain-head">What this does</p><p>Creates a Kinesis stream, writes three click events, and reads them back.</p><ol><li>Creates a stream with one shard and waits until it's ready.</li><li>Writes three records in one call. The partition key (the user) decides which shard a record goes to, so one user's events stay in order.</li><li>Finds the shard, gets an iterator that starts from the oldest record (<code>TRIM_HORIZON</code>), reads the records, and prints the users.</li></ol></div><!--/explain-->
 <p class="tip">In production, read with Lambda (event source mapping) or the KCL, not raw <code>get_records</code>. Use <strong>Firehose</strong> when you just need to land a stream in S3, Redshift, or OpenSearch with batching and format conversion.</p>
 </section>
 
@@ -1659,6 +1723,7 @@ glue.create_table(DatabaseName=db, TableInput={
         "SerdeInfo": {"SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"},
     }})
 print([t["Name"] for t in glue.get_tables(DatabaseName=db)["TableList"]])</code></pre></div>
+<div class="explain" data-explain="6e5d183328"><p class="explain-head">What this does</p><p>Registers a database and a Parquet table in the Glue Data Catalog, so Athena, EMR, and Glue jobs can query files in S3 by name.</p><ol><li>Creates a Glue database named <code>&lt;prefix&gt;_sales</code>. Dashes are replaced by underscores, because catalog names can't contain them.</li><li>Creates the table <code>orders</code>: an external table (the data stays in S3) of Parquet files at <code>s3://my-lake/clean/orders/</code>, with columns <code>order_id</code> and <code>total</code>.</li><li><code>PartitionKeys</code> declares a <code>dt</code> partition, matching folders like <code>dt=2025-06-01/</code>. Queries that filter on <code>dt</code> read only those folders.</li><li>The input, output, and SerDe settings tell readers how to read and write Parquet.</li><li>Lists the tables in the database to confirm.</li></ol></div><!--/explain-->
 <p class="tip">For Glue and PySpark code itself (reading the catalog, partitions, performance), see the <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Developer Guide</a>.</p>
 
 <h3 id="athena">Athena: SQL over S3</h3>
@@ -1686,6 +1751,7 @@ def run_query(sql, database, workgroup="primary"):
     return rows[0], rows[1:]                     # header, data
 
 header, data = run_query("SELECT dt, count(*) AS n FROM orders WHERE dt &gt;= '2025-06-01' GROUP BY dt", "sales")</code></pre></div>
+<div class="explain" data-explain="5abd770de6"><p class="explain-head">What this does</p><p>A helper that runs an Athena SQL query, waits for it to finish, and returns the results as rows.</p><ol><li>Starts the query in the given database and workgroup and gets its execution ID.</li><li>Checks the status every second until it's SUCCEEDED, FAILED, or CANCELLED.</li><li>If it didn't succeed, raises an error with Athena's reason (for example, a syntax error or missing table).</li><li>Reads every page of results and turns each row into a list of values. The first row is the header.</li><li>The last line runs a count per day since 1 June on the <code>sales.orders</code> table.</li></ol></div><!--/explain-->
 <p class="tip">"Query returned zero rows" on a partitioned table usually means the partitions are not registered: run <code>MSCK REPAIR TABLE</code>, add them with <code>ALTER TABLE … ADD PARTITION</code>, or use partition projection.</p>
 
 <h3 id="emr">EMR and EMR Serverless</h3>
@@ -1695,6 +1761,7 @@ header, data = run_query("SELECT dt, count(*) AS n FROM orders WHERE dt &gt;= '2
   --execution-role-arn arn:aws:iam::123456789012:role/emr-job \
   --job-driver '{"sparkSubmit":{"entryPoint":"s3://my-code/jobs/load_orders.py","sparkSubmitParameters":"--conf spark.executor.memory=4g"}}'
 aws emr-serverless get-job-run --application-id 00abc123 --job-run-id 00xyz --query "jobRun.state"</code></pre></div>
+<div class="explain" data-explain="f03172694f"><p class="explain-head">What this does</p><p>Runs a PySpark script on EMR Serverless and checks how it's doing. You pay for the compute the job uses.</p><ol><li><code>start-job-run</code> runs <code>s3://my-code/jobs/load_orders.py</code> on the existing EMR Serverless application <code>00abc123</code>, using the <code>emr-job</code> role, with 4 GB of memory per executor.</li><li><code>get-job-run</code> prints the run's state: PENDING, RUNNING, SUCCESS, or FAILED.</li></ol></div><!--/explain-->
 
 <h3 id="redshift">Redshift</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A columnar data warehouse, provisioned or serverless.</p><p><strong>Use it for:</strong> BI dashboards and reporting on large structured data, star schemas, high-concurrency SQL.</p><p><strong>Not for:</strong> Transactional apps (use RDS), or occasional queries over raw files (use Athena).</p></div>
@@ -1739,6 +1806,7 @@ def get_config(path: str) -&gt; dict:
     return out
 
 print(get_secret(f"{PREFIX}/orders-db")["username"], get_config(f"/{PREFIX}/prod"))</code></pre></div>
+<div class="explain" data-explain="e7d74a6954"><p class="explain-head">What this does</p><p>Stores a database secret and some settings, then reads them from code with caching.</p><ol><li>Creates a secret in Secrets Manager holding the database username, password, and host as JSON.</li><li>Saves two settings in Parameter Store: a plain <code>batch_size</code> and an encrypted <code>api_key</code> (<code>SecureString</code>).</li><li><code>get_secret</code> reads and parses the secret. <code>@lru_cache</code> means it's fetched once and then reused, which saves time and API calls.</li><li><code>get_config</code> reads every parameter under a path (decrypting the secure ones) and returns them as a dictionary keyed by the last part of the name.</li><li>Prints the database username and the settings.</li></ol></div><!--/explain-->
 <p class="tip">In Lambda, the <em>AWS Parameters and Secrets Lambda Extension</em> caches values for you. Never log secret values, and remember that environment variables are visible to anyone who can read the function's configuration.</p>
 
 <h3 id="kms">KMS: encryption keys</h3>
@@ -1759,6 +1827,7 @@ print(plain)
 
 dk = kms.generate_data_key(KeyId=key_id, KeySpec="AES_256")
 print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextBlob']")</code></pre></div>
+<div class="explain" data-explain="3b8725814a"><p class="explain-head">What this does</p><p>Creates a KMS encryption key, encrypts and decrypts a small value, and generates a data key for encrypting larger data yourself.</p><ol><li>Creates a KMS key and gives it a friendly alias.</li><li>Encrypts a short value with that key. The <strong>encryption context</strong> (<code>app=orders</code>) must be given again to decrypt, which prevents reusing the ciphertext elsewhere.</li><li>Decrypts it and prints the original value.</li><li><code>generate_data_key</code> returns a 256-bit key twice: in plain form, to encrypt your data locally, and encrypted by KMS. You store only the encrypted copy and ask KMS to decrypt it when needed (envelope encryption).</li></ol></div><!--/explain-->
 
 <h3 id="security-services">Security services to turn on</h3>
 <table>
@@ -1867,6 +1936,7 @@ Outputs:
     Value: !Ref UploadsQueue
     Export:
       Name: !Sub ${AWS::StackName}-QueueUrl</code></pre></div>
+<div class="explain" data-explain="53ca99405a"><p class="explain-head">What this does</p><p>A CloudFormation template that creates an upload bucket which notifies a queue whenever a file arrives, with a dead-letter queue to catch messages that keep failing.</p><ol><li><strong>Parameters:</strong> asks for one input, <code>Env</code> (dev, test, or prod; default dev). <strong>Conditions</strong> turns it into a yes/no flag, <code>IsProd</code>.</li><li><strong>UploadsDLQ:</strong> creates the dead-letter queue. It keeps failed messages for 14 days (1,209,600 seconds) so you can inspect and replay them.</li><li><strong>UploadsQueue:</strong> creates the main queue. A consumer gets 180 seconds to process a message before it reappears. After 5 failed receives, the message moves to the dead-letter queue.</li><li><strong>UploadsQueuePolicy:</strong> lets S3 send messages to the queue, but only from this stack's bucket and only from your own account.</li><li><strong>UploadsBucket:</strong> creates the bucket, named <code>&lt;stack&gt;-uploads-&lt;account id&gt;</code> so the name is unique. It's created after the queue policy (<code>DependsOn</code>), because S3 checks it can reach the queue. It blocks all public access, keeps file versions only in prod, tags itself with the environment, and sends an event to the queue for every new object.</li><li><code>DeletionPolicy: Retain</code> keeps the bucket and its files if you delete the stack, so data isn't lost by accident.</li><li><strong>Outputs:</strong> prints the bucket name and queue URL after deploy. The queue URL is also exported, so other stacks can import it.</li></ol></div><!--/explain-->
 <p>The functions you will use most: <code>!Ref</code> (a parameter, or a resource's main ID), <code>!GetAtt</code> (another attribute, such as <code>.Arn</code>), <code>!Sub</code> (string interpolation), <code>!If</code>/<code>Conditions</code>, <code>!ImportValue</code> (an output exported by another stack), and pseudo parameters such as <code>AWS::AccountId</code> and <code>AWS::Region</code>.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · Validate, preview, deploy, inspect, delete <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">pip install cfn-lint &amp;&amp; cfn-lint bucket-and-queue.yaml        # catches most errors before AWS does
 
@@ -1881,6 +1951,7 @@ aws cloudformation describe-stacks --stack-name uploads-dev --query "Stacks[0].O
 aws cloudformation detect-stack-drift --stack-name uploads-dev              # was something changed by hand?
 # Danger: deletes everything in the stack except resources with DeletionPolicy: Retain
 # aws cloudformation delete-stack --stack-name uploads-dev</code></pre></div>
+<div class="explain" data-explain="2c9c911802"><p class="explain-head">What this does</p><p>The everyday CloudFormation workflow: check the template, preview the changes, deploy, inspect, and (carefully) delete.</p><ol><li><code>cfn-lint</code> checks the template on your machine and catches most mistakes before AWS sees them.</li><li>The first <code>deploy … --no-execute-changeset</code> only creates a <strong>change set</strong>: a list of what would change. Nothing is modified yet.</li><li><code>describe-change-set</code> shows that list: each resource's action (add, modify, remove) and whether it would be <strong>replaced</strong>. Replacement of a database or bucket can mean data loss, so check this column.</li><li>The second <code>deploy</code> applies the change. <code>--capabilities CAPABILITY_NAMED_IAM</code> is your explicit OK for the stack to create IAM roles or policies.</li><li><code>describe-stacks … Outputs</code> prints the stack's outputs, such as the bucket name and queue URL.</li><li><code>detect-stack-drift</code> checks whether someone changed the resources by hand in the console since the last deploy.</li><li><code>delete-stack</code> is commented out on purpose: it deletes everything in the stack, except resources marked <code>Retain</code>.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>Read the change set:</strong> <code>Replacement: True</code> means CloudFormation will delete and recreate the resource, which loses the data in a database or a renamed bucket. Protect stateful resources with <code>DeletionPolicy: Retain</code> (or <code>Snapshot</code>), stack termination protection, and stack policies.</p></div>
 
 <h3 id="cfn-debug">When a stack fails</h3>
@@ -1894,6 +1965,7 @@ aws cloudformation detect-stack-drift --stack-name uploads-dev              # wa
   --query "StackEvents[?contains(ResourceStatus,'FAILED')].[Timestamp,LogicalResourceId,ResourceStatusReason]" \
   --output table
 aws cloudformation continue-update-rollback --stack-name uploads-dev --resources-to-skip UploadsBucket</code></pre></div>
+<div class="explain" data-explain="8932f52c87"><p class="explain-head">What this does</p><p>Finds why a CloudFormation deploy failed, and unsticks a stack whose rollback also failed.</p><ol><li><code>describe-stack-events</code> lists the stack's events, keeps only the ones whose status contains <code>FAILED</code>, and shows when, which resource, and the reason. The first failure in time is usually the real cause; later ones are side effects.</li><li><code>continue-update-rollback … --resources-to-skip UploadsBucket</code> is for a stack stuck in <code>UPDATE_ROLLBACK_FAILED</code>. It finishes the rollback and skips the named resource that can't be rolled back. Fix that resource by hand afterwards.</li></ol></div><!--/explain-->
 
 <h3 id="sam">SAM: serverless apps with local testing</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A CloudFormation extension for serverless apps, plus a CLI that builds, tests locally, and deploys.</p><p><strong>Use it for:</strong> Lambda + API Gateway + DynamoDB + SQS applications, local invoke and debugging.</p><p><strong>Not for:</strong> Large non-serverless estates.</p></div>
@@ -1905,6 +1977,7 @@ sam local start-api                                   # API Gateway + Lambda on 
 sam deploy --guided                                   # first time: saves settings in samconfig.toml
 sam logs -n CreateOrderFunction --stack-name orders-api --tail
 sam sync --watch --stack-name orders-api-dev          # dev only: push code changes in seconds</code></pre></div>
+<div class="explain" data-explain="00a3ed4c11"><p class="explain-head">What this does</p><p>The AWS SAM workflow for a serverless app: create, build, test on your laptop, deploy, and watch logs.</p><ol><li><code>sam init</code> creates a starter project (Python 3.13) named <code>orders-api</code>, with a template, function code, and sample events.</li><li><code>sam build</code> installs the dependencies and packages each function. Add <code>--use-container</code> to build inside a Linux container, so libraries with compiled code work in Lambda.</li><li><code>sam local invoke</code> runs one function on your machine (in Docker) with a sample event file.</li><li><code>sam local start-api</code> runs the API and its functions locally at <code>http://127.0.0.1:3000</code>, so you can call it with curl or a browser.</li><li><code>sam deploy --guided</code> deploys to AWS. The first time it asks questions (stack name, region…) and saves the answers in <code>samconfig.toml</code>, so later deploys are just <code>sam deploy</code>.</li><li><code>sam logs … --tail</code> streams the function's CloudWatch logs live.</li><li><code>sam sync --watch</code> pushes code changes to a dev stack within seconds of saving. Use it only for dev, because it skips the normal deploy checks.</li></ol></div><!--/explain-->
 <p class="tip"><code>sam local</code> needs Docker running. It uses your real AWS credentials for any calls the function makes, so point it at dev resources.</p>
 
 <h3 id="serverless-framework">Serverless Framework</h3>
@@ -1959,6 +2032,7 @@ resources:
           - {AttributeName: pk, AttributeType: S}
         KeySchema:
           - {AttributeName: pk, KeyType: HASH}</code></pre></div>
+<div class="explain" data-explain="52e5bc1581"><p class="explain-head">What this does</p><p>A Serverless Framework config that deploys two Lambda functions: one processes orders from an SQS queue into DynamoDB, the other runs nightly.</p><ol><li><strong>provider:</strong> AWS, Python 3.13 on ARM (cheaper), us-east-1. The stage comes from <code>--stage</code> (default <code>dev</code>). Every function gets 512 MB, a 30-second timeout, logs kept 30 days, and a <code>TABLE_NAME</code> environment variable such as <code>orders-ingest-dev-orders</code>.</li><li><strong>iam:</strong> gives the functions permission to read and write single items in the orders table, and nothing else.</li><li><strong>functions.ingest:</strong> runs <code>handler.ingest</code> for messages from the queue, 10 at a time. <code>ReportBatchItemFailures</code> means only the failed messages in a batch are retried, not all 10.</li><li><strong>functions.nightly:</strong> runs <code>handler.nightly</code> every day at 06:00 UTC.</li><li><strong>resources:</strong> plain CloudFormation for the queue (180-second visibility timeout, longer than the function timeout) and the DynamoDB table (pay per request, key <code>pk</code>).</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Serverless Framework commands</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">npm install -g serverless
 serverless deploy --stage dev                 # full deploy (CloudFormation)
 serverless deploy function -f ingest          # code-only update for one function, much faster
@@ -1967,6 +2041,7 @@ serverless logs -f ingest --tail
 serverless info --stage dev                   # endpoints, functions, stack outputs
 # Danger: deletes the whole stage's stack
 # serverless remove --stage dev</code></pre></div>
+<div class="explain" data-explain="d9d683c857"><p class="explain-head">What this does</p><p>The Serverless Framework commands you use day to day.</p><ol><li><code>npm install -g serverless</code> installs the CLI once.</li><li><code>serverless deploy --stage dev</code> deploys everything: it turns <code>serverless.yml</code> into a CloudFormation stack and deploys it.</li><li><code>serverless deploy function -f ingest</code> uploads only that function's code, which is much faster. Configuration changes still need a full deploy.</li><li><code>serverless invoke -f ingest --path event.json --log</code> runs the deployed function with a test event and prints its logs.</li><li><code>serverless logs -f ingest --tail</code> streams its logs live.</li><li><code>serverless info</code> lists the stage's endpoints, functions, and stack outputs.</li><li><code>serverless remove</code> is commented out: it deletes the whole stage's stack.</li></ol></div><!--/explain-->
 
 <h3 id="terraform">Terraform</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Multi-cloud Infrastructure as Code with plan/apply and a state file.</p><p><strong>Use it for:</strong> Organisations standardised on Terraform, multi-cloud or SaaS resources (Datadog, Snowflake, GitHub) beside AWS.</p></div>
@@ -2061,6 +2136,7 @@ resource "aws_dynamodb_table" "orders" {
 output "queue_url" {
   value = aws_sqs_queue.orders.url
 }</code></pre></div>
+<div class="explain" data-explain="17f0594a60"><p class="explain-head">What this does</p><p>A Terraform configuration that creates a private upload bucket, an orders queue with a dead-letter queue, and an orders table, per environment.</p><ol><li><strong>terraform block:</strong> needs Terraform 1.10 or later and AWS provider 6.x. <strong>backend "s3"</strong> stores the state file (Terraform's record of what it created) encrypted in an S3 bucket, with a lock file so two people can't apply at the same time.</li><li><strong>provider "aws":</strong> uses the chosen region and adds the tags <code>app</code>, <code>env</code>, and <code>managed_by</code> to every resource automatically.</li><li><strong>variables:</strong> <code>region</code> (default us-east-1) and <code>env</code>, which must be dev, test, or prod, or the plan stops with an error.</li><li><code>data "aws_caller_identity"</code> looks up your account ID, used to make the bucket name unique.</li><li><strong>Bucket + public access block:</strong> creates <code>orders-uploads-&lt;env&gt;-&lt;account&gt;</code> and blocks every form of public access.</li><li><strong>Queues:</strong> a dead-letter queue that keeps messages 14 days, and the main queue with a 180-second visibility timeout that moves a message to the dead-letter queue after 5 failed receives.</li><li><strong>DynamoDB table:</strong> pay per request, keys <code>pk</code> + <code>sk</code>, with point-in-time recovery (backups to any second) turned on only in prod. Set <code>prevent_destroy = true</code> for production data so Terraform refuses to delete it.</li><li><strong>output:</strong> prints the queue URL after <code>apply</code>.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · The Terraform loop <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">terraform init                                   # downloads providers, connects the backend
 terraform fmt -recursive &amp;&amp; terraform validate
 terraform plan -var env=dev -out=tfplan           # review: + create, ~ update, -/+ replace, - destroy
@@ -2070,6 +2146,7 @@ terraform state list
 terraform import aws_s3_bucket.legacy my-existing-bucket     # adopt a resource created by hand
 # Danger: destroys everything in this state
 # terraform destroy -var env=dev</code></pre></div>
+<div class="explain" data-explain="56b99f5702"><p class="explain-head">What this does</p><p>The Terraform loop: set up, check, plan, apply exactly what you reviewed, and inspect.</p><ol><li><code>terraform init</code> downloads the AWS provider and connects to the S3 state backend. Run it once per folder, and again after changing providers or the backend.</li><li><code>terraform fmt</code> tidies the formatting; <code>terraform validate</code> checks the syntax and references.</li><li><code>terraform plan … -out=tfplan</code> compares your code with what exists and saves the list of changes. Read it: <code>+</code> create, <code>~</code> update in place, <code>-/+</code> delete and recreate (watch for data), <code>-</code> destroy.</li><li><code>terraform apply tfplan</code> applies exactly that saved plan, nothing more, even if the code changed since.</li><li><code>terraform output</code> prints an output value; <code>terraform state list</code> lists every resource Terraform manages.</li><li><code>terraform import</code> brings an existing, hand-made bucket under Terraform's control. Write its <code>resource</code> block first.</li><li><code>terraform destroy</code> is commented out: it deletes everything in this state.</li></ol></div><!--/explain-->
 
 <h3 id="terraform-state">Terraform state and environments</h3>
 <ul>
@@ -2110,11 +2187,13 @@ class OrdersStack(Stack):
 app = App()
 OrdersStack(app, "orders-dev")
 app.synth()</code></pre></div>
+<div class="explain" data-explain="ef9d47fed1"><p class="explain-head">What this does</p><p>An AWS CDK app in Python that defines an orders table, a queue, and a Lambda function that reads the queue and writes to the table.</p><ol><li>Defines a stack class, <code>OrdersStack</code>. Everything created inside it becomes one CloudFormation stack.</li><li><strong>Table:</strong> a DynamoDB table with key <code>pk</code>, pay per request. <code>RemovalPolicy.RETAIN</code> keeps the table and its data if the stack is deleted.</li><li><strong>Queue:</strong> an SQS queue with a 180-second visibility timeout.</li><li><strong>Function:</strong> a Python 3.13 Lambda whose code is the <code>src</code> folder, entry point <code>handler.ingest</code>, 30-second timeout, with the table name passed in an environment variable.</li><li><code>add_event_source(SqsEventSource(…))</code> connects the queue to the function: batches of 10, retrying only failed messages.</li><li><code>table.grant_read_write_data(fn)</code> writes the IAM policy for you: the function can read and write this table only.</li><li>The last three lines create the app, add the stack as <code>orders-dev</code>, and <code>synth()</code> turns it into a CloudFormation template.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · CDK commands</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">npm install -g aws-cdk &amp;&amp; pip install aws-cdk-lib constructs
 cdk bootstrap aws://123456789012/us-east-1     # once per account and region
 cdk synth                                       # see the generated CloudFormation
 cdk diff                                        # what would change
 cdk deploy orders-dev</code></pre></div>
+<div class="explain" data-explain="72c5a72e9f"><p class="explain-head">What this does</p><p>The CDK commands: install, prepare the account once, preview, and deploy.</p><ol><li>Installs the CDK CLI (Node.js) and the Python libraries.</li><li><code>cdk bootstrap</code> creates the resources CDK needs in an account and region (an S3 bucket for assets, deploy roles). Once per account and region.</li><li><code>cdk synth</code> prints the CloudFormation template your Python code generates.</li><li><code>cdk diff</code> shows what would change compared with what's deployed.</li><li><code>cdk deploy orders-dev</code> deploys the stack and asks you to confirm IAM changes.</li></ol></div><!--/explain-->
 
 <h3 id="iac-practices">IaC practices that save you</h3>
 <ul>
@@ -2231,6 +2310,7 @@ Resources:
 Outputs:
   ApiUrl:
     Value: !Sub https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/orders</code></pre></div>
+<div class="explain" data-explain="b5681b68df"><p class="explain-head">What this does</p><p>A SAM template for an orders API: an HTTP endpoint runs a Lambda function that saves the order to DynamoDB and queues it for processing, with logs and an error alarm.</p><ol><li><code>Transform: AWS::Serverless-2016-10-31</code> turns on SAM's shorthand. SAM expands it into normal CloudFormation when you deploy.</li><li><strong>Globals:</strong> settings every function shares: Python 3.13 on ARM, 512 MB, 10-second timeout, X-Ray tracing on, and environment variables for the table name, queue URL, and log level.</li><li><strong>OrdersTable:</strong> a pay-per-request table with key <code>pk</code>, kept if the stack is deleted (<code>Retain</code>).</li><li><strong>OrdersDLQ + OrdersQueue:</strong> the work queue, with a dead-letter queue after 5 failed receives.</li><li><strong>CreateOrderFunction:</strong> code in <code>src/</code>, entry point <code>app.create_order</code>. The SAM policy templates let it write to the table and send to the queue only. <strong>Events</strong> creates an HTTP API with <code>POST /orders</code> that calls it.</li><li><strong>CreateOrderLogs:</strong> creates the function's log group up front so logs are kept 30 days instead of forever.</li><li><strong>ErrorsAlarm:</strong> goes into alarm if the function has 1 or more errors in a 5-minute window. Quiet periods with no data count as OK.</li><li><strong>Outputs:</strong> prints the full URL of the <code>/orders</code> endpoint.</li></ol></div><!--/explain-->
 <p class="tip">SAM policy templates such as <code>DynamoDBWritePolicy</code> generate least-privilege IAM scoped to one table. The HTTP API (<code>ServerlessHttpApi</code>) is created implicitly from the <code>HttpApi</code> event.</p>
 
 <h3 id="app-handler">src/app.py</h3>
@@ -2276,6 +2356,7 @@ def create_order(event, context):
     log.info(json.dumps({"msg": "order created", "order_id": order_id,
                          "request_id": getattr(context, "aws_request_id", "local")}))
     return response(201, {"order_id": order_id})</code></pre></div>
+<div class="explain" data-explain="e3aba1999f"><p class="explain-head">What this does</p><p>The Lambda handler behind <code>POST /orders</code>: it checks the input, saves the order once even if the client retries, and queues it for the next step.</p><ol><li>Sets up logging, an SQS client, and a DynamoDB table that's created on first use and reused by later calls (faster warm starts).</li><li><code>response()</code> builds the HTTP reply API Gateway expects: status code, JSON header, and JSON body.</li><li>Reads the request body. If <code>customer_id</code> or a numeric <code>total</code> is missing, it returns <strong>400</strong>. <code>Decimal</code> is used because DynamoDB doesn't accept floats.</li><li>Takes the order ID from the client's <code>Idempotency-Key</code> header, or generates a new one.</li><li>Writes the order with a condition: only if that ID doesn't exist yet. If it already exists, this is a retry, so it returns <strong>200</strong> with <code>duplicate: true</code> instead of saving a second copy.</li><li>Sends a message with the order ID and total to the queue, logs one line of JSON, and returns <strong>201</strong> with the order ID.</li></ol></div><!--/explain-->
 
 <h3 id="app-test">Test it locally (in the lab)</h3>
 <p>The handler is a plain function, so create the table and queue in moto and call it with an API Gateway–shaped event. The same test runs in CI with pytest.</p>
@@ -2296,6 +2377,7 @@ print(first["statusCode"], retry["statusCode"], json.loads(retry["body"]), bad["
 
 queued = boto3.client("sqs", region_name=REGION).receive_message(QueueUrl=orders_queue, MaxNumberOfMessages=10)
 print("messages queued:", len(queued.get("Messages", [])))          # 1: the retry did not enqueue twice</code></pre></div>
+<div class="explain" data-explain="6c90e13547"><p class="explain-head">What this does</p><p>Tests the handler in the lab (moto), with no AWS account: one real request, one retry, and one bad request.</p><ol><li>Creates a fake orders table and queue, and points the handler's environment variables at them. <code>_table = None</code> makes the handler pick up the new table name.</li><li><code>api_event()</code> builds a minimal API Gateway event: a JSON body and an optional idempotency key.</li><li>Calls the handler three times: a new order with key <code>abc-1</code> (expect 201), the same request again (expect 200 and <code>duplicate: true</code>), and a body with no customer and a non-numeric total (expect 400).</li><li>Reads the queue: there should be exactly 1 message, which proves the retry didn't queue the order twice.</li></ol></div><!--/explain-->
 
 <h3 id="app-deploy">Deploy and verify</h3>
 <div class="snippet"><div class="snippet-head"><span>Shell · Deploy, call, and watch <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">sam build &amp;&amp; sam deploy --stack-name orders-api-dev --parameter-overrides Env=dev \
@@ -2305,6 +2387,7 @@ URL=$(aws cloudformation describe-stacks --stack-name orders-api-dev \
 curl -s -X POST "$URL" -H "content-type: application/json" -H "idempotency-key: demo-1" \
   -d '{"customer_id": 42, "total": 19.99}'
 sam logs -n CreateOrderFunction --stack-name orders-api-dev --tail</code></pre></div>
+<div class="explain" data-explain="89a0fb1360"><p class="explain-head">What this does</p><p>Deploys the orders API to your AWS account, calls it once, and watches its logs.</p><ol><li><code>sam build && sam deploy</code> packages and deploys the stack <code>orders-api-dev</code>. <code>--capabilities CAPABILITY_IAM</code> allows it to create the function's role; <code>--resolve-s3</code> lets SAM create the bucket it uploads code to.</li><li>Reads the stack's <code>ApiUrl</code> output into the shell variable <code>URL</code>.</li><li>Sends one order with curl, including an idempotency key. Run it twice: the second reply says <code>duplicate</code>.</li><li><code>sam logs … --tail</code> streams the function's logs so you can see the request arrive.</li></ol></div><!--/explain-->
 <p class="tip">Next steps for production: an authorizer (Cognito or JWT) on the API, a consumer function on <code>OrdersQueue</code> with partial batch failures, alarms on the DLQ depth, and a <a href="#github-oidc">CI/CD pipeline</a>.</p>
 </section>
 
@@ -2334,6 +2417,7 @@ sam logs -n CreateOrderFunction --stack-name orders-api-dev --tail</code></pre><
     }
   }]
 }</code></pre></div>
+<div class="explain" data-explain="667bbfaa91"><p class="explain-head">What this does</p><p>The trust policy for a deploy role that GitHub Actions can use without any stored AWS keys.</p><ol><li>Trusts GitHub's identity provider (OIDC), which must be registered in your account.</li><li>Allows <code>AssumeRoleWithWebIdentity</code>: GitHub gives the workflow a short-lived token, and AWS swaps it for temporary credentials.</li><li>The conditions limit it to tokens meant for AWS STS and to the <code>main</code> branch of <code>my-org/orders-api</code>. Other repositories, branches, or pull requests can't use the role.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>YAML · GitHub Actions · .github/workflows/deploy.yml</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">name: deploy
 on:
   push:
@@ -2359,6 +2443,7 @@ jobs:
           aws-region: us-east-1
       - uses: aws-actions/setup-sam@v2
       - run: sam build &amp;&amp; sam deploy --stack-name orders-api-dev --no-confirm-changeset --no-fail-on-empty-changeset --capabilities CAPABILITY_IAM --resolve-s3</code></pre></div>
+<div class="explain" data-explain="c280290bfd"><p class="explain-head">What this does</p><p>A GitHub Actions workflow that tests and deploys the SAM app on every push to <code>main</code>, using OIDC instead of access keys.</p><ol><li>Runs on pushes to <code>main</code>. <code>id-token: write</code> lets the job request the OIDC token; <code>contents: read</code> lets it check out the code.</li><li>Checks out the repository and sets up Python 3.13.</li><li>Installs the dev requirements and runs the tests. If they fail, the workflow stops before deploying.</li><li>Gets temporary AWS credentials by assuming the <code>github-deploy-dev</code> role.</li><li>Installs SAM, builds, and deploys the stack without asking for confirmation. It also succeeds if there's nothing to change.</li></ol></div><!--/explain-->
 <p class="tip">Scope the trust policy's <code>sub</code> to the repository and branch (or GitHub environment) so other repositories can't use the role. Create the OIDC provider once per account.</p>
 
 <h3 id="codebuild">CodeBuild and CodePipeline</h3>
@@ -2379,6 +2464,7 @@ phases:
       - pytest -q
       - sam build
       - sam deploy --stack-name orders-api-$ENV --no-confirm-changeset --no-fail-on-empty-changeset --capabilities CAPABILITY_IAM --resolve-s3</code></pre></div>
+<div class="explain" data-explain="9f01a4f927"><p class="explain-head">What this does</p><p>A CodeBuild build spec that installs, tests, and deploys the SAM app.</p><ol><li>Reads a Slack webhook URL from Parameter Store into the <code>SLACK_WEBHOOK</code> variable.</li><li><strong>install:</strong> uses Python 3.13 and installs the dev requirements.</li><li><strong>build:</strong> runs the tests, builds with SAM, and deploys the stack <code>orders-api-$ENV</code> (the environment comes from the CodeBuild project). If any command fails, the build stops.</li></ol></div><!--/explain-->
 
 <h3 id="deploy-safely">Deploy safely</h3>
 <ul>
@@ -2429,6 +2515,7 @@ applog = logging.getLogger("orders")
 applog.handlers[:] = [handler]
 applog.setLevel(logging.INFO)
 applog.info("order created", extra={"ctx": {"order_id": "1001", "total": 19.99, "customer_id": 42}})</code></pre></div>
+<div class="explain" data-explain="ea221ffceb"><p class="explain-head">What this does</p><p>Makes Python logging write one JSON object per line, so CloudWatch can search by field.</p><ol><li><code>JsonFormatter</code> turns each log record into JSON with the level, message, and logger name, plus any extra context fields and the error traceback if there is one.</li><li>Attaches it to a handler that writes to standard output (Lambda and containers send stdout to CloudWatch).</li><li>Sets up the <code>orders</code> logger with only this handler, at INFO level.</li><li>Logs one line with an order ID, total, and customer ID as separate JSON fields.</li></ol></div><!--/explain-->
 <p class="tip">Lambda can also emit JSON logs natively (set the function's log format to JSON), and <strong>Powertools for AWS Lambda (Python)</strong> gives you a structured logger, metrics, tracing, idempotency, and batch processing helpers in one library.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Create a log group with retention, write, and read it back <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">logs = boto3.client("logs", region_name=REGION)
 group = f"/lab/{PREFIX}/orders"
@@ -2442,11 +2529,13 @@ logs.put_log_events(logGroupName=group, logStreamName="worker-1", logEvents=[
 hits = logs.filter_log_events(logGroupName=group, filterPattern='"ERROR"')["events"]
 # On real AWS you can also match JSON fields: filterPattern='{ $.level = "ERROR" }' 
 print([json.loads(e["message"])["msg"] for e in hits])</code></pre></div>
+<div class="explain" data-explain="84fd788e7a"><p class="explain-head">What this does</p><p>Creates a CloudWatch log group that keeps logs for 30 days, writes two log lines, and searches for errors.</p><ol><li>Creates the log group and sets 30-day retention. Without this, logs are kept forever and you keep paying for them.</li><li>Creates a log stream, <code>worker-1</code>, and writes an INFO line and an ERROR line, both as JSON.</li><li><code>filter_log_events</code> finds lines containing <code>ERROR</code> and prints their messages. On real AWS you can also filter on JSON fields directly.</li></ol></div><!--/explain-->
 
 <h3 id="logs-insights">Search logs fast</h3>
 <div class="snippet"><div class="snippet-head"><span>Shell · Tail and filter from the terminal <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws logs tail /aws/lambda/ingest --since 30m --follow --format short
 aws logs tail /aws/lambda/ingest --since 1h --filter-pattern '"ERROR"'
 aws logs describe-log-groups --query "logGroups[?!retentionInDays].logGroupName"    # groups kept forever</code></pre></div>
+<div class="explain" data-explain="31f2b2d043"><p class="explain-head">What this does</p><p>Reads and searches Lambda logs from the terminal, and finds log groups that never delete old logs.</p><ol><li>Shows the last 30 minutes of the <code>ingest</code> function's logs, in short format, and keeps streaming.</li><li>Shows only lines containing <code>ERROR</code> from the last hour.</li><li>Lists log groups with no retention set: they keep logs forever and their cost grows every month.</li></ol></div><!--/explain-->
 <p><strong>Logs Insights</strong> queries many log groups at once. Useful queries to save:</p>
 <div class="snippet"><div class="snippet-head"><span>Text · Logs Insights queries</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text"># Latest errors with context
 fields @timestamp, @logStream, @message
@@ -2467,6 +2556,7 @@ filter level = "ERROR"
 
 # Everything for one request
 fields @timestamp, @message | filter @requestId = "c0ffee00-1234-5678-9abc-def012345678"</code></pre></div>
+<div class="explain" data-explain="824319e4c4"><p class="explain-head">What this does</p><p>Four CloudWatch Logs Insights queries to paste into the console.</p><ol><li><strong>Latest errors:</strong> the 50 newest lines that mention error, exception, or timed out (any case), with their time and stream.</li><li><strong>Lambda performance:</strong> from Lambda's REPORT lines, per 5 minutes: average and maximum duration, peak memory in MB, and the number of cold starts.</li><li><strong>Top failing orders:</strong> for JSON logs, counts ERROR lines by message and order ID, most frequent first.</li><li><strong>One request:</strong> every line for a single Lambda request ID, to follow one call from start to end.</li></ol></div><!--/explain-->
 
 <h3 id="metrics">Metrics</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> CloudWatch metrics are numbers over time, published by AWS services and by your code.</p><p><strong>Use it for:</strong> Dashboards, alarms, autoscaling, SLOs, business counts (files processed, orders created).</p><p><strong>Not for:</strong> Per-request details (use logs or traces).</p></div>
@@ -2479,6 +2569,7 @@ cw.put_metric_data(Namespace="Orders", MetricData=[{
     "MetricName": "OrdersCreated", "Value": 3, "Unit": "Count",
     "Dimensions": [{"Name": "env", "Value": "dev"}]}])
 print([m["MetricName"] for m in cw.list_metrics(Namespace="Orders")["Metrics"]])</code></pre></div>
+<div class="explain" data-explain="07767f77c8"><p class="explain-head">What this does</p><p>Publishes your own metric to CloudWatch, for example how many orders were created.</p><ol><li>Sends the value 3 for metric <code>OrdersCreated</code> in namespace <code>Orders</code>, tagged with dimension <code>env=dev</code>.</li><li>Lists metrics in the namespace to confirm it exists. You can then graph it and set alarms on it.</li></ol></div><!--/explain-->
 
 <h3 id="alarms">Alarms that matter</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Alarm on Lambda errors and notify SNS <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">alert_topic = sns.create_topic(Name=f"{PREFIX}-alerts")["TopicArn"]
@@ -2493,6 +2584,7 @@ cw.put_metric_alarm(
 )
 alarm = cw.describe_alarms(AlarmNamePrefix=PREFIX)["MetricAlarms"][0]
 print(alarm["AlarmName"], alarm["AlarmActions"] == [alert_topic])   # new alarms start in INSUFFICIENT_DATA</code></pre></div>
+<div class="explain" data-explain="33ad75d768"><p class="explain-head">What this does</p><p>Creates an alarm that emails (through SNS) when the <code>ingest</code> Lambda has any errors.</p><ol><li>Creates an SNS topic for alerts. Subscribe your email or chat tool to it.</li><li>The alarm watches the sum of the function's <code>Errors</code> metric over 5-minute windows and fires when it's 1 or more.</li><li>Periods with no data (no invocations) count as OK, so a quiet night doesn't raise an alarm.</li><li>It notifies the topic both when the alarm fires and when it clears.</li><li>Reads the alarm back to confirm it's wired to the topic. A new alarm starts as INSUFFICIENT_DATA until data arrives.</li></ol></div><!--/explain-->
 <p>Copy-ready script with email alerts: <a href="#r-lambda-alarm">Lambda alarm recipe</a>. A good starter set: Lambda <code>Errors</code> and <code>Throttles</code>; DLQ <code>ApproximateNumberOfMessagesVisible</code> &gt; 0; queue <code>ApproximateAgeOfOldestMessage</code>; API <code>5xx</code> rate and p99 latency; and a billing or budget alarm.</p>
 
 <figure class="diagram">
@@ -2515,6 +2607,7 @@ for page in ct.get_paginator("lookup_events").paginate(
         LookupAttributes=[{"AttributeKey": "EventName", "AttributeValue": "DeleteBucket"}], StartTime=start):
     for e in page["Events"]:
         print(e["EventTime"], e.get("Username"), [r.get("ResourceName") for r in e.get("Resources", [])])</code></pre></div>
+<div class="explain" data-explain="b5ad7ffc13"><p class="explain-head">What this does</p><p>Uses CloudTrail to find who deleted a bucket in the last two days.</p><ol><li>Searches CloudTrail's management event history for <code>DeleteBucket</code> events since two days ago, reading every page.</li><li>Prints the time, the user or role who did it, and the bucket name for each event.</li></ol></div><!--/explain-->
 <p class="tip"><code>lookup-events</code> covers 90 days of management events in one region. For longer history, data events (S3 object reads), and SQL queries, send an organization trail to S3 and query it with Athena or CloudTrail Lake.</p>
 </section>
 
@@ -2567,6 +2660,7 @@ aws health describe-events --region us-east-1 --filter eventStatusCodes=open   #
 aws configservice get-resource-config-history --resource-type AWS::EC2::SecurityGroup --resource-id sg-123 --limit 5
 aws resourcegroupstaggingapi get-resources --tag-filters Key=app,Values=orders \
   --query "ResourceTagMappingList[].ResourceARN"                # everything tagged app=orders</code></pre></div>
+<div class="explain" data-explain="b00a122161"><p class="explain-head">What this does</p><p>Five less-known CLI tools for debugging AWS problems.</p><ol><li><code>--debug</code> on any command, filtered to show where credentials came from, which endpoint was called, and any retries.</li><li><code>service-quotas</code>: shows your Lambda concurrency limits. Hitting a quota looks like throttling.</li><li><code>health describe-events</code>: open AWS service issues affecting your account (needs a Business or Enterprise support plan).</li><li><code>get-resource-config-history</code>: the last 5 recorded changes to a security group, if AWS Config is turned on.</li><li><code>get-resources</code>: every resource tagged <code>app=orders</code>, across services.</li></ol></div><!--/explain-->
 </section>
 
 <!-- ============================== 17. COST ============================== -->
@@ -2578,6 +2672,7 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=app,Values=orders \
 <div class="snippet"><div class="snippet-head"><span>Shell · A monthly budget with an email alert at 80% <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws budgets create-budget --account-id 123456789012 \
   --budget '{"BudgetName":"monthly","BudgetLimit":{"Amount":"50","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
   --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"you@example.com"}]}]'</code></pre></div>
+<div class="explain" data-explain="384d05754a"><p class="explain-head">What this does</p><p>Creates a $50 monthly cost budget that emails you when actual spend passes 80%.</p><ol><li><code>--budget</code>: a monthly cost budget named <code>monthly</code>, limit 50 USD.</li><li><code>--notifications-with-subscribers</code>: when actual (not forecast) spend is greater than 80% of the limit, email the address given. Replace it with yours.</li></ol></div><!--/explain-->
 <p class="tip">Also turn on <strong>Cost Anomaly Detection</strong> (free) and activate your <code>app</code>/<code>env</code> tags as cost allocation tags so you can group spend by them.</p>
 
 <h3 id="cost-explorer">Find what is costing money</h3>
@@ -2597,6 +2692,7 @@ for period in resp["ResultsByTime"]:
         costs[g["Keys"][0]] = costs.get(g["Keys"][0], 0) + float(g["Metrics"]["UnblendedCost"]["Amount"])
 for service, amount in sorted(costs.items(), key=lambda kv: -kv[1])[:10]:
     print(f"{amount:10.2f}  {service}")</code></pre></div>
+<div class="explain" data-explain="29eba00878"><p class="explain-head">What this does</p><p>Prints your top 10 services by cost for the last 30 days, using Cost Explorer.</p><ol><li>Creates a Cost Explorer client (it lives in us-east-1) and sets the period to the last 30 days.</li><li>Asks for unblended cost per month, grouped by service. Swap the group for a tag such as <code>app</code> to see cost per application.</li><li>Adds up each service's cost across the months in the period.</li><li>Prints the 10 most expensive services, largest first. Each Cost Explorer API call costs $0.01.</li></ol></div><!--/explain-->
 <p class="tip">Each Cost Explorer API request has a small charge; the console is free. For line-item detail, enable the Cost and Usage Report (Data Exports) to S3 and query it with Athena.</p>
 
 <h3 id="cost-traps">Common bill surprises</h3>
@@ -2750,11 +2846,13 @@ aws s3api put-bucket-notification-configuration --bucket "$BUCKET" \
 printf 'REGION=%s\nBUCKET=%s\nPREFIX=%s\nFUNCTION=%s\nROLE=%s\n' \
   "$REGION" "$BUCKET" "$PREFIX" "$FUNCTION" "$ROLE" &gt; s3-to-lambda.env
 echo "Done: s3://${BUCKET}/${PREFIX}*${SUFFIX} → ${FUNCTION}. Settings saved in s3-to-lambda.env"</code></pre></div>
+<div class="explain" data-explain="3d8bf5fb68"><p class="explain-head">What this does</p><p>Builds the whole "run code when a file arrives" setup: a bucket, a Lambda function with its own role, and the S3 trigger, for <code>.csv</code> files under <code>incoming/</code>.</p><ol><li><strong>Settings at the top:</strong> region, bucket name (made unique with a timestamp), the prefix and suffix that should trigger the function, and the function name. Then it looks up your account ID.</li><li><strong>1. Bucket:</strong> creates it, passing a region only outside us-east-1 (an S3 rule).</li><li><strong>2. Role:</strong> creates a role that Lambda can use, attaches permission to write logs, and adds permission to read files in this bucket only. Waits 10 seconds, because a new role takes a moment to be usable.</li><li><strong>3. Code:</strong> writes <code>handler.py</code>, which for each uploaded file decodes the key, logs it, downloads the file, and logs its line count. Your own processing goes where the comment says. Zips it.</li><li><strong>4. Function:</strong> creates the Lambda (Python, 60-second timeout, 256 MB) and waits until it's active.</li><li><strong>5. Permission:</strong> allows S3 to invoke the function, but only for this bucket in your account.</li><li><strong>6. Trigger:</strong> tells the bucket to call the function for every new object matching the prefix and suffix. This replaces any notifications the bucket already had.</li><li>Saves the names to <code>s3-to-lambda.env</code>, so the test and clean-up scripts can use them.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Test it: upload a file and read the function's log <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">source s3-to-lambda.env &amp;&amp; export AWS_REGION="$REGION"
 printf 'id,amount\n1,9.99\n2,20.00\n' &gt; sample.csv
 aws s3 cp sample.csv "s3://${BUCKET}/${PREFIX}sample.csv"
 sleep 20                                            # first run includes a cold start
 aws logs tail "/aws/lambda/${FUNCTION}" --since 5m  # expect "file landed" and "processed"</code></pre></div>
+<div class="explain" data-explain="946f7f17de"><p class="explain-head">What this does</p><p>Tests the trigger end to end: uploads a small CSV and shows the function's log.</p><ol><li>Loads the names saved by the setup script.</li><li>Creates <code>sample.csv</code> and uploads it under the trigger prefix.</li><li>Waits 20 seconds (the first call includes a cold start), then shows the last 5 minutes of the function's log. You should see <code>file landed</code> and <code>processed</code>.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Clean up <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">source s3-to-lambda.env &amp;&amp; export AWS_REGION="$REGION"
 aws s3api put-bucket-notification-configuration --bucket "$BUCKET" --notification-configuration '{}'
 aws lambda delete-function --function-name "$FUNCTION"
@@ -2764,6 +2862,7 @@ aws iam delete-role-policy --role-name "$ROLE" --policy-name read-landed-files
 aws iam delete-role --role-name "$ROLE"
 aws s3 rb "s3://${BUCKET}" --force                  # deletes the bucket and every object in it
 aws logs delete-log-group --log-group-name "/aws/lambda/${FUNCTION}" || true</code></pre></div>
+<div class="explain" data-explain="4d99a8291c"><p class="explain-head">What this does</p><p>Removes everything the setup script created, in the right order.</p><ol><li>Removes the bucket's trigger, then deletes the function.</li><li>Detaches and deletes the role's policies, then the role. A role with policies attached can't be deleted.</li><li>Deletes the bucket and every file in it (<code>--force</code>), and the function's log group. The <code>|| true</code> ignores an error if the log group doesn't exist.</li></ol></div><!--/explain-->
 <p><strong>Customize:</strong></p>
 <ul>
   <li><strong>Your code</strong> goes where the handler says. Anything over a few minutes should start a <a href="#glue">Glue</a> job, an <a href="#emr">EMR</a> step, or a <a href="#step-functions">Step Functions</a> workflow instead of running in Lambda (15-minute limit).</li>
@@ -2816,11 +2915,13 @@ EOF
 aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration "$RULES"
 aws s3api get-bucket-lifecycle-configuration --bucket "$BUCKET" --query 'Rules[].{id: ID, status: Status}'
 echo "Lifecycle rules run once a day. Objects move within a day or two of becoming eligible."</code></pre></div>
+<div class="explain" data-explain="0d7b679010"><p class="explain-head">What this does</p><p>Adds a lifecycle rule that moves older files under a prefix to cheaper archive storage, and deletes them after about 7 years.</p><ol><li><strong>Settings:</strong> the bucket, the prefix, and the ages (in days since upload) at which files move to Glacier Instant Retrieval (30), to Deep Archive (180), and are deleted (2,555).</li><li>Saves the bucket's current lifecycle rules to a backup file first, because the next call replaces all of them.</li><li>Builds the rule. It applies only to files larger than 128 KB, because smaller files cost more in archive classes than they save.</li><li>Applies the rule and prints the bucket's rules to confirm. S3 runs lifecycle rules once a day, so files move within a day or two of becoming eligible.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Upload straight into an archive class, or check one object <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws s3 cp backup-2026-12.tar.gz "s3://my-data-bucket/backups/" --storage-class DEEP_ARCHIVE
 
 # Which class is an object in? (no StorageClass shown = STANDARD)
 aws s3api head-object --bucket my-data-bucket --key backups/backup-2026-12.tar.gz \
   --query '{class: StorageClass, restore: Restore}'</code></pre></div>
+<div class="explain" data-explain="a7d1c2d398"><p class="explain-head">What this does</p><p>Uploads a file directly into Deep Archive, and checks which storage class a file is in.</p><ol><li><code>--storage-class DEEP_ARCHIVE</code> skips Standard entirely: the cheapest option for backups you rarely read.</li><li><code>head-object</code> shows the file's storage class (empty means Standard) and its restore status, if any.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · s3-restore.sh: get archived objects back <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">#!/usr/bin/env bash
 # Restore objects from Glacier Flexible Retrieval or Deep Archive. (Glacier Instant Retrieval needs no restore.)
 set -euo pipefail
@@ -2845,6 +2946,7 @@ done
 # When it shows ongoing-request="false" with an expiry-date, download it as usual with aws s3 cp.
 aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'Contents[0].Key' --output text \
   | xargs -I{} aws s3api head-object --bucket "$BUCKET" --key {} --query Restore</code></pre></div>
+<div class="explain" data-explain="7831cb7099"><p class="explain-head">What this does</p><p>Requests a temporary readable copy of every archived file under a prefix, then checks the progress.</p><ol><li><strong>Settings:</strong> the bucket, the prefix, how many days the restored copy stays available, and the speed tier (Expedited, Standard, or Bulk; slower is cheaper).</li><li>Lists every key under the prefix and sends a restore request for each one. Keys that aren't archived, or are already being restored, are skipped with a message.</li><li>Checks the first file's restore status: <code>ongoing-request="true"</code> means still restoring. When it says <code>false</code> with an expiry date, download it normally.</li><li>Glacier Instant Retrieval doesn't need this: those files can be read directly.</li></ol></div><!--/explain-->
 <p><strong>Customize:</strong> use <code>"Filter": {"Tag": {"Key": "archive", "Value": "true"}}</code> to archive by tag instead of prefix. On versioned buckets, add <code>NoncurrentVersionTransitions</code> and <code>NoncurrentVersionExpiration</code>, or old versions stay in Standard forever. To restore millions of objects, use S3 Batch Operations instead of a loop. Lab version of the rule: <a href="#s3-lifecycle">Storage classes and lifecycle rules</a>.</p>
 
 <!-- ---------- Recipe: Lambda alarms ---------- -->
@@ -2908,9 +3010,11 @@ aws cloudwatch put-metric-alarm --alarm-name "${FUNCTION}-logged-errors" \
 
 echo "Done. Alarms:"
 aws cloudwatch describe-alarms --alarm-name-prefix "$FUNCTION" --query 'MetricAlarms[].AlarmName' --output text</code></pre></div>
+<div class="explain" data-explain="cebcdbcf7b"><p class="explain-head">What this does</p><p>Sets up four email alerts for one Lambda function: errors, throttling, getting close to its timeout, and errors your code logs.</p><ol><li><strong>Settings:</strong> region, function name, your email, and the SNS topic to use for alerts.</li><li><strong>1. Topic:</strong> creates the topic (safe to repeat) and subscribes your email. You must click the confirmation link in AWS's email, or no alerts arrive.</li><li><strong>2. Errors:</strong> alarms if the function fails at least once in 5 minutes (crashes and timeouts count). It also emails when it recovers.</li><li><strong>3. Throttles:</strong> alarms if any invocation was rejected because the function hit its concurrency limit.</li><li><strong>4. Near timeout:</strong> reads the function's timeout, then alarms if the slowest 1% of runs take more than 80% of it for 15 minutes: an early warning before real timeouts.</li><li><strong>5. Logged errors:</strong> turns log lines containing <code>ERROR</code>, <code>Traceback</code>, or <code>Task timed out</code> into a metric, and alarms on it. This catches errors your code handles and logs, which the Errors metric misses.</li><li>Prints the names of the alarms it created.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Test the email without breaking anything <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Forces the alarm into ALARM once. It returns to its real state at the next evaluation.
 aws cloudwatch set-alarm-state --alarm-name process-landed-file-errors \
   --state-value ALARM --state-reason "Testing the alert email"</code></pre></div>
+<div class="explain" data-explain="63357b1eb2"><p class="explain-head">What this does</p><p>Sends a test alert by putting the alarm into ALARM state once.</p><ol><li><code>set-alarm-state</code> changes only the alarm's state, not the function. You get the email, and the alarm returns to its real state at the next check, within 5 minutes.</li></ol></div><!--/explain-->
 <p><strong>Customize:</strong> for a function that must run regularly, also alarm when it <em>stops</em> running: metric <code>Invocations</code>, statistic <code>Sum</code>, threshold <code>&lt; 1</code>, and <code>--treat-missing-data breaching</code>. Send alerts to Slack or Teams through Amazon Q Developer in chat applications, or to PagerDuty with an HTTPS subscription. The same in Python: <a href="#alarms">Alarms that matter</a>.</p>
 
 <!-- ---------- Recipe: EMR / Glue / Step Functions failures ---------- -->
@@ -2963,6 +3067,7 @@ add_rule glue-job-failed \
 add_rule step-functions-failed \
   '{"source": ["aws.states"], "detail-type": ["Step Functions Execution Status Change"], "detail": {"status": ["FAILED", "TIMED_OUT", "ABORTED"]}}'
 echo "Done. Confirm the subscription email. Each alert contains the event: cluster or job id, name, and reason."</code></pre></div>
+<div class="explain" data-explain="53192e7780"><p class="explain-head">What this does</p><p>Emails you whenever an EMR step or cluster, an EMR Serverless job, a Glue job, or a Step Functions run fails.</p><ol><li><strong>Settings:</strong> region, your email, and the topic name. Looks up your account ID.</li><li>Creates the SNS topic and subscribes your email (confirm the email AWS sends).</li><li>Sets the topic's policy to allow EventBridge rules in your account to publish to it. This replaces the topic's existing policy.</li><li><code>add_rule</code> creates an EventBridge rule with an event pattern and points it at the topic.</li><li>Creates five rules: EMR step FAILED or CANCELLED; EMR cluster TERMINATED_WITH_ERRORS; EMR Serverless job FAILED; Glue job FAILED, TIMEOUT, or ERROR; Step Functions run FAILED, TIMED_OUT, or ABORTED.</li><li>Each email contains the event itself: the job or cluster ID, its name, and the reason.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Check a rule matches, and count failures <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># Does the pattern match a sample failure event? Prints true or false; nothing is sent.
 aws events test-event-pattern \
   --event-pattern '{"source": ["aws.glue"], "detail-type": ["Glue Job State Change"], "detail": {"state": ["FAILED", "TIMEOUT", "ERROR"]}}' \
@@ -2976,6 +3081,7 @@ aws cloudwatch get-metric-statistics --namespace AWS/Events --metric-name Matche
   --start-time "$(python3 -c 'import datetime as d; print((d.datetime.now(d.timezone.utc) - d.timedelta(days=7)).isoformat())')" \
   --end-time "$(python3 -c 'import datetime as d; print(d.datetime.now(d.timezone.utc).isoformat())')" \
   --period 86400 --statistics Sum --query 'Datapoints[].[Timestamp, Sum]' --output text</code></pre></div>
+<div class="explain" data-explain="3441a67699"><p class="explain-head">What this does</p><p>Checks that a rule's pattern matches a failure event, and counts how many failures it caught in the last week.</p><ol><li><code>test-event-pattern</code> compares the Glue failure pattern with a sample Glue failure event and prints <code>true</code> or <code>false</code>. Nothing is sent.</li><li><code>get-metric-statistics</code> reads the <code>MatchedEvents</code> metric for the <code>glue-job-failed</code> rule, per day, for the last 7 days: the number of Glue failures it alerted on.</li></ol></div><!--/explain-->
 <p><strong>Then find out why.</strong> EMR step logs go to the cluster's S3 log URI: <code>&lt;log-uri&gt;/&lt;cluster-id&gt;/steps/&lt;step-id&gt;/stderr.gz</code>. Glue writes to the <code>/aws-glue/jobs/error</code> log group. Step Functions shows the failed state and its input in the console's execution graph. See <a href="#emr">EMR</a> and <a href="#glue">Glue</a>.</p>
 
 <!-- ---------- Recipe: file not found ---------- -->
@@ -3090,6 +3196,7 @@ aws cloudwatch put-metric-alarm --alarm-name "${FEED}-file-missing" \
 printf 'REGION=%s\nFEED=%s\nFUNCTION=%s\nROLE=%s\nSCHEDULER_ROLE=%s\n' \
   "$REGION" "$FEED" "$FUNCTION" "$ROLE" "$SCHEDULER_ROLE" &gt; expected-file-check.env
 echo "Done. Test now: aws lambda invoke --function-name ${FUNCTION} out.json &amp;&amp; cat out.json"</code></pre></div>
+<div class="explain" data-explain="cc85105e6f"><p class="explain-head">What this does</p><p>Checks every morning that today's expected file has arrived, and emails you if it hasn't.</p><ol><li><strong>Settings:</strong> the bucket, the file name pattern with today's date in it, a name for the feed, the check time and time zone, and your email.</li><li><strong>1. Role:</strong> creates a role for the checker that can write logs, list this bucket, and publish metrics only to the <code>DataFeeds</code> namespace.</li><li><strong>2. Checker:</strong> writes and deploys a small function. It fills today's date into the pattern (for example <code>incoming/sales_20261215.csv</code>), checks whether that file exists, and publishes <code>ExpectedFileMissing</code> = 1 if it's missing or 0 if found.</li><li><strong>3. Schedule:</strong> creates a role that EventBridge Scheduler can use to invoke the function, and a schedule that runs it at 07:30 New York time every day.</li><li><strong>4. Topic:</strong> creates the alert topic and subscribes your email.</li><li><strong>5. Alarm:</strong> fires when <code>ExpectedFileMissing</code> reaches 1, and emails again when the file shows up and the metric returns to 0.</li><li>Saves the names for the clean-up script and prints a command to test the check right away.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Clean up the expected-file check <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">source expected-file-check.env &amp;&amp; export AWS_REGION="$REGION"
 aws scheduler delete-schedule --name "$FUNCTION"
 aws cloudwatch delete-alarms --alarm-names "${FEED}-file-missing"
@@ -3100,6 +3207,7 @@ aws iam detach-role-policy --role-name "$ROLE" \
   --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
 aws iam delete-role-policy --role-name "$ROLE" --policy-name check-file
 aws iam delete-role --role-name "$ROLE"</code></pre></div>
+<div class="explain" data-explain="0856f89251"><p class="explain-head">What this does</p><p>Removes everything the expected-file check created.</p><ol><li>Deletes the schedule, the alarm, and the function.</li><li>Deletes the scheduler role's policy and the role, then detaches and deletes the checker role's policies and the role. The SNS topic is left alone, because other alerts may use it.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · B. Count NoSuchKey errors in a job's logs <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># ---- Change these ----
 LOG_GROUP="/aws/lambda/process-landed-file"   # Glue: /aws-glue/jobs/error
 TOPIC_ARN="arn:aws:sns:us-east-1:111122223333:ops-alerts"
@@ -3117,6 +3225,7 @@ aws cloudwatch put-metric-alarm --alarm-name s3-file-not-found \
 # Which keys were missing? Search the same logs:
 aws logs filter-log-events --log-group-name "$LOG_GROUP" --filter-pattern NoSuchKey \
   --query 'events[].message' --output text | head -20</code></pre></div>
+<div class="explain" data-explain="3a0c6ac8cb"><p class="explain-head">What this does</p><p>Alerts when a job's logs show it tried to read a file that doesn't exist.</p><ol><li><strong>Settings:</strong> the job's log group and the alert topic.</li><li>Creates a metric filter: every log line containing <code>NoSuchKey</code>, <code>Not Found</code>, or <code>(404)</code> adds 1 to the <code>S3FileNotFound</code> metric.</li><li>Creates an alarm that emails the topic if that happens at least once in 5 minutes.</li><li>Searches the same logs for <code>NoSuchKey</code> and shows the first 20 lines, so you can see which files were missing.</li></ol></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · C. S3 request metrics: alarm on 4xx errors for a bucket <span class="tag db">AWS account</span> <span class="tag classic">Costs money</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell"># ---- Change these ----
 BUCKET="my-data-bucket"
 TOPIC_ARN="arn:aws:sns:us-east-1:111122223333:ops-alerts"
@@ -3132,6 +3241,7 @@ aws cloudwatch put-metric-alarm --alarm-name "${BUCKET}-4xx-errors" \
   --statistic Sum --period 300 --evaluation-periods 1 --threshold 10 \
   --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching \
   --alarm-actions "$TOPIC_ARN"</code></pre></div>
+<div class="explain" data-explain="73cb471f6f"><p class="explain-head">What this does</p><p>Turns on S3 request metrics for a bucket and alarms when many requests fail with 4xx errors (not found or access denied).</p><ol><li><strong>Settings:</strong> the bucket and the alert topic.</li><li><code>put-bucket-metrics-configuration</code> starts publishing per-minute request metrics for the whole bucket. They're billed as custom metrics, and data appears after about 15 minutes.</li><li>Creates an alarm on <code>4xxErrors</code> that fires when there are 10 or more in 5 minutes. A 404 (missing file) and a 403 (denied) both count; S3 returns 403 for a missing file if the caller can't list the bucket.</li></ol></div><!--/explain-->
 <p><code>4xxErrors</code> counts 404s and 403s together. To see exactly which keys were missing, and who asked for them, turn on CloudTrail data events for the bucket (<a href="#r-cloudtrail">below</a>) and look for <code>errorCode = 'NoSuchKey'</code>, or enable S3 server access logs and query them with <a href="#athena">Athena</a>.</p>
 
 <!-- ---------- Recipe: schedule ---------- -->
@@ -3172,6 +3282,7 @@ aws scheduler create-schedule --name "$SCHEDULE" \
   --schedule-expression "$CRON" --schedule-expression-timezone "$TIMEZONE" \
   --flexible-time-window Mode=OFF --target "$TARGET" &gt; /dev/null
 aws scheduler get-schedule --name "$SCHEDULE" --query '{name: Name, when: ScheduleExpression, tz: ScheduleExpressionTimezone, state: State}'</code></pre></div>
+<div class="explain" data-explain="285ac01709"><p class="explain-head">What this does</p><p>Runs an existing Lambda function on a schedule in your time zone, passing it a fixed event.</p><ol><li><strong>Settings:</strong> the function, a schedule name, the cron expression (06:00 on weekdays), the time zone, and the JSON event the function receives.</li><li>Looks up your account ID and the function's ARN.</li><li>Creates a role that EventBridge Scheduler can use, allowed to invoke this function only. Waits for the role to be ready.</li><li>Builds the schedule's target (function, role, and input) as JSON, and creates the schedule with the time zone, so daylight saving is handled for you.</li><li>Prints the schedule's name, expression, time zone, and state to confirm.</li></ol></div><!--/explain-->
 <p><strong>Cron format:</strong> six fields, <code>minutes hours day-of-month month day-of-week year</code>, and one of the two day fields must be <code>?</code>. Examples: <code>cron(0 2 * * ? *)</code> every day at 02:00, <code>cron(0/15 * * * ? *)</code> every 15 minutes, <code>cron(0 9 1 * ? *)</code> 09:00 on the 1st of each month. Pause with <code>aws scheduler update-schedule … --state DISABLED</code>. More on routing events: <a href="#eventbridge">EventBridge</a>.</p>
 
 <!-- ---------- Recipe: CloudTrail ---------- -->
@@ -3195,6 +3306,7 @@ aws cloudtrail lookup-events --start-time "$SINCE" --max-results 1 \
   --lookup-attributes AttributeKey=EventName,AttributeValue="$EVENT_NAME" \
   --query 'Events[0].CloudTrailEvent' --output text \
   | python3 -m json.tool</code></pre></div>
+<div class="explain" data-explain="f5e3e92578"><p class="explain-head">What this does</p><p>Searches the last 90 days of CloudTrail for a specific action, such as who deleted a bucket.</p><ol><li><strong>Settings:</strong> the region where it happened (us-east-1 for IAM and other global services), the start date, and the event name.</li><li>Lists up to 50 matching events as a table: when, who, and which resource.</li><li>The comments show how to search by user or by resource name instead.</li><li>Prints the full record of the latest match, which includes the source IP address, the request parameters, and any error code.</li></ol></div><!--/explain-->
 <table>
 <thead><tr><th scope="col">Question</th><th scope="col"><code>EventName</code></th></tr></thead>
 <tbody>
@@ -3259,6 +3371,7 @@ echo "4/4 Start logging"
 aws cloudtrail start-logging --name "$TRAIL"
 aws cloudtrail get-trail-status --name "$TRAIL" --query '{logging: IsLogging}'
 echo "Logs arrive in s3://${LOG_BUCKET}/AWSLogs/${ACCOUNT_ID}/CloudTrail/ within about 5 minutes."</code></pre></div>
+<div class="explain" data-explain="6f6ffcba56"><p class="explain-head">What this does</p><p>Creates a CloudTrail trail that keeps every management event in S3 for as long as you want, plus file-level reads, writes, and deletes for one bucket.</p><ol><li><strong>Settings:</strong> region, trail name, a new bucket for the logs, and the bucket whose file activity you want logged (empty to skip).</li><li><strong>1. Log bucket:</strong> creates it, and adds a policy that lets only this trail check the bucket and write log files into it.</li><li><strong>2. Trail:</strong> covers all regions and turns on log file validation, so you can prove later that log files weren't changed.</li><li><strong>3. Events:</strong> records all management events (creating, changing, deleting resources) and, for the watched bucket, object-level data events. Data events are billed per event.</li><li><strong>4. Start:</strong> starts logging and confirms the trail is on. Log files appear in the bucket within about 5 minutes.</li></ol></div><!--/explain-->
 <p><strong>Cost:</strong> the first copy of management events in a trail is free (you pay only for S3 storage). Data events are billed per event, so log them only for buckets you need to audit. To search months of trail logs with SQL, create a CloudTrail table in <a href="#athena">Athena</a>, or use CloudTrail Lake. In AWS Organizations, an <strong>organization trail</strong> created from the management account covers every account at once.</p>
 <p class="sources">Developer guides: <a href="https://docs.aws.amazon.com/lambda/latest/dg/with-s3-example.html">S3 → Lambda tutorial</a> · <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html">Lifecycle transitions</a> · <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects.html">Restoring archived objects</a> · <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-configurations.html">S3 request metrics</a> · <a href="https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-manage-cloudwatch-events.html">EMR events</a> · <a href="https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html">Glue events</a> · <a href="https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html">EventBridge Scheduler</a> · <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html">CloudTrail event history</a></p>
 </section>
@@ -3282,6 +3395,7 @@ aws ssm start-session --target i-0123456789abcdef0
 aws ssm get-parameter --name /app/prod/db_host --with-decryption --query Parameter.Value --output text
 aws secretsmanager get-secret-value --secret-id prod/orders-db --query SecretString --output text
 # Output tips: --output table|json|text|yaml, --query (JMESPath), --no-cli-pager, --region, --profile</code></pre></div>
+<div class="explain" data-explain="133d077f6d"><p class="explain-head">What this does</p><p>A cheat sheet of the CLI commands you'll type most weeks, one line each.</p><ol><li>Who you are and logging in: <code>sts get-caller-identity</code>, <code>sso login</code>.</li><li>S3: list with totals, copy, and sync.</li><li>Lambda: tail logs live and invoke a function with an event file.</li><li>Data and queues: read one DynamoDB item; count messages waiting in a queue.</li><li>Infrastructure: recent stack events; instances with their state and Name tag; open a shell with SSM.</li><li>Configuration: read a parameter or a secret.</li><li>The last line lists the output options: format, <code>--query</code> filters, no pager, region, and profile.</li></ol></div><!--/explain-->
 
 <h3 id="boto3-cheat-sheet">boto3 patterns</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · boto3 cheat sheet</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import boto3
@@ -3303,6 +3417,7 @@ except ClientError as e:                                                        
 
 creds = session.client("sts").assume_role(RoleArn="arn:aws:iam::222222222222:role/R",
                                           RoleSessionName="job")["Credentials"]       # cross-account</code></pre></div>
+<div class="explain" data-explain="2a8b661c29"><p class="explain-head">What this does</p><p>A cheat sheet of the boto3 patterns from this guide, in one place.</p><ol><li>Creates a session for a profile and region, and an S3 client with adaptive retries.</li><li>Loops over every page of a listing (never just the first page).</li><li>Waits for an object to exist instead of sleeping.</li><li>Checks if an object exists, ignoring only the expected 404 and re-raising anything else.</li><li>Assumes a role in another account and gets its temporary credentials.</li></ol></div><!--/explain-->
 
 <h3 id="checklist">Production readiness checklist</h3>
 <table>

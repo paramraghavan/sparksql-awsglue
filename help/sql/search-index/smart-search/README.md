@@ -10,6 +10,7 @@ Searching for "let's add s3 trigger lambda" finds *Run a Lambda function when a 
 |---|---|
 | `smart-search.html` | The full explanation: how it works, which JavaScript libraries to use, the limits, and a **live demo** where you edit the topics and move the thresholds. |
 | `search.html` | A complete, minimal example in one HTML file. Copy it, replace the topic list, and it works. |
+| `how-smart-search-works.svg` | The flow diagram shown below. |
 | `build_index.mjs` | A generic Node.js script that embeds a large set of topics once, at build time, and writes `search-index.json` for the browser to load. It reads `docs.json` from, and writes to, the folder you run it in. (The guides' own index is built by `../build_index.mjs`; see [the folder above](../README.md).) |
 
 ## Run it
@@ -24,6 +25,10 @@ python3 -m http.server 8000
 Then open <http://localhost:8000/smart-search.html> or <http://localhost:8000/search.html>. The first load downloads about 23 MB (the library and the model). After that, the browser cache serves them.
 
 ## How it works
+
+![How smart search uses a small language model: build-time steps on your laptop, then the search steps in the reader's browser, then why it matches by meaning](how-smart-search-works.svg)
+
+The diagram shows the guides' setup: (A) topics are embedded once at build time, (B) the browser embeds only the question, compares it with every topic, and keeps keyword search alongside, and (C) real scores from the model for one question. The steps below explain each part.
 
 1. **Turn text into numbers.** An embedding model reads a piece of text and returns 384 numbers (a vector) that represent its meaning. Texts with similar meanings get similar vectors, even when they share no words.
 2. **Embed every topic once.** Each topic's title (and optionally its section, keywords, and first lines) becomes one vector.

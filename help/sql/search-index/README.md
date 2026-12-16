@@ -4,6 +4,10 @@ These scripts build `help/sql/search-index.json`, the file behind the guides' sm
 
 **When to rebuild:** whenever you add, rename, or rewrite topics in the guides. Otherwise new topics won't show up in the "Best matches by meaning" results, and links to renamed anchors will break.
 
+![How smart search works: the build steps in this folder, then what the browser does on every search](smart-search/how-smart-search-works.svg)
+
+Steps 1–5 in part A of the diagram are what `npm run build` does. Part B is what the guides do in the reader's browser.
+
 For how this kind of search works in general, with a live demo and a single-file example you can copy into any site, see [smart-search/](smart-search/README.md). That subfolder is a standalone note: the guides don't link to it, and it isn't published.
 
 ## Steps
