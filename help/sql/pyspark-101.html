@@ -1489,7 +1489,7 @@ only showing top 3 rows</code></pre>
 |         Cara|  C|      C|
 |          Dev|  D|      D|
 +-------------+---+-------+</code></pre>
-<p>A Python UDF ships every value from the JVM to a Python process and back, and the optimizer cannot see inside it, so it is often many times slower than a built-in function. Look for a built-in in <code>pyspark.sql.functions</code> first; if you need Python, prefer a vectorized <code>pandas_udf</code>. Handle <code>None</code> inside every UDF.</p>
+<p>A Python UDF ships every value from the JVM to a Python process and back, and the optimizer cannot see inside it, so it is often many times slower than a built-in function. Look for a built-in in <code>pyspark.sql.functions</code> first; if you need Python, prefer a vectorized <code>pandas_udf</code>: Spark sends it whole batches of rows as pandas Series (through Apache Arrow) instead of one value at a time, which cuts the per-row overhead. Handle <code>None</code> inside every UDF.</p>
 </section>
 <section>
 <h2 id="performance">13. Performance basics</h2>
@@ -1515,7 +1515,7 @@ AdaptiveSparkPlan isFinalPlan=false
                   +- FileScan json [customer_id#20,state#23] Batched: false, DataFilters: [isnotnull(customer_id#20)], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/Users/you/spark-glue-local-lab/data/inp..., PartitionFilters: [], PushedFilters: [IsNotNull(customer_id)], ReadSchema: struct&lt;customer_id:string,state:string&gt;</code></pre>
 <p>How to read it (bottom to top):</p>
 <ul>
-<li><strong>FileScan</strong> with <code>PushedFilters</code> and a short <code>ReadSchema</code> means the filter and column pruning reached the file.</li>
+<li><strong>FileScan</strong> is the step that reads the files. <code>PushedFilters</code> lists filters Spark handed to the file reader ("pushed down"), and <code>ReadSchema</code> lists the columns it reads. A short <code>ReadSchema</code> means unused columns were dropped (<em>column pruning</em>). Pushing a filter only saves work with a columnar format such as Parquet or Delta, whose files keep min/max statistics per chunk so the reader can skip chunks that cannot match. With CSV and JSON, as above, every row is still read. See <a href="./pyspark-dataframe-cheatsheet.html#plans">reading the file scan</a> in the PySpark &amp; Databricks guide.</li>
 <li><strong>Exchange</strong> is a shuffle: data moving between partitions, the most expensive step. Joins and <code>groupBy</code> need one.</li>
 <li><strong>BroadcastHashJoin</strong> sent the small side to every executor (cheap); <strong>SortMergeJoin</strong> shuffled and sorted both sides. <code>AdaptiveSparkPlan</code> means Spark may still change the plan at run time using real sizes.</li>
 </ul>
@@ -1537,7 +1537,7 @@ AdaptiveSparkPlan isFinalPlan=false
 </tr>
 <tr>
 <td>Use Parquet or Delta, partitioned by common filters</td>
-<td>Column pruning, predicate pushdown and partition pruning</td>
+<td><em>Column pruning</em>: only the selected columns are read. <em>Predicate pushdown</em>: the filter is handed to the file reader, which skips chunks whose min/max values cannot match. <em>Partition pruning</em>: a filter on the partition column skips whole folders.</td>
 </tr>
 <tr>
 <td>Broadcast small lookup tables</td>

@@ -2552,7 +2552,7 @@ WHERE delivered_at::date = date '2025-03-01';</code></pre>
 </details>
 <details class="sql-solution">
     <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
-<p>Keep the existing B-tree. Pass an inclusive start and exclusive end on the raw timestamp, so the plan can put both bounds in <code>Index Cond</code>. The two queries return the same 144 IDs here. For <code>timestamptz</code> data, compute the boundaries for the intended business time zone before rewriting a calendar-day filter.</p>
+<p>Keep the existing B-tree. Pass an inclusive start and exclusive end on the raw timestamp, so the plan can put both bounds in <code>Index Cond</code>. The index stores raw <code>delivered_at</code> values in sorted order. A filter on <code>delivered_at::date</code> asks about a computed value the index does not store, so PostgreSQL must compute it for every row. A range on the raw column can jump to the first match and read forward. The general rule: a function or cast wrapped around an indexed column usually stops the index from being used (such a filter is called non-<em>sargable</em>). The two queries return the same 144 IDs here. For <code>timestamptz</code> data, compute the boundaries for the intended business time zone before rewriting a calendar-day filter.</p>
 <h4>After EXPLAIN</h4>
 <pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
 SELECT delivery_id FROM explain_interview_lab.deliveries
@@ -2703,7 +2703,7 @@ SELECT amount, currency FROM explain_interview_lab.invoice_totals WHERE customer
 </details>
 <details class="sql-solution">
     <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
-<p>Use the existing search key and include the two columns the query returns. Look for <code>Index Only Scan</code> and <code>Heap Fetches: 0</code> in this prepared example. The setup ran <code>VACUUM</code> so the table pages can be marked all-visible. On frequently updated tables, some heap visits can still be necessary. Included columns add index storage and write work.</p>
+<p>Use the existing search key and include the two columns the query returns. Look for <code>Index Only Scan</code> and <code>Heap Fetches: 0</code> in this prepared example. The setup ran <code>VACUUM</code> so the table pages can be marked all-visible. An index does not record whether a row is visible to your transaction, so normally PostgreSQL must visit the table (the <em>heap</em>) to check. <code>VACUUM</code> records pages whose rows are visible to everyone in the <em>visibility map</em>; for those pages the check is skipped, and <code>Heap Fetches</code> counts the visits it could not skip. On frequently updated tables, some heap visits can still be necessary. Included columns add index storage and write work.</p>
 <h4>Apply this change</h4>
 <pre class="postgres-query"><code>CREATE INDEX invoice_customer_cover_idx ON explain_interview_lab.invoice_totals (customer_id)
   INCLUDE (amount, currency);</code></pre>
@@ -2766,7 +2766,7 @@ WHERE o.customer_id = 417;</code></pre>
 </details>
 <details class="sql-solution">
     <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
-<p>A foreign key enforces valid references. PostgreSQL does not automatically create an index on the referencing columns. The original hash join reads the child table. After adding the child-side index, the selective parent lookup feeds ten orders into a nested loop. Look for ten loops on the child lookup, roughly ten rows per loop, and 100 joined rows overall. Total execution buffer accesses fell from 553 to 132 (122 hits plus 10 reads). A hash join can still suit a query that needs a large share of the child table.</p>
+<p>A foreign key enforces valid references. PostgreSQL does not automatically create an index on the referencing columns. The original hash join reads the child table: a <em>hash join</em> reads one side fully into an in-memory hash table, then scans the other side and looks each row up in it. After adding the child-side index, the selective parent lookup feeds ten orders into a nested loop: a <em>nested loop</em> takes each outer row and runs one index lookup on the inner side, which is cheap when the outer side has few rows. Look for ten loops on the child lookup, roughly ten rows per loop, and 100 joined rows overall. Total execution buffer accesses fell from 553 to 132 (122 hits plus 10 reads). A hash join can still suit a query that needs a large share of the child table.</p>
 <h4>Apply this change</h4>
 <pre class="postgres-query"><code>CREATE INDEX order_lines_order_idx ON explain_interview_lab.order_lines (order_id);</code></pre>
 <h4>After EXPLAIN</h4>
@@ -2947,7 +2947,7 @@ JOIN explain_interview_lab.customer_tags AS t
 </details>
 <details class="sql-solution">
     <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
-<p>The first join produces 30,000 pairs from 10,000 orders. The tag primary key is unique across three columns, but three tags share each two-column join key. <code>EXISTS</code> expresses the requirement directly and passes 10,000 order rows into the count. Look for a semi join or an equivalent plan that deduplicates the right-side keys. An index cannot fix the row-count logic.</p>
+<p>The first join produces 30,000 pairs from 10,000 orders. The tag primary key is unique across three columns, but three tags share each two-column join key. <code>EXISTS</code> expresses the requirement directly and passes 10,000 order rows into the count. Look for a semi join or an equivalent plan that deduplicates the right-side keys. A <em>semi join</em> returns each left row once if at least one match exists, and stops looking after the first match, so extra matches cannot multiply rows. An index cannot fix the row-count logic.</p>
 <h4>After EXPLAIN</h4>
 <pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
 SELECT COUNT(*) FROM explain_interview_lab.order_matches AS o
@@ -3016,7 +3016,7 @@ COMMIT;</code></pre>
 </details>
 <details class="sql-solution">
     <summary><span class="solution-show">Show answer and plans</span><span class="solution-hide">Hide answer and plans</span></summary>
-<p>The first <code>Sort Method</code> reports an external merge sort, with temporary block reads and writes. The second sort fits in memory in this lab, and the temp activity disappears. This is a controlled test for one transaction. In a real workload, each sort or hash operation can consume memory and workers or concurrent queries can add to that total. Check concurrency before raising a server-wide setting.</p>
+<p><code>work_mem</code> is the memory one sort or hash step may use before it spills to temporary files. The first <code>Sort Method</code> reports an external merge sort, with temporary block reads and writes: "external" means the data did not fit in <code>work_mem</code>, so PostgreSQL sorted pieces, wrote them to temp files on disk and merged them, which is much slower than an in-memory sort. The second sort fits in memory in this lab, and the temp activity disappears. This is a controlled test for one transaction. In a real workload, each sort or hash operation can consume memory and workers or concurrent queries can add to that total. Check concurrency before raising a server-wide setting.</p>
 <h4>After EXPLAIN</h4>
 <pre class="postgres-query"><code>BEGIN;
 SET LOCAL work_mem = '32MB';

@@ -1239,8 +1239,8 @@ print(handler(sample, None))</code></pre></div>
 <thead><tr><th scope="col">Setting</th><th scope="col">Guidance</th></tr></thead>
 <tbody>
 <tr><th scope="row">Memory</th><td>CPU scales with memory. More memory is often <em>cheaper</em> because the function finishes faster. Measure with the <code>REPORT</code> log line or AWS Lambda Power Tuning.</td></tr>
-<tr><th scope="row">Timeout</th><td>Default 3 seconds. Set it just above the real p99 duration. For SQS triggers, make the queue's visibility timeout at least 6× the function timeout.</td></tr>
-<tr><th scope="row">Concurrency</th><td>Account default 1,000 concurrent executions per region (can be raised). <em>Reserved concurrency</em> caps a function (protects a database); <em>provisioned concurrency</em> keeps copies warm (removes cold starts).</td></tr>
+<tr><th scope="row">Timeout</th><td>Default 3 seconds. Set it just above the real p99 duration (the time 99% of invocations finish within). For SQS triggers, make the queue's visibility timeout (how long a received message stays hidden from other readers) at least 6× the function timeout, so a message is not handed out again while Lambda is still processing or retrying it.</td></tr>
+<tr><th scope="row">Concurrency</th><td>Account default 1,000 concurrent executions per region (can be raised). <em>Reserved concurrency</em> caps a function (protects a database); <em>provisioned concurrency</em> keeps copies warm (removes cold starts: the extra delay when Lambda must create a new execution environment, load your code and run its init code before handling a request).</td></tr>
 <tr><th scope="row">Environment variables</th><td>Config only. Put secrets in Secrets Manager or Parameter Store and read them at cold start.</td></tr>
 <tr><th scope="row">VPC</th><td>Only attach a VPC when the function must reach private resources (RDS, ElastiCache). It then needs NAT or VPC endpoints to reach AWS APIs and the internet.</td></tr>
 <tr><th scope="row">Retries &amp; destinations</th><td>Async invocations retry twice; send failures to an on-failure destination or a DLQ so nothing is lost silently.</td></tr>
@@ -1980,8 +1980,8 @@ print("events for customer 1:", count)</code></pre></div>
 <h3 id="dynamodb-design">Data modelling rules</h3>
 <ul>
   <li><strong>List your access patterns first</strong> ("get a customer's orders by date", "get order by ID"), then design keys and indexes to serve each one with a <code>Query</code> or <code>GetItem</code>.</li>
-  <li><strong>Global secondary indexes</strong> (GSIs) give you another key to query by. They are eventually consistent and cost extra writes.</li>
-  <li><strong>Avoid hot partitions</strong>: a key like <code>status=NEW</code> sends all traffic to one partition. Use high-cardinality keys.</li>
+  <li><strong>Global secondary indexes</strong> (GSIs) give you another key to query by. They are eventually consistent (a read just after a write may not see it yet, usually for under a second) and cost extra writes.</li>
+  <li><strong>Avoid hot partitions</strong>: DynamoDB spreads data over storage partitions by partition key, and each partition has a throughput limit. A key like <code>status=NEW</code> sends all traffic to one partition. Use high-cardinality keys (many distinct values, such as a customer or order ID) so traffic spreads out.</li>
   <li><strong>Avoid <code>Scan</code></strong> in request paths; it reads (and bills) the whole table.</li>
   <li>Use <strong>TTL</strong> to expire items for free, <strong>Streams</strong> to react to changes (with Lambda), and <strong>point-in-time recovery</strong> for backups.</li>
   <li>Items are at most 400 KB. Store big payloads in S3 and keep the key in DynamoDB.</li>
@@ -2517,7 +2517,7 @@ shard_id = kinesis.describe_stream(StreamName=stream)["StreamDescription"]["Shar
 it = kinesis.get_shard_iterator(StreamName=stream, ShardId=shard_id, ShardIteratorType="TRIM_HORIZON")["ShardIterator"]
 print([json.loads(r["Data"])["user"] for r in kinesis.get_records(ShardIterator=it)["Records"]])</code></pre></div>
 <div class="explain" data-explain="c6478fd568"><p class="explain-head">What this does</p><p>Creates a Kinesis stream, writes three click events, and reads them back.</p><ol><li>Creates a stream with one shard and waits until it's ready.</li><li>Writes three records in one call. The partition key (the user) decides which shard a record goes to, so one user's events stay in order.</li><li>Finds the shard, gets an iterator that starts from the oldest record (<code>TRIM_HORIZON</code>), reads the records, and prints the users.</li></ol></div><!--/explain-->
-<p class="tip">In production, read with Lambda (event source mapping) or the KCL, not raw <code>get_records</code>. Use <strong>Firehose</strong> when you just need to land a stream in S3, Redshift, or OpenSearch with batching and format conversion.</p>
+<p class="tip">In production, read with Lambda (event source mapping) or the KCL (Kinesis Client Library, which tracks shard positions and balances shards across workers), not raw <code>get_records</code>. Use <strong>Firehose</strong> when you just need to land a stream in S3, Redshift, or OpenSearch with batching and format conversion.</p>
 </section>
 
 <!-- ============================== 10. DATA ============================== -->
@@ -2549,7 +2549,7 @@ print([json.loads(r["Data"])["user"] for r in kinesis.get_records(ShardIterator=
 <ul>
   <li><strong>Data Catalog</strong>: the metastore of databases and tables (schema + S3 location + partitions). Athena, EMR, Redshift Spectrum, and Glue all read it.</li>
   <li><strong>Crawlers</strong> infer schemas and partitions. Convenient, but defining tables in IaC or with <code>CREATE TABLE</code> is more predictable.</li>
-  <li><strong>Glue jobs</strong>: serverless Spark (or Python shell) ETL billed per DPU-hour. Use job bookmarks for incremental loads.</li>
+  <li><strong>Glue jobs</strong>: serverless Spark (or Python shell) ETL billed per DPU-hour (a DPU, data processing unit, is 4 vCPUs and 16 GB of memory). Use job bookmarks for incremental loads: Glue remembers which input it already processed, so the next run reads only new data.</li>
 </ul>
 <div class="snippet"><div class="snippet-head"><span>Python · Register a database and a partitioned Parquet table <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">glue = boto3.client("glue", region_name=REGION)
 glue.create_database(DatabaseInput={"Name": f"{PREFIX.replace('-', '_')}_sales"})
@@ -2596,7 +2596,7 @@ def run_query(sql, database, workgroup="primary"):
 
 header, data = run_query("SELECT dt, count(*) AS n FROM orders WHERE dt &gt;= '2025-06-01' GROUP BY dt", "sales")</code></pre></div>
 <div class="explain" data-explain="5abd770de6"><p class="explain-head">What this does</p><p>A helper that runs an Athena SQL query, waits for it to finish, and returns the results as rows.</p><ol><li>Starts the query in the given database and workgroup and gets its execution ID.</li><li>Checks the status every second until it's SUCCEEDED, FAILED, or CANCELLED.</li><li>If it didn't succeed, raises an error with Athena's reason (for example, a syntax error or missing table).</li><li>Reads every page of results and turns each row into a list of values. The first row is the header.</li><li>The last line runs a count per day since 1 June on the <code>sales.orders</code> table.</li></ol></div><!--/explain-->
-<p class="tip">"Query returned zero rows" on a partitioned table usually means the partitions are not registered: run <code>MSCK REPAIR TABLE</code>, add them with <code>ALTER TABLE … ADD PARTITION</code>, or use partition projection.</p>
+<p class="tip">"Query returned zero rows" on a partitioned table usually means the partitions are not registered: run <code>MSCK REPAIR TABLE</code>, add them with <code>ALTER TABLE … ADD PARTITION</code>, or use partition projection (Athena works out partition locations from a pattern in the table properties, such as dates, so nothing needs registering).</p>
 
 <h3 id="emr">EMR and EMR Serverless</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Managed Spark, Hive, Trino, and Flink, on clusters, serverless, or EKS.</p><p><strong>Use it for:</strong> Large Spark ETL, tuned or long-running clusters, specific open-source versions, big ML feature pipelines.</p><p><strong>Not for:</strong> Small jobs (Glue or Lambda), or SQL-only analytics (Athena, Redshift).</p></div>

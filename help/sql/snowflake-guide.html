@@ -1246,7 +1246,7 @@ snow stage copy ./orders.csv @orders_local</code></pre></div>
 <tr><th scope="row">Execution</th><td>The query was actually working.</td><td><ul>
   <li><strong>Fix the query first:</strong> open <a href="#query-operators">Query Profile</a> and look for poor pruning, exploding joins, or spill.</li>
   <li><strong>Scale up:</strong> a <a href="#scale-up-out">bigger warehouse</a> gives each query more CPU, memory, and local disk. It helps large scans, big joins and sorts, and spilling queries. Each size up roughly halves the time of a query that parallelizes well, for about the same cost per run.</li>
-  <li><strong>Outlier scans:</strong> try <a href="#query-acceleration">Query Acceleration Service</a>.</li>
+  <li><strong>Outlier scans:</strong> try <a href="#query-acceleration">Query Acceleration Service</a>, which lends extra serverless compute to the scan-heavy part of an unusually large query, so you don't have to size the whole warehouse for it.</li>
   <li><strong>Repeated filter patterns:</strong> <a href="#storage-tuning">clustering or search optimization</a>.</li>
 </ul></td></tr>
 </tbody></table>
@@ -1258,7 +1258,7 @@ snow stage copy ./orders.csv @orders_local</code></pre></div>
 <ul>
   <li><strong>TableScan: partitions scanned ≈ total.</strong> No pruning. Check the filter (functions on columns block pruning), or <a href="#storage-tuning">clustering</a>. A full-history report is expected to scan everything.</li>
   <li><strong>Join: output rows ≫ input rows.</strong> An exploding join from duplicate keys or a missing condition. Check the grain.</li>
-  <li><strong>Bytes spilled to local or remote storage.</strong> The operator ran out of memory and wrote intermediate data to disk (local) or, worse, to remote storage. Options, in order: filter rows and select fewer columns before the join or sort; break one huge aggregation into smaller batches; then <a href="#scale-up-out">scale up</a> one size and compare cost per run. For memory-hungry Python UDFs or Snowpark ML, use a Snowpark-optimized warehouse. Remote spill is the one to eliminate first.</li>
+  <li><strong>Bytes spilled to local or remote storage.</strong> The operator ran out of memory and wrote intermediate data to disk (local) or, worse, to remote storage. Options, in order: filter rows and select fewer columns before the join or sort; break one huge aggregation into smaller batches; then <a href="#scale-up-out">scale up</a> one size and compare cost per run. For memory-hungry Python UDFs or Snowpark ML, use a Snowpark-optimized warehouse. Remote spill is the one to eliminate first: local spill goes to the warehouse's own SSD, while remote spill goes over the network to cloud object storage, which is many times slower.</li>
   <li><strong>Large result returned to the client.</strong> The time is in fetching, not in Snowflake. Unload to a stage instead.</li>
 </ul>
 
@@ -1294,7 +1294,7 @@ ORDER BY operator_id;</code></pre></div>
 -- ALTER TABLE big_orders CLUSTER BY (order_date);
 -- ALTER TABLE big_orders ADD SEARCH OPTIMIZATION ON EQUALITY(order_id);
 -- SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS('BIG_ORDERS', 'EQUALITY(ORDER_ID)');</code></pre></div>
-<div class="explain" data-explain="e9ecae3632"><p class="explain-head">What this does</p><p>Checks how well a table is clustered before you decide to change its layout.</p><ol><li><code>SYSTEM$CLUSTERING_INFORMATION</code> reports how much the micro-partitions overlap on <code>order_date</code>. A low <code>average_depth</code> means filters on that column already skip data well.</li><li>The commented lines are the options to consider only if it's poor: a clustering key, search optimization for lookups by ID, and a cost estimate for search optimization.</li></ol></div><!--/explain-->
+<div class="explain" data-explain="e9ecae3632"><p class="explain-head">What this does</p><p>Checks how well a table is clustered before you decide to change its layout.</p><ol><li><code>SYSTEM$CLUSTERING_INFORMATION</code> reports how much the micro-partitions overlap on <code>order_date</code>. Each micro-partition stores the min and max <code>order_date</code> it holds. If many partitions cover the same dates, a date filter must open all of them. <code>average_depth</code> is how many partitions, on average, overlap at one value; a low depth (close to 1) means filters on that column already skip data well.</li><li>The commented lines are the options to consider only if it's poor: a clustering key, search optimization for lookups by ID, and a cost estimate for search optimization.</li></ol></div><!--/explain-->
 
 <h3 id="keys">Clustering keys and search optimization: when to add them, and what they cost</h3>
 <p>Snowflake has no indexes. The word "key" means three different things here, and only the first two change performance:</p>
@@ -1320,7 +1320,7 @@ ORDER BY operator_id;</code></pre></div>
   <li><strong>Ongoing credits.</strong> Reclustering and search-access-path maintenance never stop while the table changes. A table with constant updates can cost more to keep clustered than the queries save.</li>
   <li><strong>More storage.</strong> Every reclustered micro-partition leaves the old copy in Time Travel and Fail-safe, so storage can grow sharply in the first days. The search access path is extra storage on top.</li>
   <li><strong>One clustering key per table.</strong> It helps only queries that filter on its leading columns; queries filtering on other columns gain nothing.</li>
-  <li><strong>The wrong key is expensive.</strong> Too fine (a timestamp, or an id) and the service never finishes reclustering. Too coarse (a boolean) and nothing prunes. Prefer an expression such as <code>TO_DATE(event_ts)</code>, put at most 3–4 columns, and go from lowest to highest cardinality.</li>
+  <li><strong>The wrong key is expensive.</strong> Too fine (a timestamp, or an id) and the service never finishes reclustering. Too coarse (a boolean) and nothing prunes. Prefer an expression such as <code>TO_DATE(event_ts)</code>, put at most 3–4 columns, and go from lowest to highest cardinality (<em>cardinality</em> is the number of distinct values). A key with millions of distinct values can never be fully sorted while new rows keep arriving, so background reclustering runs, and bills credits, without end. Low-cardinality columns first group rows into large blocks; the finer column then orders rows inside each block.</li>
 </ul>
 <div class="snippet"><div class="snippet-head"><span>SQL · Decide, add, check, and pause a clustering key</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Is the table badly clustered for the column you filter on? (high average_depth = poor pruning)
 SELECT SYSTEM$CLUSTERING_INFORMATION('BIG_ORDERS', '(TO_DATE(order_ts))');
@@ -1366,7 +1366,7 @@ SHOW TABLES LIKE 'BIG_EVENTS';   -- columns search_optimization_progress and sea
   <li>Prefer one set-based statement over row-by-row loops or many small DML statements.</li>
   <li>Watch out for very large <code>IN (...)</code> lists and heavy <code>OR</code> conditions. Join to a table of values instead.</li>
   <li><a href="#scale-up-out">Scale up</a> for one big query, scale out for many concurrent queries, and always compare cost <em>per completed run</em>.</li>
-  <li>Enable <a href="#query-acceleration">Query Acceleration Service</a> on warehouses with occasional, outlier scan-heavy queries.</li>
+  <li>Enable <a href="#query-acceleration">Query Acceleration Service</a> (extra serverless compute for the scan part of a query) on warehouses with occasional, outlier scan-heavy queries.</li>
 </ul>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-activity">Query History &amp; Profile</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats">GET_QUERY_OPERATOR_STATS</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-clustering-keys">Clustering keys</a> · <a href="https://docs.snowflake.com/en/user-guide/search-optimization-service">Search optimization</a> · <a href="https://docs.snowflake.com/en/user-guide/query-acceleration-service">Query acceleration</a></p>
 </section>
