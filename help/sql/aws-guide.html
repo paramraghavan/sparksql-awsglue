@@ -118,6 +118,38 @@
   .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .figs .diagram { margin-block: .9rem 0; }
   @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---- Error decoder cards ---- */
+  .err-filter { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .85rem 0 .3rem; }
+  .err-filter input { flex: 1 1 18rem; padding: .48rem .6rem; border: 1px solid #8496b8; border-radius: 6px; font: inherit; color: var(--ink); }
+  .chip { border: 1px solid var(--line); border-radius: 99px; padding: .2rem .7rem; background: #fff; color: var(--blue); font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .err-count { color: var(--muted); font-size: .86rem; margin-top: .2rem; }
+  .err { margin-top: .9rem; border: 1px solid var(--line); border-left: 4px solid #c0392b; border-radius: 0 8px 8px 0; background: #fff; overflow: hidden; }
+  .err[data-g="slow"] { border-left-color: #c98a12; }
+  .err h3.err-msg { margin: 0; padding: .6rem .85rem; font-size: .95rem; font-weight: 600; line-height: 1.45; background: #fdf1f0; border-bottom: 1px solid #f2d4d0; }
+  .err[data-g="slow"] h3.err-msg { background: #fff6e0; border-bottom-color: #ecd9a6; }
+  .err h3.err-msg code { color: #8e1f14; font-size: .86rem; overflow-wrap: anywhere; }
+  .err[data-g="slow"] h3.err-msg code { color: #6b4700; font-family: inherit; font-size: .95rem; font-weight: 680; }
+  .err > :not(h3) { margin-inline: .9rem; }
+  .err-also { font-size: .85rem; color: var(--muted); }
+  .err-also code { font-size: .8rem; }
+  .err-h { margin-top: .75rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .err-causes { margin-top: .25rem; }
+  .err .snippet { margin-top: .45rem; }
+  .err-foot { margin: .8rem .9rem .75rem !important; padding-top: .5rem; border-top: 1px dashed var(--line); font-size: .84rem; color: var(--muted); }
+  /* ---- Watch out boxes ---- */
+  .watch-out { margin-top: 1rem; border: 1px solid #d8ccf0; border-left: 4px solid #6c3fc1; border-radius: 0 8px 8px 0; background: #faf7ff; padding: .7rem .95rem .85rem; }
+  .watch-out h4.trap-head { margin: 0; font-size: .8rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: #5a2fa6; }
+  .trap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .5rem; }
+  .trap-grid > div { padding: .55rem .7rem; border-radius: 6px; background: #fff; border: 1px solid #e6def7; }
+  .trap-grid p { margin: 0; font-size: .93rem; }
+  .trap-grid .trap-label { margin-bottom: .25rem; font-size: .86rem; font-weight: 700; }
+  .says .trap-label { color: #8e1f14; } .says .trap-label::before { content: "\2717  "; }
+  .truth .trap-label { color: #1f6b3f; } .truth .trap-label::before { content: "\2713  "; }
+  .watch-out .snippet { background: #fff; }
+  .trap-why { margin-top: .55rem; font-size: .86rem; color: var(--muted); }
+  @media (max-width: 700px) { .trap-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <style id="ux-css">
 /* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
@@ -252,19 +284,20 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Operate</p>
     <a href="#observability">16 · Logs, metrics, tracing</a>
     <a href="#debug">17 · Debug &amp; troubleshoot</a>
-    <a href="#cost">18 · Cost</a>
+    <a href="#errors">18 · Error decoder</a>
+    <a href="#cost">19 · Cost</a>
     <p>Design</p>
-    <a href="#architecture">19 · Architecture, HA &amp; DR</a>
-    <a href="#region-failover">20 · Region failover runbook</a>
-    <a href="#patterns">21 · Patterns playbook</a>
+    <a href="#architecture">20 · Architecture, HA &amp; DR</a>
+    <a href="#region-failover">21 · Region failover runbook</a>
+    <a href="#patterns">22 · Patterns playbook</a>
     <p>Recipes</p>
-    <a href="#recipes">22 · Recipes: copy &amp; run</a>
-    <a href="#templates">23 · Work templates</a>
+    <a href="#recipes">23 · Recipes: copy &amp; run</a>
+    <a href="#templates">24 · Work templates</a>
     <p>Reference</p>
-    <a href="#cli-guide">24 · AWS CLI field guide</a>
-    <a href="#reference">25 · Cheat sheet &amp; checklist</a>
+    <a href="#cli-guide">25 · AWS CLI field guide</a>
+    <a href="#reference">26 · Cheat sheet &amp; checklist</a>
     <p>More</p>
-    <a href="#repo-guides">26 · More from 123ofaws</a>
+    <a href="#repo-guides">27 · More from 123ofaws</a>
     <p>Review</p>
     <a href="./aws-101.html">AWS 101 refresher &amp; interview prep →</a>
   </nav>
@@ -342,6 +375,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <table class="task-index">
 <thead><tr><th scope="col">I need to…</th><th scope="col">Start with</th></tr></thead>
 <tbody>
+<tr><th scope="row"><a href="#errors" data-search="error decoder paste message accessdenied not authorized nocredentialserror sso expired signaturedoesnotmatch kms decrypt assumerole endpointconnectionerror nosuchkey illegallocationconstraint throttlingexception rate exceeded task timed out importmoduleerror cannotpullcontainererror conditionalcheckfailed hive_bad_data update_rollback_failed">Paste an error and find the cause</a></th><td><code>Error decoder</code></td></tr>
+<tr><th scope="row"><a href="#slow-no-error" data-search="no error hangs lambda vpc timeout s3 event not firing athena zero rows sqs duplicate repeated nat cost">Something is wrong but there is no error</a></th><td><code>No-error symptoms</code></td></tr>
 <tr><th scope="row"><a href="#common-errors" data-search="error exception message fix accessdenied expiredtoken nocredentialserror throttling signaturedoesnotmatch timeout">Decode an error message</a></th><td><code>Common errors table</code></td></tr>
 <tr><th scope="row"><a href="#r-s3-lambda" data-search="s3 trigger lambda upload file lands bucket event notification process new file">Run a Lambda when a file lands in S3</a></th><td><code>Recipe: s3-to-lambda.sh</code></td></tr>
 <tr><th scope="row"><a href="#r-glacier" data-search="glacier archive deep archive lifecycle cold storage restore cheap old files">Archive old files to Glacier, or restore them</a></th><td><code>Recipe: lifecycle rule</code></td></tr>
@@ -1091,6 +1126,15 @@ print(sum(1 for _ in big))</code></pre></div>
 <div class="explain" data-explain="8f54a28f66"><p class="explain-head">What this does</p><p>Shows why you must paginate list calls: the first page stops at 1,000 items.</p><ol><li>Creates a bucket and uploads 1,500 tiny files under <code>logs/</code>.</li><li>A single <code>list_objects_v2</code> call returns only the first 1,000 keys and <code>IsTruncated: True</code>.</li><li>A paginator makes the follow-up calls for you; collecting every page gives all 1,500 keys.</li><li><code>.search(…)</code> applies a JMESPath filter across all pages: here, the keys of objects larger than 0 bytes.</li></ol></div><!--/explain-->
 <p class="tip">Check if an operation can paginate with <code>client.can_paginate("list_objects_v2")</code>. The CLI paginates automatically; add <code>--max-items</code> to limit output.</p>
 
+<aside class="watch-out">
+<h4 id="watch-list-1000" class="trap-head">Watch out: list_objects_v2 returns everything</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“<code>s3.list_objects_v2(Bucket=b, Prefix=p)['Contents']</code> gives me all the files.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>One call returns <strong>at most 1,000</strong> keys. The rest are silently left for the next page. Many "missing file" bugs are this.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · reproduced: 1,205 objects</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">r = s3.list_objects_v2(Bucket=&quot;lab&quot;, Prefix=&quot;raw/&quot;)
+r[&quot;KeyCount&quot;], r[&quot;IsTruncated&quot;]          # (1000, True)
+sum(p[&quot;KeyCount&quot;] for p in s3.get_paginator(&quot;list_objects_v2&quot;).paginate(Bucket=&quot;lab&quot;, Prefix=&quot;raw/&quot;))  # 1205</code></pre></div>
+<p class="trap-why">The same applies to most List and Describe APIs: always use a paginator.</p>
+</aside>
+
 <h3 id="waiters">Waiters: wait for a resource to be ready</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Wait instead of sleep loops <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">s3.get_waiter("bucket_exists").wait(Bucket=bucket)          # polls HeadBucket until it succeeds
 
@@ -1145,6 +1189,14 @@ boto3.set_stream_logger("botocore", logging.DEBUG)   # every request, header, re
 <div class="explain" data-explain="a16f7afe97"><p class="explain-head">What this does</p><p>Turns on detailed logging of every AWS request boto3 makes, to debug what's really being sent.</p><ol><li>Logs each request, its headers, retries, and responses at DEBUG level.</li><li>The comment shows quieter loggers: only retries, or only where credentials came from.</li></ol></div><!--/explain-->
 <p>The CLI equivalent is <code>aws s3 ls --debug</code>.</p>
 </details>
+
+<aside class="watch-out">
+<h4 id="watch-boto3-retries" class="trap-head">Watch out: boto3 retries until it works</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“boto3 retries throttling for you, so batch scripts don't need retry settings.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Current boto3 uses <code>standard</code> mode: <strong>3 attempts</strong> in total, then it raises <code>(reached max retries: 2)</code>. Older versions used <code>legacy</code> mode with different counts, so the same script can behave differently on two machines.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · check what your client does</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">boto3.client(&quot;s3&quot;).meta.config.retries     # {&#x27;mode&#x27;: &#x27;standard&#x27;} with boto3 1.45
+Config(retries={&quot;mode&quot;: &quot;adaptive&quot;, &quot;max_attempts&quot;: 10})   # for batch and parallel jobs</code></pre></div>
+<p class="trap-why">Set the mode explicitly in code, or with <code>AWS_RETRY_MODE</code> and <code>AWS_MAX_ATTEMPTS</code>.</p>
+</aside>
 
 <h3 id="boto3-perf">Performance patterns</h3>
 <ul>
@@ -1357,6 +1409,12 @@ iam.attach_role_policy(RoleName=f"{PREFIX}-ingest",
                        PolicyArn="arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole")
 print(role["Role"]["Arn"])</code></pre></div>
 <div class="explain" data-explain="4a52f46d0f"><p class="explain-head">What this does</p><p>Creates a role that Lambda can use, gives it permission to read input files, and adds permission to write logs.</p><ol><li>Builds the trust policy that lets Lambda assume the role, and creates the role <code>&lt;prefix&gt;-ingest</code>.</li><li>Adds an inline policy named <code>read-input</code> that allows reading objects under <code>my-bucket/input/</code>.</li><li>Attaches the AWS-managed <code>AWSLambdaBasicExecutionRole</code> policy, which lets the function write to CloudWatch Logs.</li><li>Prints the role's ARN, which you'd give to the function.</li></ol></div><!--/explain-->
+
+<aside class="watch-out">
+<h4 id="watch-iam-immediate" class="trap-head">Watch out: IAM changes are instant</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Create the role, then use it on the next line.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>IAM is <strong>eventually consistent</strong>. A new role or policy change can take a few seconds to apply everywhere, so the next call may fail with <code>AccessDenied</code> or <code>The role defined for the function cannot be assumed by Lambda</code>.</p></div></div>
+<p class="trap-why"><a href="#err-lambda-role-cannot-be-assumed">Error card</a>. Retry with backoff for about 30 seconds after IAM changes in scripts.</p>
+</aside>
 
 <h3 id="assume-role">Assume a role (cross-account access)</h3>
 <p>Your code calls STS, gets temporary credentials (15 minutes to 12 hours), and builds a session from them. In profiles, <code>role_arn</code> + <code>source_profile</code> does the same thing for you.</p>
@@ -1572,6 +1630,12 @@ print(handler(sample, None))</code></pre></div>
 <tr><th scope="row">Retries &amp; destinations</th><td>Async invocations retry twice; send failures to an on-failure destination or a DLQ so nothing is lost silently.</td></tr>
 <tr><th scope="row">Architecture</th><td><code>arm64</code> (Graviton) is cheaper per millisecond and usually as fast. Check native dependencies.</td></tr>
 </tbody></table>
+
+<aside class="watch-out">
+<h4 id="watch-lambda-tmp" class="trap-head">Watch out: /tmp is wiped every time</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Each Lambda invocation starts clean.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Warm invocations reuse the same environment: <code>/tmp</code> files, global variables and open connections are still there. That makes caching clients fast, and makes leftover files and growing lists a bug.</p></div></div>
+<p class="trap-why">Write to unique paths (include the request ID) and clean up <code>/tmp</code>; create clients outside the handler on purpose.</p>
+</aside>
 
 <h3 id="lambda-packaging">Packaging, dependencies, and layers</h3>
 <ul>
@@ -1989,6 +2053,16 @@ except ClientError as err:
     print("exists:", err.response["Error"]["Code"] != "404")</code></pre></div>
 <div class="explain" data-explain="9935a6bb9f"><p class="explain-head">What this does</p><p>The basic S3 operations from Python: create a bucket, upload, download, stream, copy, list, delete, and check if a file exists.</p><ol><li><code>create_bucket</code> handles an S3 quirk: in us-east-1 you must not pass a region (<code>LocationConstraint</code>); everywhere else you must.</li><li>Uploads a small CSV to <code>raw/orders.csv</code> with a content type and custom metadata.</li><li>Downloads it and prints the first line and the metadata. Then shows how to read a big file line by line instead of all at once.</li><li>Copies it to <code>archive/</code> inside S3 (no download), lists all keys, then deletes the copy.</li><li>Checks whether <code>nope.csv</code> exists: <code>head_object</code> raises an error with code <code>404</code> when it doesn't.</li></ol></div><!--/explain-->
 
+<aside class="watch-out">
+<h4 id="watch-delete-missing" class="trap-head">Watch out: a delete always succeeds</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“If <code>delete_object</code> didn't raise an error, the file was deleted.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Deleting a key that <strong>doesn't exist</strong> also returns success (HTTP 204). A typo in the key looks exactly like a successful delete.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · reproduced</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">resp = s3.delete_object(Bucket=&quot;lab&quot;, Key=&quot;never-existed.csv&quot;)
+resp[&quot;ResponseMetadata&quot;][&quot;HTTPStatusCode&quot;]     # 204 - no error
+# check first if it matters:
+s3.head_object(Bucket=&quot;lab&quot;, Key=key)          # raises 404 if the key isn&#x27;t there</code></pre></div>
+<p class="trap-why">On versioned buckets the delete adds a delete marker, so the old data is still recoverable.</p>
+</aside>
+
 <h3 id="presigned">Presigned URLs: temporary access without credentials</h3>
 <p>A presigned URL lets someone download or upload one object for a limited time using <em>your</em> permissions. Perfect for browser uploads and sharing reports.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Presigned download and upload <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">url = s3.generate_presigned_url(
@@ -2024,6 +2098,14 @@ print("errors:", resp.get("Errors", []))
 os.remove("big.bin"); os.remove("big.copy.bin")</code></pre></div>
 <div class="explain" data-explain="a16b2e39b2"><p class="explain-head">What this does</p><p>Uploads and downloads a large file in parallel parts, then deletes many files in one call.</p><ol><li>Creates a 12 MB test file of random bytes.</li><li><code>TransferConfig</code>: files over 8 MB are split into parts, sent 8 at a time.</li><li>Uploads it with server-side encryption, downloads it again, and prints the size to show it arrived whole.</li><li>Creates 5 empty files under <code>tmp/</code>, then deletes all of them with one <code>delete_objects</code> call (up to 1,000 keys per call) and prints any errors.</li><li>Removes the local test files.</li></ol></div><!--/explain-->
 <p class="tip">Copying terabytes between buckets: use S3 Batch Operations, S3 Replication, or <code>aws s3 sync</code> on a machine in the same region. Add a lifecycle rule to <em>abort incomplete multipart uploads</em> so failed uploads don't keep costing money.</p>
+
+<aside class="watch-out">
+<h4 id="watch-etag-md5" class="trap-head">Watch out: the ETag is not the MD5</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Compare the ETag with the file's MD5 to check the upload.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>For multipart uploads the ETag is an MD5 <em>of the part MD5s</em> plus <code>-</code> and the part count, and SSE-KMS objects have a non-MD5 ETag too. Use S3 checksums (<code>ChecksumAlgorithm="SHA256"</code> or CRC) instead.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · reproduced: 2 × 5 MB parts</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">s3.head_object(Bucket=&quot;lab&quot;, Key=&quot;big.bin&quot;)[&quot;ETag&quot;]   # &#x27;&quot;daebcb5e72f14b690c18018c9f92af05-2&quot;&#x27;
+hashlib.md5(data).hexdigest()                          # &#x27;e56e104794a18df5f41f6d2d87b4cc67</code></pre></div>
+<p class="trap-why"><code>aws s3 cp</code> switches to multipart above 8 MB by default, so most large files have multipart ETags.</p>
+</aside>
 
 <h3 id="s3-protect">Protect data: versioning, encryption, access</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Versioning, default encryption, and a bucket policy <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">safe = f"{PREFIX}-protected"
@@ -2275,6 +2357,16 @@ obj = s3.get_object(Bucket=bucket, Key="state/manifest.json")
 s3.put_object(Bucket=bucket, Key="state/manifest.json", Body=b'{"version": 2}', IfMatch=obj["ETag"])</code></pre></div>
 <div class="explain" data-explain="5caf29e403"><p class="explain-head">What this does</p><p>Uses S3 conditional writes so two writers can't silently overwrite each other.</p><ol><li><code>IfNoneMatch="*"</code> writes the object only if the key doesn't exist yet. The second writer gets <code>412 PreconditionFailed</code> (or <code>409 ConditionalRequestConflict</code> if the two requests race). Good for "only one job may run for this date".</li><li><code>IfMatch=etag</code> overwrites only if the object still has the ETag you read: if someone changed it in between, the write fails and you read again and retry.</li><li>Needs a recent SDK (boto3 1.35 or later). Lab note: moto may not enforce these conditions, so test this against a real bucket.</li></ol></div><!--/explain-->
 
+<aside class="watch-out">
+<h4 id="watch-s3-lock" class="trap-head">Watch out: S3 is not a lock</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“S3 is strongly consistent, so a job can write a <code>_lock</code> object to make sure only one copy runs.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Strong consistency means a read sees the latest write. Two jobs can both check “no lock”, both write it, and both run. A <strong>conditional write</strong> makes the second writer fail.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · reproduced</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">s3.put_object(Bucket=&quot;lab&quot;, Key=&quot;locks/job.lock&quot;, Body=b&quot;run-1&quot;, IfNoneMatch=&quot;*&quot;)   # first writer: OK
+s3.put_object(Bucket=&quot;lab&quot;, Key=&quot;locks/job.lock&quot;, Body=b&quot;run-2&quot;, IfNoneMatch=&quot;*&quot;)
+# ClientError: An error occurred (PreconditionFailed) when calling the PutObject operation:
+#   At least one of the pre-conditions you specified did not hold</code></pre></div>
+<p class="trap-why">S3 has supported conditional writes since late 2024, so many older answers don't mention them. Locks also need an expiry: a crashed job leaves its lock behind.</p>
+</aside>
+
 <h3 id="s3-copy-tools">Copy data: pick the right tool</h3>
 <p>"Copy some files to S3" ranges from one report to 100 TB across accounts. The right tool depends on size, whether it repeats, and whether data already exists at the destination.</p>
 <table class="three">
@@ -2442,6 +2534,15 @@ count = sum(p["Count"] for p in paginator.paginate(
     ExpressionAttributeValues={":pk": {"S": "CUSTOMER#1"}}))
 print("events for customer 1:", count)</code></pre></div>
 <div class="explain" data-explain="4006d8698b"><p class="explain-head">What this does</p><p>Writes safely to DynamoDB: insert only if new, update only if the current value is what you expect, and write many items at once.</p><ol><li>Tries to insert an order that already exists, with a condition that the key must not exist. DynamoDB refuses with <code>ConditionalCheckFailedException</code>, so retries can't create duplicates.</li><li>Updates the order's status from NEW to PAID and adds 1 to an <code>edits</code> counter, but only if the status is still NEW (optimistic locking). <code>#s</code> stands in for <code>status</code>, a reserved word. It prints the new values.</li><li><code>batch_writer</code> writes 100 items, sending them 25 at a time and retrying any that DynamoDB didn't process.</li><li>Counts customer 1's events with a paginated query, so it works no matter how many pages there are.</li></ol></div><!--/explain-->
+
+<aside class="watch-out">
+<h4 id="watch-ddb-limit-filter" class="trap-head">Watch out: Limit with a filter</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“<code>scan(Limit=10, FilterExpression=…)</code> returns up to 10 matching items.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p><code>Limit</code> caps the items DynamoDB <strong>reads</strong>, then the filter runs. You can get 2 matches, or 0, with more pages still to read, and you pay for everything read.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · reproduced: 50 items, 5 of them OPEN</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">r = ddb.scan(TableName=&quot;orders&quot;, Limit=10, FilterExpression=&quot;#s = :o&quot;,
+             ExpressionAttributeNames={&quot;#s&quot;: &quot;status&quot;}, ExpressionAttributeValues={&quot;:o&quot;: {&quot;S&quot;: &quot;OPEN&quot;}})
+r[&quot;Count&quot;], r[&quot;ScannedCount&quot;], &quot;LastEvaluatedKey&quot; in r     # (2, 10, True)</code></pre></div>
+<p class="trap-why">Filters save bandwidth, not reads. Design keys or an index so the query reads only what you need.</p>
+</aside>
 
 <h3 id="dynamodb-design">Data modelling rules</h3>
 <ul>
@@ -2762,6 +2863,12 @@ aws ec2 delete-network-acl-entry --network-acl-id "$NACL" --ingress --rule-numbe
   <li>Endpoints can have <strong>policies</strong> that further restrict what passes through them, which is another place an AccessDenied can come from.</li>
 </ul>
 
+<aside class="watch-out">
+<h4 id="watch-gateway-endpoint-region" class="trap-head">Watch out: a gateway endpoint reaches any bucket</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“We added the S3 gateway endpoint, so our private subnets can reach S3.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>A gateway endpoint reaches buckets <strong>in its own Region only</strong>. Calls to a bucket in another Region try the internet route; with no NAT they hang and time out.</p></div></div>
+<p class="trap-why"><a href="#s3-cross-region">Copy across Regions (and the VPC endpoint trap)</a></p>
+</aside>
+
 <h3 id="load-balancers">Load balancers</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Spread traffic across targets: ALB for HTTP(S), NLB for TCP/UDP and static IPs.</p><p><strong>Use it for:</strong> Web apps and APIs on ECS or EC2, blue/green deploys, TLS termination.</p><p><strong>Not for:</strong> Lambda-only APIs, where API Gateway or a function URL is simpler.</p></div>
 <ul>
@@ -2880,6 +2987,12 @@ event = {"Records": [{"messageId": "a", "body": '{"order_id": 1}'},
 print(sqs_handler(event, None))</code></pre></div>
 <div class="explain" data-explain="e244e5e26b"><p class="explain-head">What this does</p><p>A Lambda handler for SQS that reports exactly which messages in a batch failed, so only those are retried.</p><ol><li>Loops over the batch. Each message is parsed and processed; a negative order ID counts as bad.</li><li>Any message that fails is added to <code>batchItemFailures</code> by its message ID. The others succeed and are deleted.</li><li>Returns the list. Lambda puts only the failed messages back on the queue (needs <code>ReportBatchItemFailures</code> on the event source).</li><li>The test event has one good and one bad message; the result lists only <code>b</code>.</li></ol></div><!--/explain-->
 <div class="callout warn"><p><strong>SQS gotchas:</strong> standard queues can deliver a message more than once, so make consumers idempotent (a DynamoDB conditional write on the message or business ID works well). FIFO queues need a <code>MessageGroupId</code> and process each group in order, so one stuck message blocks its group. Watch the <code>ApproximateAgeOfOldestMessage</code> metric: it is the best "consumers are falling behind" alarm. To retry a DLQ, use <em>DLQ redrive</em> (console or <code>start-message-move-task</code>) after fixing the bug.</p></div>
+
+<aside class="watch-out">
+<h4 id="watch-fifo-exactly-once" class="trap-head">Watch out: FIFO means exactly once</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“SQS FIFO queues give exactly-once processing, so the consumer doesn't need to handle duplicates.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>FIFO removes duplicate <em>sends</em> within a <strong>5-minute</strong> window. <em>Delivery</em> is still at least once: if the consumer doesn't delete in time, the message comes back. Consumers still need to be idempotent.</p></div></div>
+<p class="trap-why"><a href="#slow-sqs-repeats">Symptom: the same message is processed again and again</a> · <a href="#p-idempotent">Idempotent consumer</a></p>
+</aside>
 
 <h3 id="fan-out">SNS → SQS fan-out</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> SNS publishes one message to many subscribers: SQS queues, Lambda, HTTPS, email, SMS.</p><p><strong>Use it for:</strong> Fan-out to several queues, alert emails, mobile push.</p><p><strong>Not for:</strong> Durable work queues on their own (pair SNS with SQS).</p></div>
@@ -4022,6 +4135,7 @@ print("\n".join(health_report()) or "All clear")</code></pre></div>
 </ol>
 
 <h3 id="common-errors">Common errors and fixes</h3>
+<p class="tip">Quick lookup. For causes in order, checks and reproduced messages, see <a href="#errors">18 · Error decoder</a>.</p>
 <table>
 <thead><tr><th scope="col">Error</th><th scope="col">Usual cause and fix</th></tr></thead>
 <tbody>
@@ -4073,8 +4187,272 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=app,Values=orders \
 </section>
 
 <!-- ============================== COST ============================== -->
+<section id="errors">
+<h2><span class="num">18 ·</span> Error decoder</h2>
+<nav class="section-links" aria-label="In this section"><a href="#err-no-credentials">Error messages</a> · <a href="#slow-no-error">No error, but something is wrong</a> · <a href="#errors-how">How these were checked</a></nav>
+<p class="lead">Paste the error you got. Each card gives the causes to check <strong>in order</strong>, the command that tells you which one you have, and the fix. Messages that can be triggered without a real account were reproduced with boto3 and moto; the rest are marked as coming from AWS docs and real logs.</p>
+<div class="err-filter" role="search">
+<input type="search" id="err-q" placeholder="Paste part of the error, e.g. AccessDenied, Task timed out, ThrottlingException" aria-label="Filter error cards">
+<button type="button" class="chip" data-g="all" aria-pressed="true">All</button><button type="button" class="chip" data-g="creds" aria-pressed="false">Credentials</button><button type="button" class="chip" data-g="access" aria-pressed="false">Access denied</button><button type="button" class="chip" data-g="network" aria-pressed="false">Network</button><button type="button" class="chip" data-g="s3" aria-pressed="false">S3</button><button type="button" class="chip" data-g="limits" aria-pressed="false">Throttling</button><button type="button" class="chip" data-g="compute" aria-pressed="false">Lambda & containers</button><button type="button" class="chip" data-g="data" aria-pressed="false">DynamoDB & Athena</button><button type="button" class="chip" data-g="iac" aria-pressed="false">CloudFormation</button><button type="button" class="chip" data-g="slow" aria-pressed="false">No error</button>
+</div>
+<p class="err-count" id="err-count" aria-live="polite"></p>
+<div class="callout"><p><strong>First, check who and where you are.</strong> Run <code>aws sts get-caller-identity</code> and check the Region: a wrong account, role or Region explains a large share of AccessDenied and not-found errors. Then search for the <strong>error code</strong> in parentheses, for example <code>(AccessDenied)</code>. For the short table version, see <a href="#common-errors">Common errors and fixes</a>.</p></div>
+<article class="err" data-g="creds">
+<h3 id="err-no-credentials" class="err-msg"><code>botocore.exceptions.NoCredentialsError: Unable to locate credentials</code></h3>
+<p class="err-means">boto3 walked the whole <strong>credential chain</strong> and found nothing: no environment variables, no profile, no SSO cache, no role on the machine.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><code>AWS_PROFILE</code> isn't set, or names a profile that isn't in <code>~/.aws/config</code>.</li><li>Running in a container, cron or CI where your shell's variables and <code>~/.aws</code> don't exist.</li><li>On EC2/ECS/Lambda: no role attached, or the instance metadata service is blocked (IMDSv2 hop limit in containers).</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · which source boto3 would use</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws configure list                     # shows each value and where it came from
+aws sts get-caller-identity            # works?  then boto3 in the same shell should too
+env | grep -E &#x27;^AWS_&#x27; | sed &#x27;s/=.*/=…/&#x27; # which AWS_ variables are set (values hidden)</code></pre></div>
+<p class="err-foot">See: <a href="#credential-chain">How boto3 finds credentials</a> · <a href="#whoami">Check who you are</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/handbook/troubleshooting-guide.md">123ofaws troubleshooting guide</a> · Reproduced with boto3 1.45</p></article>
+<article class="err" data-g="creds">
+<h3 id="err-sso-expired" class="err-msg"><code>The SSO session associated with this profile has expired or is otherwise invalid. To refresh this SSO session run aws sso login with the corresponding profile.</code></h3>
+<p class="err-also">Also appears as: <code>botocore.exceptions.TokenRetrievalError: Error when retrieving token from sso: Token has expired and refresh failed</code>; <code>An error occurred (ExpiredToken) when calling the GetObject operation: The security token included in the request is expired</code></p>
+<p class="err-means">Your IAM Identity Center (SSO) login has expired. Every profile that uses that SSO session stops working at once.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The SSO session lasted its configured length (often 8–12 hours).</li><li>A long job started with SSO credentials and ran past the expiry: the error appears mid-run.</li><li>Old <code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SESSION_TOKEN</code> variables override the profile and have expired on their own: <code>ExpiredToken: The security token included in the request is expired</code>.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Shell · log in again, and clear stale variables</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws sso login --profile data-dev
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN   # if they were exported earlier
+aws sts get-caller-identity --profile data-dev</code></pre></div><p>For jobs that run longer than a session, run them on AWS compute with a role, not on a laptop with SSO.</p>
+<p class="err-foot">See: <a href="#sso">Log in with SSO</a> · <a href="#err-no-credentials">NoCredentialsError</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="creds">
+<h3 id="err-signature-clock" class="err-msg"><code>An error occurred (SignatureDoesNotMatch) when calling the PutObject operation: The request signature we calculated does not match the signature you provided. Check your key and signing method.</code></h3>
+<p class="err-also">Also appears as: <code>RequestTimeTooSkewed: The difference between the request time and the current time is too large.</code>; <code>InvalidSignatureException: Signature expired: … is now earlier than … (… - 5 min.)</code></p>
+<p class="err-means">AWS recomputed the request's signature with your secret key and got a different answer.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The secret key doesn't belong to that access key (copy-paste error, rotated key, mixed variables and profile).</li><li>The machine's clock is off. This usually shows as <code>RequestTimeTooSkewed</code> or <code>Signature expired</code> instead.</li><li>A presigned URL was changed after signing (an extra header, re-encoded characters in the key, wrong HTTP method).</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · clock and credentials</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">date -u                         # compare with real UTC; more than a few minutes off breaks signing
+aws configure list              # is the key from the place you expect?</code></pre></div>
+<p class="err-foot">See: <a href="#presigned">Presigned URLs</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="access">
+<h3 id="err-not-authorized-because" class="err-msg"><code>User: arn:aws:sts::111122223333:assumed-role/data-job/i-0abc is not authorized to perform: glue:GetTable on resource: arn:aws:glue:us-east-1:111122223333:table/lake/orders because no identity-based policy allows the glue:GetTable action</code></h3>
+<p class="err-also">Also appears as: <code>… with an explicit deny in a service control policy</code>; <code>… because no resource-based policy allows the kms:Decrypt action</code></p>
+<p class="err-means">Most services now tell you <strong>which kind of policy</strong> blocked the request. Read the end of the message: it points to where to look.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><code>because no identity-based policy allows</code>: add the action to the role's policy.</li><li><code>with an explicit deny in a service control policy</code>: an organization SCP blocks it. Only the platform team can change that; no policy in your account can override it.</li><li><code>with an explicit deny in an identity-based policy</code> / <code>in a permissions boundary</code>: a Deny or a boundary on your role.</li><li><code>because no resource-based policy allows</code>: the bucket, key, queue or topic policy has to allow you (always the case across accounts).</li><li>Glue and Lake Formation: allowed by IAM but still denied means Lake Formation permissions on the table.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · test a permission without running the job</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws iam simulate-principal-policy \
+  --policy-source-arn arn:aws:iam::111122223333:role/data-job \
+  --action-names glue:GetTable s3:GetObject \
+  --resource-arns &quot;*&quot; --query &quot;EvaluationResults[].[EvalActionName,EvalDecision]&quot; --output table</code></pre></div>
+<p class="err-foot">See: <a href="#access-denied">Debug AccessDenied</a> · <a href="#policy-evaluation">How AWS decides</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="access">
+<h3 id="err-s3-access-denied" class="err-msg"><code>An error occurred (AccessDenied) when calling the GetObject operation: Access Denied</code></h3>
+<p class="err-also">Also appears as: <code>An error occurred (403) when calling the HeadObject operation: Forbidden</code></p>
+<p class="err-means">S3 often gives <strong>no reason at all</strong>. Work through the usual causes in this order.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>The key doesn't exist and you lack <code>s3:ListBucket</code></strong>: S3 answers 403 instead of 404 so it doesn't reveal which keys exist. Check for a typo or a trailing slash first.</li><li><strong>The object is SSE-KMS encrypted and you lack <code>kms:Decrypt</code></strong> on its key. The error never mentions KMS.</li><li><strong>A bucket policy Deny</strong> on <code>aws:SourceVpce</code>, <code>aws:SecureTransport</code> or <code>aws:PrincipalOrgID</code>: an explicit Deny beats every Allow.</li><li><strong>Wrong account or role</strong>: you are not who you think you are.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · find out which one</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws sts get-caller-identity
+aws s3api head-object --bucket lake-raw --key orders/2026/12/17/part-0.parquet \
+  --query &quot;[ServerSideEncryption,SSEKMSKeyId]&quot;         # KMS key in use?
+aws s3api get-bucket-policy --bucket lake-raw --query Policy --output text | python -m json.tool | grep -n Deny</code></pre></div>
+<p class="err-foot">See: <a href="#t-s3">S3: how it really behaves</a> · <a href="#cross-account">Cross-account S3 and KMS</a> · <a href="#err-kms-decrypt">KMS AccessDeniedException</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/QandA/s3-and-kms-keys.md">123ofaws: S3 and KMS keys</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="access">
+<h3 id="err-kms-decrypt" class="err-msg"><code>An error occurred (AccessDeniedException) when calling the Decrypt operation: User: arn:aws:sts::111122223333:assumed-role/data-job/i-0abc is not authorized to perform: kms:Decrypt on resource: arn:aws:kms:us-east-1:444455556666:key/1234abcd… because no resource-based policy allows the kms:Decrypt action</code></h3>
+<p class="err-means">A KMS key has its own <strong>key policy</strong>, and the key policy has the final say. IAM permissions alone are not enough unless the key policy delegates to IAM.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Cross-account: <strong>both</strong> the key policy (in the key's account) and your role's policy must allow <code>kms:Decrypt</code>.</li><li>The key policy doesn't include the standard statement that lets IAM policies in the account grant access.</li><li>A condition such as <code>kms:ViaService</code> or an encryption context that your call doesn't match.</li></ol>
+<p class="err-h">Fix</p><p>Ask the key owner to add your role to the key policy (or a grant), and add <code>kms:Decrypt</code> (plus <code>kms:GenerateDataKey</code> for writes) to your role.</p>
+<p class="err-foot">See: <a href="#kms">KMS</a> · <a href="#cross-account">Cross-account S3 and KMS</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/kms-parameter-store/README.md">123ofaws: KMS and Parameter Store</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="access">
+<h3 id="err-assume-role-denied" class="err-msg"><code>An error occurred (AccessDenied) when calling the AssumeRole operation: User: arn:aws:iam::111122223333:user/alice is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::444455556666:role/reader</code></h3>
+<p class="err-means">Assuming a role needs <strong>two</strong> yeses: your identity must be allowed to call <code>sts:AssumeRole</code>, and the role's <strong>trust policy</strong> must name you.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The role's trust policy doesn't list your account, role or user as a principal.</li><li>Your own policy (or an SCP) doesn't allow <code>sts:AssumeRole</code> on that role ARN.</li><li>The trust policy requires <code>sts:ExternalId</code> or MFA and your call didn't send it.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · read the trust policy (needs access in the role&#x27;s account)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws iam get-role --role-name reader --query Role.AssumeRolePolicyDocument</code></pre></div>
+<p class="err-foot">See: <a href="#assume-role">Assume a role</a> · <a href="#roles">Roles: trust + permission policy</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/iam/role-vs-assume_role.md">123ofaws: role vs assume role</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="access">
+<h3 id="err-lambda-role-cannot-be-assumed" class="err-msg"><code>InvalidParameterValueException: The role defined for the function cannot be assumed by Lambda.</code></h3>
+<p class="err-means">Lambda tried to use the execution role and couldn't.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>You created the role seconds ago.</strong> IAM is eventually consistent; a new role can take a few seconds to be usable everywhere. Retry with a short backoff.</li><li>The trust policy's principal isn't <code>lambda.amazonaws.com</code> (copied from an EC2 role, for example).</li><li>A typo in the role ARN, or a role in another account.</li></ol>
+<p class="err-h">Fix</p><p>In scripts and IaC, retry the create for up to about 30 seconds. CloudFormation, SAM and Terraform already wait or retry.</p>
+<p class="err-foot">See: <a href="#watch-iam-immediate">Watch out: IAM changes are not instant</a> · <a href="#lambda">Lambda</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="network">
+<h3 id="err-endpoint-connection" class="err-msg"><code>botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: &quot;https://s3.us-east-1.amazonaws.com/&quot;</code></h3>
+<p class="err-also">Also appears as: <code>ConnectTimeoutError: Connect timeout on endpoint URL</code>; <code>ReadTimeoutError: Read timeout on endpoint URL</code></p>
+<p class="err-means">boto3 couldn't open a connection to the AWS API at all. Nothing reached AWS, so it is never a permissions problem.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A Region typo builds a host name that doesn't exist (<code>us-est-1</code>).</li><li>No route out: a private subnet without a NAT gateway or a VPC endpoint for that service.</li><li>A corporate proxy that needs <code>HTTPS_PROXY</code>, or a firewall.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · from the same machine or container</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python -c &quot;import socket; print(socket.gethostbyname(&#x27;sts.us-east-1.amazonaws.com&#x27;))&quot;   # DNS works?
+curl -sS -m 5 -o /dev/null -w &quot;%{http_code}\n&quot; https://sts.us-east-1.amazonaws.com/  # any HTTP code = network OK</code></pre></div>
+<p class="err-foot">See: <a href="#network-debug">Debug &quot;connection timed out&quot;</a> · <a href="#endpoints">VPC endpoints</a> · <a href="#slow-vpc-lambda">Symptom: Lambda in a VPC times out</a> · Reproduced with boto3 1.45 (connection refused and connect timeout)</p></article>
+<article class="err" data-g="s3">
+<h3 id="err-no-such-key" class="err-msg"><code>An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.</code></h3>
+<p class="err-also">Also appears as: <code>An error occurred (404) when calling the HeadObject operation: Not Found</code></p>
+<p class="err-means">The bucket exists and you may read it, but that exact key doesn't exist <strong>yet</strong>, or is spelled differently.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Case, a leading <code>/</code>, double slashes, or URL-encoded characters (<code>%20</code>, <code>+</code>) in the key.</li><li>The writer hasn't finished: read a marker file such as <code>_SUCCESS</code> instead of guessing.</li><li><code>head_object</code> raises a bare <code>ClientError</code> with code <code>404</code> (no body), not <code>NoSuchKey</code>: catch both.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Python · list what is actually there</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">resp = s3.list_objects_v2(Bucket=&quot;lake-raw&quot;, Prefix=&quot;orders/2026/12/17/&quot;, MaxKeys=20)
+print([o[&quot;Key&quot;] for o in resp.get(&quot;Contents&quot;, [])])</code></pre></div>
+<p class="err-foot">See: <a href="#s3-objects">Work with objects from Python</a> · <a href="#p-publish">Write, validate, then publish</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="s3">
+<h3 id="err-illegal-location-constraint" class="err-msg"><code>An error occurred (IllegalLocationConstraintException) when calling the CreateBucket operation: The unspecified location constraint is incompatible for the region specific endpoint this request was sent to.</code></h3>
+<p class="err-also">Also appears as: <code>BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.</code></p>
+<p class="err-means">Outside <code>us-east-1</code>, <code>create_bucket</code> must say which Region the bucket goes in. <code>us-east-1</code> is the one Region where you must <strong>leave it out</strong>.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Code written and tested in <code>us-east-1</code>, then run in another Region.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · works in every Region</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def create_bucket(s3, name, region):
+    if region == &quot;us-east-1&quot;:
+        return s3.create_bucket(Bucket=name)
+    return s3.create_bucket(Bucket=name, CreateBucketConfiguration={&quot;LocationConstraint&quot;: region})</code></pre></div>
+<p class="err-foot">See: <a href="#failover-code">Region-agnostic code</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="s3">
+<h3 id="err-wrong-region" class="err-msg"><code>An error occurred (AuthorizationHeaderMalformed) when calling the ListObjectsV2 operation: The authorization header is malformed; the region &#x27;us-east-1&#x27; is wrong; expecting &#x27;us-east-2&#x27;</code></h3>
+<p class="err-also">Also appears as: <code>PermanentRedirect: The bucket you are attempting to access must be addressed using the specified endpoint.</code></p>
+<p class="err-means">The client's Region isn't the bucket's Region. boto3 often redirects on its own, but not always, and the redirect costs an extra call.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A client created without <code>region_name</code>, picking up a default from the profile.</li><li>The bucket was created in, or failed over to, another Region.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · where is the bucket?</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws s3api get-bucket-location --bucket lake-raw     # null means us-east-1</code></pre></div>
+<p class="err-h">Fix</p><p>Create the S3 client in the bucket's Region. Read the Region from config, not from the default profile.</p>
+<p class="err-foot">See: <a href="#p-config">Configuration by Region</a> · <a href="#err-illegal-location-constraint">IllegalLocationConstraintException</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="s3">
+<h3 id="err-replication-not-found" class="err-msg"><code>An error occurred (ReplicationConfigurationNotFoundError) when calling the GetBucketReplication operation: The replication configuration was not found</code></h3>
+<p class="err-means">Not a failure: the bucket simply has <strong>no replication rule</strong>. It is the normal answer for most buckets, and a scripted check must treat it as "none".</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A failover check reads replication on the <em>new</em> primary, where it hasn't been set up yet.</li><li>Replication was removed during a failover and not added back in reverse.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · treat &#x27;not found&#x27; as an answer</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from botocore.exceptions import ClientError
+
+def replication_rules(s3, bucket):
+    try:
+        return s3.get_bucket_replication(Bucket=bucket)[&quot;ReplicationConfiguration&quot;][&quot;Rules&quot;]
+    except ClientError as err:
+        if err.response[&quot;Error&quot;][&quot;Code&quot;] == &quot;ReplicationConfigurationNotFoundError&quot;:
+            return []
+        raise</code></pre></div>
+<p class="err-foot">See: <a href="#failover-replication">S3 replication around a failover</a> · <a href="#s3-replication">Replicate a bucket</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/notes.md">123ofaws: region failover notes</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="limits">
+<h3 id="err-throttling" class="err-msg"><code>An error occurred (ThrottlingException) when calling the DescribeLogGroups operation (reached max retries: 2): Rate exceeded</code></h3>
+<p class="err-also">Also appears as: <code>SlowDown (S3, HTTP 503)</code>; <code>ProvisionedThroughputExceededException (DynamoDB)</code>; <code>TooManyRequestsException: Rate Exceeded. (Lambda)</code>; <code>RequestLimitExceeded (EC2)</code></p>
+<p class="err-means">You called an API faster than its rate limit. boto3 already retried; <code>(reached max retries: 2)</code> means its default 3 attempts were used up.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Describe/List calls in a tight loop (one call per resource instead of a filter or batch API).</li><li>Many parallel workers, Lambda functions or jobs hitting the same API.</li><li>A steady load above the quota, not a burst.</li></ol>
+<p class="err-h">Fix</p><p>Use <code>adaptive</code> retries with more attempts for batch work, batch APIs and filters, and caching. Request a quota increase only for steady load.</p><div class="snippet"><div class="snippet-head"><span>Python · retries for batch jobs</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from botocore.config import Config
+
+cfg = Config(retries={&quot;mode&quot;: &quot;adaptive&quot;, &quot;max_attempts&quot;: 10})   # adaptive also slows the client down
+logs = boto3.client(&quot;logs&quot;, config=cfg)</code></pre></div>
+<p class="err-foot">See: <a href="#watch-boto3-retries">Watch out: default retries</a> · <a href="#p-retry">Timeouts and retries</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="compute">
+<h3 id="err-lambda-timeout" class="err-msg"><code>Task timed out after 3.00 seconds</code></h3>
+<p class="err-means">The function hit its timeout (default <strong>3 seconds</strong>) and Lambda stopped it. The log line comes from Lambda, not from your code, so there is no traceback.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The function is in a VPC and a call to S3, DynamoDB or another API <strong>hangs</strong> because there is no route: see the symptom card below.</li><li>The default 3 s is simply too short for the work (cold start + imports + I/O).</li><li>A downstream call with no timeout of its own waits forever (HTTP, database).</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · the REPORT line shows duration and memory</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws logs filter-log-events --log-group-name /aws/lambda/orders-loader \
+  --filter-pattern &#x27;&quot;Task timed out&quot;&#x27; --max-items 5 --query &quot;events[].message&quot;</code></pre></div>
+<p class="err-h">Fix</p><p>Set client timeouts shorter than the function timeout (<code>Config(connect_timeout=2, read_timeout=10)</code>), add VPC endpoints, then raise the function timeout to fit the work.</p>
+<p class="err-foot">See: <a href="#lambda-debug">When a Lambda fails</a> · <a href="#slow-vpc-lambda">Symptom: Lambda in a VPC times out</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="compute">
+<h3 id="err-lambda-import-module" class="err-msg"><code>[ERROR] Runtime.ImportModuleError: Unable to import module &#x27;lambda_function&#x27;: No module named &#x27;requests&#x27;</code></h3>
+<p class="err-means">Lambda couldn't import your handler file, usually because a dependency isn't in the package or layer, or is in the wrong folder.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The library is installed on your machine but not in the zip or layer.</li><li>The layer zip has the wrong layout: Python packages must be under <code>python/</code> at the top of the zip.</li><li>Built on macOS or Windows for a library with compiled code (<code>numpy</code>, <code>psycopg2</code>): it needs Linux wheels for the function's architecture.</li><li>The handler setting doesn't match the file name (<code>lambda_function.lambda_handler</code>).</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Shell · build a layer with Linux wheels</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">pip install requests -t layer/python \
+  --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12
+(cd layer &amp;&amp; zip -r ../layer.zip python)
+unzip -l layer.zip | head      # entries must start with python/</code></pre></div>
+<p class="err-foot">See: <a href="#lambda-packaging">Packaging and layers</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/lambda-layer/readme_start.md">123ofaws: Lambda layers</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="compute">
+<h3 id="err-payload-too-large" class="err-msg"><code>An error occurred (RequestEntityTooLargeException) when calling the Invoke operation: Request must be smaller than 6291456 bytes for the InvokeFunction operation</code></h3>
+<p class="err-also">Also appears as: <code>States.DataLimitExceeded (Step Functions, 256 KB per state)</code></p>
+<p class="err-means">The event you passed is bigger than the service allows. Payload limits are small everywhere: about 6 MB for a synchronous Lambda call, 256 KB for a Step Functions state, and similar limits for messages.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Passing the data itself instead of a pointer to it.</li><li>A Step Functions state that accumulates results from a Map: <code>States.DataLimitExceeded</code>.</li></ol>
+<p class="err-h">Fix</p><p>Store the data in S3 and pass the bucket and key: the claim-check pattern.</p>
+<p class="err-foot">See: <a href="#p-claim-check">Claim check</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="compute">
+<h3 id="err-cannot-pull-container" class="err-msg"><code>CannotPullContainerError: pull image manifest has been retried 5 time(s): … dial tcp …:443: i/o timeout</code></h3>
+<p class="err-means">The ECS task couldn't download its image from ECR, so it stays in PENDING and then stops.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>No route to ECR</strong>: a private subnet without NAT, or missing VPC endpoints (<code>ecr.api</code>, <code>ecr.dkr</code>, and the S3 gateway endpoint for image layers).</li><li>The task <strong>execution role</strong> lacks ECR permissions.</li><li>Wrong image tag, or an image in another Region or account.</li></ol>
+<p class="err-foot">See: <a href="#containers">Containers: ECR and ECS</a> · <a href="#endpoints">VPC endpoints</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="data">
+<h3 id="err-conditional-check" class="err-msg"><code>An error occurred (ConditionalCheckFailedException) when calling the PutItem operation: The conditional request failed</code></h3>
+<p class="err-means">Not an outage. Your <code>ConditionExpression</code> was false, which is exactly what it is for: the item already existed, or its version changed.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>An idempotent consumer seeing the same message twice: the second put is <em>supposed</em> to fail.</li><li>Two writers racing on optimistic locking (a <code>version</code> attribute).</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · treat it as a business answer</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">try:
+    ddb.put_item(TableName=&quot;processed&quot;, Item={&quot;pk&quot;: {&quot;S&quot;: message_id}},
+                 ConditionExpression=&quot;attribute_not_exists(pk)&quot;)
+except ddb.exceptions.ConditionalCheckFailedException:
+    return &quot;duplicate - already processed&quot;</code></pre></div>
+<p class="err-foot">See: <a href="#p-idempotent">Idempotent consumer</a> · <a href="#dynamodb">DynamoDB from Python</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="data">
+<h3 id="err-ddb-reserved-keyword" class="err-msg"><code>An error occurred (ValidationException) when calling the UpdateItem operation: Invalid UpdateExpression: Attribute name is a reserved keyword; reserved keyword: status</code></h3>
+<p class="err-means">DynamoDB has hundreds of reserved words (<code>status</code>, <code>name</code>, <code>date</code>, <code>data</code>, <code>count</code>…). They can't appear directly in an expression.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Any attribute named like a common word.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · always use a placeholder for names</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ddb.update_item(TableName=&quot;orders&quot;, Key={&quot;pk&quot;: {&quot;S&quot;: &quot;o1&quot;}},
+                UpdateExpression=&quot;SET #s = :s&quot;,
+                ExpressionAttributeNames={&quot;#s&quot;: &quot;status&quot;},
+                ExpressionAttributeValues={&quot;:s&quot;: {&quot;S&quot;: &quot;SHIPPED&quot;}})</code></pre></div>
+<p class="err-foot">See: <a href="#dynamodb">DynamoDB from Python</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="data">
+<h3 id="err-athena-hive-bad-data" class="err-msg"><code>HIVE_BAD_DATA: Error parsing field value &#x27;2026-12-17&#x27; for field 3: For input string: &quot;2026-12-17&quot;</code></h3>
+<p class="err-also">Also appears as: <code>HIVE_PARTITION_SCHEMA_MISMATCH: There is a mismatch between the table and partition schemas.</code></p>
+<p class="err-means">A value in the files doesn't fit the column type declared in the Glue table. Athena stops at the first bad file.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The table says <code>int</code> or <code>double</code>, but some files have text (dates, empty strings, a header row in a CSV).</li><li>Columns are in a different order in some files (CSV maps by position).</li><li>A partition was written with a different schema: <code>HIVE_PARTITION_SCHEMA_MISMATCH</code>.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>SQL · find the files with bad values</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT &quot;$path&quot;, COUNT(*) FROM lake.orders_raw_as_string
+WHERE try_cast(amount AS double) IS NULL AND amount &lt;&gt; &#x27;&#x27;
+GROUP BY 1 ORDER BY 2 DESC LIMIT 20;</code></pre></div>
+<p class="err-h">Fix</p><p>Declare the column as <code>string</code> in a raw table and cast in a view or the next job; skip header rows with <code>'skip.header.line.count'='1'</code>; fix the writer.</p>
+<p class="err-foot">See: <a href="#athena">Athena</a> · <a href="#glue">Glue</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="iac">
+<h3 id="err-cfn-update-rollback-failed" class="err-msg"><code>Stack is in UPDATE_ROLLBACK_FAILED state and can not be updated.</code></h3>
+<p class="err-means">An update failed, and then the <strong>rollback also failed</strong> (usually because something was changed or deleted outside CloudFormation). The stack is stuck until you finish the rollback.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A resource the stack manages was deleted or modified by hand.</li><li>A resource can't go back to its old settings (a dependency changed meanwhile).</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · find the resource that blocked the rollback</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws cloudformation describe-stack-events --stack-name orders-app \
+  --query &quot;StackEvents[?contains(ResourceStatus,&#x27;FAILED&#x27;)].[LogicalResourceId,ResourceStatusReason]&quot; \
+  --max-items 10 --output table</code></pre></div>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Shell · finish the rollback, skipping the broken resource</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws cloudformation continue-update-rollback --stack-name orders-app \
+  --resources-to-skip OrdersQueue</code></pre></div>
+<p class="err-foot">See: <a href="#cfn-debug">When a stack fails</a> · <a href="#cloudformation">CloudFormation</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<h3 id="slow-no-error">No error, but something is wrong</h3>
+<p>The hardest problems have no message to search for: something hangs, never runs, repeats, or costs too much.</p>
+<article class="err" data-g="slow">
+<h3 id="slow-vpc-lambda" class="err-msg"><code>No error: a Lambda in a VPC hangs on every S3, DynamoDB or STS call, then times out</code></h3>
+<p class="err-means">A function attached to a VPC has <strong>no internet route</strong> unless you give it one. Calls to AWS APIs wait for a connection that never opens.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The function's subnets have no NAT gateway route.</li><li>There is no VPC endpoint for the service it calls (gateway endpoints for S3 and DynamoDB, interface endpoints for the rest).</li><li>A security group blocks outbound 443 to the interface endpoint.</li></ol>
+<p class="err-h">Find out which one</p><p>Log a timestamp before and after the first AWS call; set <code>Config(connect_timeout=2)</code> so the hang turns into a <code>ConnectTimeoutError</code> you can see.</p>
+<p class="err-h">Fix</p><p>Add the S3 and DynamoDB gateway endpoints (free) and interface endpoints for other services, or route the subnets through NAT.</p>
+<p class="err-foot">See: <a href="#endpoints">VPC endpoints</a> · <a href="#err-lambda-timeout">Task timed out</a> · Common failure; see AWS Lambda VPC documentation</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-s3-event-not-firing" class="err-msg"><code>No error: files land in S3 but the Lambda never runs</code></h3>
+<p class="err-means">S3 event notifications fail quietly. Check the configuration, not the function.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The prefix or suffix filter doesn't match the real keys (<code>raw/</code> vs <code>/raw/</code>, <code>.csv</code> vs <code>.CSV</code>).</li><li>The event type is wrong: large uploads finish with <code>CompleteMultipartUpload</code>, which <code>s3:ObjectCreated:Put</code> doesn't include. Use <code>s3:ObjectCreated:*</code>.</li><li>The function's resource policy doesn't allow <code>s3.amazonaws.com</code> to invoke it (the console adds it; IaC may not).</li><li>Another notification on the same bucket already uses an overlapping prefix, or EventBridge delivery is turned on and you're watching the wrong place.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · what S3 will actually send</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">aws s3api get-bucket-notification-configuration --bucket lake-raw
+aws lambda get-policy --function-name orders-loader --query Policy --output text</code></pre></div>
+<p class="err-foot">See: <a href="#s3-events">React to uploads</a> · <a href="#r-s3-lambda">Recipe: Lambda when a file lands</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-athena-zero-rows" class="err-msg"><code>No error: an Athena query on a partitioned table returns 0 rows, but the files are there</code></h3>
+<p class="err-means">Athena only reads partitions that the Glue catalog knows about. New folders in S3 are invisible until they're registered.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>New partitions were written but not added (no crawler run, no <code>ALTER TABLE ADD PARTITION</code>).</li><li>Folder names don't match the partition format (<code>dt=2026-12-17</code> vs <code>2026/12/17</code>).</li><li>The table's <code>LOCATION</code> points to a different prefix.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>SQL · what Athena knows</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SHOW PARTITIONS lake.orders;
+MSCK REPAIR TABLE lake.orders;        -- registers dt=... style folders</code></pre></div>
+<p class="err-h">Fix</p><p>Use <strong>partition projection</strong> so new dates need no registration, or add partitions as part of the write.</p>
+<p class="err-foot">See: <a href="#athena">Athena</a> · <a href="#data-lake">A data-lake layout</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-sqs-repeats" class="err-msg"><code>No error: the same SQS message is processed again and again</code></h3>
+<p class="err-means">SQS delivers <strong>at least once</strong>. A message comes back if it isn't deleted before its visibility timeout ends. We reproduced it: with a 1-second visibility timeout and 1.5 seconds of "processing", the same message was received twice.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>The visibility timeout is shorter than the processing time (for Lambda, set it to at least 6× the function timeout).</li><li>The consumer fails after doing the work but before deleting the message.</li><li>With Lambda batches, one bad message fails the whole batch, so all of them come back.</li></ol>
+<p class="err-h">Fix</p><p>Lengthen the visibility timeout, make processing idempotent, report partial batch failures, and add a dead-letter queue with a max receive count.</p>
+<p class="err-foot">See: <a href="#p-partial-batch">Partial batch failures</a> · <a href="#p-idempotent">Idempotent consumer</a> · <a href="#sqs">SQS</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/exercises/exercise4-sqs-lambda-postgresdb/sqs_notes.md">123ofaws exercise 4 (SQS → Lambda → Postgres)</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-nat-cost" class="err-msg"><code>No error: the NAT gateway line on the bill jumps</code></h3>
+<p class="err-means">NAT gateways charge per GB processed. Traffic to S3 from private subnets goes through NAT unless there is a gateway endpoint.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Jobs in private subnets reading or writing S3 or DynamoDB without gateway endpoints.</li><li>Container images pulled through NAT on every task start.</li><li>Cross-AZ traffic to a NAT gateway in another AZ.</li></ol>
+<p class="err-h">Find out which one</p><p>Cost Explorer → filter on <em>NatGateway-Bytes</em>; VPC Flow Logs show which destinations carry the bytes.</p>
+<p class="err-h">Fix</p><p>Add the free S3 and DynamoDB gateway endpoints; one NAT gateway per AZ; cache images.</p>
+<p class="err-foot">See: <a href="#cost-traps">Common bill surprises</a> · <a href="#endpoints">VPC endpoints</a> · From AWS documentation and real job logs; needs a real account to reproduce</p></article>
+<h3 id="errors-how">How these entries were checked</h3>
+<ul>
+<li><strong>Reproduced</strong>: triggered with boto3 1.45 against <a href="#lab">moto</a> 5.2, an in-memory AWS, or locally (credentials and network errors), and the message copied from the output. moto returns the same error codes and messages as AWS for these calls.</li>
+<li><strong>From docs and real logs</strong>: IAM, KMS, Lambda runtime, ECS and CloudFormation failures need a real account. Their text comes from AWS documentation and real job logs; account IDs and ARNs are examples.</li>
+<li>Sources link to the <a href="https://github.com/paramraghavan/123ofaws">123ofaws</a> notes where the problem first came up.</li>
+</ul>
+<script>
+(() => {
+  const q = document.getElementById("err-q"), count = document.getElementById("err-count");
+  const chips = [...document.querySelectorAll("#errors .chip")], cards = [...document.querySelectorAll("#errors .err")];
+  let group = "all";
+  const apply = () => {
+    const t = q.value.toLowerCase().replace(/\s+/g, " ").trim();
+    let shown = 0;
+    for (const c of cards) {
+      const ok = (group === "all" || c.dataset.g === group) && (!t || c.textContent.toLowerCase().replace(/\s+/g, " ").includes(t));
+      c.hidden = !ok; if (ok) shown++;
+    }
+    count.textContent = (t || group !== "all") ? `${shown} of ${cards.length} entries` : "";
+  };
+  q.addEventListener("input", apply);
+  chips.forEach(c => c.addEventListener("click", () => {
+    group = c.dataset.g; chips.forEach(x => x.setAttribute("aria-pressed", String(x === c))); apply();
+  }));
+})();
+</script>
+</section>
+
 <section id="cost">
-<h2><span class="num">18 ·</span> Cost: avoid surprises</h2>
+<h2><span class="num">19 ·</span> Cost: avoid surprises</h2>
 <nav class="section-links" aria-label="In this section"><a href="#budgets">Budgets</a> · <a href="#cost-explorer">Cost Explorer</a> · <a href="#chargeback">Cost per team</a> · <a href="#cost-traps">Common traps</a> · <a href="#waste-report">Waste report</a> · <a href="#cost-levers">Savings levers</a></nav>
 
 <h3 id="budgets">Set a budget on day one</h3>
@@ -4221,7 +4599,7 @@ for owner, items in sorted(waste_report().items()):
 
 <!-- ============================== ARCHITECTURE ============================== -->
 <section id="architecture">
-<h2><span class="num">19 ·</span> Architecture: patterns, high availability, and DR</h2>
+<h2><span class="num">20 ·</span> Architecture: patterns, high availability, and DR</h2>
 <nav class="section-links" aria-label="In this section"><a href="#well-architected">Well-Architected</a> · <a href="#arch-patterns">Pattern catalog</a> · <a href="#ref-architectures">Reference architectures</a> · <a href="#high-availability">High availability</a> · <a href="#disaster-recovery">Disaster recovery</a> · <a href="#resilience-patterns">Resilience patterns</a> · <a href="#data-choose">Data platform choices</a></nav>
 <p class="lead">The sections above cover one service at a time. This one is about putting them together: the patterns that come up in almost every design, how to stay up when an AZ or a Region fails, and how to explain your choices. It is also the backbone of a system-design interview.</p>
 <h3 id="well-architected">The Well-Architected lens</h3>
@@ -4396,7 +4774,7 @@ for owner, items in sorted(waste_report().items()):
 
 <!-- ============================== REGION FAILOVER ============================== -->
 <section id="region-failover">
-<h2><span class="num">20 ·</span> Region failover: an active/passive runbook</h2>
+<h2><span class="num">21 ·</span> Region failover: an active/passive runbook</h2>
 <nav class="section-links" aria-label="In this section"><a href="#failover-moves">The five moves</a> · <a href="#failover-both">What must exist in both Regions</a> · <a href="#failover-code">Region-agnostic code</a> · <a href="#failover-triggers">S3 triggers</a> · <a href="#failover-upstream">Upstream writers</a> · <a href="#failover-replication">S3 replication</a> · <a href="#failover-snowflake">Snowflake</a> · <a href="#failover-runbook">Runbook</a> · <a href="#failover-testing">Test it safely</a> · <a href="#failover-pitfalls">Pitfalls</a></nav>
 
 <p class="lead">This section turns the <a href="#disaster-recovery">DR strategies</a> into a working plan for a common data-platform setup: upstream systems drop files in S3, an S3 trigger starts Lambda, Python, and Spark jobs, and the results load into Snowflake. The example fails over from us-east-1 to us-east-2; the same steps work for any pair of Regions.</p>
@@ -4736,7 +5114,7 @@ aws logs tail /aws/lambda/etl-ingest --since 5m --region $NEW --follow</code></p
 
 <!-- ============================== PATTERNS PLAYBOOK ============================== -->
 <section id="patterns">
-<h2><span class="num">21 ·</span> Patterns playbook: the designs used everywhere</h2>
+<h2><span class="num">22 ·</span> Patterns playbook: the designs used everywhere</h2>
 <nav class="section-links" aria-label="In this section"><a href="#p-index">Index</a> · <a href="#p-publish">Publish atomically</a> · <a href="#p-idempotent">Idempotent consumer</a> · <a href="#p-claim-check">Claim check</a> · <a href="#p-partial-batch">Partial batch failures</a> · <a href="#p-config">Config by environment</a> · <a href="#p-retry">Retries</a> · <a href="#p-cache">Cache-aside</a> · <a href="#p-landing-zone">Landing zone</a> · <a href="#p-hub-spoke">Hub-and-spoke</a> · <a href="#p-central-logs">Central logs</a></nav>
 
 <p class="lead">Most AWS systems are a handful of patterns joined together. The <a href="#arch-patterns">pattern catalog</a> names them; this section gives the ones you'll implement most often, with code you can lift. Each lists when to use it and the mistake to avoid.</p>
@@ -4977,7 +5355,7 @@ def get_secret(secret_id):
 
 <!-- ============================== RECIPES ============================== -->
 <section id="recipes">
-<h2><span class="num">22 ·</span> Recipes: copy, customize, run</h2>
+<h2><span class="num">23 ·</span> Recipes: copy, customize, run</h2>
 <nav class="section-links" aria-label="In this section"><a href="#r-how">How to use</a> · <a href="#r-s3-lambda">S3 → Lambda</a> · <a href="#r-glacier">Glacier</a> · <a href="#r-lambda-alarm">Lambda alarm</a> · <a href="#r-job-failures">EMR / Glue failures</a> · <a href="#r-file-not-found">File not found</a> · <a href="#r-schedule">Schedule</a> · <a href="#r-cloudtrail">Who did it</a></nav>
 <p class="lead">Complete scripts for jobs developers do every week. Each one says what it is for, creates everything it needs, shows how to check that it worked, and how to remove it again.</p>
 
@@ -5636,7 +6014,7 @@ echo "Logs arrive in s3://${LOG_BUCKET}/AWSLogs/${ACCOUNT_ID}/CloudTrail/ within
 
 <!-- ============================== WORK TEMPLATES ============================== -->
 <section id="templates">
-<h2><span class="num">23 ·</span> Work templates: copy, customize, share</h2>
+<h2><span class="num">24 ·</span> Work templates: copy, customize, share</h2>
 <nav class="section-links" aria-label="In this section"><a href="#tpl-how">How to use</a> · <a href="#tpl-naming">Naming &amp; tags</a> · <a href="#tpl-iam">IAM policy</a> · <a href="#tpl-bucket">S3 bucket baseline</a> · <a href="#tpl-script">Safe script</a> · <a href="#tpl-adr">Decision record</a> · <a href="#tpl-design">Design one-pager</a> · <a href="#tpl-readiness">Readiness review</a> · <a href="#tpl-failover">Failover runbook</a> · <a href="#tpl-postmortem">Incident review</a> · <a href="#tpl-pipeline">Data contract</a></nav>
 
 <p class="lead">Starting points for documents and code that most teams need and few write from scratch well. Copy one into your repo or wiki, replace the <code>&lt;placeholders&gt;</code> and UPPER-CASE values, delete what doesn't apply, and keep it next to the code it describes.</p>
@@ -6018,7 +6396,7 @@ sla:
 
 <!-- ============================== CLI FIELD GUIDE ============================== -->
 <section id="cli-guide">
-<h2><span class="num">24 ·</span> AWS CLI field guide: beyond copying files to S3</h2>
+<h2><span class="num">25 ·</span> AWS CLI field guide: beyond copying files to S3</h2>
 <nav class="section-links" aria-label="In this section"><a href="#cli-basics">Identity</a> · <a href="#cli-ec2">EC2</a> · <a href="#cli-iam">IAM and STS</a> · <a href="#cli-lambda">Lambda</a> · <a href="#cli-monitor">CloudWatch logs</a> · <a href="#cli-messaging">SQS</a> · <a href="#cli-data">DynamoDB</a> · <a href="#cli-deploy">CloudFormation</a> · <a href="#cli-config">Secrets</a> · <a href="#cli-cost">Cost</a> · <a href="#cli-tips">Power tips</a></nav>
 
 <p class="lead">The commands developers and data engineers run most, grouped by job. S3 copy commands are in <a href="#s3-cli">S3 from the CLI</a> and <a href="#s3-copy-tools">Copy data: pick the right tool</a>; the one-screen summary is the <a href="#cli-cheat-sheet">cheat sheet</a>. Replace the example names (<code>orders-prod-…</code>, <code>111111111111</code>) with yours.</p>
@@ -6230,7 +6608,7 @@ aws --cli-auto-prompt                      # interactive completion of commands 
 
 <!-- ============================== REFERENCE ============================== -->
 <section id="reference">
-<h2><span class="num">25 ·</span> Cheat sheet &amp; production checklist</h2>
+<h2><span class="num">26 ·</span> Cheat sheet &amp; production checklist</h2>
 
 <h3 id="cli-cheat-sheet">CLI commands you will type every week</h3>
 <p class="tip">The one-screen version. For more commands by service (EC2, IAM, Lambda, logs, queues, data services, deployments, cost), see the <a href="#cli-guide">AWS CLI field guide</a>.</p>
@@ -6300,7 +6678,7 @@ creds = session.client("sts").assume_role(RoleArn="arn:aws:iam::222222222222:rol
 </section>
 <!-- ============================== REPO ============================== -->
 <section id="repo-guides">
-<h2><span class="num">26 ·</span> More from the 123ofaws repo</h2>
+<h2><span class="num">27 ·</span> More from the 123ofaws repo</h2>
 <nav class="section-links" aria-label="In this section"><a href="#repo-start">Start here</a> · <a href="#repo-setup">Setup, credentials, and local AWS</a> · <a href="#repo-boto3">Python &amp; boto3</a> · <a href="#repo-iam">IAM &amp; access</a> · <a href="#repo-compute">Compute: Lambda, containers, EC2</a> · <a href="#repo-s3">S3 &amp; storage</a> · <a href="#repo-databases">Databases</a> · <a href="#repo-networking">Networking</a> · <a href="#repo-messaging">Messaging &amp; workflows</a> · <a href="#repo-data">Data &amp; analytics</a> · <a href="#repo-security">Secrets &amp; encryption</a> · <a href="#repo-iac">Infrastructure as Code</a> · <a href="#repo-operate">Monitoring, cost, and resilience</a> · <a href="#repo-interview">Review &amp; interview prep</a></nav>
 <p class="lead">Longer notes, labs, and worked examples from the <a href="https://github.com/paramraghavan/123ofaws">123ofaws repository</a>, picked by topic. Use them when a section here is too short for your problem. Links open on GitHub.</p>
 

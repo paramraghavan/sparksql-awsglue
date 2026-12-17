@@ -113,6 +113,38 @@
   main > section, main > footer { max-width: 1250px; margin-inline: auto; }
   @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 520px) { header, .layout { padding-inline: .65rem; } }
+
+  /* ---- Error decoder cards ---- */
+  .err-filter { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .85rem 0 .3rem; }
+  .err-filter input { flex: 1 1 18rem; padding: .48rem .6rem; border: 1px solid #8496b8; border-radius: 6px; font: inherit; color: var(--ink); }
+  .chip { border: 1px solid var(--line); border-radius: 99px; padding: .2rem .7rem; background: #fff; color: var(--blue); font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .err-count { color: var(--muted); font-size: .86rem; margin-top: .2rem; }
+  .err { margin-top: .9rem; border: 1px solid var(--line); border-left: 4px solid #c0392b; border-radius: 0 8px 8px 0; background: #fff; overflow: hidden; }
+  .err[data-g="slow"] { border-left-color: #c98a12; }
+  .err h3.err-msg { margin: 0; padding: .6rem .85rem; font-size: .95rem; font-weight: 600; line-height: 1.45; background: #fdf1f0; border-bottom: 1px solid #f2d4d0; }
+  .err[data-g="slow"] h3.err-msg { background: #fff6e0; border-bottom-color: #ecd9a6; }
+  .err h3.err-msg code { color: #8e1f14; font-size: .86rem; overflow-wrap: anywhere; }
+  .err[data-g="slow"] h3.err-msg code { color: #6b4700; font-family: inherit; font-size: .95rem; font-weight: 680; }
+  .err > :not(h3) { margin-inline: .9rem; }
+  .err-also { font-size: .85rem; color: var(--muted); }
+  .err-also code { font-size: .8rem; }
+  .err-h { margin-top: .75rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .err-causes { margin-top: .25rem; }
+  .err .snippet { margin-top: .45rem; }
+  .err-foot { margin: .8rem .9rem .75rem !important; padding-top: .5rem; border-top: 1px dashed var(--line); font-size: .84rem; color: var(--muted); }
+  /* ---- Watch out boxes ---- */
+  .watch-out { margin-top: 1rem; border: 1px solid #d8ccf0; border-left: 4px solid #6c3fc1; border-radius: 0 8px 8px 0; background: #faf7ff; padding: .7rem .95rem .85rem; }
+  .watch-out h4.trap-head { margin: 0; font-size: .8rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: #5a2fa6; }
+  .trap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .5rem; }
+  .trap-grid > div { padding: .55rem .7rem; border-radius: 6px; background: #fff; border: 1px solid #e6def7; }
+  .trap-grid p { margin: 0; font-size: .93rem; }
+  .trap-grid .trap-label { margin-bottom: .25rem; font-size: .86rem; font-weight: 700; }
+  .says .trap-label { color: #8e1f14; } .says .trap-label::before { content: "\2717  "; }
+  .truth .trap-label { color: #1f6b3f; } .truth .trap-label::before { content: "\2713  "; }
+  .watch-out .snippet { background: #fff; }
+  .trap-why { margin-top: .55rem; font-size: .86rem; color: var(--muted); }
+  @media (max-width: 700px) { .trap-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <style id="ux-css">
 /* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
@@ -237,11 +269,12 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Operate</p>
     <a href="#performance">12 · Performance</a>
     <a href="#misc">13 · Debug &amp; troubleshoot</a>
-    <a href="#testing">14 · Testing &amp; project layout</a>
-    <a href="#pipeline-apps">15 · End-to-end apps</a>
+    <a href="#errors">14 · Error decoder</a>
+    <a href="#testing">15 · Testing &amp; project layout</a>
+    <a href="#pipeline-apps">16 · End-to-end apps</a>
     <p>Reference</p>
-    <a href="#reference">16 · Cheat sheet &amp; checklist</a>
-    <a href="#repo-guides">17 · More from this repo</a>
+    <a href="#reference">17 · Cheat sheet &amp; checklist</a>
+    <a href="#repo-guides">18 · More from this repo</a>
   </nav>
   <main id="main">
 
@@ -304,6 +337,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <table class="task-index">
 <thead><tr><th scope="col">I need to…</th><th scope="col">Start with</th></tr></thead>
 <tbody>
+<tr><th scope="row"><a href="#errors" data-search="error decoder paste message caused by py4jjavaerror task_write_failed memoryoverhead container killed yarn stackoverflowerror context_only_valid_on_driver cannot_merge mergeschema unable_to_infer_schema s3afilesystem slow down 503 python_version_mismatch maxresultsize">Paste an error and find the cause</a></th><td><code>Error decoder</code></td></tr>
+<tr><th scope="row"><a href="#slow-no-error" data-search="slow no error idle nodes pending containers waiting for resources long running task skew stuck">My job is slow but shows no error</a></th><td><code>Spark UI → Stages</code></td></tr>
 <tr><th scope="row"><a href="#common-errors" data-search="error exception message fix analysisexception py4j python_version_mismatch unresolved_column ambiguous_reference cast_invalid_input divide_by_zero oom outofmemory pythonexception">Decode an error message</a></th><td><code>Common errors table</code></td></tr>
 <tr><th scope="row"><a href="#inspect" data-search="schema shape columns types count printschema describe">Inspect schema and shape</a></th><td><code>df.printSchema()</code></td></tr>
 <tr><th scope="row"><a href="#read" data-search="read csv json parquet load file schema">Read CSV, JSON, or Parquet</a></th><td><code>spark.read.schema(...).csv(path)</code></td></tr>
@@ -397,6 +432,12 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Amazon EMR / other clusters</th><td>Built in your script; launched with <code>spark-submit</code></td><td>YARN manages resources. See <a href="#emr">EMR</a>.</td></tr>
 </tbody></table>
 
+<aside class="watch-out">
+<h4 id="watch-multiprocessing" class="trap-head">Watch out: multiprocessing with Spark</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Use <code>multiprocessing.Pool</code> to run several Spark jobs in parallel.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Child processes can't use the driver's SparkSession: passing a DataFrame fails with <code>[CONTEXT_ONLY_VALID_ON_DRIVER]</code>, and creating a session per process starts several drivers that fight for memory. Use <strong>threads</strong> sharing one session.</p></div></div>
+<p class="trap-why"><a href="#err-context-only-driver">Error card with the threaded version</a></p>
+</aside>
+
 <h3 id="setup">Lab setup: start Spark and create the sample DataFrames <span class="tag">Local + Databricks</span></h3>
 <p>Run this once per notebook or kernel. The six orders deliberately include messy data: padded and mixed-case status text, a missing amount, an unknown customer ID (99), and a NULL customer ID.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lab setup</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from decimal import Decimal
@@ -475,6 +516,24 @@ print(spark.conf.get("spark.sql.shuffle.partitions"))</code></pre></div>
 </tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Read and set a session setting</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">print(spark.conf.get("spark.sql.ansi.enabled"))
 spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
+<aside class="watch-out">
+<h4 id="watch-executor-memory" class="trap-head">Watch out: executor memory vs overhead</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“The container was killed for memory, so raise <code>spark.executor.memory</code>.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>YARN counts heap <em>plus</em> overhead. Python workers, Arrow and network buffers live in overhead, so the fix is usually <code>spark.executor.memoryOverhead</code> (or fewer cores per executor), not a bigger heap.</p></div></div>
+<p class="trap-why"><a href="#err-yarn-memory-overhead">Error card: Container killed by YARN</a></p>
+</aside>
+<aside class="watch-out">
+<h4 id="watch-shuffle-partitions-read" class="trap-head">Watch out: shuffle partitions don&#x27;t control the read</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Set <code>spark.sql.shuffle.partitions</code> to 400 to get 400 tasks reading the files.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>The read is split by <code>spark.sql.files.maxPartitionBytes</code> (default 128 MB). Shuffle partitions apply only after a shuffle (join, groupBy, repartition).</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · measured on a 5M-row Parquet folder</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">for mpb, sp in [(&quot;128m&quot;, &quot;8&quot;), (&quot;128m&quot;, &quot;400&quot;), (&quot;16m&quot;, &quot;8&quot;)]:
+    spark.conf.set(&quot;spark.sql.files.maxPartitionBytes&quot;, mpb)
+    spark.conf.set(&quot;spark.sql.shuffle.partitions&quot;, sp)
+    print(mpb, sp, spark.read.parquet(path).rdd.getNumPartitions())   # path: one ~190 MB folder, local[4]
+# 128m 8   -&gt; 4
+# 128m 400 -&gt; 4     shuffle partitions changed nothing
+# 16m 8    -&gt; 12</code></pre></div>
+<p class="trap-why">Measured on Spark 3.5.6 and 4.1.2. The split size is also capped at total size ÷ cores, which is why 128m gave 4 splits here, not 2.</p>
+</aside>
+
 <div class="callout ok remember"><p><strong>Remember:</strong> in Databricks and <code>spark-submit</code>, <code>spark</code> already exists; never hard-code <code>master("local")</code> in production code. If <code>sparkContext</code> fails, you are on Spark Connect (serverless or Databricks Connect): use the DataFrame API instead.</p></div>
 </section>
 
@@ -532,6 +591,12 @@ parquet_orders.select("order_id", "amount").show(3)
 <tr><th scope="row"><code>recursiveFileLookup</code>, <code>pathGlobFilter</code></th><td>Read nested folders, or only files matching a pattern such as <code>*.csv</code>.</td></tr>
 <tr><th scope="row"><code>mergeSchema</code> (Parquet)</th><td>Combine files whose columns differ. Costs extra metadata reads.</td></tr>
 </tbody></table>
+
+<aside class="watch-out">
+<h4 id="watch-mergeschema" class="trap-head">Watch out: mergeSchema doesn&#x27;t fix types</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Add <code>mergeSchema</code> and Spark will reconcile the different column types.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p><code>mergeSchema</code> adds columns that are missing in some files. If a column is DOUBLE in one file and BIGINT in another, it fails with <code>CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE</code>.</p></div></div>
+<p class="trap-why"><a href="#err-cannot-merge-types">Error card with the read-cast-union fix</a></p>
+</aside>
 
 <h3 id="bad-records">Catch malformed records instead of losing them <span class="tag">Local + Databricks</span></h3>
 <p>Real files contain bad rows. In <code>PERMISSIVE</code> mode with a corrupt-record column, Spark keeps every row: fields that fail to parse become NULL and the original line is saved so you can quarantine it.</p>
@@ -668,6 +733,20 @@ trimmed = orders.select([
 renamed = orders.toDF(*[c.lower().replace(" ", "_") for c in orders.columns])
 enriched.show(3)</code></pre></div>
 
+<aside class="watch-out">
+<h4 id="watch-drop-shuffle" class="trap-head">Watch out: drop() is not what&#x27;s slow</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“<code>drop()</code> is slow because it shuffles data across the cluster.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p><code>drop</code> and <code>select</code> never shuffle: the plan has no <code>Exchange</code>. When dropping or adding columns feels slow, the cost is <strong>plan analysis</strong> on a very wide DataFrame, usually built by a long <code>withColumn</code> loop.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · measured: 400 columns</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">wide = spark.range(1000).select(&quot;id&quot;, *[F.lit(i).alias(f&quot;c{i}_raw&quot;) for i in range(50)])
+raw_cols = [c for c in wide.columns if c.endswith(&quot;_raw&quot;)]
+
+d = spark.range(10)
+for i in range(400):
+    d = d.withColumn(f&quot;c{i}&quot;, F.lit(i))        # 8.1 s on Spark 3.5.6, 2.0 s on 4.1.2
+d2 = spark.range(10).select(&quot;id&quot;, *[F.lit(i).alias(f&quot;c{i}&quot;) for i in range(400)])   # 0.1-0.2 s
+&quot;Exchange&quot; in wide.drop(*raw_cols)._jdf.queryExecution().executedPlan().toString()  # False</code></pre></div>
+<p class="trap-why">Measured locally; the gap grows with the number of columns.</p>
+</aside>
+
 <h3 id="union">Append rows by column name <span class="tag">Local + Databricks</span></h3>
 <p><code>union</code> matches columns by <em>position</em>, like SQL <code>UNION ALL</code>. <code>unionByName</code> matches by name, which is what you want for batches whose column order can change.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · unionByName</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">first = orders.select("order_id", "amount")
@@ -731,6 +810,15 @@ parsed.select(
   <li><strong>Truncated output:</strong> <code>show()</code> cuts values at 20 characters. Use <code>show(truncate=False)</code>, or <code>display(df)</code> in Databricks.</li>
   <li><strong>Row order:</strong> DataFrames have no order unless you <code>orderBy</code> right before the action. <code>limit(n)</code> without <code>orderBy</code> returns arbitrary rows.</li>
 </ul>
+<aside class="watch-out">
+<h4 id="watch-count-empty" class="trap-head">Watch out: count() to check for rows</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Use <code>if df.count() == 0:</code> to skip empty inputs.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p><code>count()</code> runs the whole pipeline over every partition just to compare with zero. <code>isEmpty()</code> stops after the first row.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · measured: 30M rows with an expensive filter, local[4]</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">big = spark.range(0, 30_000_000).where(F.sha2(F.sha2(F.col(&quot;id&quot;).cast(&quot;string&quot;), 512), 512) != &quot;&quot;)
+big.count() == 0     # 9.2 s
+big.isEmpty()        # 0.06 s</code></pre></div>
+<p class="trap-why">Without an expensive step the gap can vanish: Spark prunes unused columns before counting.</p>
+</aside>
+
 <div class="callout ok remember"><p><strong>Remember:</strong> build expressions with <code>F</code> functions, parenthesize every comparison, test NULL with <code>isNull()</code>, cast with <code>try_cast</code> on raw data, and replace <code>withColumn</code> loops with one <code>select</code>.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html">PySpark functions</a> · <a href="https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html">ANSI compliance</a></p>
 </section>
@@ -1004,6 +1092,12 @@ ps.set_option("compute.fail_on_ansi_mode", False)   # Spark 4: ANSI is on; panda
 psdf = orders.pandas_api()
 print(psdf["amount"].sum())</code></pre></div>
 <p class="tip"><code>toPandas()</code> loads everything into driver memory. Filter and aggregate in Spark first, and add <code>limit()</code> while exploring.</p>
+<aside class="watch-out">
+<h4 id="watch-topandas-loop" class="trap-head">Watch out: toPandas, then loop</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Collect the distinct values with <code>toPandas()</code>, then loop over them and filter the DataFrame for each one.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Each loop pass is a separate Spark job, and the loop itself runs on the driver while the cluster waits. Use <code>groupBy(key).applyInPandas(fn, schema)</code>: one job, each group processed on an executor.</p></div></div>
+<p class="trap-why"><a href="#apply-in-pandas">Run pandas code per group</a> · <a href="#slow-few-nodes">Symptom: only 3 of 122 nodes used</a></p>
+</aside>
+
 <div class="callout ok remember"><p><strong>Remember:</strong> built-in functions first, pandas UDFs second, Python UDFs last. Handle <code>None</code> inside UDFs, declare return types, and only bring small results into pandas.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/user_guide/sql/arrow_pandas.html">Arrow and pandas UDFs</a> · <a href="https://docs.databricks.com/aws/en/udf/">Databricks UDFs</a></p>
 </section>
@@ -1476,6 +1570,12 @@ After · broadcast hash join
 <p class="tip">Stage and query IDs vary by run. On Databricks serverless, skip the <code>sparkContext</code> labeling, call <code>summary.collect()</code> directly, and read the notebook's query profile.</p>
 </details>
 
+<aside class="watch-out">
+<h4 id="watch-broadcast-big" class="trap-head">Watch out: broadcasting a big table</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“The join is slow, so broadcast the other table, even at 70 million rows.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>A broadcast is collected on the <strong>driver</strong> first, then copied to every executor, and Spark refuses tables over 8 GB. A large broadcast trades a slow join for a driver out-of-memory error. Broadcast what is small; for large-to-large joins, fix skew instead.</p></div></div>
+<p class="trap-why"><a href="#err-driver-oom">Error card: driver OutOfMemoryError</a></p>
+</aside>
+
 <h3 id="performance-small-files">Combine small files and write fewer output files <span class="tag">Local + Databricks</span></h3>
 <p>Thousands of tiny files slow every later read. <code>coalesce(n)</code> merges partitions without a shuffle just before writing; <code>repartition(n)</code> shuffles for even sizes. Run <a href="#fixtures">file setup</a> first.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Compact on write</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">compact_demo = f"{lab_root}/small-files-{uuid4().hex}"
@@ -1518,6 +1618,7 @@ finally:
 <nav class="section-links" aria-label="In this section"><a href="#common-errors">Common errors</a> · <a href="#read-traceback">Read a traceback</a> · <a href="#spark-ui-tour">Spark UI tour</a> · <a href="#inspect">Inspect data</a> · <a href="#source-files">Find source file</a> · <a href="#quick-quality-checks">Quality checks</a> · <a href="#partitions">Partitions</a> · <a href="#partition-size">File sizes</a> · <a href="#skew">Skew</a></nav>
 
 <h3 id="common-errors">Common errors and fixes</h3>
+<p class="tip">Quick lookup. For causes in order, checks and reproduced messages, see <a href="#errors">14 · Error decoder</a>.</p>
 <table>
 <thead><tr><th scope="col">Error text contains</th><th scope="col">Likely cause → fix</th></tr></thead>
 <tbody>
@@ -1659,13 +1760,290 @@ skewed.groupBy("customer_id").count().orderBy(F.desc("count")).show(5)   # hot k
     .show()
 )</code></pre></div>
 <p class="tip">Confirm in the Spark UI: one task with far more shuffle read and a far longer duration. Fixes: AQE skew join (on by default), handle NULL or default keys separately, or salt the hot key: append a random number 0–N to it on the big side, and repeat each row of the small side once per number, so the hot key's rows spread over N tasks. Lowering the partition count makes skew worse.</p>
+<aside class="watch-out">
+<h4 id="watch-repartition-skew" class="trap-head">Watch out: repartition doesn&#x27;t fix skew</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“Call <code>repartition(n, key)</code> to spread the skewed data evenly.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>Repartitioning by the key sends every row of a hot key to the <strong>same</strong> partition. You need a salt, AQE skew-join handling, or a broadcast.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · measured: 1M rows, 90% share one key</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">sk = spark.range(1_000_000).withColumn(&quot;k&quot;, F.when(F.col(&quot;id&quot;) &lt; 900_000, 1).otherwise(F.col(&quot;id&quot;) % 100))
+biggest(sk.repartition(8, &quot;k&quot;))                     # [907000, 17000, 14000]
+biggest(sk.withColumn(&quot;salt&quot;, (F.rand(7) * 8).cast(&quot;int&quot;)).repartition(8, &quot;k&quot;, &quot;salt&quot;))
+                                                    # [348492, 238394, 126568]</code></pre></div>
+<p class="trap-why">Same result on Spark 3.5.6 and 4.1.2. <code>biggest()</code> counts rows per <code>spark_partition_id()</code>.</p>
+</aside>
+
 <div class="callout ok remember"><p><strong>Remember:</strong> read the first bracketed error class, not the whole stack. The failing line is the action, not necessarily the bug. Bisect with <code>printSchema()</code> and <code>limit().show()</code>, and use the Spark UI's stage task percentiles to spot skew.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-error-conditions.html">Spark error conditions</a> · <a href="https://docs.databricks.com/aws/en/ingestion/file-metadata-column">File metadata column</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page">Skew and spill</a></p>
 </section>
 
 <!-- ============================== 14. TESTING ============================== -->
+<section id="errors">
+<h2><span class="num">14 ·</span> Error decoder</h2>
+<nav class="section-links" aria-label="In this section"><a href="#err-py4j-stage-failure">Error messages</a> · <a href="#slow-no-error">Slow, but no error</a> · <a href="#errors-how">How these were checked</a></nav>
+<p class="lead">Paste the error you got. Each card gives the causes to check <strong>in order</strong>, how to tell which one you have, and the fix. Most messages were reproduced on Spark 3.5 and 4.1, so the text matches what you see, and the cards say where the wording changed between versions.</p>
+<div class="err-filter" role="search">
+<input type="search" id="err-q" placeholder="Paste part of the error, e.g. memoryOverhead, CANNOT_MERGE, Py4JJavaError" aria-label="Filter error cards">
+<button type="button" class="chip" data-g="all" aria-pressed="true">All</button><button type="button" class="chip" data-g="wrapper" aria-pressed="false">Wrapped errors</button><button type="button" class="chip" data-g="memory" aria-pressed="false">Memory & executors</button><button type="button" class="chip" data-g="python" aria-pressed="false">Python & pandas</button><button type="button" class="chip" data-g="schema" aria-pressed="false">Schema & reading</button><button type="button" class="chip" data-g="sql" aria-pressed="false">SQL & columns</button><button type="button" class="chip" data-g="write" aria-pressed="false">S3 & writing</button><button type="button" class="chip" data-g="slow" aria-pressed="false">Slow, no error</button>
+</div>
+<p class="err-count" id="err-count" aria-live="polite"></p>
+<div class="callout"><p><strong>First, find the real error.</strong> <code>Py4JJavaError</code>, <code>Job aborted due to stage failure</code> and <code>TASK_WRITE_FAILED</code> are wrappers. Scroll to the first <code>Caused by:</code> line or the first bracketed error class, and search for that. For the short table version, see <a href="#common-errors">Common errors and fixes</a>.</p></div>
+<article class="err" data-g="wrapper">
+<h3 id="err-py4j-stage-failure" class="err-msg"><code>Py4JJavaError: An error occurred while calling o553.count. : org.apache.spark.SparkException: Job aborted due to stage failure</code></h3>
+<p class="err-means">This is a <strong>wrapper</strong>, not the error. <code>Py4JJavaError</code> means “the JVM side failed”; <code>o553.count</code> only names the action that triggered the job. The real cause is the first <code>Caused by:</code> line further down, often hundreds of lines later.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Search the log for the first <code>Caused by:</code> (or the first bracketed error class such as <code>[CAST_INVALID_INPUT]</code>) and look that up instead. In our reproduction, a damaged Parquet file showed up as <code>Caused by: org.apache.hadoop.fs.ChecksumException</code> under this exact wrapper.</li><li>Remember lazy evaluation: the failing line is the action (<code>count</code>, <code>write</code>, <code>collect</code>), but the broken step can be any transformation before it.</li><li>If the cause is <code>ExecutorLostFailure</code> or <code>FetchFailedException</code>, the data is fine and an executor died: see those cards.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · first real cause from a YARN application log</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">yarn logs -applicationId application_1763051804940_0006 \
+  | grep -m3 -A2 -E &quot;Caused by|^\[[A-Z_]+&quot;</code></pre></div><div class="snippet"><div class="snippet-head"><span>Python · print only the cause, not the whole stack</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from py4j.protocol import Py4JJavaError
+
+try:
+    df.count()
+except Py4JJavaError as err:
+    cause = err.java_exception
+    while cause.getCause() is not None:     # walk down to the root cause
+        cause = cause.getCause()
+    print(cause.getClass().getName(), &quot;-&gt;&quot;, cause.getMessage())
+    raise</code></pre></div>
+<p class="err-foot">See: <a href="#read-traceback">Read a PySpark traceback</a> · <a href="#err-executor-lost">ExecutorLostFailure</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise23-df_count_error/error.md">exercise 23 (count on a 50 GB Parquet read)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="write">
+<h3 id="err-task-write-failed" class="err-msg"><code>[TASK_WRITE_FAILED] Task failed while writing rows to s3://bucket/path</code></h3>
+<p class="err-means">Another wrapper. The write is usually the <strong>first action</strong> in the job, so every lazy transformation runs inside the write tasks, and anything that fails there is reported as a write failure.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>Bad data in a transformation</strong>: a cast under ANSI mode, a failing UDF, a NULL in a non-null field. Look at the <code>Caused by:</code> line. Locally, the same bad cast surfaced as <code>Job aborted due to stage failure … [CAST_INVALID_INPUT]</code> on 3.5 and as the bare cause on 4.1.</li><li><strong>S3 throttling</strong>: <code>Slow Down</code> / status 503 in the cause. Too many tasks writing many small files to one prefix.</li><li><strong>Executor lost mid-write</strong> (Spot reclaim, YARN memory kill, full local disk): the cause names <code>ExecutorLostFailure</code> or a container exit code.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Python · separate compute failures from write failures</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">staged = df.persist()
+staged.count()                 # fails here?  the problem is in the transformations
+staged.write.mode(&quot;overwrite&quot;).parquet(&quot;s3://bucket/path/&quot;)   # fails only here?  S3 or executors</code></pre></div>
+<p class="err-h">Fix</p><p>Fix the data problem the cause names (use <code>try_cast</code> and quarantine bad rows), or for throttling write fewer, larger files (<code>repartition</code> by the output partition column) and let EMRFS retry (<code>fs.s3.maxRetries</code>).</p>
+<p class="err-foot">See: <a href="#err-s3-slowdown">S3 Slow Down</a> · <a href="#err-cast-after-upgrade">New errors after Spark 4</a> · <a href="#cache">Cache reused work</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise22-error/question22.md">exercise 22 (EMR write to S3)</a> · Message from a real EMR job log; root causes reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="memory">
+<h3 id="err-yarn-memory-overhead" class="err-msg"><code>Container killed by YARN for exceeding memory limits. 12.4 GB of 12 GB physical memory used. Consider boosting spark.yarn.executor.memoryOverhead</code></h3>
+<p class="err-means">YARN killed the executor's whole process because <strong>heap + everything outside the heap</strong> passed the container limit. The heap itself was not the problem, so raising <code>spark.executor.memory</code> usually just moves the failure.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>Python worker memory</strong>: Python UDFs, pandas UDFs, <code>applyInPandas</code> and Arrow buffers live outside the JVM heap, in overhead.</li><li><strong>One huge partition</strong> (skew, or a large <code>explode</code>/<code>collect_list</code>): check the stage's Max vs Median in the Spark UI.</li><li><strong>Many cores per executor</strong>: each running task adds off-heap buffers, all sharing one overhead allowance.</li></ol>
+<p class="err-h">Fix</p><p>The message uses the <strong>old setting name</strong>. Since Spark 2.3 it is <code>spark.executor.memoryOverhead</code> (default: 10% of executor memory, at least 384 MB). Raise it for cause 1; cap Python workers with <code>spark.executor.pyspark.memory</code>; use fewer cores per executor for cause 3. For cause 2 more memory only delays the failure: fix the skew.</p><div class="snippet"><div class="snippet-head"><span>Shell · spark-submit</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">spark-submit \
+  --conf spark.executor.memory=12g \
+  --conf spark.executor.memoryOverhead=3g \
+  --conf spark.executor.cores=4 \
+  job.py</code></pre></div>
+<p class="err-foot">See: <a href="#watch-executor-memory">Watch out: executor memory</a> · <a href="#skew">Check for skew</a> · <a href="#err-executor-lost">ExecutorLostFailure</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise22-error/emr_nodes_fozen.md">exercise 22</a>, fair-usage troubleshooting guide · From Spark/EMR docs and real job logs; not reproduced locally</p></article>
+<article class="err" data-g="memory">
+<h3 id="err-executor-lost" class="err-msg"><code>ExecutorLostFailure (executor 29 exited caused by one of the running tasks) Reason: Container from a bad node</code></h3>
+<p class="err-means">An executor process died, and every task on it is retried elsewhere. Spark reports it; it rarely says why.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>Spot instance reclaimed</strong> or the node was decommissioned: check the EMR console's instance-group events at that time.</li><li><strong>Killed for memory</strong>: the reason shows exit code 137 or 143, or the YARN memory message above.</li><li><strong>Unhealthy node</strong>: a full local disk (shuffle and spill files) marks the node unhealthy and YARN stops using it.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · on the EMR primary node</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">yarn node -list -all | grep -v RUNNING        # UNHEALTHY / LOST nodes
+yarn logs -applicationId &lt;app-id&gt; | grep -m5 -iE &quot;exit code|killed|Lost executor&quot;</code></pre></div>
+<p class="err-h">Fix</p><p>Keep the driver and core nodes on On-Demand and use Spot only for task nodes; fix memory as in the card above; add disk or spread the shuffle (more partitions) when local disks fill.</p>
+<p class="err-foot">See: <a href="#err-yarn-memory-overhead">YARN memory kill</a> · <a href="#err-fetch-failed">FetchFailedException</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise22-error/emr_nodes_fozen.md">exercise 22 (frozen and unhealthy EMR nodes)</a> · From Spark/EMR docs and real job logs; not reproduced locally</p></article>
+<article class="err" data-g="memory">
+<h3 id="err-fetch-failed" class="err-msg"><code>org.apache.spark.shuffle.FetchFailedException: Failed to connect to ip-10-0-1-23.ec2.internal:7337</code></h3>
+<p class="err-also">Also appears as: <code>MetadataFetchFailedException: Missing an output location for shuffle 3</code></p>
+<p class="err-means">A task could not read shuffle output written by an earlier stage, usually because the executor or node holding it is gone. Spark then reruns the earlier stage, so jobs get slow before they fail.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>An executor or node died: look for <code>ExecutorLostFailure</code> just before this.</li><li>Very large shuffle blocks from skew: one reducer pulls gigabytes.</li><li>Network or shuffle-service timeouts on an overloaded node.</li></ol>
+<p class="err-h">Fix</p><p>Fix the executor loss first. Then raise partitions for large shuffles, and only if it is transient, <code>spark.shuffle.io.maxRetries</code> and <code>spark.shuffle.io.retryWait</code>.</p>
+<p class="err-foot">See: <a href="#err-executor-lost">ExecutorLostFailure</a> · <a href="#skew">Check for skew</a> · From Spark/EMR docs and real job logs; not reproduced locally</p></article>
+<article class="err" data-g="memory">
+<h3 id="err-max-result-size" class="err-msg"><code>Total size of serialized results of 1 tasks (2.5 MiB) is bigger than spark.driver.maxResultSize (1024.0 KiB)</code></h3>
+<p class="err-means">You asked Spark to bring rows <strong>back to the driver</strong> (<code>collect</code>, <code>toPandas</code>, <code>take</code> of many rows) and they are bigger than the limit (default 1 GB). The limit is protecting the driver from running out of memory.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A <code>collect()</code> or <code>toPandas()</code> on data that should stay distributed.</li><li>A Python loop that collects distinct values and then filters once per value.</li><li>A broadcast of a large table, which is also collected on the driver first.</li></ol>
+<p class="err-h">Fix</p><p>Keep the work in Spark and write the result out. If the result really is needed locally, aggregate first. Raising <code>spark.driver.maxResultSize</code> is reasonable only when you know the size and the driver has the memory.</p><div class="snippet"><div class="snippet-head"><span>Python · reproduce it in 10 lines</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark = (SparkSession.builder.master(&quot;local[2]&quot;)
+         .config(&quot;spark.driver.maxResultSize&quot;, &quot;1m&quot;).getOrCreate())
+rows = spark.range(0, 2_000_000, numPartitions=4).selectExpr(&quot;id&quot;, &quot;repeat(&#x27;x&#x27;, 20) s&quot;).collect()
+# SparkException: Job aborted due to stage failure: Total size of serialized results ... is bigger than spark.driver.maxResultSize</code></pre></div>
+<p class="err-foot">See: <a href="#watch-topandas-loop">Watch out: toPandas then loop</a> · <a href="#to-pandas">Move between Spark and pandas</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise18/question.md">exercise 18 (toPandas and a loop)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="memory">
+<h3 id="err-driver-oom" class="err-msg"><code>java.lang.OutOfMemoryError: Java heap space (on the driver)</code></h3>
+<p class="err-means">The <strong>driver</strong> ran out of heap. Executors are fine. The driver holds collected results, broadcast tables while they are built, the query plan, and the file listing.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><code>collect()</code> / <code>toPandas()</code> of a large result (see <code>maxResultSize</code> above).</li><li>Broadcasting a table that is too big: the driver collects it before sending it out.</li><li>Listing hundreds of thousands of small files, or a huge plan built by a long loop.</li></ol>
+<p class="err-h">Fix</p><p>Remove the collect or broadcast; compact small files; break long loops with a checkpoint. Only then raise <code>spark.driver.memory</code> (set at launch, not in a running session).</p>
+<p class="err-foot">See: <a href="#err-max-result-size">maxResultSize</a> · <a href="#watch-broadcast-big">Watch out: broadcast a big table</a> · <a href="#performance-small-files">Small files</a> · From Spark/EMR docs and real job logs; not reproduced locally</p></article>
+<article class="err" data-g="plan">
+<h3 id="err-stack-overflow" class="err-msg"><code>Py4JJavaError: An error occurred while calling o17388.count. : java.lang.StackOverflowError</code></h3>
+<p class="err-means">The <strong>query plan is too deep</strong>. Every <code>withColumn</code>, <code>union</code> or <code>join</code> in a Python loop adds a level; Spark walks the plan recursively and runs out of stack. We reproduced it with 3,000 <code>withColumn</code> calls on one column.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>An iterative loop: <code>for i in range(n): df = df.transform(...)</code>.</li><li>Unioning many DataFrames one at a time in a loop.</li><li>Recursive Python code that builds DataFrames (graph walks, hierarchy flattening).</li></ol>
+<p class="err-h">Fix</p><p>Build columns in <strong>one</strong> <code>select</code>. For real iterative algorithms, cut the plan every N steps with <code>localCheckpoint()</code> (or write and re-read). A larger stack (<code>--driver-java-options -Xss16m</code>) only raises the ceiling.</p><div class="snippet"><div class="snippet-head"><span>Python · cut the lineage every 50 iterations</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">result = df
+for i in range(iterations):
+    result = step(result)
+    if i % 50 == 49:
+        result = result.localCheckpoint()   # materialize; the plan restarts from here</code></pre></div>
+<p class="err-foot">See: <a href="#watch-drop-shuffle">Watch out: withColumn loops</a> · <a href="#with-columns">Add many columns at once</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise10/problem-statement.md">exercise 10 (stack overflow from iterative transforms)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="python">
+<h3 id="err-context-only-driver" class="err-msg"><code>[CONTEXT_ONLY_VALID_ON_DRIVER] It appears that you are attempting to reference SparkContext from a broadcast variable, action, or transformation. SparkContext can only be used on the driver, not in code that it run on workers.</code></h3>
+<p class="err-also">Also appears as: <code>PicklingError: Could not serialize object: PySparkRuntimeError: [CONTEXT_ONLY_VALID_ON_DRIVER]</code></p>
+<p class="err-means">Something tried to send the SparkSession, SparkContext or a DataFrame to another process. They are handles to the driver's JVM and cannot be pickled.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong><code>multiprocessing.Pool</code></strong> with a DataFrame or <code>spark</code> in the arguments: pickling the DataFrame raises exactly this.</li><li><strong><code>spark</code> or a DataFrame used inside a UDF</strong>: shows up as <code>PicklingError: Could not serialize object: PySparkRuntimeError: [CONTEXT_ONLY_VALID_ON_DRIVER]</code>.</li><li>The same pattern with other clients (a database connection or boto3 client created on the driver and used in a UDF) fails with a different pickling error.</li></ol>
+<p class="err-h">Fix</p><p>Run parallel Spark jobs with <strong>threads</strong> that share one session (Spark is thread-safe for job submission). Inside UDFs, replace lookups with a join, and create clients inside <code>mapPartitions</code>.</p><div class="snippet"><div class="snippet-head"><span>Python · parallel jobs with threads, one session</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from concurrent.futures import ThreadPoolExecutor
+
+def run(dataset):
+    df = spark.read.parquet(f&quot;s3://bucket/{dataset}/&quot;)
+    return dataset, df.where(&quot;status = &#x27;ACTIVE&#x27;&quot;).count()
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    for name, n in pool.map(run, [&quot;orders&quot;, &quot;customers&quot;, &quot;returns&quot;]):
+        print(name, n)</code></pre></div>
+<p class="err-foot">See: <a href="#watch-multiprocessing">Watch out: multiprocessing</a> · <a href="#where-code-runs">Where your code runs</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise19-multiprocessor/question19.md">exercise 19</a>, <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise18/question.md">exercise 18</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="python">
+<h3 id="err-python-worker" class="err-msg"><code>PythonException: An exception was thrown from the Python worker. Please see the stack trace below.</code></h3>
+<p class="err-means">Your UDF raised an exception on some row. The useful part is the <strong>Python traceback below</strong> this line, which names your function and line.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A value your function didn't expect: <code>None</code>, an empty string, <code>'x'</code> where a number was expected.</li><li>An import that exists on the driver but not on the executors (missing library on the cluster).</li><li>A type mismatch between what the function returns and the UDF's declared return type (that gives NULLs, not an error).</li></ol>
+<p class="err-h">Fix</p><p>Prefer built-in functions (<code>try_cast</code>, <code>regexp_extract</code>) over UDFs. If you need the UDF, handle <code>None</code> and bad values inside it, and test it on edge cases as plain Python first.</p>
+<p class="err-foot">See: <a href="#udf-ladder">Choose the lightest tool</a> · <a href="#python-udf">Python UDF</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="python">
+<h3 id="err-python-version-mismatch" class="err-msg"><code>[PYTHON_VERSION_MISMATCH] Python in worker has different version: 3.15 than that in driver: 3.14, PySpark cannot run with different minor versions.</code></h3>
+<p class="err-means">The executors started a <strong>different Python</strong> than the one running your script or notebook. This happened to us while building this guide: the venv ran 3.14 and the workers picked up the system 3.15.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><code>PYSPARK_PYTHON</code> is unset, so workers use whatever <code>python3</code> is first on the PATH.</li><li>On a cluster, the bootstrap installed a different Python on the nodes than the driver image has.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Shell · point driver and workers at the same interpreter</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">export PYSPARK_PYTHON=&quot;$(which python)&quot;
+export PYSPARK_DRIVER_PYTHON=&quot;$PYSPARK_PYTHON&quot;
+python job.py</code></pre></div>
+<p class="err-foot">See: <a href="#environments">Setup &amp; environments</a> · Reproduced on Spark 4.1.2</p></article>
+<article class="err" data-g="schema">
+<h3 id="err-cannot-merge-types" class="err-msg"><code>[CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE] Failed to merge incompatible data types &quot;DOUBLE&quot; and &quot;BIGINT&quot;.</code></h3>
+<p class="err-also">Also appears as: <code>Failed to merge incompatible data types DoubleType and LongType (Spark 3.0–3.3 wording)</code>; <code>[CANNOT_MERGE_SCHEMAS] Failed merging schemas</code></p>
+<p class="err-means"><code>mergeSchema</code> found the same column written as DOUBLE in some files and BIGINT in others. It can add missing columns; it <strong>cannot</strong> reconcile types.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Different runs wrote the column with different types (one run's values were all whole numbers, so it inferred an integer).</li><li>An upstream schema change you weren't told about.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Python · find which folder has which type</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import glob
+for folder in sorted(glob.glob(&quot;model_out/iter_*&quot;)):
+    print(folder, dict(spark.read.parquet(folder).dtypes).get(&quot;v&quot;))</code></pre></div>
+<p class="err-h">Fix</p><p>Read each folder on its own, cast to one type, and union by name; then fix the writer so it always writes an explicit schema.</p><div class="snippet"><div class="snippet-head"><span>Python · read, cast, union (reproduced fix)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from functools import reduce
+from pyspark.sql import functions as F
+
+parts = [spark.read.parquet(f).withColumn(&quot;v&quot;, F.col(&quot;v&quot;).cast(&quot;double&quot;))
+         for f in sorted(glob.glob(&quot;model_out/iter_*&quot;))]
+df = reduce(lambda a, b: a.unionByName(b, allowMissingColumns=True), parts)</code></pre></div>
+<p class="err-foot">See: <a href="#watch-mergeschema">Watch out: mergeSchema</a> · <a href="#reader-options">Reader options</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise20-recursive-folder-mixed-datatype/question20.md">exercise 20 (recursive folder, mixed types)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="schema">
+<h3 id="err-parquet-column-mismatch" class="err-msg"><code>Parquet column cannot be converted in file … Column: [v], Expected: double, Found: INT64.</code></h3>
+<p class="err-also">Also appears as: <code>[FAILED_READ_FILE.PARQUET_COLUMN_DATA_TYPE_MISMATCH] Data type mismatches when reading Parquet column [v]. Expected Spark type double, actual Parquet type INT64. (Spark 4)</code></p>
+<p class="err-means">The same root problem as the card above, <strong>without</strong> <code>mergeSchema</code>: Spark took the schema from one file and then met a file where the column has another type. It fails only when it reads that file, so it can take hours to appear.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Mixed types across files or folders (see above).</li><li>You passed an explicit schema whose type doesn't match the files.</li></ol>
+<p class="err-h">Fix</p><p>Same fix: read, cast and union, or rewrite the odd files once with the right type.</p>
+<p class="err-foot">See: <a href="#err-cannot-merge-types">CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise20-recursive-folder-mixed-datatype/question20.md">exercise 20</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="schema">
+<h3 id="err-unable-infer-schema" class="err-msg"><code>[UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.</code></h3>
+<p class="err-means">The path has <strong>no data files</strong>: it is empty, holds only <code>_SUCCESS</code>, or the glob matched nothing.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A run wrote no rows (the folder exists but is empty).</li><li>A typo or wrong date in the path.</li><li>Partition folders exist, but the files are in a different layout than the path you gave.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · give the schema, or skip empty inputs</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">schema = &quot;k INT, v DOUBLE&quot;
+df = spark.read.schema(schema).parquet(path)      # empty folder -&gt; empty DataFrame, no error</code></pre></div>
+<p class="err-foot">See: <a href="#read">Read CSV, JSON, and Parquet</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise20-recursive-folder-mixed-datatype/question20.md">exercise 20 (iter_1 is empty)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="write">
+<h3 id="err-s3a-class-not-found" class="err-msg"><code>java.lang.ClassNotFoundException: Class org.apache.hadoop.fs.s3a.S3AFileSystem not found</code></h3>
+<p class="err-means">You used an <code>s3a://</code> path, but the Hadoop AWS connector isn't on the classpath.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>On EMR</strong>: use <code>s3://</code>. EMR's own connector (EMRFS) is built in and tuned for S3; <code>s3a://</code> needs extra jars.</li><li><strong>Locally or on Kubernetes</strong>: <code>hadoop-aws</code> is not installed, or its version doesn't match Spark's Hadoop version.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · local Spark reading S3 (match the Hadoop version)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">print(spark.sparkContext._jvm.org.apache.hadoop.util.VersionInfo.getVersion())  # e.g. 3.4.1
+spark = (SparkSession.builder
+         .config(&quot;spark.jars.packages&quot;, &quot;org.apache.hadoop:hadoop-aws:3.4.1&quot;)
+         .getOrCreate())</code></pre></div>
+<p class="err-foot">See: <a href="#emr">Submit a PySpark job on EMR</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise11_compare-files/emr-spark-submit-s3-parquet-read.md">exercise 11</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="sql">
+<h3 id="err-generator-nested" class="err-msg"><code>[UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS] The generator is not supported: nested in expressions &quot;CASE WHEN (id = 1) THEN explode(array(0, 1)) ELSE 0 END&quot;.</code></h3>
+<p class="err-also">Also appears as: <code>Generators are not supported when it&#x27;s nested in expressions (Spark 3.3 and earlier)</code></p>
+<p class="err-means"><code>explode</code> must be the <strong>outermost</strong> expression in a select. It can't sit inside <code>when</code>, arithmetic or another function.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Salting only the skewed keys with <code>F.when(skewed, F.explode(...))</code>.</li></ol>
+<p class="err-h">Fix</p><p>Turn it inside out: build the <em>array</em> conditionally, then explode once.</p><div class="snippet"><div class="snippet-head"><span>Python · explode a conditional array (reproduced fix)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">salted = df.withColumn(&quot;salt&quot;, F.explode(
+    F.when(F.col(&quot;is_skewed&quot;), F.array(*[F.lit(i) for i in range(8)]))
+     .otherwise(F.array(F.lit(0)))))</code></pre></div>
+<p class="err-foot">See: <a href="#nested">Parse JSON and expand an array</a> · <a href="#watch-repartition-skew">Watch out: repartition and skew</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise-25-skew/error_explode_applying_salt.md">exercise 25 (salting a skewed join)</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="sql">
+<h3 id="err-unresolved-column" class="err-msg"><code>[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `order_total` cannot be resolved. Did you mean one of the following? [`amount`].</code></h3>
+<p class="err-also">Also appears as: <code>A column or function parameter with name … cannot be resolved (Spark 3.5 wording)</code></p>
+<p class="err-means">Spark can't find that name <strong>at this point in the plan</strong>. Read the suggestion list: it shows what <em>is</em> available.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>A SELECT alias used in WHERE or GROUP BY of the same query. WHERE runs before SELECT, so the alias doesn't exist yet.</li><li>A column dropped by an earlier <code>select</code> or <code>groupBy</code>, or renamed.</li><li>A typo, a case difference in a quoted name, or a struct field that needs <code>a.b</code>.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>SQL · the alias trap</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT amount * 2 AS order_total FROM orders WHERE order_total &gt; 1;      -- fails
+SELECT * FROM (SELECT amount * 2 AS order_total FROM orders) t WHERE order_total &gt; 1;  -- works</code></pre></div>
+<p class="err-foot">See: <a href="#transform-gotchas">Gotchas for SQL developers</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="sql">
+<h3 id="err-ambiguous-reference" class="err-msg"><code>[AMBIGUOUS_REFERENCE] Reference `name` is ambiguous, could be: [`name`, `name`].</code></h3>
+<p class="err-means">After a join both sides have a column called <code>name</code>, and you referred to it without saying which.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><code>df.join(other, df.id == other.id)</code> keeps both <code>id</code> columns, and any shared column.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · alias both sides</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">o, c = orders.alias(&quot;o&quot;), customers.alias(&quot;c&quot;)
+o.join(c, F.col(&quot;o.customer_id&quot;) == F.col(&quot;c.customer_id&quot;)).select(&quot;o.order_id&quot;, &quot;c.name&quot;)
+# or join on the column name, which keeps one copy of the key:
+orders.join(customers, &quot;customer_id&quot;)</code></pre></div>
+<p class="err-foot">See: <a href="#join-keys">Alias both sides</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="sql">
+<h3 id="err-cast-after-upgrade" class="err-msg"><code>[CAST_INVALID_INPUT] The value &#x27;abc&#x27; of the type &quot;STRING&quot; cannot be cast to &quot;INT&quot; because it is malformed.</code></h3>
+<p class="err-also">Also appears as: <code>[DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead.</code></p>
+<p class="err-means">A job that worked on Spark 3.5 fails after moving to <strong>Spark 4</strong>. Spark 4 turns ANSI mode on by default, so bad casts and division by zero now raise errors where they used to return NULL. We ran the same SQL on both: 3.5 returned NULL, 4.1 failed.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Dirty values in a column you cast (<code>'abc'</code>, <code>''</code>, <code>'1,000'</code>).</li><li><code>x / 0</code> in a calculation: <code>[DIVIDE_BY_ZERO]</code>.</li></ol>
+<p class="err-h">Fix</p><p>Use <code>try_cast</code> and <code>try_divide</code>, and count the NULLs they produce so bad data stays visible. Turning <code>spark.sql.ansi.enabled</code> off restores the old silent behaviour, which is how bad data went unnoticed.</p><div class="snippet"><div class="snippet-head"><span>SQL · tolerant versions</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT try_cast(&#x27;abc&#x27; AS INT);      -- NULL
+SELECT try_divide(1, 0);            -- NULL</code></pre></div>
+<p class="err-foot">See: <a href="#spark-config">spark.sql.ansi.enabled</a> · <a href="#dates">Parse types safely</a> · Reproduced on Spark 3.5.6 and 4.1.2</p></article>
+<article class="err" data-g="write">
+<h3 id="err-s3-slowdown" class="err-msg"><code>AmazonS3Exception: Slow Down (Service: Amazon S3; Status Code: 503; Error Code: SlowDown)</code></h3>
+<p class="err-means">S3 is <strong>throttling</strong> requests to one prefix. Each prefix supports about 3,500 writes and 5,500 reads per second, and thousands of tasks writing small files can exceed that.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Many small output files: one per task per partition value.</li><li>Many jobs writing to, or listing, the same prefix at once.</li></ol>
+<p class="err-h">Fix</p><p>Write fewer, larger files (<code>repartition</code> by the partition column before <code>partitionBy</code>); spread hot writes across prefixes; let EMRFS retry with backoff (<code>fs.s3.maxRetries</code>).</p>
+<p class="err-foot">See: <a href="#performance-small-files">Write fewer output files</a> · <a href="#err-task-write-failed">TASK_WRITE_FAILED</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise22-error/check_s3_throttling.md">exercise 22 (check S3 throttling)</a> · From Spark/EMR docs and real job logs; not reproduced locally</p></article>
+<article class="err" data-g="python">
+<h3 id="err-unicode-decode" class="err-msg"><code>UnicodeDecodeError: &#x27;utf-8&#x27; codec can&#x27;t decode byte 0xe3 in position 11: invalid continuation byte</code></h3>
+<p class="err-means">The file isn't UTF-8 (often Latin-1 / Windows-1252 from older systems). <strong>pandas</strong> raises this error; <strong>Spark does not</strong>: it silently replaces the bad bytes with <code>�</code>, so <code>São Paulo</code> becomes <code>S�o Paulo</code>.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Reading the file with pandas or plain Python (<code>pd.read_csv</code>, <code>open()</code>).</li><li>In Spark, no error at all: look for <code>�</code> in string columns.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · tell both readers the encoding</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark.read.option(&quot;header&quot;, True).option(&quot;encoding&quot;, &quot;ISO-8859-1&quot;).csv(path)
+pd.read_csv(path, encoding=&quot;latin-1&quot;)
+bad = df.where(F.col(&quot;city&quot;).contains(&quot;\ufffd&quot;)).count()    # rows already damaged</code></pre></div>
+<p class="err-foot">From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise15/unicode-decode-error.md">exercise 15</a> · Reproduced with Spark 4.1.2 and pandas 3.0</p></article>
+<article class="err" data-g="python">
+<h3 id="err-pandas-tz-compare" class="err-msg"><code>TypeError: Cannot compare tz-naive and tz-aware datetime-like objects</code></h3>
+<p class="err-also">Also appears as: <code>TypeError: Invalid comparison between dtype=datetime64[us] and Timestamp (pandas 3)</code></p>
+<p class="err-means">A pandas column without a time zone was compared with a timestamp that has one (for example <code>pd.Timestamp.now(tz="UTC")</code>).</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Comparing a naive column with an aware 'today'.</li><li>Data from Spark arrives naive (or in session time zone) while your code builds aware timestamps.</li></ol>
+<p class="err-h">Fix</p><div class="snippet"><div class="snippet-head"><span>Python · make both sides the same kind</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">today = pd.Timestamp.now(tz=&quot;UTC&quot;)
+pdf[pdf.effective &lt;= today.tz_localize(None)]                     # drop tz from the scalar
+pdf[pdf.effective.dt.tz_localize(&quot;UTC&quot;) &lt;= today]                 # or add tz to the column</code></pre></div>
+<p class="err-foot">See: <a href="#to-pandas">Move between Spark and pandas</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise4/problem.md">exercise 4</a> · pandas 3 wording reproduced; older wording from exercise 4</p></article>
+<h3 id="slow-no-error">Slow, but no error</h3>
+<p>The hardest problems have no message to search for. These start from what you see in the Spark UI.</p>
+<article class="err" data-g="slow">
+<h3 id="slow-few-nodes" class="err-msg"><code>Slow: 122 nodes in the cluster, but the job only uses 3 or 4</code></h3>
+<p class="err-means">No error, just idle nodes. Either the work isn't in Spark, or Spark has too few tasks to hand out.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li><strong>The work runs on the driver</strong>: a <code>toPandas()</code> followed by a Python loop runs on one machine; executors sit idle. In the Spark UI, the Jobs tab shows long gaps with no running job.</li><li><strong>Too few tasks</strong>: the stage has 4 tasks because the input is 4 files, or one large <code>.gz</code> file (gzip can't be split, so one file = one task).</li><li><strong>Executors capped</strong>: <code>--num-executors</code> with dynamic allocation off, or the queue limits you.</li></ol>
+<p class="err-h">Find out which one</p><p>Spark UI → <strong>Stages</strong>: how many tasks does the slow stage have? → <strong>Executors</strong>: how many are active, and are their task counts rising?</p>
+<p class="err-h">Fix</p><p>Move the per-value loop into Spark (<code>groupBy().applyInPandas()</code>); repartition after reading unsplittable files; turn dynamic allocation on.</p>
+<p class="err-foot">See: <a href="#watch-topandas-loop">Watch out: toPandas then loop</a> · <a href="#slow-job">Why is my job slow?</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise18/question.md">exercise 18</a> · Symptom from a real EMR job</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-waiting-resources" class="err-msg"><code>Slow: &quot;Application is waiting for resources&quot;, containers pending, only 5 executors running</code></h3>
+<p class="err-means">YARN can't fit the executors you asked for. Each executor needs <em>memory + overhead</em> and its cores <strong>on one node</strong>.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Executor size doesn't fit the node: with <code>--executor-memory 16g</code>, YARN needs about 17.6 GB per executor; a node offering 56 GB to YARN fits 3, not 4.</li><li>Other applications hold the cluster (shared EMR, YARN queues).</li><li>Asked for more executors than the cluster has room for: the rest wait forever.</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · what each node offers YARN</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">yarn node -list -showDetails | grep -E &quot;Memory|VCores&quot;</code></pre></div>
+<p class="err-h">Fix</p><p>Size executors so a whole number of them fills what each node gives YARN: executors per node = YARN memory ÷ (executor memory × 1.1), and the same for cores. Or use dynamic allocation and let Spark ask for what fits.</p>
+<p class="err-foot">See: <a href="#spark-config">Spark settings</a> · <a href="#emr">EMR</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise11_compare-files/why_container_in_pending_state.md">exercise 11 (containers pending)</a> · Symptom from a real EMR job</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-few-long-tasks" class="err-msg"><code>Slow: 15 active tasks, 295 GB shuffle read, running for 64 hours</code></h3>
+<p class="err-means">Most tasks finished; a handful hold most of the data. The classic sign of <strong>skew</strong>, or of a function that multiplies rows for some keys.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Spark UI → Stage → <strong>Summary metrics</strong>: Max shuffle read much larger than the Median confirms skew.</li><li>Input grew (2 GB → 28 GB) but a hot key or a row-multiplying step grew faster.</li><li>AQE skew-join handling doesn't apply (not a sort-merge join, or the skew is in an aggregation).</li></ol>
+<p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Python · top keys by row count</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">df.groupBy(&quot;user_id&quot;).count().orderBy(F.desc(&quot;count&quot;)).show(10)</code></pre></div>
+<p class="err-h">Fix</p><p>Handle hot keys separately, salt them, or broadcast the small side. If a custom function multiplies rows, fix it first.</p>
+<p class="err-foot">See: <a href="#skew">Check for skew</a> · <a href="#watch-repartition-skew">Watch out: repartition</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise-28-skew-by-blockbox-function/problem_28.md">exercise 28</a> · Symptom from a real EMR job</p></article>
+<article class="err" data-g="slow">
+<h3 id="slow-one-task-join" class="err-msg"><code>Slow: a join stage where one task runs for hours and the rest finished in minutes</code></h3>
+<p class="err-means">One join key (often NULL, 0, or a default value) has a huge share of the rows, so one task gets them all.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Count rows per join key on both sides; look at the top few.</li><li>Check NULL keys: they never match, but they still shuffle to one task.</li></ol>
+<p class="err-h">Fix</p><p>Filter or handle NULL keys separately; enable <code>spark.sql.adaptive.skewJoin.enabled</code>; salt the hot keys; broadcast the smaller side if it fits.</p>
+<p class="err-foot">See: <a href="#join-strategies">How Spark executes a join</a> · <a href="#err-generator-nested">Salting with explode</a> · From: <a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/exercises/exercise-25-skew/problem-stmt.md">exercise 25 (641M × 73M row join)</a> · Symptom from a real EMR job</p></article>
+<h3 id="errors-how">How these entries were checked</h3>
+<ul>
+<li><strong>Reproduced</strong>: the error was triggered on local Spark 3.5.6 and 4.1.2 (Python 3.11 and 3.14), and the message was copied from the output. Long paths and object ids are shortened.</li>
+<li><strong>From docs and real logs</strong>: cluster-only failures (YARN kills, lost executors, S3 throttling) can't be triggered on a laptop. These come from real EMR job logs in this repo's exercises and the Spark and EMR documentation.</li>
+<li><strong>Measured</strong> timings in the Watch out boxes come from a local machine. Use them for the size of the gap, not as cluster benchmarks.</li>
+<li>Sources link to the <a href="https://github.com/paramraghavan/sparksql-awsglue/tree/main/exercises">exercises</a> where each problem first came up.</li>
+</ul>
+<script>
+(() => {
+  const q = document.getElementById("err-q"), count = document.getElementById("err-count");
+  const chips = [...document.querySelectorAll("#errors .chip")], cards = [...document.querySelectorAll("#errors .err")];
+  let group = "all";
+  const apply = () => {
+    const t = q.value.toLowerCase().replace(/\s+/g, " ").trim();
+    let shown = 0;
+    for (const c of cards) {
+      const ok = (group === "all" || c.dataset.g === group) && (!t || c.textContent.toLowerCase().replace(/\s+/g, " ").includes(t));
+      c.hidden = !ok; if (ok) shown++;
+    }
+    count.textContent = (t || group !== "all") ? `${shown} of ${cards.length} entries` : "";
+  };
+  q.addEventListener("input", apply);
+  chips.forEach(c => c.addEventListener("click", () => {
+    group = c.dataset.g; chips.forEach(x => x.setAttribute("aria-pressed", String(x === c))); apply();
+  }));
+})();
+</script>
+</section>
+
 <section id="testing">
-<h2><span class="num">14 ·</span> Testing &amp; project layout</h2>
+<h2><span class="num">15 ·</span> Testing &amp; project layout</h2>
 <nav class="section-links" aria-label="In this section"><a href="#code-structure">Structure code</a> · <a href="#unit-tests">Unit tests</a> · <a href="#data-checks">Data checks</a></nav>
 
 <h3 id="code-structure">Structure jobs as small DataFrame functions</h3>
@@ -1723,7 +2101,7 @@ PYTHONPATH=src python -m pytest -q   # or set pythonpath = ["src"] under [tool.p
 
 <!-- ============================== 15. APPS ============================== -->
 <section id="pipeline-apps">
-<h2><span class="num">15 ·</span> End-to-end apps</h2>
+<h2><span class="num">16 ·</span> End-to-end apps</h2>
 <p class="lead">Two small jobs that tie the guide together: a file delivery becomes a current-state Delta table, and a cleaned dataset becomes a monthly report. Run <a href="#setup">lab setup</a> and <a href="#fixtures">file setup</a> first.</p>
 
 <h3 id="ingestion-app">Ingestion app: full load or incremental MERGE <span class="tag db">Databricks</span></h3>
@@ -1821,7 +2199,7 @@ build_monthly_revenue(bookings, customers, monthly_path)
 
 <!-- ============================== 16. REFERENCE ============================== -->
 <section id="reference">
-<h2><span class="num">16 ·</span> Cheat sheet &amp; production checklist</h2>
+<h2><span class="num">17 ·</span> Cheat sheet &amp; production checklist</h2>
 
 <h3 id="cheat-sheet">Commands you will type every week</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Cheat sheet</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark.sql import functions as F, Window
@@ -1879,7 +2257,7 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
 
 <!-- ============================== 17. REPO ============================== -->
 <section id="repo-guides">
-<h2><span class="num">17 ·</span> More from this repo</h2>
+<h2><span class="num">18 ·</span> More from this repo</h2>
 <nav class="section-links" aria-label="In this section"><a href="#repo-start">Start here</a> · <a href="#repo-setup">Setup &amp; environments</a> · <a href="#repo-concepts">Core concepts</a> · <a href="#repo-data">SQL, files, and schemas</a> · <a href="#repo-joins">Joins</a> · <a href="#repo-performance">Performance, shuffle, and skew</a> · <a href="#repo-debug">Debug &amp; troubleshoot</a> · <a href="#repo-quality">Compare and profile data</a> · <a href="#repo-pipelines">Pipelines &amp; production</a> · <a href="#repo-aws">AWS: EMR, Glue, S3, Snowflake</a> · <a href="#repo-interview">Review &amp; interview prep</a></nav>
 <p class="lead">Longer notes from the <a href="https://github.com/paramraghavan/sparksql-awsglue">sparksql-awsglue repository</a>, picked by topic. Use them when a section here is too short for your problem. Links open on GitHub.</p>
 
