@@ -57,7 +57,7 @@
   .callout.warn { border-color: var(--warn-line); background: var(--warn); }
   .callout.ok { border-color: #3a9a63; background: var(--ok); }
   .callout > :first-child { margin-top: 0; }
-  .paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: .85rem; }
+  .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: .85rem; }
   .paths div { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
   .paths h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
   .paths ol { margin-top: .3rem; font-size: .93rem; }
@@ -211,6 +211,12 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
 .explain li { margin: .2rem 0; }
 .explain code { font-size: .88em; }
+.explain ul { margin: .35rem 0 0; padding-left: 1.35rem; }
+.explain-more { margin: .3rem 0 0; padding: 0; border: 0; background: none; }
+.explain-more > summary { cursor: pointer; padding: .1rem 0; font-weight: 650; font-size: .9rem; color: #2f4f8f; }
+.explain-example { margin-top: .7rem; padding-top: .55rem; border-top: 1px solid #d9e2f2; overflow-x: auto; }
+.explain-example table { margin: .35rem 0 .5rem; font-size: .88rem; background: #fff; }
+.explain-out { margin: .4rem 0 .5rem; padding: .5rem .7rem; overflow-x: auto; border: 1px solid #d9e2f2; border-radius: 6px; background: #fff; color: #20283a; font-size: .82rem; line-height: 1.5; }
 
 /* Compact header that stays at the top while you scroll */
 header { position: sticky; top: 0; z-index: 30; padding-block: .5rem; gap: .45rem 1.25rem; box-shadow: 0 2px 10px #0b122340; }
@@ -283,6 +289,10 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <h2><span class="num">0 ·</span> How to use this site</h2>
 <p class="tagline">From your first DataFrame to production debugging. Concepts, runnable code, SQL translations, and fixes for real problems, all on one page.</p>
 <p class="lead">This page is a single, searchable PySpark and Databricks reference. Each section explains the idea in a few lines, then gives code you can run against a six-row <code>orders</code> lab. SQL developers get a SQL equivalent for nearly every pattern.</p>
+<ul>
+  <li><strong>New to PySpark?</strong> Follow the first path below. Under each piece of code, read <em>What this does</em> and <em>When to use it</em>, then run the code and compare your result with the example.</li>
+  <li><strong>Experienced?</strong> Click <strong>Short explanations</strong> at the top of the page. It folds every walkthrough and leaves the code, the summary, and when to use it. Your choice is remembered.</li>
+</ul>
 
 <div class="callout" id="how-to-use">
 <p><strong>Getting around</strong></p>
@@ -319,6 +329,16 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
       <li><a href="#window">Window functions</a></li>
       <li><a href="#delta-merge">MERGE into Delta</a></li>
       <li><a href="#transform-gotchas">Gotchas SQL users hit</a></li>
+    </ol>
+  </div>
+  <div>
+    <h3>Experienced: run it well</h3>
+    <ol>
+      <li><a href="#performance-pruning">Read less data</a></li>
+      <li><a href="#performance-broadcast">Avoid slow joins</a></li>
+      <li><a href="#delta-merge">Loads you can safely run twice</a></li>
+      <li><a href="#unit-tests">Test your transformations</a></li>
+      <li><a href="#checklist">Production checklist</a></li>
     </ol>
   </div>
   <div>
@@ -472,6 +492,16 @@ customers = spark.createDataFrame(
 
 print(spark.version)
 orders.orderBy("order_id").show()</code></pre></div>
+<div class="explain" data-explain="9d5fe75f09"><p class="explain-head">What this does</p><p>Starts Spark if needed, then creates two small tables that the examples on this page use: <code>orders</code> and <code>customers</code>.</p>
+<p><strong>When to use it:</strong> Once at the start of each notebook or Python session, before any other example.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>if "spark" not in globals()</code> creates a session only on your own computer. Databricks already has one.</li><li><code>local[2]</code> runs two pieces of work at the same time. <code>shuffle.partitions</code> is set to 4 because the data is tiny.</li><li>The text <code>"order_id INT, …"</code> is the schema: the name and type of each column.</li><li><code>F.to_date</code> turns the date text into a real date.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">|order_id|customer_id|order_date|amount| status|source_seq|
+|     101|          1|2025-03-01|120.00|  PAID |         1|
+|     104|          3|2025-04-01|  NULL|   NULL|         1|
+|     106|       NULL|2025-04-03| 10.00|   paid|         1|</pre>
+<p>Three of the six rows. Keep these problems in mind, because later examples depend on them: order 101 has spaces and capitals in its status, 104 has no amount, and 106 has no customer. If you see <code>NameError: name 'orders' is not defined</code> later, run this block again.</p></div></details></div><!--/explain-->
 <p class="tip">Import functions as <code>F</code> (<code>from pyspark.sql import functions as F</code>). It avoids clashes with Python's built-in <code>sum</code>, <code>max</code>, and <code>round</code>, which is a classic source of <code>Column is not iterable</code> errors.</p>
 
 <details id="local-jupyter">
@@ -482,6 +512,18 @@ source .venv/bin/activate
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 python -m pip install "pyspark==4.0.1" "notebook&gt;=7,&lt;8" "pandas&gt;=2.2,&lt;3" pyarrow
 python -m notebook</code></pre></div>
+<div class="explain" data-explain="ceeb98c8a0"><p class="explain-head">What this does</p><p>Creates a separate Python environment, installs Spark in it, and opens Jupyter.</p>
+<p><strong>When to use it:</strong> Once on your own computer. On Databricks or EMR you don't need it.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>python3.11 -m venv .venv</code> makes a folder with its own Python packages, so other projects aren't affected.</li><li><code>JAVA_HOME</code> tells Spark where Java is. <code>/usr/libexec/java_home</code> exists only on a Mac.</li><li><code>pip install</code> gets fixed versions that work together.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Test it with <code>python -c "import pyspark; print(pyspark.__version__)"</code>. It should print <code>4.0.1</code>.</p>
+<table>
+<thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td><code>JAVA_GATEWAY_EXITED</code></td><td>Spark didn't find Java 17. Check <code>java -version</code> and <code>JAVA_HOME</code>.</td></tr>
+<tr><td><code>No module named 'pyspark'</code></td><td>You opened a new terminal. Run <code>source .venv/bin/activate</code> again.</td></tr>
+</tbody></table></div></details></div><!--/explain-->
 </details>
 
 <h3 id="context">SparkSession and SparkContext <span class="tag classic">Classic compute</span></h3>
@@ -492,6 +534,16 @@ print("Master:", sc.master)
 print("Application ID:", sc.applicationId)
 print("Default parallelism:", sc.defaultParallelism)
 print("Spark UI:", sc.uiWebUrl)               # open this while the session runs</code></pre></div>
+<div class="explain" data-explain="756b1c032f"><p class="explain-head">What this does</p><p>Prints where your session runs and how to find it.</p>
+<p><strong>When to use it:</strong> At the start of an investigation, or when you aren't sure whether you are on a cluster.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>master</code> shows what runs the work: your computer, or a cluster.</li><li><code>applicationId</code> is the number to search for in logs.</li><li><code>defaultParallelism</code> is how many tasks can normally run at once.</li><li><code>uiWebUrl</code> is the address of the Spark UI, where you see jobs and their speed.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">Spark version: 4.0.1
+Master: local[2]
+Default parallelism: 2
+Spark UI: http://localhost:4040</pre>
+<p><code>local[2]</code> means that everything runs on this computer. If you expected a cluster and see this, your settings didn't arrive, and a large job will be very slow. On EMR you would see <code>yarn</code>.</p></div></details></div><!--/explain-->
 
 <h3 id="emr">Submit a PySpark job on Amazon EMR <span class="tag classic">EMR on EC2</span></h3>
 <p>In a batch script, build the session without a master; <code>spark-submit</code> and the cluster configuration provide it.</p>
@@ -499,8 +551,21 @@ print("Spark UI:", sc.uiWebUrl)               # open this while the session runs
 
 spark = SparkSession.builder.appName("orders-job").getOrCreate()
 print(spark.conf.get("spark.sql.shuffle.partitions"))</code></pre></div>
+<div class="explain" data-explain="bd3e9638ef"><p class="explain-head">What this does</p><p>A very small job file. It creates the session and prints one setting.</p>
+<p><strong>When to use it:</strong> As the first test on a new cluster, before you send a real job.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>appName</code> is the name you will see in the list of jobs.</li><li><code>getOrCreate</code> uses the session that already exists, or makes a new one.</li><li>There is no <code>.master(...)</code>, because the cluster decides where the work runs.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>On a cluster with default settings it prints <code>200</code>. <strong>Careful:</strong> if you leave <code>.master("local[2]")</code> in the file from your own tests, it wins over the cluster setting. The job may then fail, or run on a single machine.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Run from the EMR primary node</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">spark-submit --master yarn --deploy-mode cluster \
   s3://my-code-bucket/jobs/orders_job.py</code></pre></div>
+<div class="explain" data-explain="7fe34268df"><p class="explain-head">What this does</p><p>Sends the job file to the cluster and runs it there.</p>
+<p><strong>When to use it:</strong> When a job is ready to run on EMR, by hand or from a scheduler.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>--master yarn</code> asks YARN, the cluster's manager, for machines.</li><li><code>--deploy-mode cluster</code> starts the main program on the cluster too, not on the machine you are logged in to.</li><li>The last line is the job file, read from S3.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>The <code>print</code> output doesn't appear in your terminal, because the main program runs on another machine. Copy the application ID and read it with <code>yarn logs -applicationId application_…</code>.</p>
+<p>While you test, <code>--deploy-mode client</code> shows the output directly. But the job stops when you close the connection.</p></div></details></div><!--/explain-->
 <p class="tip"><code>--master yarn</code> selects the cluster resource manager. <code>--deploy-mode cluster</code> runs the driver on the cluster, so the job survives your SSH session ending. Read and write <code>s3://</code> paths so every executor can reach the data.</p>
 
 <h3 id="spark-config">Spark settings you will actually touch</h3>
@@ -516,6 +581,14 @@ print(spark.conf.get("spark.sql.shuffle.partitions"))</code></pre></div>
 </tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Read and set a session setting</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">print(spark.conf.get("spark.sql.ansi.enabled"))
 spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
+<div class="explain" data-explain="f43ab62426"><p class="explain-head">What this does</p><p>Reads one setting and changes another for the current session.</p>
+<p><strong>When to use it:</strong> When results differ between two environments, or when you want to try a setting before making it permanent.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>spark.conf.get</code> returns the value as text.</li><li><code>spark.conf.set</code> changes it from now on, in this session only.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">true</pre>
+<p>Strict mode (ANSI) is on, so a bad value such as <code>'abc'</code> in a number cast stops the job. On Spark 3 it is usually <code>false</code>, and the same value silently becomes NULL. That one setting explains many "it worked before the upgrade" problems.</p>
+<p><strong>Careful:</strong> memory settings such as <code>spark.executor.memory</code> can't be changed here. Set them when the job starts.</p></div></details></div><!--/explain-->
 <aside class="watch-out">
 <h4 id="watch-executor-memory" class="trap-head">Watch out: executor memory vs overhead</h4>
 <div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“The container was killed for memory, so raise <code>spark.executor.memory</code>.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>YARN counts heap <em>plus</em> overhead. Python workers, Arrow and network buffers live in overhead, so the fix is usually <code>spark.executor.memoryOverhead</code> (or fewer cores per executor), not a bigger heap.</p></div></div>
@@ -564,6 +637,12 @@ orders.write.mode("overwrite").option("header", True).csv(csv_path)
 orders.write.mode("overwrite").json(json_path)
 orders.write.mode("overwrite").parquet(parquet_path)
 print(lab_root)</code></pre></div>
+<div class="explain" data-explain="38ebe1760c"><p class="explain-head">What this does</p><p>Saves the orders as CSV, JSON, and Parquet files, so the file examples have something to read.</p>
+<p><strong>When to use it:</strong> Once, before any example that reads files.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>On Databricks, put a folder of a volume in <code>lab_volume</code>. A random name is added so nothing is overwritten.</li><li>On your own computer, the files go to <code>pyspark-lab</code> in your home folder.</li><li><code>mode("overwrite")</code> lets you run it again without an error.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Look in <code>~/pyspark-lab/orders_csv</code>. It is a <em>folder</em> with several <code>part-…</code> files and an empty <code>_SUCCESS</code> file. That is normal: each task writes its own file, and <code>_SUCCESS</code> says that the write finished. To read the data, give Spark the folder, not one file.</p></div></details></div><!--/explain-->
 
 <h3 id="read">Read CSV, JSON, and Parquet <span class="tag">Local + Databricks</span></h3>
 <p>Give CSV and JSON an explicit schema. Inferring it costs an extra pass over the data and silently changes types when a file changes. Parquet and Delta store their schema, so Spark reads it from the files.</p>
@@ -577,6 +656,19 @@ parquet_orders.select("order_id", "amount").show(3)
 
 # A schema can also be a DDL string, which SQL developers find easier to read:
 # spark.read.schema("order_id INT, amount DECIMAL(10,2)").csv(path)</code></pre></div>
+<div class="explain" data-explain="03e2e6a4ac"><p class="explain-head">What this does</p><p>Reads the same orders from three file types.</p>
+<p><strong>When to use it:</strong> Each time you load files. For CSV and JSON, always give the schema in production.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>.schema(orders.schema)</code> tells Spark the types, so it doesn't have to guess.</li><li><code>.option("header", True)</code> says that the first line of the CSV holds the column names.</li><li>Parquet needs neither, because the types are stored in the file.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>If you let Spark guess (<code>inferSchema</code>) on this CSV, the amounts get a different type:</p>
+<table>
+<thead><tr><th scope="col">Column</th><th scope="col">With the schema</th><th scope="col">Guessed</th></tr></thead>
+<tbody>
+<tr><td>amount</td><td>decimal(10,2)</td><td><strong>double</strong></td></tr>
+</tbody></table>
+<p><code>double</code> can't store every amount exactly, so totals over money can be off by a cent.</p>
+<p>Also compare the statuses. <code>" PAID "</code> had spaces, and after the round trip through CSV it is <code>PAID</code>: by default, Spark removes spaces at both ends when it <em>writes</em> CSV.</p></div></details></div><!--/explain-->
 <p class="tip">Spark SQL can also query a file folder directly: <code>SELECT * FROM parquet.`/path/to/folder`</code>.</p>
 
 <h3 id="reader-options">Reader options worth knowing</h3>
@@ -617,6 +709,19 @@ good = raw.where(F.col("_corrupt").isNull()).drop("_corrupt")
 rejects = raw.where(F.col("_corrupt").isNotNull())        # keep every column: see the warning below
 good.show()
 rejects.show(truncate=False)</code></pre></div>
+<div class="explain" data-explain="7155ddc550"><p class="explain-head">What this does</p><p>Reads a CSV file with a broken row, and splits good rows from bad ones.</p>
+<p><strong>When to use it:</strong> When files come from people or systems you don't control.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first part creates a small file. Row 102 has an invalid date and amount.</li><li>The schema has an extra column, <code>_corrupt</code>. With <code>PERMISSIVE</code>, Spark puts the whole broken line in it.</li><li><code>good</code> has the rows where <code>_corrupt</code> is empty. <code>rejects</code> has the others.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>The rejected row:</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">order_date</th><th scope="col">amount</th><th scope="col">_corrupt</th></tr></thead>
+<tbody>
+<tr><td>102</td><td>NULL</td><td>NULL</td><td>102,not-a-date,abc</td></tr>
+</tbody></table>
+<p>You can send the original line back and say exactly what was wrong. The other two modes are <code>DROPMALFORMED</code>, which throws bad rows away silently, and <code>FAILFAST</code>, which stops the job.</p>
+<p>Good rows plus rejects should equal the rows in the file. Here: 2 + 1 = 3.</p></div></details></div><!--/explain-->
 <div class="callout warn"><p><strong>Trap:</strong> Spark parses only the columns a query selects. A rejects query such as <code>.select("order_id", "_corrupt")</code> never parses <code>order_date</code>, so row 102 looks valid there, while the full-width <code>good</code> query drops it, and the row vanishes from both. Query the corrupt column together with <em>all</em> data columns, as above, or write the parsed result to a table first and split it from there. Spark also refuses a query that references <em>only</em> the corrupt column.</p></div>
 <p class="tip">On Databricks, <code>badRecordsPath</code> writes rejects to files instead. Auto Loader uses a <code>_rescued_data</code> column for the same purpose.</p>
 
@@ -633,6 +738,15 @@ by_month = orders.withColumn("order_month", F.date_format("order_date", "yyyy-MM
 
 march = spark.read.parquet(partitioned_path).where(F.col("order_month") == "2025-03")
 march.select("order_id", "order_month").orderBy("order_id").show()</code></pre></div>
+<div class="explain" data-explain="7b66707a90"><p class="explain-head">What this does</p><p>Saves the orders in one folder per month, then reads only March.</p>
+<p><strong>When to use it:</strong> When a table is large and most queries ask for a day, a month, or a region.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>date_format</code> makes a text column such as <code>2025-03</code>.</li><li><code>partitionBy("order_month")</code> creates a folder for each value.</li><li>The filter on <code>order_month</code> lets Spark open only the March folder.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>The folder now looks like this:</p>
+<pre class="explain-out" tabindex="0">orders_by_month/order_month=2025-03/part-00000-….parquet
+orders_by_month/order_month=2025-04/part-00001-….parquet</pre>
+<p><strong>Careful:</strong> <code>overwrite</code> removes <em>all</em> the folders first. If tomorrow's job writes only April, March is gone. To replace only the months you write, set <code>spark.sql.sources.partitionOverwriteMode</code> to <code>dynamic</code>.</p></div></details></div><!--/explain-->
 <p class="tip">Partition only by low-cardinality columns that queries filter on (date, month, region). Partitioning by <code>order_id</code> creates millions of tiny folders. On Delta tables in Databricks, prefer <a href="#liquid-clustering">liquid clustering</a> to folder partitions.</p>
 
 <h3 id="save-modes">Save modes</h3>
@@ -659,6 +773,20 @@ march.select("order_id", "order_month").orderBy("order_id").show()</code></pre><
     .option("fetchsize", 10_000)
     .load()
 )</code></pre></div>
+<div class="explain" data-explain="e673f5a516"><p class="explain-head">What this does</p><p>Reads a table from a normal database in 16 parts at the same time.</p>
+<p><strong>When to use it:</strong> When you copy a large table out of PostgreSQL, MySQL, or Oracle. For a few thousand rows, one connection is enough.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>url</code>, <code>dbtable</code>, <code>user</code>, and <code>password</code> say where the data is. The password comes from a secret store.</li><li><code>partitionColumn</code> with the two bounds and <code>numPartitions</code> split the IDs into 16 ranges.</li><li><code>fetchsize</code> is how many rows travel in each trip to the database.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
+<p>Each task reads its own range:</p>
+<table>
+<thead><tr><th scope="col">Task</th><th scope="col">Order IDs</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>IDs up to about 625,000, and rows with no ID</td></tr>
+<tr><td>2</td><td>About 625,000 to 1,250,000</td></tr>
+<tr><td>16</td><td>Everything above about 9,375,000</td></tr>
+</tbody></table>
+<p>If the real IDs go up to 100 million, the last task reads 90 million rows alone. Ask the database for <code>MIN</code> and <code>MAX</code> first. And 16 tasks mean 16 connections, so tell the database team.</p></div></details></div><!--/explain-->
 <p class="tip">Bounds only decide how ranges are split; rows outside them are still read. Don't set <code>numPartitions</code> higher than the source database can handle. Databricks also offers Lakehouse Federation, which queries external databases as Unity Catalog tables without JDBC code.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> always pass a schema for CSV and JSON, never drop bad rows silently, partition folders only by low-cardinality filter columns, and treat <code>append</code> as "not retry-safe".</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-data-sources-csv.html">CSV options</a> · <a href="https://spark.apache.org/docs/latest/sql-data-sources-jdbc.html">JDBC</a> · <a href="https://docs.databricks.com/aws/en/volumes/">Unity Catalog volumes</a></p>
@@ -681,6 +809,18 @@ march.select("order_id", "order_month").orderBy("order_id").show()</code></pre><
 
 # The same filter written as a SQL expression string:
 orders.where("customer_id IN (1, 2) AND amount &gt;= 50").show()</code></pre></div>
+<div class="explain" data-explain="44c95fe542"><p class="explain-head">What this does</p><p>Keeps some rows, chooses some columns, and sorts. It is <code>WHERE</code>, <code>SELECT</code>, and <code>ORDER BY</code>.</p>
+<p><strong>When to use it:</strong> In nearly every job. Filter as early as possible, so later steps have less to do.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>isin(1, 2)</code> is SQL's <code>IN (1, 2)</code>. <code>&amp;</code> means AND.</li><li><code>.alias</code> gives a column a new name.</li><li><code>.desc()</code> sorts from high to low, and <code>limit(3)</code> keeps at most three rows.</li><li>The last line writes the same filter as SQL text. Use the style you find easier to read.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">order_amount</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>120.00</td></tr>
+<tr><td>102</td><td>75.50</td></tr>
+</tbody></table>
+<p>Order 104 has customer 3, so it is out. But even for customer 1 it would be missing, because its amount is NULL and <code>NULL &gt;= 50</code> is never true. If a filter must keep those rows, add <code>| F.col("amount").isNull()</code>.</p></div></details></div><!--/explain-->
 <p class="tip">Combine conditions with <code>&amp;</code> (AND), <code>|</code> (OR), and <code>~</code> (NOT), and <strong>wrap each comparison in parentheses</strong>. Python's <code>and</code>/<code>or</code> raise <code>Cannot convert column into bool</code>. <code>where</code> and <code>filter</code> are the same method.</p>
 
 <h3 id="clean">Clean strings, handle NULL, and add columns <span class="tag">Local + Databricks</span></h3>
@@ -699,6 +839,19 @@ clean.withColumnRenamed("status", "order_status").drop("source_seq").show()
 
 # COALESCE: first non-NULL value
 orders.select("order_id", F.coalesce("amount", F.lit(0)).alias("amount_or_zero")).show()</code></pre></div>
+<div class="explain" data-explain="3ce95802e6"><p class="explain-head">What this does</p><p>Cleans the status text and adds a column that sorts orders into groups.</p>
+<p><strong>When to use it:</strong> Right after loading, before you group or join. <code>" PAID "</code> and <code>"paid"</code> count as two different values otherwise.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>trim</code> removes spaces at both ends, and <code>lower</code> makes small letters.</li><li><code>fillna</code> puts <code>unknown</code> where the status is empty.</li><li><code>when … when … otherwise</code> is checked from top to bottom. The first match wins.</li><li><code>coalesce</code> returns the first value that isn't NULL.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">order_status</th><th scope="col">amount_band</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>paid</td><td>high</td></tr>
+<tr><td>102</td><td>paid</td><td>standard</td></tr>
+<tr><td>104</td><td>unknown</td><td>missing</td></tr>
+</tbody></table>
+<p>The test for NULL must come first. If you leave it out, order 104 ends up in <code>standard</code>, because <code>NULL &gt;= 100</code> isn't true. It would look like a normal small order.</p></div></details></div><!--/explain-->
 <p class="tip">Test NULLs with <code>isNull()</code> / <code>isNotNull()</code>, never <code>== None</code>. Fill missing values only when the replacement has business meaning: a missing amount is not the same as zero revenue.</p>
 
 <h3 id="dates">Parse types safely and filter a date range <span class="tag">Local + Databricks</span></h3>
@@ -712,6 +865,19 @@ orders.where(
     (F.col("order_date") &gt;= F.lit("2025-03-01").cast("date")) &amp;
     (F.col("order_date") &lt; F.lit("2025-04-01").cast("date"))
 ).withColumn("month_end", F.last_day("order_date")).show()</code></pre></div>
+<div class="explain" data-explain="59613cb746"><p class="explain-head">What this does</p><p>Turns text into numbers without stopping at bad values, and selects one month by date.</p>
+<p><strong>When to use it:</strong> When numbers or dates arrive as text, and for every filter on a period of time.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>try_cast</code> returns NULL when the text isn't a number.</li><li>The second query finds the rows that had text but got no number: these are the bad ones.</li><li>The date filter includes 1 March and excludes 1 April.</li><li><code>last_day</code> gives the last day of the month.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">amount_text</th><th scope="col">amount</th></tr></thead>
+<tbody>
+<tr><td>120.00</td><td>120.00</td></tr>
+<tr><td>abc</td><td>NULL</td></tr>
+<tr><td>NULL</td><td>NULL</td></tr>
+</tbody></table>
+<p>With a normal <code>cast</code>, the same data stops the job with <code>CAST_INVALID_INPUT</code> on Spark 4. With <code>try_cast</code>, "abc" and "was already empty" look the same in the result. That is why the second query is there: it returns only <code>abc</code>.</p></div></details></div><!--/explain-->
 <p class="tip">Use a half-open range (<code>&gt;= start AND &lt; next_start</code>) so timestamps late on the last day are not lost and the next month's first day is not included. Parse non-ISO text with a pattern: <code>F.to_date("d", "MM/dd/yyyy")</code>; <code>try_to_timestamp</code> is the lenient variant.</p>
 
 <h3 id="with-columns">Add or rename many columns at once <span class="tag">Local + Databricks</span></h3>
@@ -732,6 +898,18 @@ trimmed = orders.select([
 # Rename to snake_case in one call
 renamed = orders.toDF(*[c.lower().replace(" ", "_") for c in orders.columns])
 enriched.show(3)</code></pre></div>
+<div class="explain" data-explain="f46a437ca2"><p class="explain-head">What this does</p><p>Adds, cleans, or renames many columns in one step.</p>
+<p><strong>When to use it:</strong> When you change more than a few columns, above all in a loop.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>withColumns</code> takes a dictionary: new name on the left, calculation on the right.</li><li>The middle part makes a list of all text columns and trims each one inside a single <code>select</code>.</li><li><code>toDF</code> gives all columns new names, in order.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">order_year</th><th scope="col">order_month</th><th scope="col">is_paid</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>2025</td><td>2025-03</td><td>true</td></tr>
+<tr><td>103</td><td>2025</td><td>2025-03</td><td>false</td></tr>
+</tbody></table>
+<p><strong>Careful:</strong> columns in the same <code>withColumns</code> call can't use each other. If <code>b</code> needs the new column <code>a</code>, make a second call. Order 104 has no status, so its <code>is_paid</code> is NULL, not <code>false</code>.</p></div></details></div><!--/explain-->
 
 <aside class="watch-out">
 <h4 id="watch-drop-shuffle" class="trap-head">Watch out: drop() is not what&#x27;s slow</h4>
@@ -755,6 +933,20 @@ first.unionByName(second).orderBy("order_id").show()
 
 partial = orders.filter(F.col("order_id") == 105).select("order_id")
 first.unionByName(partial, allowMissingColumns=True).orderBy("order_id").show()</code></pre></div>
+<div class="explain" data-explain="c45048267a"><p class="explain-head">What this does</p><p>Puts the rows of one table under the rows of another, matching columns by name.</p>
+<p><strong>When to use it:</strong> When you combine files or batches, such as one per month.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>second</code> has the same columns as <code>first</code>, but in a different order.</li><li><code>unionByName</code> matches them correctly.</li><li><code>allowMissingColumns=True</code> fills a missing column with NULL.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>What plain <code>union</code> does with the same two tables. The last row is wrong:</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th></tr></thead>
+<tbody>
+<tr><td>105.00</td><td>40.00</td></tr>
+<tr><td>106.00</td><td>10.00</td></tr>
+<tr><td><strong>120.00</strong></td><td><strong>101.00</strong></td></tr>
+</tbody></table>
+<p>The amount became the order ID. Spark gives no error, because both columns are numbers. Use <code>unionByName</code> as your normal choice.</p></div></details></div><!--/explain-->
 <p class="tip">Both keep duplicates (<code>UNION ALL</code>). Add <code>.distinct()</code> for SQL <code>UNION</code>. <code>intersect</code>, <code>exceptAll</code>, and <code>subtract</code> map to <code>INTERSECT</code> and <code>EXCEPT</code>.</p>
 
 <h3 id="nested">Parse JSON and expand an array <span class="tag">Local + Databricks</span></h3>
@@ -780,6 +972,20 @@ parsed.select(
     F.size("event.items").alias("line_count"),
     F.aggregate("event.items", F.lit(0), lambda acc, x: acc + x["qty"]).alias("total_qty"),
 ).show()</code></pre></div>
+<div class="explain" data-explain="d1b9b33460"><p class="explain-head">What this does</p><p>Opens JSON text that holds a list, and makes one row for each item in the list.</p>
+<p><strong>When to use it:</strong> With data from APIs, events, and logs, where one record holds several items.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>from_json</code> reads the text with the schema you give it.</li><li><code>explode_outer</code> makes one row for each item.</li><li><code>item.sku</code> takes one field from the item.</li><li>The second part counts and adds inside the list, without making more rows.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">sku</th><th scope="col">qty</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>A</td><td>2</td></tr>
+<tr><td>101</td><td>B</td><td>1</td></tr>
+<tr><td>102</td><td>NULL</td><td>NULL</td></tr>
+</tbody></table>
+<p>Order 102 has an empty list. With <code>explode</code> it would disappear from the result.</p>
+<p><strong>Careful:</strong> order 101 is now two rows. If you add up an order total after this step, you count it twice. Calculate order totals before you explode.</p></div></details></div><!--/explain-->
 <p class="tip"><code>explode</code> drops rows whose array is empty or NULL; <code>explode_outer</code> keeps them with a NULL item. Expect row counts to grow after exploding. To infer a JSON schema from a sample, use <code>F.schema_of_json</code> on one example value.</p>
 
 <h3 id="functions">Function finder</h3>
@@ -873,6 +1079,19 @@ revenue.show()
 
 # Mix freely: continue in Python on the SQL result
 revenue.withColumn("revenue_k", F.round(F.col("revenue") / 1000, 2)).show()</code></pre></div>
+<div class="explain" data-explain="500de22153"><p class="explain-head">What this does</p><p>Gives two DataFrames a name, so you can query them with SQL.</p>
+<p><strong>When to use it:</strong> When a query is easier to write in SQL, or when you move existing SQL into Spark.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>createOrReplaceTempView</code> only makes a name. It copies no data.</li><li><code>spark.sql</code> runs the query and returns a normal DataFrame.</li><li>The last line continues in Python with the SQL result.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">region</th><th scope="col">revenue</th></tr></thead>
+<tbody>
+<tr><td>East</td><td>120.00</td></tr>
+<tr><td>West</td><td>75.50</td></tr>
+</tbody></table>
+<p>There are three paid orders, but only two are in the result: 106 has no customer, so the join drops it. Its 10.00 is missing from the total. Use <code>LEFT JOIN</code> if the total must include it.</p>
+<p>The view disappears when the session ends, and other users can't see it.</p></div></details></div><!--/explain-->
 <p class="tip">In a Databricks Python notebook, a <code>%sql</code> cell sees the same temp views, and its result is available in Python as <code>_sqldf</code>.</p>
 
 <h3 id="sql-params">Pass values and DataFrames into SQL safely <span class="tag">Local + Databricks</span></h3>
@@ -888,6 +1107,19 @@ spark.sql("SELECT status, COUNT(*) AS n FROM {src} GROUP BY status", src=orders)
 
 # Table names cannot be parameter markers; use IDENTIFIER() instead
 spark.sql("SELECT COUNT(*) FROM IDENTIFIER(:tbl)", args={"tbl": "guide_orders"}).show()</code></pre></div>
+<div class="explain" data-explain="15f53c5fa7"><p class="explain-head">What this does</p><p>Puts values into a SQL query safely, without gluing text together.</p>
+<p><strong>When to use it:</strong> When part of a query comes from a user, a job setting, or a file.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>:min_amount</code> is a place for a value. <code>args</code> fills it.</li><li><code>{src}</code> stands for a DataFrame, so you don't need a view.</li><li><code>IDENTIFIER(:tbl)</code> is for names of tables, which can't be normal values.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>Suppose a user types this as the status: <code>x' OR '1'='1</code>.</p>
+<table>
+<thead><tr><th scope="col">How the query is built</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td>Glued together with an f-string</td><td>All six orders, because <code>'1'='1'</code> is always true</td></tr>
+<tr><td>With <code>args</code></td><td>No rows: Spark looks for a status with exactly that text</td></tr>
+</tbody></table>
+<p>An <code>IDENTIFIER</code> still lets the caller choose any table. Compare the name with a list of allowed ones first.</p></div></details></div><!--/explain-->
 
 <h3 id="sql-views">Temporary, global, and permanent views</h3>
 <table>
@@ -924,6 +1156,20 @@ matched = orders.join(customers, "customer_id", "left_semi")
 unmatched = orders.join(customers, "customer_id", "left_anti")
 print("Matched:", matched.count())
 unmatched.select("order_id", "customer_id").orderBy("order_id").show()   # 105 and 106</code></pre></div>
+<div class="explain" data-explain="d69a9daee9"><p class="explain-head">What this does</p><p>Combines orders with customers in four ways.</p>
+<p><strong>When to use it:</strong> When you add details from another table (<code>left</code>), or look for missing data (<code>left_anti</code>).</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>inner</code> keeps only orders with a known customer.</li><li><code>left</code> keeps all orders. Where there is no customer, the name is NULL.</li><li><code>left_semi</code> keeps orders that have a customer, but adds no customer columns.</li><li><code>left_anti</code> keeps the orders that have none.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">Join</th><th scope="col">Rows</th><th scope="col">What happens to orders 105 and 106</th></tr></thead>
+<tbody>
+<tr><td>inner</td><td>4</td><td>They are dropped</td></tr>
+<tr><td>left</td><td>6</td><td>They stay, with no name</td></tr>
+<tr><td>left_semi</td><td>4</td><td>They are dropped</td></tr>
+<tr><td>left_anti</td><td>2</td><td>Only these two remain</td></tr>
+</tbody></table>
+<p>A good habit: use <code>left</code>, then count the rows with no match. With <code>inner</code>, orders disappear and nobody is told.</p></div></details></div><!--/explain-->
 <p class="tip">Order 106 has a NULL <code>customer_id</code>, so it never matches: equality with NULL is unknown. Use <code>F.col("a").eqNullSafe(F.col("b"))</code> only if NULL keys really should match each other.</p>
 
 <h3 id="join-keys">Alias both sides and check the join grain <span class="tag">Local + Databricks</span></h3>
@@ -939,6 +1185,13 @@ joined.select("o.order_id", "o.customer_id", "c.region").show()
 dupes = customers.groupBy("customer_id").count().where("count &gt; 1")
 assert dupes.isEmpty(), "customers has duplicate customer_id values"
 print("rows before:", orders.count(), "after:", joined.count())</code></pre></div>
+<div class="explain" data-explain="e357eee301"><p class="explain-head">What this does</p><p>Joins two tables that share a column name, then checks that the join didn't create extra rows.</p>
+<p><strong>When to use it:</strong> In every production join with a lookup table.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>alias("o")</code> and <code>alias("c")</code> give each table a short name.</li><li><code>o.customer_id</code> and <code>c.customer_id</code> then say clearly which one you mean.</li><li>The check looks for customers that appear twice. <code>assert</code> stops the program if it finds any.</li><li>The last line compares the number of rows before and after.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">rows before: 6 after: 6</pre>
+<p>Now suppose Asha is in <code>customers</code> twice. The same join gives 8 rows: both of Asha's orders appear two times, and the revenue is too high. Nothing fails, so only this check finds it.</p></div></details></div><!--/explain-->
 <p class="tip">For a composite key with matching names, pass a list: <code>join(other, ["key1", "key2"], "left")</code>. Joining on part of a composite key multiplies rows.</p>
 
 <h3 id="join-strategies">How Spark executes a join</h3>
@@ -974,6 +1227,18 @@ totals.orderBy("month").show()
     .agg(F.sum("amount"))
     .show()
 )</code></pre></div>
+<div class="explain" data-explain="96148ae8fe"><p class="explain-head">What this does</p><p>Makes monthly totals, and then a table with one column per status.</p>
+<p><strong>When to use it:</strong> For reports. A pivot is for people to read, so do it as the last step.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>trunc(…, "month")</code> turns each date into the first day of its month.</li><li><code>count("*")</code> counts all rows. <code>count("amount")</code> counts only rows with an amount.</li><li><code>pivot</code> turns the status values into columns.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">month</th><th scope="col">orders</th><th scope="col">known_amounts</th><th scope="col">amount_total</th></tr></thead>
+<tbody>
+<tr><td>2025-03-01</td><td>3</td><td>3</td><td>225.50</td></tr>
+<tr><td>2025-04-01</td><td>3</td><td>2</td><td>50.00</td></tr>
+</tbody></table>
+<p>In April, one of three amounts is missing, so 50.00 is too low or at least uncertain. Without the column <code>known_amounts</code>, you wouldn't know. <code>avg</code> skips missing amounts too: it divides by 2 here, not 3.</p></div></details></div><!--/explain-->
 <p class="tip">Always <code>.alias()</code> aggregates; otherwise you get columns named <code>sum(amount)</code>. List pivot values explicitly so Spark doesn't run an extra job to discover them.</p>
 
 <h3 id="agg-functions">Aggregate functions</h3>
@@ -1008,6 +1273,19 @@ running = (
     .rowsBetween(Window.unboundedPreceding, Window.currentRow)
 )
 orders.withColumn("running_amount", F.sum("amount").over(running)).show()</code></pre></div>
+<div class="explain" data-explain="8f7147333b"><p class="explain-head">What this does</p><p>Finds the newest version of each order, and calculates a running total for each customer.</p>
+<p><strong>When to use it:</strong> When a table has several versions of a record, and for running totals, rankings, and "compare with the row before".</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>updates</code> is the orders plus a correction for order 101.</li><li><code>row_number</code> numbers the versions of each order, newest first. Keeping number 1 keeps the newest.</li><li><code>rowsBetween(unboundedPreceding, currentRow)</code> means "from the first row up to this one".</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">customer_id</th><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">running_amount</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>101</td><td>120.00</td><td>120.00</td></tr>
+<tr><td>1</td><td>103</td><td>30.00</td><td>150.00</td></tr>
+<tr><td>2</td><td>102</td><td>75.50</td><td>75.50</td></tr>
+</tbody></table>
+<p><strong>Careful:</strong> always write <code>rowsBetween</code>. Without it, rows with the same sort value get the same total. Two orders on one day, 10 and 20, would both show 30, and not 10 and then 30.</p></div></details></div><!--/explain-->
 <p class="tip"><code>dropDuplicates(["order_id"])</code> keeps an <em>arbitrary</em> row per key, not the latest. Use <code>row_number</code> when it matters which row survives.</p>
 
 <h3 id="window-functions">Window functions</h3>
@@ -1028,6 +1306,15 @@ orders.withColumn("running_amount", F.sum("amount").over(running)).show()</code>
 print("Before:", duplicates.count())
 print("After:", duplicates.distinct().count())
 duplicates.agg(F.countDistinct("order_id").alias("unique_orders")).show()</code></pre></div>
+<div class="explain" data-explain="945dd06960"><p class="explain-head">What this does</p><p>Adds a copy of one order, then shows how to remove it and how to count different orders.</p>
+<p><strong>When to use it:</strong> When a file may have been loaded twice, or when a count looks too high.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>distinct</code> removes rows where <em>every</em> column is the same.</li><li><code>countDistinct</code> counts how many different values a column has.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">Before: 7
+After: 6</pre>
+<p>If <code>countDistinct("order_id")</code> is lower than <code>count()</code> <em>after</em> <code>distinct</code>, the same order exists with different content, such as an old and a new amount. Then <code>distinct</code> can't help. Choose the newest with <a href="#window">row_number</a>.</p>
+<p><code>countDistinct</code> on a very large table is slow. If about 5% error is fine, <code>F.approx_count_distinct</code> is much faster.</p></div></details></div><!--/explain-->
 <p class="tip">Use <code>distinct()</code> for fully identical rows, <code>dropDuplicates([cols])</code> when a subset defines identity and any survivor is fine, and an ordered window when a specific survivor must win.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> <code>groupBy</code> collapses rows, windows keep them. Deduplicate with <code>row_number</code> and a deterministic order, alias every aggregate, and write <code>rowsBetween</code> explicitly for running totals.</p></div>
 </section>
@@ -1054,6 +1341,19 @@ def mask_name(name):
     return name[0] + "***"
 
 customers.select("customer_name", mask_name("customer_name").alias("masked")).show()</code></pre></div>
+<div class="explain" data-explain="33d9325732"><p class="explain-head">What this does</p><p>Uses your own Python function on each row, here to hide names.</p>
+<p><strong>When to use it:</strong> Only when Spark has no built-in function for the job. Spark sends each row to Python and back, which is slow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>@F.udf("string")</code> turns the function into one Spark can use, and says that it returns text.</li><li>The first line of the function handles empty names.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">customer_name</th><th scope="col">masked</th></tr></thead>
+<tbody>
+<tr><td>Asha</td><td>A***</td></tr>
+<tr><td>Ben</td><td>B***</td></tr>
+</tbody></table>
+<p>This one doesn't need Python. <code>F.concat(F.substring("customer_name", 1, 1), F.lit("***"))</code> gives the same result and is faster.</p>
+<p>If a whole column is NULL, check the type. A function declared as <code>"int"</code> that returns text gives NULL for every row, with no error.</p></div></details></div><!--/explain-->
 <p class="tip">Declare the return type; a mismatch silently yields NULL. Never reference <code>spark</code> or another DataFrame inside a UDF: it runs on executors, and you will get a pickling error.</p>
 
 <h3 id="pandas-udf">pandas UDF (vectorized) <span class="tag">Local + Databricks</span></h3>
@@ -1064,6 +1364,19 @@ def with_tax(amount: pd.Series) -&gt; pd.Series:
     return amount * 1.08
 
 orders.select("order_id", with_tax(F.col("amount").cast("double")).alias("gross")).show()</code></pre></div>
+<div class="explain" data-explain="ce49a92d32"><p class="explain-head">What this does</p><p>Runs a Python function on many rows at once, using pandas.</p>
+<p><strong>When to use it:</strong> When you need a Python library, such as a model or a statistics function. It is usually much faster than a row-by-row UDF.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>@F.pandas_udf("double")</code> says that the function gets a pandas column and returns one of the same length.</li><li><code>cast("double")</code> is needed, because pandas has no fast type for exact decimals.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">gross</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>129.60000000000002</td></tr>
+<tr><td>102</td><td>81.54</td></tr>
+<tr><td>104</td><td>NULL</td></tr>
+</tbody></table>
+<p>Look at the first value: <code>double</code> isn't exact. For money, use Spark's own calculation, <code>F.col("amount") * F.lit("1.08").cast("decimal(4,2)")</code>, which is also faster.</p></div></details></div><!--/explain-->
 
 <h3 id="apply-in-pandas">Run pandas code per group <span class="tag">Local + Databricks</span></h3>
 <p><code>applyInPandas</code> hands each group to your function as a pandas DataFrame. Useful for per-customer models or logic that's natural in pandas. Each group must fit in one executor's memory.</p>
@@ -1078,6 +1391,19 @@ orders.select("order_id", with_tax(F.col("amount").cast("double")).alias("gross"
     .orderBy("customer_id")
     .show()
 )</code></pre></div>
+<div class="explain" data-explain="d0dd739503"><p class="explain-head">What this does</p><p>Gives all rows of one customer to a Python function, and collects the answers.</p>
+<p><strong>When to use it:</strong> For work that needs the whole group in Python, such as training one small model per shop.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>top_order</code> gets one customer's orders as a pandas table and returns the largest.</li><li><code>groupBy("customer_id")</code> decides what one group is.</li><li><code>schema</code> describes the columns that come back. Names and types must match.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">customer_id</th><th scope="col">order_id</th><th scope="col">amount</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>101</td><td>120.0</td></tr>
+<tr><td>2</td><td>102</td><td>75.5</td></tr>
+<tr><td>99</td><td>105</td><td>40.0</td></tr>
+</tbody></table>
+<p>"The largest order" alone doesn't need this; a <a href="#window">window</a> does it faster. <strong>Careful:</strong> each group must fit in memory. One customer with 50 million rows can stop the job, even if all the others are small.</p></div></details></div><!--/explain-->
 
 <h3 id="to-pandas">Move between Spark and pandas <span class="tag">Local + Databricks</span></h3>
 <div class="snippet"><div class="snippet-head"><span>Python · toPandas and back</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark.conf.set("spark.sql.execution.arrow.pyspark.enabled", "true")   # default on Databricks
@@ -1091,6 +1417,20 @@ import pyspark.pandas as ps
 ps.set_option("compute.fail_on_ansi_mode", False)   # Spark 4: ANSI is on; pandas API needs this
 psdf = orders.pandas_api()
 print(psdf["amount"].sum())</code></pre></div>
+<div class="explain" data-explain="218f17f8ea"><p class="explain-head">What this does</p><p>Moves data from Spark to pandas and back, and shows the pandas style on Spark data.</p>
+<p><strong>When to use it:</strong> For a chart, a small result, or a library that needs pandas.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>arrow.pyspark.enabled</code> makes the transfer faster.</li><li><code>limit(1000).toPandas()</code> brings at most 1,000 rows to one machine.</li><li><code>createDataFrame(small)</code> makes a Spark table from it.</li><li><code>pandas_api()</code> lets you write pandas code, while Spark does the work.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p><strong>Careful:</strong> types change on the round trip. The same columns, before and after:</p>
+<table>
+<thead><tr><th scope="col">Column</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><td>order_id</td><td>int</td><td>long</td></tr>
+<tr><td>customer_id</td><td>int</td><td><strong>double</strong></td></tr>
+<tr><td>amount</td><td>decimal(10,2)</td><td>decimal(38,18)</td></tr>
+</tbody></table>
+<p><code>customer_id</code> became a decimal number because pandas has no empty value for normal whole numbers. Give the schema when you go back: <code>spark.createDataFrame(small, schema=…)</code>.</p></div></details></div><!--/explain-->
 <p class="tip"><code>toPandas()</code> loads everything into driver memory. Filter and aggregate in Spark first, and add <code>limit()</code> while exploring.</p>
 <aside class="watch-out">
 <h4 id="watch-topandas-loop" class="trap-head">Watch out: toPandas, then loop</h4>
@@ -1120,6 +1460,17 @@ orders.write.format("delta").mode("errorifexists").saveAsTable(delta_table)
 spark.table(delta_table).select("order_id", "order_date", "amount").show()
 spark.sql(f"DESCRIBE DETAIL {delta_table}").select("format", "numFiles", "sizeInBytes").show()
 print(delta_table)</code></pre></div>
+<div class="explain" data-explain="91c754d654"><p class="explain-head">What this does</p><p>Saves the orders as a Delta table and looks at its details.</p>
+<p><strong>When to use it:</strong> When you create a table that other people or jobs will use. Run it before the other Delta examples on this page.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The random ending in the name makes sure you don't touch an existing table.</li><li><code>errorifexists</code> stops if the table is already there.</li><li><code>DESCRIBE DETAIL</code> shows the format, the number of files, and the size.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">format</th><th scope="col">numFiles</th><th scope="col">sizeInBytes</th></tr></thead>
+<tbody>
+<tr><td>delta</td><td>2</td><td>3780</td></tr>
+</tbody></table>
+<p>Two files for six rows is fine in a lab. In production, watch this number: 50,000 files for 5 GB means 0.1 MB per file, and every query becomes slow. See <a href="#delta-maintenance">OPTIMIZE</a>.</p></div></details></div><!--/explain-->
 <p class="tip">Unity Catalog names have three levels: <code>catalog.schema.table</code>. Managed tables let Unity Catalog choose and clean up the storage location. To write Delta files to a volume path instead, use <code>.save("/Volumes/…/folder")</code> and read with <code>spark.read.format("delta").load(path)</code>.</p>
 
 <h3 id="delta-writes">Append new rows or replace a complete snapshot</h3>
@@ -1130,6 +1481,19 @@ spark.table(delta_table).where("order_id = 107").show()
 
 # Full refresh replaces all rows. Uncomment to reset the scratch table.
 # orders.write.format("delta").mode("overwrite").saveAsTable(delta_table)</code></pre></div>
+<div class="explain" data-explain="026dd97091"><p class="explain-head">What this does</p><p>Adds one new row to the table. The commented line shows how to replace everything.</p>
+<p><strong>When to use it:</strong> Append for data that only grows, such as events. Overwrite for small tables that you always rebuild completely.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first line builds order 107 from a copy of 106.</li><li><code>mode("append")</code> adds rows and leaves the existing ones alone.</li><li><code>mode("overwrite")</code> replaces all rows.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p>A job appends order 106, fails in a later step, and is started again. The table now has:</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th></tr></thead>
+<tbody>
+<tr><td>106</td><td>10.00</td></tr>
+<tr><td>106</td><td>10.00</td></tr>
+</tbody></table>
+<p>Nothing warns you. So append only if a job can never run twice, or use <a href="#delta-merge">MERGE</a>. After a wrong overwrite you can go back with <a href="#delta-history">time travel</a>.</p></div></details></div><!--/explain-->
 <p class="tip">Re-running an append duplicates rows. For retries and changed rows, use <code>MERGE</code>; to replace a date range, use <code>replaceWhere</code>.</p>
 
 <h3 id="delta-merge">Upsert incremental changes with MERGE</h3>
@@ -1150,6 +1514,18 @@ spark.sql(f"""
     WHEN NOT MATCHED THEN INSERT *
 """)
 spark.table(delta_table).where("order_id IN (101, 108)").orderBy("order_id").show()</code></pre></div>
+<div class="explain" data-explain="bc960477a8"><p class="explain-head">What this does</p><p>Updates orders that exist and adds those that don't, in one step.</p>
+<p><strong>When to use it:</strong> For a daily or hourly load that contains new and changed records.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>changed</code> is order 101 with a new amount and a higher <code>source_seq</code>. <code>inserted</code> is a new order, 108.</li><li><code>ON</code> says how to match rows: by order ID.</li><li><code>WHEN MATCHED AND …</code> updates, but only if the incoming version is newer.</li><li><code>WHEN NOT MATCHED</code> adds the row.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">source_seq</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>135.00</td><td>2</td></tr>
+<tr><td>108</td><td>10.00</td><td>1</td></tr>
+</tbody></table>
+<p>Run it a second time and the result is the same. Now suppose an old message arrives late, with <code>source_seq</code> 1 and the amount 120.00. It is ignored. Without the <code>AND</code> condition, the old amount would replace the new one.</p></div></details></div><!--/explain-->
 <p class="tip">The source must have at most one row per key, or the merge fails with <code>DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE</code>; deduplicate with <a href="#window"><code>row_number</code></a> first. For delete events, add <code>WHEN MATCHED AND source.is_deleted THEN DELETE</code> before the update clause.</p>
 <details id="delta-merge-api">
 <summary>The same MERGE with the Python DeltaTable API</summary>
@@ -1163,6 +1539,12 @@ source = changed.unionByName(inserted)
     .whenNotMatchedInsertAll()
     .execute()
 )</code></pre></div>
+<div class="explain" data-explain="6e1cf1922d"><p class="explain-head">What this does</p><p>The same MERGE, written in Python in place of SQL.</p>
+<p><strong>When to use it:</strong> When the rules are built by code, for example one function that works for many tables with different keys. For a single table, SQL is easier to read.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>DeltaTable.forName</code> opens the table you want to change.</li><li><code>.merge(source, condition)</code> says how to match rows.</li><li><code>whenMatchedUpdateAll</code> and <code>whenNotMatchedInsertAll</code> are the two actions. Nothing happens until <code>.execute()</code>.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p>Run it after the SQL version and no row changes, because both versions of 101 have <code>source_seq</code> 2. If nothing happens on a first run either, check whether you forgot <code>.execute()</code>.</p></div></details></div><!--/explain-->
 </details>
 
 <h3 id="delta-update-delete">Update or delete specific rows</h3>
@@ -1171,6 +1553,19 @@ source = changed.unionByName(inserted)
 spark.sql(f"UPDATE {delta_table} SET status = 'paid' WHERE order_id = 101")
 spark.sql(f"DELETE FROM {delta_table} WHERE order_id = 107")
 spark.table(delta_table).where("order_id IN (101, 107)").show()</code></pre></div>
+<div class="explain" data-explain="218b09b32d"><p class="explain-head">What this does</p><p>Corrects one order and deletes another.</p>
+<p><strong>When to use it:</strong> For a single correction by hand. For regular changes, use <a href="#delta-merge">MERGE</a>.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first line shows the rows that will change.</li><li><code>UPDATE</code> sets the status of order 101. <code>DELETE</code> removes order 107.</li><li>The last line shows the result.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">order_id</th><th scope="col">status</th></tr></thead>
+<tbody>
+<tr><td>Before</td><td>101</td><td><code>" PAID "</code></td></tr>
+<tr><td>Before</td><td>107</td><td><code>"paid"</code></td></tr>
+<tr><td>After</td><td>101</td><td><code>"paid"</code></td></tr>
+</tbody></table>
+<p><strong>Careful:</strong> without <code>WHERE</code>, every row changes. That is why the preview uses the same condition. If it happens anyway, find the last good version with <a href="#delta-history">history</a> and restore it.</p></div></details></div><!--/explain-->
 
 <h3 id="delta-replace-where">Reprocess a date range with replaceWhere</h3>
 <p>A corrected delivery contains the complete April slice. Replace that slice in one atomic commit and leave other months untouched.</p>
@@ -1184,6 +1579,18 @@ assert not corrected_april.isEmpty(), "Expected a complete April delivery"
     .saveAsTable(delta_table)
 )
 spark.table(delta_table).groupBy(F.date_format("order_date", "yyyy-MM").alias("month")).count().show()</code></pre></div>
+<div class="explain" data-explain="dfd250d89b"><p class="explain-head">What this does</p><p>Replaces all April rows in one step, and leaves March alone.</p>
+<p><strong>When to use it:</strong> When a period must be loaded again, such as "April was wrong, here is the complete file".</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>april</code> is the condition. It is used twice: to choose the new rows, and to say what to replace.</li><li><code>assert</code> stops if the new April data is empty. Otherwise you would delete April and add nothing.</li><li><code>option("replaceWhere", april)</code> limits the overwrite to April.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">month</th><th scope="col">count</th></tr></thead>
+<tbody>
+<tr><td>2025-03</td><td>3</td></tr>
+<tr><td>2025-04</td><td>3</td></tr>
+</tbody></table>
+<p>What if the new data contains a March order by mistake? Delta refuses the whole write with <code>DELTA_REPLACE_WHERE_MISMATCH</code>, and the table stays as it was. You can run this twice and get the same result.</p></div></details></div><!--/explain-->
 <p class="tip">Rows missing from the replacement disappear from that range (here, the merged order 108 is removed). Every incoming row must match the predicate. Use <code>MERGE</code> when the input holds only changed rows.</p>
 
 <h3 id="delta-history">Inspect history, time travel, and restore</h3>
@@ -1197,6 +1604,26 @@ spark.table(delta_table).where("order_id = 101").select("order_id", "amount").sh
 
 # Roll back. RESTORE creates a new version; streaming readers see it as new changes.
 # spark.sql(f"RESTORE TABLE {delta_table} TO VERSION AS OF 0").show()</code></pre></div>
+<div class="explain" data-explain="589b8ae275"><p class="explain-head">What this does</p><p>Lists what happened to the table, and reads it as it was before.</p>
+<p><strong>When to use it:</strong> When numbers changed and you want to know when, or to undo a mistake.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>DESCRIBE HISTORY</code> shows one line per change, the newest first.</li><li><code>versionAsOf</code> 0 reads the first version.</li><li>The last line shows the current value, so you can compare.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">Version</th><th scope="col">Order 101</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>120.00</td></tr>
+<tr><td>Now</td><td>135.00</td></tr>
+</tbody></table>
+<p>The history in the lab:</p>
+<table>
+<thead><tr><th scope="col">version</th><th scope="col">operation</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>MERGE</td></tr>
+<tr><td>1</td><td>WRITE</td></tr>
+<tr><td>0</td><td>CREATE TABLE AS SELECT</td></tr>
+</tbody></table>
+<p>So the <code>MERGE</code> changed it. To undo one wrong change, go back to the version <em>before</em> it. <strong>Careful:</strong> that also removes all good changes made later.</p></div></details></div><!--/explain-->
 <p class="tip">Time travel works only while the old data files exist: <code>VACUUM</code> removes files older than the retention period (7 days by default). In SQL: <code>SELECT * FROM t VERSION AS OF 3</code>.</p>
 
 <h3 id="delta-schema">Evolve the schema for an approved new column</h3>
@@ -1212,6 +1639,18 @@ spark.table(delta_table).where("order_id = 101").select("order_id", "amount").sh
     .saveAsTable(delta_table)
 )
 spark.table(delta_table).where("order_id IN (101, 109)").select("order_id", "sales_channel").show()</code></pre></div>
+<div class="explain" data-explain="5f338fdac0"><p class="explain-head">What this does</p><p>Adds a row that has a new column, and lets the table grow by that column.</p>
+<p><strong>When to use it:</strong> When a source adds a column and you know about it and want it.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>with_channel</code> is an order with an extra column, <code>sales_channel</code>.</li><li><code>mergeSchema</code> allows the new column for this write only.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">sales_channel</th></tr></thead>
+<tbody>
+<tr><td>109</td><td>web</td></tr>
+<tr><td>101</td><td>NULL</td></tr>
+</tbody></table>
+<p>Without the option, Delta stops with "A schema mismatch detected when writing to the Delta table". That is a useful alarm. Suppose someone writes <code>sales_chanel</code> by mistake: with the option always on, you would get a second, misspelled column.</p></div></details></div><!--/explain-->
 <p class="tip">Existing rows get NULL in the new column. Cast source columns to the intended types before writing, and treat type changes or renames as explicit migrations (<code>ALTER TABLE</code>), not automatic evolution.</p>
 
 <h3 id="delta-cdf">Read row-level changes with Change Data Feed</h3>
@@ -1227,6 +1666,18 @@ changes = (
     .table(delta_table)
 )
 changes.select("order_id", "amount", "_change_type", "_commit_version").show()</code></pre></div>
+<div class="explain" data-explain="3a974af067"><p class="explain-head">What this does</p><p>Turns on a log of changed rows, makes one change, and reads the log.</p>
+<p><strong>When to use it:</strong> When another table must follow this one, and reading everything each time is too slow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>SET TBLPROPERTIES</code> turns the feature on.</li><li>The <code>UPDATE</code> adds 1 to the amount of order 101.</li><li><code>readChangeFeed</code> with a first and last version reads what changed, not the whole table.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">_change_type</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>135.00</td><td>update_preimage</td></tr>
+<tr><td>101</td><td>136.00</td><td>update_postimage</td></tr>
+</tbody></table>
+<p>One update gives two rows: the value before and after. To keep a copy current, use only <code>insert</code>, <code>update_postimage</code>, and <code>delete</code>. If you add up all rows, you count the order twice. To correct a total, subtract the old value and add the new: −135 + 136 = +1.</p></div></details></div><!--/explain-->
 <p class="tip">An update yields <code>update_preimage</code> and <code>update_postimage</code> rows. Changes are captured only from when the property is enabled. In production, store the last fully applied version and resume from the next one, or let a stream track it (<a href="#delta-stream">next</a>).</p>
 
 <h3 id="delta-stream">Process available changes with a checkpoint</h3>
@@ -1245,6 +1696,14 @@ query = (
     .toTable(change_log_table)
 )
 query.awaitTermination()</code></pre></div>
+<div class="explain" data-explain="41aa531371"><p class="explain-head">What this does</p><p>Reads new changes from the table, saves them to another table, and stops.</p>
+<p><strong>When to use it:</strong> In a scheduled job that must process each change once, for example every hour.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>checkpoint</code> is a folder where Spark notes how far it got.</li><li><code>startingVersion</code> is used only the first time. After that, the checkpoint decides.</li><li><code>availableNow=True</code> handles everything that is waiting, then ends.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p>The first run saves 2 rows (the before and after of one update). Run it again with no new changes, and there are still 2 rows: nothing is done twice.</p>
+<p><strong>Careful:</strong> delete the checkpoint folder and the job starts from the beginning, so the changes are added again. Use one checkpoint per stream, and never share it.</p>
+<p>Testing on your own computer with open-source Delta 4.0.0? After the <code>replaceWhere</code> example, this read can stop with <code>DELTA_UNSUPPORTED_SCHEMA_DURING_READ</code>. Use a new table and skip that example.</p></div></details></div><!--/explain-->
 
 <h3 id="delta-maintenance">Compact files and preview VACUUM</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · OPTIMIZE and VACUUM</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark.sql(f"DESCRIBE DETAIL {delta_table}").select("numFiles", "sizeInBytes").show()
@@ -1252,17 +1711,37 @@ spark.sql(f"OPTIMIZE {delta_table}").show(truncate=False)
 spark.sql(f"DESCRIBE DETAIL {delta_table}").select("numFiles", "sizeInBytes").show()
 
 spark.sql(f"VACUUM {delta_table} DRY RUN").show(truncate=False)   # lists files only</code></pre></div>
+<div class="explain" data-explain="b1c0655ccf"><p class="explain-head">What this does</p><p>Joins small files into bigger ones, and shows which old files could be deleted.</p>
+<p><strong>When to use it:</strong> When a table gets many small writes, for example from a stream, and reading becomes slow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>DESCRIBE DETAIL</code> before and after shows the number of files.</li><li><code>OPTIMIZE</code> writes the data again in fewer files.</li><li><code>VACUUM … DRY RUN</code> only lists files. It deletes nothing.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">numFiles</th><th scope="col">sizeInBytes</th></tr></thead>
+<tbody>
+<tr><td>Before</td><td>3</td><td>6338</td></tr>
+<tr><td>After</td><td>1</td><td>2285</td></tr>
+</tbody></table>
+<p>The three old files are still on disk, so <a href="#delta-history">time travel</a> works. The real <code>VACUUM</code> deletes them after 7 days. Don't make that time shorter: a long query or a stream that is still reading the old files would fail.</p></div></details></div><!--/explain-->
 <p class="tip"><code>OPTIMIZE</code> rewrites small files into larger ones without changing rows. A real <code>VACUUM</code> deletes files and makes older versions unreadable. On Databricks, <strong>predictive optimization</strong> can run both automatically for managed tables.</p>
 
 <h3 id="liquid-clustering">Liquid clustering instead of partitions</h3>
 <p>For new Delta tables, cluster by the columns you filter on instead of using folder partitions. Clustering keys can change later without rewriting the table, and they work for high-cardinality columns.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Create a clustered table</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark.sql(f"""
     CREATE TABLE {delta_table}_clustered
+    USING DELTA
     CLUSTER BY (customer_id, order_date)
     AS SELECT * FROM {delta_table}
 """)
 spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incrementally
 # Change keys later: ALTER TABLE ... CLUSTER BY (order_date)</code></pre></div>
+<div class="explain" data-explain="1e8a17c59e"><p class="explain-head">What this does</p><p>Creates a copy of the table that is stored sorted by customer and date.</p>
+<p><strong>When to use it:</strong> For large tables, when queries filter on columns with many values, such as a customer ID.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>CLUSTER BY</code> chooses the columns you filter on most.</li><li><code>OPTIMIZE</code> does the sorting. Run it regularly, because new data comes in unsorted.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p><code>DESCRIBE DETAIL</code> shows <code>clusteringColumns</code> as <code>[customer_id, order_date]</code>. The query <code>WHERE customer_id = 42</code> can now skip files that hold only other customers.</p>
+<p>With <a href="#write">folder partitions</a>, a million customers would mean a million folders. On a small table, under about 1 GB, you won't notice a difference.</p></div></details></div><!--/explain-->
 <div class="callout ok remember"><p><strong>Remember:</strong> Delta = Parquet + a transaction log. <code>MERGE</code> with a sequence guard makes loads replay-safe, <code>replaceWhere</code> replaces a slice atomically, history lets you undo, and <code>VACUUM</code> limits how far back you can go.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/delta/merge">MERGE</a> · <a href="https://docs.databricks.com/aws/en/delta/selective-overwrite">Selective overwrite</a> · <a href="https://docs.databricks.com/aws/en/delta/history">History</a> · <a href="https://docs.databricks.com/aws/en/delta/update-schema">Schema updates</a> · <a href="https://docs.databricks.com/aws/en/delta/delta-change-data-feed">Change Data Feed</a> · <a href="https://docs.databricks.com/aws/en/delta/clustering">Liquid clustering</a> · <a href="https://docs.databricks.com/aws/en/delta/vacuum">VACUUM</a></p>
 </section>
@@ -1307,6 +1786,21 @@ spark.sql("""
 """).show(truncate=False)
 print(sum(p["numInputRows"] for p in query.recentProgress), "rows processed so far")
 query.stop()</code></pre></div>
+<div class="explain" data-explain="68b46d2317"><p class="explain-head">What this does</p><p>Creates a stream of test events and counts them per customer in blocks of 10 seconds.</p>
+<p><strong>When to use it:</strong> To learn how streams behave before you connect real data.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>rate</code> makes 10 rows per second, so you need no real source.</li><li><code>withWatermark</code> says: wait up to 30 seconds for late events.</li><li><code>window("timestamp", "10 seconds")</code> makes the blocks.</li><li><code>memory</code> keeps the result in a table, <code>rate_counts</code>, for testing only.</li><li><code>sleep</code> lets it run for a while. <code>query.stop()</code> ends it.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">window</th><th scope="col">customer_id</th><th scope="col">count</th></tr></thead>
+<tbody>
+<tr><td>18:54:20 – 18:54:30</td><td>0</td><td>33</td></tr>
+<tr><td>18:54:20 – 18:54:30</td><td>1</td><td>34</td></tr>
+<tr><td>18:54:20 – 18:54:30</td><td>2</td><td>33</td></tr>
+<tr><td>18:54:30 – 18:54:40</td><td>0</td><td>13</td></tr>
+</tbody></table>
+<p>The first block is complete: about 100 events in 10 seconds. The second is still filling up. Your numbers will differ a little.</p>
+<p>Forgot <code>query.stop()</code>? The stream keeps running and uses your computer. <code>for q in spark.streams.active: q.stop()</code> stops all of them.</p></div></details></div><!--/explain-->
 
 <h3 id="auto-loader">Load new files as they land with Auto Loader <span class="tag db">Databricks</span></h3>
 <p>Auto Loader (<code>cloudFiles</code>) discovers new files in cloud storage or a volume, loads each exactly once, infers and tracks the schema, and keeps unexpected fields in <code>_rescued_data</code> instead of failing.</p>
@@ -1327,6 +1821,19 @@ state = "/Volumes/my_catalog/my_schema/my_volume/_state/orders_bronze"
     .toTable("my_catalog.my_schema.orders_bronze")
     .awaitTermination()
 )</code></pre></div>
+<div class="explain" data-explain="b862dbc029"><p class="explain-head">What this does</p><p>Loads each new JSON file from a folder into a table, and remembers which files are done.</p>
+<p><strong>When to use it:</strong> When files keep arriving in cloud storage. It is the normal first step of a pipeline on Databricks.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>cloudFiles</code> is the name of Auto Loader.</li><li><code>schemaLocation</code> stores the columns it found. <code>checkpointLocation</code> stores which files were read.</li><li>Two columns are added: the file each row came from, and when it was loaded.</li><li><code>availableNow=True</code> reads everything new, then stops.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
+<table>
+<thead><tr><th scope="col">Run</th><th scope="col">Files in the folder</th><th scope="col">Files loaded</th></tr></thead>
+<tbody>
+<tr><td>Monday</td><td>100</td><td>100</td></tr>
+<tr><td>Tuesday</td><td>130</td><td>30</td></tr>
+<tr><td>Tuesday again, by mistake</td><td>130</td><td>0</td></tr>
+</tbody></table>
+<p><strong>Careful:</strong> a file that is <em>changed</em> after it was loaded isn't read again by default. Ask senders to use a new file name for each delivery.</p></div></details></div><!--/explain-->
 <p class="tip">Schedule this as a job: each run picks up only files that arrived since the last run. When a new column appears, the stream stops once with a schema-change error and continues with the new schema on restart (default <code>addNewColumns</code> mode). Restarting via a job retry handles it.</p>
 
 <h3 id="foreach-batch">Upsert a stream into Delta with foreachBatch <span class="tag db">Databricks</span></h3>
@@ -1354,6 +1861,18 @@ def upsert_batch(batch_df, batch_id):
     .start()
     .awaitTermination()
 )</code></pre></div>
+<div class="explain" data-explain="572dbbde41"><p class="explain-head">What this does</p><p>Applies each small batch of a stream to a table with MERGE.</p>
+<p><strong>When to use it:</strong> When a stream must update rows and not only add them.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>upsert_batch</code> gets a normal DataFrame and a batch number.</li><li>The window keeps only the newest row per order, because MERGE allows one row per key.</li><li><code>merge</code> updates newer orders and adds new ones.</li><li><code>foreachBatch</code> calls the function for every batch.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p>The batch has order 101 twice, with 120.00 (version 1) and 135.00 (version 2). The table gets one row:</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">source_seq</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>135.00</td><td>2</td></tr>
+</tbody></table>
+<p>Leave out the window, and MERGE stops with <code>DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE</code>. It may work for weeks, until the first batch that has the same order twice. The target table must exist before you start.</p></div></details></div><!--/explain-->
 <p class="tip">A batch can be retried after a failure, so the function must be idempotent; the sequence guard and deduplication make it so. Use <code>batch_df.sparkSession</code>, not the outer <code>spark</code>, inside the function.</p>
 
 <h3 id="stream-pitfalls">Streaming pitfalls</h3>
@@ -1396,6 +1915,13 @@ display(dbutils.fs.ls("/Volumes/my_catalog/my_schema/my_volume/"))
 
 # Pass a value to a later task in the same job run
 dbutils.jobs.taskValues.set(key="row_count", value=orders.count())</code></pre></div>
+<div class="explain" data-explain="7ac100469c"><p class="explain-head">What this does</p><p>Shows the helpers you use most in a Databricks notebook.</p>
+<p><strong>When to use it:</strong> In Databricks notebooks. <code>dbutils</code> doesn't exist in normal Python, so keep it out of functions you want to test.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>display</code> shows a table you can sort, or a chart.</li><li><code>widgets</code> makes an input field. A job can fill it.</li><li><code>secrets.get</code> reads a password without showing it.</li><li><code>fs.ls</code> lists files.</li><li><code>taskValues.set</code> passes a small value to the next task.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Today you run the notebook with <code>run_date</code> = <code>2025-03-01</code>. A scheduled job passes <code>2025-03-02</code>, and the code doesn't change. The value is always text: write <code>int(...)</code> or <code>F.to_date(...)</code> when you need another type.</p>
+<p>In the next task, read the count with <code>dbutils.jobs.taskValues.get(taskKey="load_orders", key="row_count")</code>, where <code>load_orders</code> is the name of the first task.</p></div></details></div><!--/explain-->
 <p class="tip">Prefer importing functions from <code>.py</code> files in the repo (<code>from my_pkg.transforms import clean_orders</code>) over <code>%run</code>: imports are testable and versioned. Notebook-scoped libraries install with <code>%pip install</code>.</p>
 
 <h3 id="compute-choice">Choose compute</h3>
@@ -1418,6 +1944,13 @@ dbutils.jobs.taskValues.set(key="row_count", value=orders.count())</code></pre><
 databricks bundle validate
 databricks bundle deploy -t dev   # deploy to the dev target
 databricks bundle run -t dev my_job</code></pre></div>
+<div class="explain" data-explain="63d7218c9f"><p class="explain-head">What this does</p><p>Creates, checks, installs, and runs a Databricks project from the command line.</p>
+<p><strong>When to use it:</strong> When a job is more than a personal notebook, and should be in Git and run in dev and production.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>init</code> asks some questions and makes the project folder.</li><li><code>validate</code> checks the files without changing anything.</li><li><code>deploy -t dev</code> copies code and jobs to the <code>dev</code> workspace.</li><li><code>run</code> starts one job and shows its progress.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>You change a job from 2 to 4 workers in the YAML file. The team reviews it in Git, you run <code>deploy -t dev</code>, test it, and then <code>deploy -t prod</code>. Nobody clicks in the production workspace.</p>
+<p>If somebody does change the job by hand there, the next deploy puts it back to what the file says.</p></div></details></div><!--/explain-->
 
 <h3 id="declarative-pipelines">Lakeflow Declarative Pipelines (formerly Delta Live Tables)</h3>
 <p>Instead of writing streams, checkpoints, and MERGE yourself, declare each table as a function. The pipeline works out dependencies, manages incremental processing, and enforces data-quality <strong>expectations</strong>.</p>
@@ -1434,6 +1967,20 @@ def orders_bronze():
 @dlt.expect_or_drop("valid_order_id", "order_id IS NOT NULL")
 def orders_silver():
     return dlt.read_stream("orders_bronze").withColumn("status", F.lower(F.trim("status")))</code></pre></div>
+<div class="explain" data-explain="c534868ade"><p class="explain-head">What this does</p><p>Describes two tables. Databricks works out how to build them and in which order.</p>
+<p><strong>When to use it:</strong> When you want a pipeline with quality checks, and don't want to manage streams and checkpoints yourself.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>@dlt.table</code> turns a function into a table. The function's name becomes the table's name.</li><li><code>orders_bronze</code> loads new files as they are.</li><li><code>expect_or_drop</code> removes rows that have no order ID, and counts them.</li><li><code>read_stream("orders_bronze")</code> connects the second table to the first.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
+<p>1,000 rows arrive and 3 have no <code>order_id</code>:</p>
+<table>
+<thead><tr><th scope="col">Rule</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td><code>expect</code></td><td>All 1,000 are kept, and the 3 are counted</td></tr>
+<tr><td><code>expect_or_drop</code></td><td>997 are kept</td></tr>
+<tr><td><code>expect_or_fail</code></td><td>The update stops</td></tr>
+</tbody></table>
+<p>Run it as a pipeline. In a normal notebook, <code>import dlt</code> fails.</p></div></details></div><!--/explain-->
 <p class="tip">Newer runtimes also offer <code>from pyspark import pipelines as dp</code> (Spark Declarative Pipelines) with the same idea. For CDC into current-state tables, pipelines provide <code>AUTO CDC</code> (<code>apply_changes</code>), which handles ordering and deletes for you.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> three-part names for tables, <code>/Volumes</code> for files, secrets for credentials, widgets for parameters, serverless by default, and bundles plus CI to deploy.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/">Unity Catalog</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-utils">dbutils</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Serverless limitations</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Bundles</a> · <a href="https://docs.databricks.com/aws/en/dlt/">Declarative pipelines</a></p>
@@ -1488,6 +2035,15 @@ before.select("order_id", "amount").explain("formatted")
 # After: Spark matches the predicate against the folder names.
 after = month_scan.where(F.col("order_month") == "2025-03")
 after.select("order_id", "amount").explain("formatted")</code></pre></div>
+<div class="explain" data-explain="601c1bd4fc"><p class="explain-head">What this does</p><p>Compares two filters for the same month and shows how much Spark must read for each.</p>
+<p><strong>When to use it:</strong> When a query on a large table is slow although it needs only a small part.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>before</code> calculates the month from the date, so Spark must open every file.</li><li><code>after</code> filters on the folder column, so Spark opens one folder.</li><li><code>explain("formatted")</code> prints the plan. It doesn't run the query.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>The line to look for, in each plan:</p>
+<pre class="explain-out" tabindex="0">before:  PushedFilters: [IsNotNull(order_date)]
+after:   PartitionFilters: [isnotnull(order_month), (order_month = 2025-03)]</pre>
+<p>The first plan has no <code>PartitionFilters</code> line at all, so all months are read. With three years of data, that is 36 folders and not 1. The results are the same, so only the plan or the bill shows the problem.</p></div></details></div><!--/explain-->
 <p class="tip">Look for <code>order_month = 2025-03</code> under <code>PartitionFilters</code> in the second plan. The <a href="#march-file-pruning">file-level check</a> shows one file supplying rows instead of two.</p>
 
 <h4 id="performance-filter-rewrites">Date ranges and wildcards</h4>
@@ -1499,6 +2055,19 @@ after.select("order_id", "amount").explain("formatted")</code></pre></div>
 march_window.explain("formatted")
 
 month_scan.where(F.col("status").like("%a%")).explain("formatted")</code></pre></div>
+<div class="explain" data-explain="1036d45c3d"><p class="explain-head">What this does</p><p>Combines a folder filter with a date filter, and shows what happens to a search with <code>%</code>.</p>
+<p><strong>When to use it:</strong> When you need a few days out of a month, or want to know whether a filter helps to read less.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>order_month</code> chooses the folder.</li><li>The two date conditions let Spark skip parts inside the files.</li><li><code>like("%a%")</code> searches for text in the middle of a value.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">Filter</th><th scope="col">Where it appears</th><th scope="col">What it saves</th></tr></thead>
+<tbody>
+<tr><td><code>order_month = '2025-03'</code></td><td>PartitionFilters</td><td>Whole folders</td></tr>
+<tr><td><code>order_date &gt;= …</code></td><td>PushedFilters</td><td>Parts of files</td></tr>
+<tr><td><code>like '%a%'</code></td><td>PushedFilters, as <code>StringContains</code></td><td>Almost nothing</td></tr>
+</tbody></table>
+<p>The last line is the trap. It says "pushed", but Spark knows only the smallest and largest value in each part of a file. That doesn't tell it whether some text contains an "a", so it reads everything.</p></div></details></div><!--/explain-->
 <p class="tip">In the first plan, the month appears under <code>PartitionFilters</code> (only the March folder is opened) and the two date bounds appear under <code>PushedFilters</code> as <code>GreaterThanOrEqual(order_date,…)</code> and <code>LessThan(order_date,…)</code> (row groups outside those dates can be skipped).</p>
 <div class="callout"><p><strong>Why <code>LIKE '%a%'</code> cannot skip anything.</strong> In the second plan the filter shows as <code>PushedFilters: [StringContains(status,a)]</code>. <code>StringContains</code> is Spark's internal name for "the text contains <code>a</code> anywhere". The filter is pushed, yet it saves nothing, because min/max statistics cannot answer that question.</p>
 <ul>
@@ -1541,6 +2110,15 @@ def run_join(label, joined):
 before_result = run_join("Broadcast lab - before (sort-merge)", before_join)
 after_result = run_join("Broadcast lab - after (broadcast)", after_join)
 assert before_result == after_result</code></pre></div>
+<div class="explain" data-explain="58025ef91b"><p class="explain-head">What this does</p><p>Runs the same join twice, in the slow and the fast way, and checks that the results are equal.</p>
+<p><strong>When to use it:</strong> When you join a large table with a small one. Spark often does it alone for tables under 10 MB; <code>broadcast</code> is for when it doesn't.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>lab_orders</code> has 500,000 rows, and <code>lab_customers</code> has 1,000.</li><li><code>hint("merge")</code> forces the slow way: both tables are sorted and sent across the network.</li><li><code>F.broadcast</code> sends the whole small table to every machine, so the large one stays where it is.</li><li><code>run_join</code> prints the plan, names the job in the Spark UI, and runs it.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>The plans differ here:</p>
+<pre class="explain-out" tabindex="0">before:  SortMergeJoin LeftOuter   with 2 x Exchange
+after:   BroadcastHashJoin LeftOuter BuildRight   with 0 x Exchange</pre>
+<p>Each <code>Exchange</code> moves data between machines, and that is usually the slowest part. <strong>Careful:</strong> the small table must fit in the memory of every machine. Broadcasting a table of several GB can stop the job.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Plan excerpts · What to look for</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">Before · sort-merge join
 +- SortMergeJoin LeftOuter
    :- Sort
@@ -1586,6 +2164,14 @@ small_files.coalesce(2).write.parquet(f"{compact_demo}/after")
 compacted = spark.read.parquet(f"{compact_demo}/after")
 print("Files:", len(small_files.inputFiles()), "-&gt;", len(compacted.inputFiles()))
 print("Rows:", small_files.count(), "-&gt;", compacted.count())</code></pre></div>
+<div class="explain" data-explain="91be4e971f"><p class="explain-head">What this does</p><p>Writes six small files, then puts the same rows into two.</p>
+<p><strong>When to use it:</strong> At the end of a job that would write many tiny files.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first write makes 6 files, one for each partition.</li><li><code>coalesce(2)</code> joins them into 2 before writing.</li><li>The last lines compare the number of files and rows.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">Files: 6 -&gt; 2
+Rows: 120 -&gt; 120</pre>
+<p>Always compare the rows too. <strong>Careful:</strong> <code>coalesce(1)</code> can make the <em>whole</em> job slow, because the steps before it also run with one task. If that happens, use <code>repartition(1)</code>: it adds a shuffle, but the earlier work stays parallel.</p></div></details></div><!--/explain-->
 <p class="tip">Aim for files of roughly 128 MB–1 GB. Size the count from the data: 1,000 partitions of 2 MiB coalesced to 50 gives about 40 MiB per task. Too few partitions overload each task and remove parallelism. For Delta tables, use <a href="#delta-maintenance"><code>OPTIMIZE</code></a> or optimized writes instead.</p>
 
 <h3 id="cache">Cache reused work and release it <span class="tag classic">Classic compute</span></h3>
@@ -1598,6 +2184,15 @@ try:
     totals.show()
 finally:
     reused.unpersist()</code></pre></div>
+<div class="explain" data-explain="f7cbcc7968"><p class="explain-head">What this does</p><p>Keeps a result in memory, uses it twice, and frees the memory.</p>
+<p><strong>When to use it:</strong> When you use the same slow result two or more times.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>.cache()</code> only marks it. Nothing is stored yet.</li><li><code>count()</code> is the first use, and fills the cache.</li><li><code>groupBy</code> then reads from memory.</li><li><code>finally</code> frees the memory, even if something fails.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">Rows: 5
++- InMemoryTableScan (1)</pre>
+<p><code>InMemoryTableScan</code> in the plan proves that the cache is used. If it isn't there, you probably cached one DataFrame and used another: <code>df.cache()</code> helps only <code>df</code> and what you build from it.</p>
+<p>Reading a 10-minute result three times costs 30 minutes without the cache, and a little over 10 with it.</p></div></details></div><!--/explain-->
 <p class="tip">On serverless, write the intermediate result to a Delta table instead. Databricks classic also has the automatic <em>disk cache</em> for remote Parquet and Delta files, which needs no code.</p>
 
 <h3 id="performance-more">More common fixes</h3>
@@ -1668,6 +2263,20 @@ print(orders.columns, orders.dtypes)
 orders.select("order_id", "status", "amount").orderBy("order_id").show(3, truncate=False)
 print("Shape (rows, columns):", (orders.count(), len(orders.columns)))  # (6, 6)
 orders.describe("amount").show()      # count, mean, stddev, min, max</code></pre></div>
+<div class="explain" data-explain="50135ac3ca"><p class="explain-head">What this does</p><p>Answers the first questions about any table: which columns, which types, how many rows, what do the values look like?</p>
+<p><strong>When to use it:</strong> When you open a table for the first time, and after each step while you write a job.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>printSchema</code> shows names and types.</li><li><code>show(3, truncate=False)</code> shows three full rows. Normally long text is cut at 20 characters.</li><li><code>count()</code> reads the data. <code>len(orders.columns)</code> doesn't.</li><li><code>describe</code> calculates simple statistics.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">summary</th><th scope="col">amount</th></tr></thead>
+<tbody>
+<tr><td>count</td><td>5</td></tr>
+<tr><td>mean</td><td>55.100000</td></tr>
+<tr><td>min</td><td>10.00</td></tr>
+<tr><td>max</td><td>120.00</td></tr>
+</tbody></table>
+<p>The table has 6 rows, but <code>count</code> says 5. So one amount is missing. The mean is for 5 orders, not 6. You learn this in one line, before you build anything on top.</p></div></details></div><!--/explain-->
 <p class="tip">Column count comes from the schema for free; the row count runs a full job.</p>
 
 <h3 id="source-files">Find the file a row came from <span class="tag">Local + Databricks</span></h3>
@@ -1684,6 +2293,18 @@ csv_with_source = (
     .select("order_id", F.col("_metadata.file_path").alias("source_path"))
 )
 csv_with_source.groupBy("source_path").count().show(10, truncate=False)</code></pre></div>
+<div class="explain" data-explain="53cfc191c9"><p class="explain-head">What this does</p><p>Shows which file each row came from.</p>
+<p><strong>When to use it:</strong> When one row is wrong and you need the original file, or when a load has too many rows.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>_metadata</code> is a hidden column. You must ask for it by name.</li><li>The first part finds the file that holds order 101.</li><li>The second part counts the rows from each CSV file.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">source_path</th><th scope="col">count</th></tr></thead>
+<tbody>
+<tr><td>…/orders_csv/part-00000-….csv</td><td>3</td></tr>
+<tr><td>…/orders_csv/part-00001-….csv</td><td>3</td></tr>
+</tbody></table>
+<p>If the same delivery was saved twice, for example as <code>orders.csv</code> and <code>orders (1).csv</code>, you see it here at once: two files with the same number of rows. <code>_metadata</code> works only directly after reading files. After a <code>groupBy</code> or a join it is gone, so select it early.</p></div></details></div><!--/explain-->
 <p class="tip">Keep the path as a column in bronze tables so you can always audit the original input. <code>df.inputFiles()</code> gives a quick list of candidate files.</p>
 
 <h3 id="march-file-pruning">See which files supply rows before and after a filter <span class="tag">Local + Databricks</span></h3>
@@ -1698,6 +2319,19 @@ for label, df in [("Before: no filter", all_months), ("After: March only", march
         .orderBy("order_month", "file_name")
         .show(truncate=False)
     )</code></pre></div>
+<div class="explain" data-explain="2106305476"><p class="explain-head">What this does</p><p>Counts the rows from each file, first for all months and then only for March.</p>
+<p><strong>When to use it:</strong> To prove that a filter reads less, or to see how rows are spread over files.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>march_only</code> has the filter on the folder column.</li><li>The loop runs the same count for both.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">Step</th><th scope="col">order_month</th><th scope="col">Files</th><th scope="col">Rows</th></tr></thead>
+<tbody>
+<tr><td>Before</td><td>2025-03</td><td>1</td><td>3</td></tr>
+<tr><td>Before</td><td>2025-04</td><td>1</td><td>3</td></tr>
+<tr><td>After</td><td>2025-03</td><td>1</td><td>3</td></tr>
+</tbody></table>
+<p>April is gone after the filter. In a real table, also look for files with very few rows. A month with 2,000 files of 10 rows each needs <a href="#performance-small-files">compacting</a>.</p></div></details></div><!--/explain-->
 <p class="tip">After the filter only March files supply rows. To confirm files were skipped rather than opened and emptied, check the scan's "number of files read" in the SQL tab, and compare with <a href="#performance-pruning">the EXPLAIN comparison</a>.</p>
 
 <h3 id="quick-quality-checks">Check for missing values and repeated keys <span class="tag">Local + Databricks</span></h3>
@@ -1715,6 +2349,18 @@ orders.where(F.col("amount").isNull()).select("order_id", "amount").show()
     .orderBy(F.desc("count"))
     .show(10)
 )</code></pre></div>
+<div class="explain" data-explain="dec310594d"><p class="explain-head">What this does</p><p>Checks for missing values and for customers that appear twice.</p>
+<p><strong>When to use it:</strong> Before you trust a new table, and first of all when a total looks wrong.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first part counts the empty values in every column at once.</li><li>The second shows the orders without an amount.</li><li>The third lists customer IDs that appear more than once.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">total_rows</th><th scope="col">null_order_id</th><th scope="col">null_customer_id</th><th scope="col">null_amount</th><th scope="col">null_status</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<p>The last query returns nothing, and that is the good result: no customer appears twice, so a join adds no rows.</p>
+<p>To turn it into a daily check, stop the job when the key is missing: <code>assert orders.where("order_id IS NULL").isEmpty()</code>.</p></div></details></div><!--/explain-->
 <p class="tip">Order 104 has a NULL amount, and <code>SUM</code> skips it. Confirm the business rule before treating missing as zero.</p>
 
 <h3 id="partitions">Count execution partitions <span class="tag">Local + Databricks</span></h3>
@@ -1727,6 +2373,13 @@ fewer_tasks = distributed.coalesce(2)
 # DataFrame-only check, works on serverless too:
 partition_ids = fewer_tasks.select(F.spark_partition_id().alias("partition_id")).distinct()
 print("Non-empty partitions:", partition_ids.count())</code></pre></div>
+<div class="explain" data-explain="87c254260c"><p class="explain-head">What this does</p><p>Splits the data into four parts, reduces them to two, and counts the parts that hold rows.</p>
+<p><strong>When to use it:</strong> When a job has too many or too few tasks, or writes too many files. One part becomes one task, and usually one file.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>repartition(4, "customer_id")</code> moves rows so that each customer is in one part.</li><li><code>coalesce(2)</code> joins parts without moving everything again.</li><li><code>spark_partition_id()</code> gives the number of the part a row is in.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">Non-empty partitions: 2</pre>
+<p><strong>Careful:</strong> this counts only parts that hold rows. There are five different customer values here (NULL is one). Ask for <code>repartition(50, "customer_id")</code> and at most 5 of the 50 parts have rows. The other 45 do nothing.</p></div></details></div><!--/explain-->
 <p class="tip">Execution partitions are not storage partitions: <code>partitionBy</code> on a writer creates folders; one file can be split across tasks and one task can read several small files.</p>
 
 <h3 id="partition-size">Measure file sizes per storage partition <span class="tag">Local + Databricks</span></h3>
@@ -1744,6 +2397,18 @@ print("Non-empty partitions:", partition_ids.count())</code></pre></div>
     .orderBy("order_month")
     .show()
 )</code></pre></div>
+<div class="explain" data-explain="2658e2219e"><p class="explain-head">What this does</p><p>Adds up the number and size of the files in each month's folder.</p>
+<p><strong>When to use it:</strong> When some days are slow to read and others aren't, or when storage grows and you want to know where.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>binaryFile</code> lists files with their path and size. Only these two columns are selected.</li><li><code>regexp_extract</code> takes the month out of the path.</li><li>The last part counts files and adds up bytes.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_month</th><th scope="col">file_count</th><th scope="col">bytes</th></tr></thead>
+<tbody>
+<tr><td>2025-03</td><td>1</td><td>1916</td></tr>
+<tr><td>2025-04</td><td>1</td><td>1864</td></tr>
+</tbody></table>
+<p>Divide bytes by files to get the average size. A made-up bad case: 4,000 files and 800 MB is 0.2 MB per file. About 128 MB or more per file is good, so 6 files would be enough.</p></div></details></div><!--/explain-->
 <p class="tip">For Delta tables, <code>DESCRIBE DETAIL</code> gives <code>numFiles</code> and <code>sizeInBytes</code> directly.</p>
 
 <h3 id="skew">Check for skew by key and by partition <span class="tag">Local + Databricks</span></h3>
@@ -1759,6 +2424,20 @@ skewed.groupBy("customer_id").count().orderBy(F.desc("count")).show(5)   # hot k
     .orderBy(F.desc("count"))
     .show()
 )</code></pre></div>
+<div class="explain" data-explain="162e97855b"><p class="explain-head">What this does</p><p>Looks for a value that has far more rows than the others.</p>
+<p><strong>When to use it:</strong> When a step in the Spark UI shows "199 of 200 tasks finished" for a long time.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first part makes 100 rows, and 90 of them belong to customer 1.</li><li>The second shows the customers with the most rows.</li><li>The third shows how many rows each part gets.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">partition_id</th><th scope="col">count</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>93</td></tr>
+<tr><td>0</td><td>3</td></tr>
+<tr><td>3</td><td>3</td></tr>
+<tr><td>2</td><td>1</td></tr>
+</tbody></table>
+<p>Three tasks finish at once, and one does 93% of the work. More machines don't help, because one customer's rows stay together. First check <em>which</em> value it is. It is often NULL or 0, and those rows may not belong in the join at all.</p></div></details></div><!--/explain-->
 <p class="tip">Confirm in the Spark UI: one task with far more shuffle read and a far longer duration. Fixes: AQE skew join (on by default), handle NULL or default keys separately, or salt the hot key: append a random number 0–N to it on the big side, and repeat each row of the small side once per number, so the hot key's rows spread over N tasks. Lowering the partition count makes skew worse.</p>
 <aside class="watch-out">
 <h4 id="watch-repartition-skew" class="trap-head">Watch out: repartition doesn&#x27;t fix skew</h4>
@@ -2057,10 +2736,25 @@ pdf[pdf.effective.dt.tz_localize(&quot;UTC&quot;) &lt;= today]                 #
 │   └── test_transforms.py
 ├── databricks.yml         # bundle: jobs and environments
 └── pyproject.toml</code></pre></div>
+<div class="explain" data-explain="78aecddef0"><p class="explain-head">What this does</p><p>Shows where each file of a small project goes.</p>
+<p><strong>When to use it:</strong> When a notebook becomes a job that others depend on.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>transforms.py</code> holds the rules, such as "clean the status". It reads and writes nothing.</li><li><code>jobs/orders_job.py</code> reads the data, calls the rules, and saves the result.</li><li><code>tests/</code> holds the tests.</li><li><code>databricks.yml</code> and <code>pyproject.toml</code> describe the jobs and the Python package.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>The rule for a status changes. You edit one function in <code>transforms.py</code>, and the test tells you in seconds whether it works. If the same rule was copied into five notebooks, you must find all five.</p>
+<p>Start small: move one function out of the notebook, and import it with <code>from my_pkg.transforms import clean_status</code>.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · src/my_pkg/transforms.py</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark.sql import DataFrame, functions as F
 
 def clean_status(df: DataFrame) -&gt; DataFrame:
     return df.withColumn("status", F.coalesce(F.lower(F.trim("status")), F.lit("unknown")))</code></pre></div>
+<div class="explain" data-explain="aecc2378c1"><p class="explain-head">What this does</p><p>One small rule: make the status clean, and write <code>unknown</code> if it is missing.</p>
+<p><strong>When to use it:</strong> For each step of your job that has a rule you can describe in one sentence.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The function gets a DataFrame and returns a new one. The original doesn't change.</li><li><code>trim</code> and <code>lower</code> clean the text. <code>coalesce</code> fills empty values.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Chain several of them with <code>transform</code>, and the job reads like a list:</p>
+<pre class="explain-out" tabindex="0">result = orders.transform(clean_status).transform(add_month)</pre>
+<p>(<code>add_month</code> is a second function you would write.) An empty text <code>""</code> isn't NULL, so it stays empty and doesn't become <code>unknown</code>. If your data has such values, add that case to the function <em>and</em> to the test.</p></div></details></div><!--/explain-->
 
 <h3 id="unit-tests">Unit-test transformations with pytest <span class="tag">Local + Databricks</span></h3>
 <div class="snippet"><div class="snippet-head"><span>Python · tests/conftest.py</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import pytest
@@ -2076,6 +2770,13 @@ def spark():
     )
     yield session
     session.stop()</code></pre></div>
+<div class="explain" data-explain="92f0f71bf5"><p class="explain-head">What this does</p><p>Starts one Spark session that all tests share.</p>
+<p><strong>When to use it:</strong> Once per project, as soon as you have a first test.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>pytest finds <code>conftest.py</code> by its name. You don't import it.</li><li><code>scope="session"</code> starts Spark once, not once per test.</li><li><code>yield</code> gives Spark to the tests. The line after it runs at the end.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Starting Spark takes a few seconds. With 40 tests that each start their own, you would wait minutes. With one shared session, you wait only once.</p>
+<p>A test uses it by naming it: <code>def test_something(spark):</code>. The name must be the same as the function's name here.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · tests/test_transforms.py</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark.testing import assertDataFrameEqual, assertSchemaEqual
 from my_pkg.transforms import clean_status
 
@@ -2085,8 +2786,31 @@ def test_clean_status_trims_lowercases_and_fills(spark):
     result = clean_status(source)
     assertSchemaEqual(result.schema, expected.schema)
     assertDataFrameEqual(result, expected)          # ignores row order by default</code></pre></div>
+<div class="explain" data-explain="3ab395314c"><p class="explain-head">What this does</p><p>Checks the cleaning rule with two small rows.</p>
+<p><strong>When to use it:</strong> For every rule that matters. Write a test first when you fix a bug, so it can't come back.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>source</code> is the input: one messy status and one missing.</li><li><code>expected</code> is what you want to get.</li><li><code>assertSchemaEqual</code> compares the types. <code>assertDataFrameEqual</code> compares the rows.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>Now someone removes <code>trim</code> from the function. The test fails and shows the difference:</p>
+<pre class="explain-out" tabindex="0">[DIFFERENT_ROWS] Results do not match: ( 50.00000 % )
+*** actual ***      ! Row(status=' paid ')
+*** expected ***    ! Row(status='paid')</pre>
+<p>You see at once that the spaces are the problem. Two rows are enough: one per case, not a copy of real data.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Shell · Run the tests</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python -m pip install pytest "pyspark==4.0.1"
 PYTHONPATH=src python -m pytest -q   # or set pythonpath = ["src"] under [tool.pytest.ini_options]</code></pre></div>
+<div class="explain" data-explain="d7ada5730a"><p class="explain-head">What this does</p><p>Installs the test tool and runs all tests.</p>
+<p><strong>When to use it:</strong> Before each commit, and automatically in your <a href="#jobs">build</a>.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The version of PySpark should be the one you use in production.</li><li><code>PYTHONPATH=src</code> tells Python where <code>my_pkg</code> is.</li><li><code>-q</code> keeps the output short.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0">1 passed, 1 warning in 4.73s</pre>
+<table>
+<thead><tr><th scope="col">Message</th><th scope="col">Cause</th></tr></thead>
+<tbody>
+<tr><td><code>No module named 'my_pkg'</code></td><td><code>PYTHONPATH=src</code> is missing, or you are in the wrong folder</td></tr>
+<tr><td><code>fixture 'spark' not found</code></td><td><code>conftest.py</code> isn't in the <code>tests</code> folder</td></tr>
+</tbody></table>
+<p>Run a single test with <code>python -m pytest -q -k clean_status</code>.</p></div></details></div><!--/explain-->
 <p class="tip">Test edge cases explicitly: NULLs, empty DataFrames, duplicate keys, and unmatched join keys. These are where production bugs live. <code>pyspark.testing</code> ships with Spark 3.5+; on older versions use the <code>chispa</code> library.</p>
 
 <h3 id="data-checks">Check data in pipelines, not just code</h3>
@@ -2163,6 +2887,19 @@ spark.createDataFrame(
 ingest_orders(increment_path, "parquet", target, "incremental")
 spark.table(target).filter("order_id IN (101, 107)").orderBy("order_id").show()
 print("Target:", target)</code></pre></div>
+<div class="explain" data-explain="5e5602dc04"><p class="explain-head">What this does</p><p>A complete loading function. It checks a delivery, then replaces the table or merges the changes.</p>
+<p><strong>When to use it:</strong> As a starting point for your own load job. Replace the columns and the checks with yours.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>It stops at once if <code>load_mode</code> is misspelled.</li><li>It reads the file with a fixed schema and cleans the status.</li><li>It stops if the file is empty, or if an ID, date, or sequence number is missing.</li><li><code>full</code>: each order may appear only once, then the table is replaced.</li><li><code>incremental</code>: exact copies are removed, the newest version of each order is kept, and MERGE applies it.</li><li>The last part tests both ways.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">status</th><th scope="col">source_seq</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>135.00</td><td>PAID</td><td>2</td></tr>
+<tr><td>107</td><td>22.00</td><td>PAID</td><td>1</td></tr>
+</tbody></table>
+<p>After both deliveries the table has 7 orders. Load the second file again and there are still 7.</p>
+<p><strong>Careful:</strong> call it with the <em>small</em> second file and <code>"full"</code>, and the table has only 2 rows left. The checks can't see that mistake. For important tables, also stop if the new file has far fewer rows than the table.</p></div></details></div><!--/explain-->
 <p class="tip">Replaying the incremental file leaves the rows unchanged. Source deletes need an explicit delete rule, and history (SCD type 2) needs a separate design.</p>
 
 <h3 id="business-app">Business transformation app: monthly paid revenue <span class="tag">Local + Databricks</span></h3>
@@ -2193,6 +2930,19 @@ build_monthly_revenue(bookings, customers, monthly_path)
     .orderBy("order_month", "region")
     .show()
 )</code></pre></div>
+<div class="explain" data-explain="5a790799d8"><p class="explain-head">What this does</p><p>Builds a monthly report of paid orders for each region.</p>
+<p><strong>When to use it:</strong> As a model for a small report job: clean, filter, join, group, save.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>It cleans the status and keeps paid orders that have a date.</li><li>A <code>left</code> join adds the region. Orders without a known customer get <code>Unknown</code>.</li><li>It counts orders, adds up the amounts, and counts missing amounts.</li><li>The report is saved with one folder per month.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_month</th><th scope="col">region</th><th scope="col">paid_orders</th><th scope="col">known_revenue</th></tr></thead>
+<tbody>
+<tr><td>2025-03</td><td>East</td><td>1</td><td>120.00</td></tr>
+<tr><td>2025-03</td><td>West</td><td>1</td><td>75.50</td></tr>
+<tr><td>2025-04</td><td>Unknown</td><td>1</td><td>10.00</td></tr>
+</tbody></table>
+<p>The total is 205.50, the same as all paid orders in the source. Check this each time. With an <code>inner</code> join, the 10.00 in <code>Unknown</code> would be lost, and the report would be too low with no error.</p></div></details></div><!--/explain-->
 <p class="tip">Expected: March East 120.00 and West 75.50; April Unknown 10.00 (order 106 has no customer). To make this production-ready, split the logic from the write and <a href="#unit-tests">unit-test it</a>.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> validate before you write, make incremental loads replay-safe, and keep business logic in functions you can test.</p></div>
 </section>
@@ -2231,6 +2981,13 @@ spark.sql("OPTIMIZE t"); spark.sql("VACUUM t DRY RUN")
 
 # Debug
 spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()).distinct().count()</code></pre></div>
+<div class="explain" data-explain="af565106ed"><p class="explain-head">What this does</p><p>The commands you need most often, grouped by task.</p>
+<p><strong>When to use it:</strong> As a reminder when you know what you want but not the exact words. It isn't a program: don't run it from top to bottom.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><strong>Read / write</strong> and <strong>Inspect</strong>: get data in and look at it.</li><li><strong>Shape</strong>: choose, calculate, group, join, and combine.</li><li><strong>SQL</strong> and <strong>Delta</strong>: query with SQL, update a table, and see older versions.</li><li><strong>Debug</strong>: check a setting, and how the data is split.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Replace the short names with yours: <code>df</code> is your table, <code>cat.sch.t</code> is catalog, schema, and table, and <code>k</code> is the column to group or join by. For example: <code>orders.groupBy("customer_id").agg(F.sum("amount").alias("total"))</code>.</p>
+<p>The <a href="#sql-map">SQL map</a> shows the same things side by side with SQL.</p></div></details></div><!--/explain-->
 
 <h3 id="checklist">Production readiness checklist</h3>
 <table>
@@ -2790,6 +3547,36 @@ if (input && results) {
   input.addEventListener("input", run);
   input.addEventListener("focus", () => { load(); }, { once: true });
   document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
+</script>
+<script type="module" id="explain-length">
+// Full or short explanations: folds the walkthrough under every code block, and remembers the choice
+{
+  const bar = document.querySelector(".view-bar"), KEY = "pyspark-explanations";
+  const blocks = document.querySelectorAll("details.explain-more");
+  if (bar && blocks.length) {
+    let short = false;
+    try { short = localStorage.getItem(KEY) === "short"; } catch {}
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "explain-toggle";
+    const apply = () => {
+      blocks.forEach(d => { d.open = !short; });
+      button.textContent = short ? "Full explanations" : "Short explanations";
+      button.title = short ? "Show the steps and example under every code block" : "Hide the steps and examples; keep the code and summaries";
+    };
+    button.addEventListener("click", () => {
+      const top = button.getBoundingClientRect().top;
+      short = !short;
+      try { localStorage.setItem(KEY, short ? "short" : "full"); } catch {}
+      apply();
+      scrollBy(0, button.getBoundingClientRect().top - top);
+    });
+    bar.append(button);
+    apply();
+    // A link straight to a topic was scrolled to before the blocks folded: go there again
+    if (short && location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }
 }
 </script>
 <script id="back-button">
