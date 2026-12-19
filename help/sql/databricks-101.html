@@ -352,6 +352,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-uc7" data-search="overwrite full refresh reference city state">Replace a lookup table</a></th><td><code>INSERT OVERWRITE</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc8" data-search="slowly changing dimension history type 2">Keep history, or only the newest value</a></th><td><code>SCD1, SCD2</code></td></tr>
 <tr><th scope="row"><a href="#db101-history" data-search="time travel version rollback undo">See or undo a change</a></th><td><code>DESCRIBE HISTORY, RESTORE</code></td></tr>
+<tr><th scope="row"><a href="#db101-always-delta" data-search="is every table delta log parquet iceberg format type of table describe detail convert parquet to delta">Find out if a table is Delta</a></th><td><code>DESCRIBE DETAIL</code></td></tr>
+<tr><th scope="row"><a href="#db101-locking" data-search="locking optimistic pessimistic select for update nowait skip locked lock timeout concurrent conflict same row">Handle two people changing one row</a></th><td><code>FOR UPDATE, version check</code></td></tr>
 <tr><th scope="row"><a href="#db101-grants" data-search="permission denied access grant use catalog">Give a team access</a></th><td><code>GRANT SELECT</code></td></tr>
 <tr><th scope="row"><a href="#db101-mask" data-search="pii mask row filter private">Hide a private column</a></th><td><code>Column mask</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc5" data-search="schedule job task cron workflow">Run it every day</a></th><td><code>Lakeflow Jobs</code></td></tr>
@@ -677,7 +679,7 @@ Table `spark_catalog`.`bronze`.`pq` does not support DELETE.</pre>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Relational database (PostgreSQL)</th><th scope="col">Delta table on Databricks</th></tr></thead><tbody>
 <tr><th scope="row">What is one transaction?</th><td>One or many statements, on any tables</td><td>One statement on one table, by default. <code>BEGIN ATOMIC … END</code> can group more</td></tr>
 <tr><th scope="row">Are primary and foreign keys enforced?</th><td>Yes</td><td>No. They are information only. <code>NOT NULL</code> and <code>CHECK</code> are enforced</td></tr>
-<tr><th scope="row">Two people change the same row?</th><td>The second usually waits</td><td>One may get an error and must try again</td></tr>
+<tr><th scope="row">Two people change the same row?</th><td>You choose: wait, wait for a limited time, stop at once, or check a version. <a href="#db101-locking">See how</a></td><td>No waiting. One is saved, and the other may get an error and must try again</td></tr>
 <tr><th scope="row">What is it built for?</th><td>Thousands of tiny changes, such as checkout</td><td>Large loads and large questions</td></tr>
 </tbody></table>
 <p>So the shop still takes orders in PostgreSQL. For an application database inside Databricks, there is <strong>Lakebase</strong>, which is PostgreSQL.</p>
@@ -704,14 +706,37 @@ END;</code></pre></div>
   <li>Files in a volume, and tables on plain Parquet, CSV, or JSON, don't have these promises.</li>
   <li>ACID protects the <em>write</em>, not the <em>meaning</em>. A load that adds the wrong price commits perfectly well.</li>
 </ul></div>
+<h3 id="db101-locking">Two people change the same row: who waits?</h3>
+<p>There are two ideas. <strong>Pessimistic locking</strong> expects trouble: lock the row first, and others wait. <strong>Optimistic locking</strong> expects none: nobody locks, and you check at the end if somebody was faster.</p>
+<table class="three"><thead><tr><th scope="col">In PostgreSQL</th><th scope="col">What happens to the second person</th><th scope="col">Use it when</th></tr></thead><tbody>
+<tr><th scope="row">A normal <code>UPDATE</code></th><td>Waits until the first one has finished. There is no time limit by default</td><td>One statement does it all, such as <code>stock = stock - 1</code></td></tr>
+<tr><th scope="row"><code>SELECT … FOR UPDATE</code></th><td>Waits too, but the lock starts when you <em>read</em></td><td>You read, decide, and then write</td></tr>
+<tr><th scope="row"><code>FOR UPDATE NOWAIT</code></th><td>Gets an error at once</td><td>A person is waiting at the screen</td></tr>
+<tr><th scope="row"><code>SET lock_timeout = '5s'</code></th><td>Waits 5 seconds at most, then gets an error</td><td>A short wait is fine, a long one isn't</td></tr>
+<tr><th scope="row"><code>FOR UPDATE SKIP LOCKED</code></th><td>Skips the row and takes the next free one</td><td>Several workers share a list of tasks</td></tr>
+<tr><th scope="row">A <code>version</code> column (optimistic)</th><td>The <code>UPDATE</code> changes 0 rows, so read again and retry</td><td>Conflicts are rare, or people keep a form open for minutes</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>SQL · The two ideas in PostgreSQL</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- Pessimistic: lock, decide, write
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SELECT amount FROM orders WHERE order_id = 101 FOR UPDATE;
+UPDATE orders SET amount = 120 WHERE order_id = 101;
+COMMIT;
+
+-- Optimistic: you read version 7 earlier. Is it still 7?
+UPDATE orders SET amount = 120, version = version + 1
+WHERE order_id = 101 AND version = 7;   -- 0 rows: somebody was faster</code></pre></div>
+<p><strong>A Delta table is always optimistic.</strong> Both writers work without a lock, and the check comes at the commit. With <strong>row-level concurrency</strong>, two people can change <em>different</em> rows without a conflict, even in the same file. To avoid conflicts, let one job write to a table, keep each change short, and let the job try again. Do you need row locks? Use Lakebase or another PostgreSQL.</p>
+<p class="tip">Reading is different. In PostgreSQL and in Delta, a normal <code>SELECT</code> doesn't wait for a writer. It sees the last finished version. Other databases have the same ideas, but the words and the defaults can differ.</p>
 <h3 id="db101-always-delta">Is every table a Delta table in S3?</h3>
-<p><strong>By default, yes. Always, no.</strong> On AWS, a plain <code>CREATE TABLE</code> makes a managed Delta table, with its files and its log in S3. You get something else only if you ask for it, or if the data lives in another system.</p>
+<p><strong>By default, yes. Always, no.</strong> Delta is what you get when you don't choose. On AWS, a plain <code>CREATE TABLE</code> makes a managed Delta table, with its files and its log in S3. You get something else only if you ask for it, or if the data lives in another system.</p>
 <table class="three"><thead><tr><th scope="col">What you create</th><th scope="col">Does it have a Delta log?</th><th scope="col">Where is the data?</th></tr></thead><tbody>
 <tr><th scope="row">Managed table (the default)</th><td>Yes</td><td>S3</td></tr>
 <tr><th scope="row">Table with <code>USING ICEBERG</code></th><td>No. Iceberg has its own log, and it has ACID transactions too</td><td>S3</td></tr>
+<tr><th scope="row">External table with <code>USING DELTA</code></th><td>Yes</td><td>S3, at the path you give</td></tr>
 <tr><th scope="row">External table on Parquet, CSV, or JSON</th><td>No, and no ACID promises</td><td>S3, at the path you give</td></tr>
 <tr><th scope="row">Streaming table, or materialized view</th><td>Yes, unless you choose Iceberg. Databricks looks after it</td><td>S3</td></tr>
-<tr><th scope="row">Normal view</th><td>No. It saves only the query</td><td>Nowhere. It reads the tables below it</td></tr>
+<tr><th scope="row">View, or temporary view</th><td>No. It saves only the query</td><td>Nowhere. It reads the tables below it</td></tr>
 <tr><th scope="row">Foreign table (Lakehouse Federation)</th><td>It depends on the source</td><td>Normally still in the source, such as PostgreSQL</td></tr>
 <tr><th scope="row">Lakebase table</th><td>No. It is PostgreSQL</td><td>Lakebase's own storage</td></tr>
 </tbody></table>
@@ -725,6 +750,11 @@ END;</code></pre></div>
 <div class="explain-example"><p><strong>Example</strong> (real results, Delta 4.0.0):</p>
 <table><thead><tr><th scope="col">Object</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>The orders table</td><td><code>format</code> is <code>delta</code></td></tr><tr><td>A table made with <code>USING PARQUET</code></td><td><code>format</code> is <code>parquet</code></td></tr><tr><td>A normal view</td><td>An error: <code>'DESCRIBE DETAIL' expects a table</code></td></tr></tbody></table>
 <p><strong>What to do with the answer:</strong> if it says <code>parquet</code>, don't expect <code>UPDATE</code>, <code>MERGE</code>, or time travel to work. Look at the folder, but never change files in it.</p></div></details></div><!--/explain-->
+<p><strong>For a view or a foreign table</strong>, use <code>DESCRIBE TABLE EXTENDED</code> and the name. Look at <code>Type</code>, such as <code>VIEW</code>, and at <code>Provider</code>, such as <code>delta</code> or <code>parquet</code>.</p>
+<p id="db101-to-delta"><strong>Turn a Parquet table into Delta:</strong> copy it. The old table stays as it is, so you can compare the two before you delete anything.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Copy a Parquet table to Delta <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE shop.silver.orders_delta USING DELTA AS
+SELECT * FROM shop.silver.orders_parquet;</code></pre></div>
+<p>The same <code>UPDATE</code> fails on the Parquet table and works on the copy.</p>
 <h3 id="db101-versions">Older versions, and data that must really go</h3>
 <p>Every change makes a new version of the table, and the old files stay for a while. So you can read yesterday's table, or <a href="#db101-history">undo a bad load</a>. Two limits matter:</p>
 <ul>
@@ -750,9 +780,10 @@ END;</code></pre></div>
   <li><strong>Does DELETE remove the data from storage?</strong> Not at once. It removes rows from the current version. The old files go later, with VACUUM. If the table uses deletion vectors, run REORG … APPLY (PURGE) before that.</li>
   <li><strong>What happens if a load fails halfway?</strong> Nothing is added to the log, so readers never see the unfinished files.</li>
 <li><strong>Why should nobody delete Parquet files of a Delta table by hand?</strong> The log still names them, so reading the table fails. Use <code>DELETE</code> and <code>VACUUM</code>.</li>
+<li><strong>You read the stock, see 1 left, and sell it. Somebody else does the same. How do you prevent this in PostgreSQL?</strong> Lock the row when you read it, with <code>SELECT … FOR UPDATE</code>. Or use one statement, <code>UPDATE … SET stock = stock - 1 WHERE stock &gt; 0</code> for this product, and check that one row changed.</li>
 <li><strong>Two jobs update the same rows at the same time. What does Delta do?</strong> One of them wins. The other gets a conflict error and must run again. No half result is saved.</li>
 </ul></div>
-<p class="sources">Go deeper: <a href="./pyspark-dataframe-cheatsheet.html#delta-merge">MERGE</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-history">History and restore</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-maintenance">OPTIMIZE and VACUUM</a> · <a href="./pyspark-dataframe-cheatsheet.html#liquid-clustering">Liquid clustering</a>. Docs: <a href="https://docs.databricks.com/aws/en/delta/">Delta Lake</a> · <a href="https://docs.databricks.com/aws/en/lakehouse/acid">ACID on Databricks</a> · <a href="https://docs.databricks.com/aws/en/transactions/">Transactions</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints">Constraints</a> · <a href="https://docs.databricks.com/aws/en/tables/operations/vacuum">VACUUM</a></p>
+<p class="sources">Go deeper: <a href="./pyspark-dataframe-cheatsheet.html#delta-merge">MERGE</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-history">History and restore</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-maintenance">OPTIMIZE and VACUUM</a> · <a href="./pyspark-dataframe-cheatsheet.html#liquid-clustering">Liquid clustering</a>. Docs: <a href="https://docs.databricks.com/aws/en/delta/">Delta Lake</a> · <a href="https://docs.databricks.com/aws/en/lakehouse/acid">ACID on Databricks</a> · <a href="https://docs.databricks.com/aws/en/transactions/">Transactions</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints">Constraints</a> · <a href="https://docs.databricks.com/aws/en/tables/operations/vacuum">VACUUM</a> · <a href="https://docs.databricks.com/aws/en/optimizations/isolation-level">Write conflicts</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL locking</a></p>
 
 </section>
 

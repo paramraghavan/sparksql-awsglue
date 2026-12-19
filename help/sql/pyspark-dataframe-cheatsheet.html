@@ -374,26 +374,35 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#slow-no-error" data-search="slow no error idle nodes pending containers waiting for resources long running task skew stuck">My job is slow but shows no error</a></th><td><code>Spark UI → Stages</code></td></tr>
 <tr><th scope="row"><a href="#common-errors" data-search="error exception message fix analysisexception py4j python_version_mismatch unresolved_column ambiguous_reference cast_invalid_input divide_by_zero oom outofmemory pythonexception">Decode an error message</a></th><td><code>Common errors table</code></td></tr>
 <tr><th scope="row"><a href="#inspect" data-search="schema shape columns types count printschema describe">Inspect schema and shape</a></th><td><code>df.printSchema()</code></td></tr>
+<tr><th scope="row"><a href="#which-read" data-search="which ingest tool spark.read auto loader jdbc lakeflow connect kafka choose source">Choose a way to bring data in</a></th><td><code>spark.read, Auto Loader, JDBC</code></td></tr>
 <tr><th scope="row"><a href="#read" data-search="read csv json parquet load file schema">Read CSV, JSON, or Parquet</a></th><td><code>spark.read.schema(...).csv(path)</code></td></tr>
 <tr><th scope="row"><a href="#bad-records" data-search="corrupt malformed bad records permissive failfast quarantine">Catch malformed records while reading</a></th><td><code>columnNameOfCorruptRecord</code></td></tr>
+<tr><th scope="row"><a href="#which-format" data-search="csv vs json vs parquet vs delta format size choose">Choose a file format</a></th><td><code>CSV, JSON, Parquet, Delta</code></td></tr>
 <tr><th scope="row"><a href="#write" data-search="write save parquet partitionby folder overwrite append mode">Write partitioned Parquet</a></th><td><code>df.write.partitionBy(...)</code></td></tr>
 <tr><th scope="row"><a href="#select-filter" data-search="select where filter orderby sort limit isin">Select, filter, and sort</a></th><td><code>df.where(...).select(...)</code></td></tr>
 <tr><th scope="row"><a href="#clean" data-search="clean trim lower null fillna case when withcolumn">Clean text and handle NULLs</a></th><td><code>F.when / F.trim / fillna</code></td></tr>
 <tr><th scope="row"><a href="#sql-map" data-search="sql translate equivalent case when coalesce having cte subquery exists">Translate SQL to PySpark</a></th><td><code>SQL ↔ PySpark map</code></td></tr>
 <tr><th scope="row"><a href="#temp-view" data-search="spark sql temp view query dataframe createorreplacetempview parameter">Run SQL on a DataFrame</a></th><td><code>createOrReplaceTempView</code></td></tr>
 <tr><th scope="row"><a href="#join-types" data-search="join inner left semi anti exists not exists missing">Join two DataFrames</a></th><td><code>df.join(other, "key", "left")</code></td></tr>
+<tr><th scope="row"><a href="#which-filter-join" data-search="semi join vs isin exists not in null filter list">Filter by another table</a></th><td><code>left_semi, left_anti, isin</code></td></tr>
 <tr><th scope="row"><a href="#group" data-search="group by aggregate sum count pivot agg">Group and summarize</a></th><td><code>groupBy().agg()</code></td></tr>
 <tr><th scope="row"><a href="#window" data-search="window latest row per key dedupe row_number running total lag qualify">Keep the latest row per key</a></th><td><code>row_number().over(w)</code></td></tr>
+<tr><th scope="row"><a href="#which-rank" data-search="row_number vs rank vs dense_rank ties top n">Choose a ranking function</a></th><td><code>row_number, rank, dense_rank</code></td></tr>
+<tr><th scope="row"><a href="#which-dedupe" data-search="distinct vs dropduplicates vs row_number deduplicate latest">Choose how to remove duplicates</a></th><td><code>distinct, row_number, MERGE</code></td></tr>
 <tr><th scope="row"><a href="#pandas-udf" data-search="udf python function pandas vectorized custom logic">Run custom Python logic</a></th><td><code>@pandas_udf</code></td></tr>
+<tr><th scope="row"><a href="#which-write" data-search="append vs overwrite vs replacewhere vs merge which write idempotent rerun twice">Choose how to write to a table</a></th><td><code>append, replaceWhere, MERGE</code></td></tr>
 <tr><th scope="row"><a href="#delta-merge" data-search="upsert merge incremental cdc delta insert update">Upsert into Delta</a></th><td><code>MERGE INTO</code></td></tr>
 <tr><th scope="row"><a href="#delta-scd" data-search="scd scd1 scd2 type 1 type 2 slowly changing dimension history valid_from valid_to is_current">Keep history of changes (SCD2)</a></th><td><code>merge_key + valid_to</code></td></tr>
 <tr><th scope="row"><a href="#delta-history" data-search="time travel history restore version undo rollback">Undo a bad write</a></th><td><code>DESCRIBE HISTORY / RESTORE</code></td></tr>
+<tr><th scope="row"><a href="#which-batch-stream" data-search="batch vs streaming trigger availablenow continuous cost">Choose batch or streaming</a></th><td><code>availableNow</code></td></tr>
 <tr><th scope="row"><a href="#auto-loader" data-search="auto loader cloudfiles incremental files land stream ingest s3">Load new files as they arrive</a></th><td><code>Auto Loader</code></td></tr>
 <tr><th scope="row"><a href="#foreach-batch" data-search="stream merge foreachbatch upsert streaming">Upsert from a stream</a></th><td><code>foreachBatch + MERGE</code></td></tr>
 <tr><th scope="row"><a href="#slow-job" data-search="slow performance job stage triage spill shuffle tuning">Find why a job is slow</a></th><td><code>Triage order</code></td></tr>
 <tr><th scope="row"><a href="#plans" data-search="explain plan formatted pushed filters partition pruning scan">Read the execution plan</a></th><td><code>df.explain("formatted")</code></td></tr>
 <tr><th scope="row"><a href="#performance-broadcast" data-search="broadcast join small lookup shuffle hint">Broadcast a small lookup</a></th><td><code>F.broadcast(df)</code></td></tr>
 <tr><th scope="row"><a href="#performance-small-files" data-search="small files coalesce repartition compact optimize output">Write fewer output files</a></th><td><code>coalesce(n)</code></td></tr>
+<tr><th scope="row"><a href="#which-partition" data-search="repartition vs coalesce difference one file">Choose repartition or coalesce</a></th><td><code>repartition(n), coalesce(n)</code></td></tr>
+<tr><th scope="row"><a href="#which-cache" data-search="cache vs persist vs checkpoint vs table lineage">Choose cache, checkpoint, or a table</a></th><td><code>cache(), localCheckpoint()</code></td></tr>
 <tr><th scope="row"><a href="#skew" data-search="skew slow task straggler hot key partition">Check for skew</a></th><td><code>spark_partition_id()</code></td></tr>
 <tr><th scope="row"><a href="#unit-tests" data-search="test pytest unit assertdataframeequal fixture ci">Unit-test a transformation</a></th><td><code>assertDataFrameEqual</code></td></tr>
 <tr><th scope="row"><a href="#dbutils" data-search="dbutils widgets secrets parameters fs display notebook">Use widgets, secrets, dbutils</a></th><td><code>dbutils.widgets / secrets</code></td></tr>
@@ -637,9 +646,35 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
 <!-- ============================== 3. FILES ============================== -->
 <section id="files">
 <h2><span class="num">3 ·</span> Read &amp; write data</h2>
-<nav class="section-links" aria-label="In this section"><a href="#fixtures">File setup</a> · <a href="#read">Read</a> · <a href="#reader-options">Reader options</a> · <a href="#bad-records">Bad records</a> · <a href="#write">Write &amp; partition</a> · <a href="#save-modes">Save modes</a> · <a href="#jdbc">Databases (JDBC)</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#fixtures">File setup</a> · <a href="#read">Read</a> · <a href="#reader-options">Reader options</a> · <a href="#bad-records">Bad records</a> · <a href="#write">Write &amp; partition</a> · <a href="#save-modes">Save modes</a> · <a href="#jdbc">Databases (JDBC)</a> · <a href="#which-read">Which way in?</a> · <a href="#which-format">Which format?</a></nav>
 <div class="glance"><p><strong>In short:</strong> Spark reads and writes <strong>folders</strong>. Give a schema when you read, and think twice before you <strong>overwrite</strong>.</p><p><strong>Think of it as:</strong> a filing cabinet. You hand over a drawer, not a sheet of paper.</p></div>
 <p class="lead">Spark reads a <em>folder</em>, not a file: every file in the path becomes part of one DataFrame, and every write produces a folder of part files. For tables in Databricks, prefer Delta tables in Unity Catalog (<a href="#delta-lake">section 9</a>); use raw files for landing zones and exchange.</p>
+
+<h3 id="which-read">Which way to bring data in?</h3>
+<p>Ask first: <strong>where is the data now, and will more arrive?</strong></p>
+<table class="three">
+<thead><tr><th scope="col">Where is the data?</th><th scope="col">Start with</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Files, loaded once</th><td><a href="#read"><code>spark.read</code></a></td><td>An old archive that you need one time</td></tr>
+<tr><th scope="row">Files that keep arriving, on Databricks</th><td><a href="#auto-loader">Auto Loader</a></td><td>A supplier adds files every hour</td></tr>
+<tr><th scope="row">Files that keep arriving, without Databricks</th><td><code>spark.readStream</code> on the folder, with a schema and a checkpoint</td><td>The same supplier, on EMR</td></tr>
+<tr><th scope="row">A database, with Spark code</th><td><a href="#jdbc">JDBC</a></td><td>Copy a PostgreSQL table every night</td></tr>
+<tr><th scope="row">A database or an application, on Databricks</th><td><a href="./databricks-101.html#db101-connect-or-loader">Lakeflow Connect</a></td><td>Orders from SQL Server, customers from Salesforce</td></tr>
+<tr><th scope="row">Kafka or Kinesis</th><td><code>spark.readStream</code> with that format</td><td>Clicks on a website</td></tr>
+<tr><th scope="row">A table in the catalog</th><td><code>spark.read.table("cat.sch.t")</code></td><td>A table that another team keeps up to date</td></tr>
+</tbody></table>
+<p class="tip"><code>spark.read</code> doesn't remember what it read. Run it again tomorrow, and it reads <em>all</em> the files again. A stream remembers, in its checkpoint. For more sources, see <a href="./databricks-101.html#db101-which-ingest">Which tool for which source?</a> in Databricks 101.</p>
+
+<h3 id="which-format">CSV, JSON, Parquet, or Delta?</h3>
+<table class="three">
+<thead><tr><th scope="col">Format</th><th scope="col">Choose it when</th><th scope="col">Good to know</th></tr></thead>
+<tbody>
+<tr><th scope="row">CSV</th><td>A person or an old system must open it</td><td>No types. <code>00123</code> can become <code>123</code></td></tr>
+<tr><th scope="row">JSON</th><td>The data has lists or fields inside fields</td><td>Large, because each row repeats the names</td></tr>
+<tr><th scope="row">Parquet</th><td>Programs read it, and you write it once</td><td>Keeps the types, and Spark reads only the columns you need</td></tr>
+<tr><th scope="row"><a href="#delta-lake">Delta</a></th><td>Rows change, several jobs write, or you want an undo</td><td>Parquet files plus a log</td></tr>
+</tbody></table>
+<p><strong>Example (measured, Spark 4.0.1):</strong> the same 500,000 orders took 42 MB as JSON, 18 MB as CSV, and 7 MB as Parquet. With <code>inferSchema</code>, the zip code <code>00000</code> came back from CSV as the number <code>0</code>. Parquet kept it as text.</p>
 
 <h3 id="fixtures">File setup: create CSV, JSON, and Parquet inputs <span class="tag">Local + Databricks</span></h3>
 <p>Locally, leave <code>lab_volume = None</code> and the files go to <code>~/pyspark-lab</code>. In Databricks, set it to an existing writable Unity Catalog volume.</p>
@@ -818,6 +853,7 @@ orders_by_month/order_month=2025-04/part-00001-….parquet</pre>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>A folder is partitioned by month. You write only March to it with <code>mode("overwrite")</code>. What happens to January and February?</summary><p>They are deleted. By default, overwrite replaces the <strong>whole</strong> folder. Set <code>spark.sql.sources.partitionOverwriteMode</code> to <code>dynamic</code> to replace only the months that you write.</p></details>
 <details><summary>Customer numbers look like <code>00123</code> in the CSV, and like <code>123</code> in Spark. Why?</summary><p><code>inferSchema</code> decided that the column is a number. Give a schema with <code>STRING</code> for this column. It is also faster, because Spark doesn't need to read the file twice.</p></details>
+<details><summary>You read a folder with <code>spark.read</code> in a daily job, and append it to a table. What goes wrong on the second day?</summary><p><code>spark.read</code> reads all the files again, so the first day is added twice. Use a stream with a checkpoint, or read only the folder of the new day.</p></details>
 </div>
 </section>
 
@@ -1175,7 +1211,7 @@ spark.sql("SELECT COUNT(*) FROM IDENTIFIER(:tbl)", args={"tbl": "guide_orders"})
 <!-- ============================== 6. JOINS ============================== -->
 <section id="joins">
 <h2><span class="num">6 ·</span> Joins</h2>
-<nav class="section-links" aria-label="In this section"><a href="#join-types">Join types</a> · <a href="#join-keys">Aliases &amp; grain</a> · <a href="#join-strategies">How Spark joins</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#join-types">Join types</a> · <a href="#join-keys">Aliases &amp; grain</a> · <a href="#join-strategies">How Spark joins</a> · <a href="#which-filter-join">Semi or isin?</a></nav>
 <div class="glance"><p><strong>In short:</strong> know what <strong>one row</strong> means on both sides. A key that appears twice in the lookup table doubles your rows.</p><p><strong>Think of it as:</strong> matching name badges to a guest list. If one name is on the list twice, one guest gets two badges.</p></div>
 <p class="lead">Before every join, decide what one output row represents and roughly how many rows you expect. Most wrong numbers in Spark come from a join whose lookup side had duplicate keys.</p>
 
@@ -1234,6 +1270,18 @@ print("rows before:", orders.count(), "after:", joined.count())</code></pre></di
 <p>Now suppose Asha is in <code>customers</code> twice. The same join gives 8 rows: both of Asha's orders appear two times, and the revenue is too high. Nothing fails, so only this check finds it.</p></div></details></div><!--/explain-->
 <p class="tip">For a composite key with matching names, pass a list: <code>join(other, ["key1", "key2"], "left")</code>. Joining on part of a composite key multiplies rows.</p>
 
+<h3 id="which-filter-join">Only filter by another table: join, semi join, or isin?</h3>
+<p>You want the customers who have an order, and no columns from the orders.</p>
+<table class="three">
+<thead><tr><th scope="col">Way</th><th scope="col">What you get</th><th scope="col">Use it when</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>customers.join(orders, "customer_id")</code></th><td>One row for each <em>order</em>. A customer with two orders appears twice</td><td>You need columns from both tables</td></tr>
+<tr><th scope="row"><code>.join(orders, "customer_id", "left_semi")</code></th><td>Each customer once</td><td>You only want to filter</td></tr>
+<tr><th scope="row"><code>.join(orders, "customer_id", "left_anti")</code></th><td>The customers without an order</td><td>You look for what is missing</td></tr>
+<tr><th scope="row"><code>.where(F.col("customer_id").isin(ids))</code></th><td>Rows in a Python list</td><td>The list is short and you typed it, such as three regions</td></tr>
+</tbody></table>
+<div class="callout warn"><p><strong>Watch out:</strong> if the list or the subquery has a NULL in it, <code>~isin(…)</code> and SQL <code>NOT IN</code> return <strong>no rows at all</strong>, and no error. We tested both. <code>left_anti</code> gives the right answer.</p></div>
+
 <h3 id="join-strategies">How Spark executes a join</h3>
 <table>
 <thead><tr><th scope="col">Strategy</th><th scope="col">When it happens</th></tr></thead>
@@ -1253,7 +1301,7 @@ print("rows before:", orders.count(), "after:", joined.count())</code></pre></di
 <!-- ============================== 7. AGGREGATE ============================== -->
 <section id="aggregate">
 <h2><span class="num">7 ·</span> Aggregations &amp; windows</h2>
-<nav class="section-links" aria-label="In this section"><a href="#group">Group &amp; pivot</a> · <a href="#agg-functions">Aggregate functions</a> · <a href="#window">Windows</a> · <a href="#window-functions">Window functions</a> · <a href="#distinct">Duplicates</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#group">Group &amp; pivot</a> · <a href="#agg-functions">Aggregate functions</a> · <a href="#window">Windows</a> · <a href="#window-functions">Window functions</a> · <a href="#distinct">Duplicates</a> · <a href="#which-rank">Which rank?</a> · <a href="#which-dedupe">Which way to deduplicate?</a></nav>
 <div class="glance"><p><strong>In short:</strong> <code>groupBy</code> makes <strong>fewer rows</strong>. A window adds a number and <strong>keeps every row</strong>.</p><p><strong>Think of it as:</strong> a class photo against a name tag. The photo shows the group once. The tag tells each person their place in it.</p></div>
 <p class="lead"><code>groupBy</code> collapses rows into one row per group. A <strong>window</strong> computes over related rows but keeps every row, which is how you get "latest per key", running totals, and previous-row comparisons.</p>
 
@@ -1345,6 +1393,35 @@ orders.withColumn("running_amount", F.sum("amount").over(running)).show()</code>
 <tr><th scope="row"><code>ntile</code>, <code>percent_rank</code></th><td>Quartiles and percentiles.</td></tr>
 </tbody></table>
 <p class="tip">A window with <code>orderBy</code> but no frame uses <code>RANGE UNBOUNDED PRECEDING … CURRENT ROW</code>, so tied order values are summed together. Spell out <code>rowsBetween</code> for running totals. A window with no <code>partitionBy</code> moves all data into one task; avoid it on large data.</p>
+
+<h3 id="which-rank">row_number, rank, or dense_rank?</h3>
+<p>They differ only when two rows are equal. Real output for four scores:</p>
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col">Points</th><th scope="col"><code>row_number</code></th><th scope="col"><code>rank</code></th><th scope="col"><code>dense_rank</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Ana</th><td>90</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Ben</th><td>80</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><th scope="row">Cho</th><td>80</td><td>3</td><td>2</td><td>2</td></tr>
+<tr><th scope="row">Dev</th><td>70</td><td>4</td><td>4</td><td>3</td></tr>
+</tbody></table>
+<ul>
+  <li><strong>Exactly one row per key?</strong> <code>row_number</code>, with a second sort column so that the result is the same each time.</li>
+  <li><strong>A competition, where two people share second place?</strong> <code>rank</code>. The next one is fourth.</li>
+  <li><strong>The three highest prices, however many products have them?</strong> <code>dense_rank() &lt;= 3</code>.</li>
+</ul>
+
+<h3 id="which-dedupe">Remove duplicates: which way?</h3>
+<p>Ask: <strong>are the rows fully equal, and does it matter which one stays?</strong></p>
+<table class="three">
+<thead><tr><th scope="col">Your situation</th><th scope="col">Use</th><th scope="col">Good to know</th></tr></thead>
+<tbody>
+<tr><th scope="row">The whole row is there twice</th><td><code>distinct()</code></td><td>One different value, such as a load time, and both rows stay</td></tr>
+<tr><th scope="row">Same key, and any row will do</th><td><code>dropDuplicates(["order_id"])</code></td><td>You can't choose which one stays</td></tr>
+<tr><th scope="row">Same key, and the newest must stay</th><td><code><a href="#window">row_number</a></code>, then keep number 1</td><td>The usual choice for changed records</td></tr>
+<tr><th scope="row">You need one value from the newest row</th><td><code>F.max_by("status", "seq")</code> in a <code>groupBy</code></td><td>Shorter than a window</td></tr>
+<tr><th scope="row">The duplicate is already in the table</th><td><code><a href="#delta-merge">MERGE</a></code> on the key</td><td>Stops a second load from adding it again</td></tr>
+</tbody></table>
+<p><strong>Example (tested):</strong> order 101 has two versions, <code>new</code> and then <code>paid</code>. Order 102 is there twice, fully equal. <code>distinct()</code> leaves 3 rows, because the two versions of 101 differ. <code>row_number</code> leaves 2 rows, and 101 is <code>paid</code>.</p>
 
 <h3 id="distinct">Remove exact duplicates or count distinct keys <span class="tag">Local + Databricks</span></h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Duplicates</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">duplicates = orders.unionByName(orders.filter(F.col("order_id") == 101))
@@ -1499,7 +1576,7 @@ print(psdf["amount"].sum())</code></pre></div>
 <!-- ============================== 9. DELTA ============================== -->
 <section id="delta-lake">
 <h2><span class="num">9 ·</span> Delta Lake <span class="tag db">Databricks</span></h2>
-<nav class="section-links" aria-label="In this section"><a href="#delta">Create</a> · <a href="#delta-writes">Append / overwrite</a> · <a href="#delta-merge">MERGE</a> · <a href="#delta-scd">SCD1 / SCD2</a> · <a href="#delta-update-delete">Update / delete</a> · <a href="#delta-replace-where">replaceWhere</a> · <a href="#delta-history">Time travel</a> · <a href="#delta-schema">Schema evolution</a> · <a href="#delta-cdf">Change Data Feed</a> · <a href="#delta-maintenance">OPTIMIZE &amp; VACUUM</a> · <a href="#liquid-clustering">Clustering</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#delta">Create</a> · <a href="#delta-writes">Append / overwrite</a> · <a href="#delta-merge">MERGE</a> · <a href="#delta-scd">SCD1 / SCD2</a> · <a href="#delta-update-delete">Update / delete</a> · <a href="#delta-replace-where">replaceWhere</a> · <a href="#delta-history">Time travel</a> · <a href="#delta-schema">Schema evolution</a> · <a href="#delta-cdf">Change Data Feed</a> · <a href="#delta-maintenance">OPTIMIZE &amp; VACUUM</a> · <a href="#liquid-clustering">Clustering</a> · <a href="#which-write">Which write?</a></nav>
 <div class="glance"><p><strong>In short:</strong> Parquet files plus a <strong>log</strong> of changes. The log gives you safe updates, history, and an undo.</p><p><strong>Think of it as:</strong> a bank statement. Nothing is erased. Each change is a new line.</p></div>
 <p class="lead"><strong>Mental model:</strong> a Delta table is a folder of Parquet files plus a <code>_delta_log</code> transaction log. Every write commits a new <strong>version</strong> to the log. That gives you ACID transactions, <code>MERGE</code>/<code>UPDATE</code>/<code>DELETE</code>, schema enforcement, and time travel on plain object storage. On Databricks it is the default table format.</p>
 <div class="callout warn"><p><strong>Run order:</strong> <a href="#delta">create the scratch table</a> first, then run the write examples in order (or recreate the table for a clean start). Replace <code>my_catalog.my_schema</code> with a schema you can write to.</p></div>
@@ -1527,6 +1604,30 @@ print(delta_table)</code></pre></div>
 </tbody></table>
 <p>Two files for six rows is fine in a lab. In production, watch this number: 50,000 files for 5 GB means 0.1 MB per file, and every query becomes slow. See <a href="#delta-maintenance">OPTIMIZE</a>.</p></div></details></div><!--/explain-->
 <p class="tip">Unity Catalog names have three levels: <code>catalog.schema.table</code>. Managed tables let Unity Catalog choose and clean up the storage location. To write Delta files to a volume path instead, use <code>.save("/Volumes/…/folder")</code> and read with <code>spark.read.format("delta").load(path)</code>.</p>
+
+<h3 id="which-write">Which write should I use?</h3>
+<p>Ask: <strong>what did I receive, and what must happen to the old rows?</strong></p>
+<table class="three">
+<thead><tr><th scope="col">What you have</th><th scope="col">Use</th><th scope="col">If the job runs twice</th></tr></thead>
+<tbody>
+<tr><th scope="row">Only new rows, never corrected</th><td><code>mode("append")</code></td><td><strong>The rows are there twice</strong></td></tr>
+<tr><th scope="row">Everything, and it is complete</th><td><code>mode("overwrite")</code></td><td>Same result</td></tr>
+<tr><th scope="row">One day or month, and it is complete</th><td><code>overwrite</code> with <code><a href="#delta-replace-where">replaceWhere</a></code></td><td>Same result</td></tr>
+<tr><th scope="row">New and changed rows, mixed</th><td><code><a href="#delta-merge">MERGE</a></code> on the key</td><td>Same result</td></tr>
+<tr><th scope="row">New versions, and you keep the old ones</th><td><a href="#delta-scd">SCD2</a></td><td>Same result, if the function skips what it knows</td></tr>
+<tr><th scope="row">One correction by hand</th><td><code><a href="#delta-update-delete">UPDATE</a></code> or <code>DELETE</code></td><td>Same result for <code>status = 'paid'</code>, but not for <code>amount = amount + 10</code></td></tr>
+<tr><th scope="row">A stream of changes</th><td><code><a href="#foreach-batch">foreachBatch</a></code> with <code>MERGE</code>, or <a href="./databricks-101.html#db101-flows"><code>AUTO CDC</code></a></td><td>Same result, if you keep only the newest change</td></tr>
+</tbody></table>
+<p><strong>Example (tested on Delta 4.0):</strong> a table has order 1 in March, and orders 2 and 3 in April. A file arrives for April with order 2 (changed) and order 4 (new).</p>
+<table class="three">
+<thead><tr><th scope="col">Write</th><th scope="col">Orders in the table afterwards</th><th scope="col">Right when the file is…</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>append</code></th><td>1, 2, <strong>2</strong>, 3, 4</td><td>only new rows. Here it is wrong</td></tr>
+<tr><th scope="row"><code>overwrite</code></th><td>2, 4</td><td>the whole table. Here March is lost</td></tr>
+<tr><th scope="row"><code>replaceWhere</code> for April</th><td>1, 2, 4</td><td>all of April. Order 3 was cancelled</td></tr>
+<tr><th scope="row"><code>MERGE</code></th><td>1, 2, 3, 4</td><td>only the changes. Order 3 simply didn't change</td></tr>
+</tbody></table>
+<p>The last two both look fine, and only one is right. The code can't tell you which. <strong>Ask the sender: "Is this all of April, or only what changed?"</strong></p>
 
 <h3 id="delta-writes">Append new rows or replace a complete snapshot</h3>
 <p>Append when a batch has only new rows. Overwrite when the input is the complete, authoritative snapshot.</p>
@@ -1979,13 +2080,14 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <details><summary>A nightly job <strong>appends</strong> a file. It failed at the end, and someone ran it again. What may happen, and how do you prevent it?</summary><p>The rows may be there twice. Use <code>MERGE</code> on the key, or replace exactly that day with <code>replaceWhere</code>. Then a second run does no harm.</p></details>
 <details><summary><code>MERGE</code> stops and says that several source rows matched the same target row. What do you do?</summary><p>The new data has the same key more than once. Keep one row for each key, the newest, before the <code>MERGE</code>.</p></details>
 <details><summary>You ran <code>VACUUM</code>. Can you still go back to last month's version?</summary><p>Usually not. <code>VACUUM</code> deletes files that are no longer used and older than the limit, 7 days by default. Time travel needs these files.</p></details>
+<details><summary>A file has 900 of the 1,000 orders of April. <code>replaceWhere</code> or <code>MERGE</code>?</summary><p>Ask what the missing 100 mean. Were they cancelled? Then <code>replaceWhere</code>. Did they just not change? Then <code>MERGE</code>.</p></details>
 </div>
 </section>
 
 <!-- ============================== 10. STREAMING ============================== -->
 <section id="streaming">
 <h2><span class="num">10 ·</span> Streaming &amp; incremental processing</h2>
-<nav class="section-links" aria-label="In this section"><a href="#stream-concepts">Concepts</a> · <a href="#stream-lab">Local lab</a> · <a href="#auto-loader">Auto Loader</a> · <a href="#foreach-batch">Stream + MERGE</a> · <a href="#stream-pitfalls">Pitfalls</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#stream-concepts">Concepts</a> · <a href="#stream-lab">Local lab</a> · <a href="#auto-loader">Auto Loader</a> · <a href="#foreach-batch">Stream + MERGE</a> · <a href="#stream-pitfalls">Pitfalls</a> · <a href="#which-batch-stream">Batch or stream?</a></nav>
 <div class="glance"><p><strong>In short:</strong> a stream is a <strong>table that keeps growing</strong>. Spark reads only what is new, and the <strong>checkpoint</strong> remembers where it stopped.</p><p><strong>Think of it as:</strong> a bookmark. Lose it, and you start the book again.</p></div>
 <p class="lead"><strong>Mental model:</strong> Structured Streaming treats a stream as a table that keeps growing. You write the same DataFrame code as for batch; Spark runs it repeatedly on new data in <em>micro-batches</em> and records progress in a <strong>checkpoint</strong>. With <code>trigger(availableNow=True)</code>, a stream becomes an incremental batch job: process what's new, then stop.</p>
 
@@ -1999,6 +2101,17 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <tr><th scope="row">Trigger</th><td><code>availableNow=True</code> (scheduled incremental batch), <code>processingTime="1 minute"</code> (continuous micro-batches), or default (as fast as possible).</td></tr>
 <tr><th scope="row">Output mode</th><td><code>append</code> (new rows only; default), <code>update</code> (changed aggregate rows), <code>complete</code> (whole result each time; small aggregates only).</td></tr>
 </tbody></table>
+
+<h3 id="which-batch-stream">Batch, stream once a day, or stream all day?</h3>
+<table class="three">
+<thead><tr><th scope="col">Choose</th><th scope="col">Use it when</th><th scope="col">You pay for</th></tr></thead>
+<tbody>
+<tr><th scope="row">Batch: <code>spark.read</code></th><td>You read everything each time, or the table is small</td><td>The time of the run, but you read old data again</td></tr>
+<tr><th scope="row">Stream that stops: <code>trigger(availableNow=True)</code></th><td>New data arrives, and once an hour or day is fast enough</td><td>The time of the run, and only for new data</td></tr>
+<tr><th scope="row">Stream that keeps running: <code>trigger(processingTime="1 minute")</code></th><td>Somebody acts on it within minutes</td><td>Compute, all day and all night</td></tr>
+</tbody></table>
+<p>The second one is often the best answer. <strong>Example (tested):</strong> a folder has 2 rows, and the stream loads 2. Start it again with no new file, and the table still has 2. Add a file with 1 row, and it has 3. You didn't write any code to remember the files.</p>
+<p>Can you say who will look at the data within a minute, and what they will do? If not, you probably don't need a stream that runs all day.</p>
 
 <h3 id="stream-lab">Try streaming locally: windowed counts with a watermark <span class="tag classic">Local + classic</span></h3>
 <p>The built-in <code>rate</code> source generates timestamped rows, so you can see micro-batches without any infrastructure. The <strong>watermark</strong> tells Spark how late events may arrive, so it can finalize old windows and drop their state.</p>
@@ -2118,7 +2231,7 @@ def upsert_batch(batch_df, batch_id):
   <li><strong>Deleting a checkpoint reprocesses everything</strong> from the start of the source. Plan for duplicates (MERGE) before you do it.</li>
   <li><strong>Unbounded state:</strong> aggregations, <code>dropDuplicates</code>, and stream-stream joins without a watermark keep state forever and eventually run out of memory.</li>
   <li><strong>Monitor:</strong> <code>query.lastProgress</code>, <code>query.status</code>, the Spark UI <em>Structured Streaming</em> tab, or the job run's streaming metrics.</li>
-  <li><strong>Declarative alternative:</strong> Lakeflow Declarative Pipelines (formerly Delta Live Tables) manage checkpoints, retries, and data-quality expectations for you. See <a href="#declarative-pipelines">section 11</a>.</li>
+  <li><strong>Declarative alternative:</strong> Lakeflow pipelines (once called Delta Live Tables) manage checkpoints, retries, and data-quality expectations for you. See <a href="#declarative-pipelines">section 11</a>.</li>
 </ul>
 <div class="callout ok remember"><p><strong>Remember:</strong> a stream is batch code plus a checkpoint. Use <code>availableNow</code> for scheduled incremental jobs, Auto Loader for files, <code>foreachBatch</code> for MERGE, a watermark for any stateful operation, and a unique checkpoint per query.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/streaming/index.html">Structured Streaming guide</a> · <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/">Auto Loader</a> · <a href="https://docs.databricks.com/aws/en/structured-streaming/foreach">foreachBatch</a></p>
@@ -2237,7 +2350,7 @@ def orders_silver():
 <!-- ============================== 12. PERFORMANCE ============================== -->
 <section id="performance">
 <h2><span class="num">12 ·</span> Performance</h2>
-<nav class="section-links" aria-label="In this section"><a href="#slow-job">Triage order</a> · <a href="#plans">Read EXPLAIN</a> · <a href="#performance-pruning">Pruning</a> · <a href="#performance-broadcast">Broadcast lab</a> · <a href="#performance-small-files">Small files</a> · <a href="#cache">Cache</a> · <a href="#performance-more">More fixes</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#slow-job">Triage order</a> · <a href="#plans">Read EXPLAIN</a> · <a href="#performance-pruning">Pruning</a> · <a href="#performance-broadcast">Broadcast lab</a> · <a href="#performance-small-files">Small files</a> · <a href="#cache">Cache</a> · <a href="#performance-more">More fixes</a> · <a href="#which-partition">repartition or coalesce?</a> · <a href="#which-cache">cache or save?</a></nav>
 <div class="glance"><p><strong>In short:</strong> <strong>measure first</strong>. Then read less, move less, and change one thing at a time.</p><p><strong>Think of it as:</strong> a doctor. First the examination, then the medicine.</p></div>
 <p class="lead">Measure first. Find the most expensive stage, change one thing, then compare the same query's files read, shuffle bytes, spill, and runtime.</p>
 
@@ -2423,6 +2536,17 @@ Rows: 120 -&gt; 120</pre>
 <p>Always compare the rows too. <strong>Careful:</strong> <code>coalesce(1)</code> can make the <em>whole</em> job slow, because the steps before it also run with one task. If that happens, use <code>repartition(1)</code>: it adds a shuffle, but the earlier work stays parallel.</p></div></details></div><!--/explain-->
 <p class="tip">Aim for files of roughly 128 MB–1 GB. Size the count from the data: 1,000 partitions of 2 MiB coalesced to 50 gives about 40 MiB per task. Too few partitions overload each task and remove parallelism. For Delta tables, use <a href="#delta-maintenance"><code>OPTIMIZE</code></a> or optimized writes instead.</p>
 
+<h3 id="which-partition">repartition or coalesce?</h3>
+<table class="three">
+<thead><tr><th scope="col">Question</th><th scope="col"><code>repartition(n)</code></th><th scope="col"><code>coalesce(n)</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Does it shuffle?</th><td>Yes, all the data moves</td><td>No, it joins partitions that are there</td></tr>
+<tr><th scope="row">Can it make more partitions?</th><td>Yes</td><td>No. From 8, <code>coalesce(20)</code> still gives 8</td></tr>
+<tr><th scope="row">Are the parts equal?</th><td>About equal</td><td>Often not. They are as uneven as before</td></tr>
+<tr><th scope="row">Use it when</th><td>You need more parts, or equal ones, or exactly one file after slow work</td><td>You go from many parts to somewhat fewer, just before a write</td></tr>
+</tbody></table>
+<div class="callout warn"><p><strong>Watch out:</strong> <code>coalesce(1)</code> can slow down the work <em>before</em> it. There is no shuffle, so the steps before it run in one task too. <strong>Measured on a laptop with 4 cores:</strong> a slow function and then one file took 5.1 seconds with <code>coalesce(1)</code>, and 1.4 seconds with <code>repartition(1)</code>.</p></div>
+
 <h3 id="cache">Cache reused work and release it <span class="tag classic">Classic compute</span></h3>
 <p>When several actions reuse the same expensive result, cache it once. Caching data you use once only costs memory.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · cache and unpersist</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">reused = orders.filter(F.col("amount").isNotNull()).cache()
@@ -2444,6 +2568,18 @@ finally:
 <p>Reading a 10-minute result three times costs 30 minutes without the cache, and a little over 10 with it.</p></div></details></div><!--/explain-->
 <p class="tip">On serverless, write the intermediate result to a Delta table instead. Databricks classic also has the automatic <em>disk cache</em> for remote Parquet and Delta files, which needs no code.</p>
 
+<h3 id="which-cache">cache, checkpoint, or save a table?</h3>
+<p>If you use a result only once, do none of these.</p>
+<table class="three">
+<thead><tr><th scope="col">Way</th><th scope="col">Use it when</th><th scope="col">Good to know</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>cache()</code></th><td>You use the same result several times in one job</td><td>Lost when the job ends. Not on Databricks serverless</td></tr>
+<tr><th scope="row"><code>localCheckpoint()</code></th><td>The plan gets too long, for example in a loop</td><td>Cuts the plan. If an executor is lost, the data is lost</td></tr>
+<tr><th scope="row"><code>checkpoint()</code></th><td>The same, in a long job that must survive a lost executor</td><td>Writes to a folder that you set with <code>setCheckpointDir</code></td></tr>
+<tr><th scope="row">Save a table, and read it again</th><td>Other jobs need it, you want to look at it later, or you are on serverless</td><td>Remember to delete it when nobody needs it</td></tr>
+</tbody></table>
+<p><code>cache()</code> keeps the full plan, so it doesn't help with a plan that is too long. That is the job of a checkpoint. See <a href="#err-stack-overflow">StackOverflowError</a>.</p>
+
 <h3 id="performance-more">More common fixes</h3>
 <ul>
   <li><strong>Delta scans many files for selective queries:</strong> use <a href="#liquid-clustering">liquid clustering</a> on filter columns. It rewrites data so rows with similar values sit in the same files, so each file's min/max range is narrow and a filter can skip most files. Then compare files read and bytes scanned.</li>
@@ -2457,6 +2593,7 @@ finally:
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>In one stage, 199 tasks take 10 seconds and one takes 40 minutes. What is it, and what do you check?</summary><p>Skew: one key has most of the rows. Count the rows for each key. It is often NULL or a default value, and you can handle those rows apart. For a join, check that adaptive execution is on.</p></details>
 <details><summary>A Parquet table is partitioned by <code>order_month</code>. You filter only by <code>order_date</code>. Does Spark skip the other months?</summary><p>No. It doesn't know that the two columns belong together. Filter by <code>order_month</code> as well, and check <code>PartitionFilters</code> in the plan.</p></details>
+<details><summary>A job writes one file with <code>coalesce(1)</code>, and the whole job runs in one task. Why?</summary><p>Without a shuffle, the steps before it must run in the same single task. With <code>repartition(1)</code>, they run in parallel, and only the write is one task.</p></details>
 </div>
 </section>
 
