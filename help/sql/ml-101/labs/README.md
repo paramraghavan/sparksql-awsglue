@@ -9,6 +9,7 @@ All data is invented. The labs run on a laptop, with no cloud account.
 | Run | What it does |
 |---|---|
 | `python learn_loans.py` | **Start here.** 22 short lessons with one example (`learn_loans.csv`) |
+| `python run_lesson.py 1` | One lesson only: its code, then its result |
 | `python quick_notes.py` | Common NumPy and pandas calls, and which model to use |
 | `python learn_clinic.py` | The same steps in a clinic, in short form |
 | `python mortgage_run_all.py` | The whole mortgage pipeline, from files to monitoring |

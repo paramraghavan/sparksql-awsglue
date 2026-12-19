@@ -18,6 +18,7 @@ PAGES = {  # file → (page label shown in results)
     "pyspark-101.html": "PySpark 101",
     "databricks-101.html": "Databricks 101",
     "ml-101.html": "ML 101",
+    "graph-101.html": "Graph 101",
     "sql.html": "SQL",
 }
 clean = lambda s: re.sub(r"\s+", " ", s or "").strip()

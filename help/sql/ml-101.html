@@ -234,6 +234,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 .bg-map tr > :first-child { width: 22%; }
 .weeks tr > :first-child { width: 4.2rem; }
 .lesson-out { margin-bottom: 0.3rem; }
+.run-it { margin: 0.3rem 0 1rem; font-size: 0.92em; }
 .try { margin: 0.9rem 0 1.8rem; }
 .deep { border-left: 4px solid #6a4bb0; margin: 1rem 0; }
 .paths > div > p { margin: 0.2rem 0 0.4rem; }
@@ -389,7 +390,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <h2><span class="num">2 ·</span> Set up your laptop</h2>
 <div class="glance"><p><strong>In short:</strong> you need <strong>Python</strong> and four free packages. No cloud account, no server, no graphics card.</p><p><strong>Think of it as:</strong> a small test kitchen. The recipes are the same ones you will cook at work.</p></div>
 <h3 id="ml101-install">Install</h3>
-<p>You need Python 3.11 or newer. Check with <code>python3 --version</code>. Unzip the <a href="./ml-101/ml-101-labs.zip">labs</a>, open a terminal in that folder, and run:</p>
+<p>Everything runs in the <strong>terminal</strong>: the Terminal app on a Mac, the Command Prompt on Windows. You need Python 3.11 or newer. Check with <code>python3 --version</code>. Unzip the <a href="./ml-101/ml-101-labs.zip">labs</a>, open a terminal in that folder, and run:</p>
 <div class="snippet"><div class="snippet-head"><span>Terminal · Mac and Linux </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -447,7 +448,26 @@ python learn_loans.py</code></pre></div>
 <tr><th scope="row"><a href="#ml101-trust">15 to 19</a></th><td>Four boxes, precision and recall, honest chances, a leak, reasons</td><td>Is the result true, and can we explain it?</td></tr>
 <tr><th scope="row"><a href="#ml101-more">20 to 22</a></th><td>Predicting a number, finding groups, saving and using a model</td><td>What else can ML do, and how is it used?</td></tr>
 </tbody></table>
-<p><strong>How to work.</strong> All lessons are in one file, <code>learn_loans.py</code>, with the data in <code>learn_loans.csv</code>. Run all of it with <code>python learn_loans.py</code>. Or open it in VS Code with the Python and Jupyter extensions, and run one lesson at a time. The lessons build on each other, so start at the top. In each lesson: read the idea, <strong>guess the result</strong>, run the code, then do "Try it".</p>
+<h3 id="ml101-where">Where do I run this?</h3>
+<p>On your own computer, in the <strong>terminal</strong>, in the labs folder. You don't need to type the code: it is already in the file <code>learn_loans.py</code>.</p>
+<ol>
+  <li>Do the <a href="#ml101-setup">setup</a> once: unzip the labs, and install the packages.</li>
+  <li>Open the terminal, and go to the folder. If you unzipped it in Downloads:
+<div class="snippet"><div class="snippet-head"><span>Terminal · Mac and Linux: each time you open a new terminal </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">cd ~/Downloads/ml-101-labs
+source .venv/bin/activate</code></pre></div>
+  On Windows, the second line is <code>.venv\Scripts\activate</code>.</li>
+  <li>Run lesson 1. For another lesson, change the number:
+<div class="snippet"><div class="snippet-head"><span>Terminal · One lesson: its code, then its result </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python run_lesson.py 1</code></pre></div>
+  </li>
+</ol>
+<p>Compare the result with "You see" on this page. Each lesson needs the ones before it, and <code>run_lesson.py</code> runs those for you. <code>python learn_loans.py</code> runs all 22 lessons at once.</p>
+<details><summary>Do you want to change the code? Use VS Code or PyCharm</summary>
+<ul>
+  <li><strong>VS Code:</strong> install the Python and Jupyter extensions, open the <code>ml-101-labs</code> <em>folder</em>, then <code>learn_loans.py</code>. Above each lesson, click <strong>Run Cell</strong>. Choose the Python in <code>.venv</code> when it asks, and say yes if it wants to install <code>ipykernel</code>.</li>
+  <li><strong>PyCharm:</strong> open the folder as a project, and choose the Python in <code>.venv</code>. Select the code of a lesson, right-click, and choose <strong>Execute Selection in Python Console</strong>.</li>
+  <li>In both, start with lesson 1 and go down. Otherwise you get <code>NameError: name 'loans' is not defined</code>.</li>
+</ul></details>
+<p><strong>How to learn.</strong> In each lesson: read the idea, <strong>guess the result</strong>, run it, then do "Try it". After the lessons, look for <strong>Run it</strong> below each code box. It tells you which command to use.</p>
 <h3 id="ml101-l1">Lesson 1 · The question, and one row</h3>
 <p><strong>The idea.</strong> Machine learning starts with a question about <strong>one row</strong>. Here one row is one loan on 5 January. The question is: <em>will it be 60 or more days late in the next six months?</em> The answer is yes or no, so this is called <strong>classification</strong>.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 1 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import numpy as np
@@ -456,6 +476,7 @@ import pandas as pd
 loans = pd.read_csv("learn_loans.csv")
 print(len(loans), "rows")
 print(loans[["year", "loan_id", "credit_score", "days_late_now", "went_60_late"]].head(3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 1</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">19121 rows
    year  loan_id  credit_score  days_late_now  went_60_late
@@ -478,6 +499,7 @@ print(loans[["year", "loan_id", "credit_score", "days_late_now", "went_60_late"]
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 2 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">label = "went_60_late"
 print(loans[label].value_counts())
 print("Share of yes:", round(loans[label].mean(), 3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 2</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">went_60_late
 0    18288
@@ -493,6 +515,7 @@ print(old.groupby("days_late_now")[label].agg(["count", "mean"]).round(3))
 
 band = pd.cut(old.credit_score, [500, 600, 650, 700, 750, 850])
 print(old.groupby(band, observed=True)[label].agg(["count", "mean"]).round(3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 3</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">               count   mean
 days_late_now
@@ -513,6 +536,7 @@ credit_score
 test = loans[loans.year == 2025].copy()
 print("train:", len(train), "loans,", train[label].sum(), "yes")
 print("test: ", len(test), "loans,", test[label].sum(), "yes")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 4</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">train: 8838 loans, 333 yes
 test:  10283 loans, 500 yes</pre>
@@ -529,6 +553,7 @@ def found(score):
 random_order = np.random.default_rng(0).random(len(test))
 print("phone 400 at random:   ", found(random_order))
 print("phone late loans first:", found(test.days_late_now))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 5</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">phone 400 at random:    18
 phone late loans first: 113</pre>
@@ -564,6 +589,7 @@ print(f"start = {start:.2f}, weight = {weight:.2f}")
 for credit_score in (600, 700, 800):
     total = start + weight * (credit_score - 700) / 50
     print(credit_score, "-&gt; chance", round(1 / (1 + np.exp(-total)), 3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 6</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">start = -3.18, weight = -0.81
 600 -&gt; chance 0.173
@@ -590,6 +616,7 @@ for step in range(1001):
         print(f"step {step:4}  start {start:5.2f}  weight {weight:5.2f}  loss {loss:.3f}")
     start -= 0.5 * np.mean(chance - y)                # 3 correct both numbers a little
     weight -= 0.5 * np.mean((chance - y) * x)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 7</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">step    0  start  0.00  weight  0.00  loss 0.693
 step    1  start -0.23  weight -0.12  loss 0.571
@@ -613,6 +640,7 @@ model.fit(train[numbers], train[label])
 print(pd.Series(model[-1].coef_[0], index=numbers).round(2))
 print("found with one feature:  ", found(one.predict_proba(steps(test))[:, 1]))
 print("found with five features:", found(model.predict_proba(test[numbers])[:, 1]))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 8</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">credit_score    -0.81
 dti              0.41
@@ -632,6 +660,7 @@ features = numbers + ["is_broker", "times_late_12m"]               # and one fac
 model.fit(train[features], train[label])
 chance = model.predict_proba(test[features])[:, 1]
 print("found with seven features:", found(chance))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 9</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">found with seven features: 144</pre>
 <p><strong>What it tells you.</strong> From 133 to 144, with the same model. This is why data engineers matter so much in ML.</p>
@@ -644,6 +673,7 @@ print("found with seven features:", found(chance))</code></pre></div>
 tree = DecisionTreeClassifier(max_depth=2, min_samples_leaf=50).fit(train[features], train[label])
 print(export_text(tree, feature_names=features, show_weights=True))
 print("found:", found(tree.predict_proba(test[features])[:, 1]))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 10</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">|--- days_late_now &lt;= 15.00
 |   |--- credit_score &lt;= 702.50
@@ -681,6 +711,7 @@ yes = rng.choice(chance[test[label] == 1], 100_000)       # take one loan that w
 no = rng.choice(chance[test[label] == 0], 100_000)        # and one that did not
 print("the late loan has the higher chance:", round((yes &gt; no).mean(), 2))
 print("the same number from scikit-learn:  ", round(roc_auc_score(test[label], chance), 2))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 11</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">the late loan has the higher chance: 0.78
 the same number from scikit-learn:   0.78</pre>
@@ -694,6 +725,7 @@ the same number from scikit-learn:   0.78</pre>
     seen = roc_auc_score(train[label], t.predict_proba(train[features])[:, 1])
     new = roc_auc_score(test[label], t.predict_proba(test[features])[:, 1])
     print(f"questions in a row: {str(depth):4}  loans it has seen {seen:.2f}  new loans {new:.2f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 12</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">questions in a row: 1     loans it has seen 0.61  new loans 0.60
 questions in a row: 2     loans it has seen 0.63  new loans 0.60
@@ -714,6 +746,7 @@ for depth in (1, 2, 4, 6, 10):
     t = DecisionTreeClassifier(max_depth=depth, random_state=0)
     five = cross_val_score(t, train[features], train[label], cv=5, scoring="roc_auc")
     print(f"depth {depth:2}  five results {five.round(2)}  average {five.mean():.2f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 13</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">depth  1  five results [0.66 0.59 0.6  0.61 0.62]  average 0.61
 depth  2  five results [0.67 0.6  0.7  0.72 0.63]  average 0.66
@@ -736,6 +769,7 @@ contest = {
 for name, m in contest.items():
     score = m.fit(train[features], train[label]).predict_proba(test[features])[:, 1]
     print(f"{name:20} found {found(score)}   AUC {roc_auc_score(test[label], score):.3f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 14</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">logistic regression  found 144   AUC 0.779
 one tree             found 133   AUC 0.728
@@ -771,6 +805,7 @@ print(f"the model finds {np.mean(gain):.0f} more loans, "
       f"95% range {low:.0f} to {high:.0f}")
 better = np.mean(np.array(gain) &gt; 0)
 print(f"the model is better in {better:.0%} of the test sets")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_1_luck.py</code>.</p>
 <pre class="explain-out" tabindex="0">the model finds 10 more loans, 95% range -2 to 22
 the model is better in 93% of the test sets</pre>
 <p>The range includes zero. So the honest sentence is: "The model is <em>probably</em> a little better than the rule, and we can't be sure from one test year." The test covers only this one period, so the true uncertainty is larger still. If the rule is cheaper to run, keeping it is a good decision.</p>
@@ -796,6 +831,7 @@ test["call"] = test.chance.rank(ascending=False, method="first") &lt;= CALLS
 print(pd.crosstab(test.call, test[label]))
 print("accuracy:            ", round((test.call == test[label]).mean(), 3))
 print("accuracy, always no: ", round((test[label] == 0).mean(), 3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 15</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">went_60_late     0    1
 call
@@ -817,6 +853,7 @@ recall    = 144 found / 500 real   = 0.29</code></pre></div>
     picked = test.nlargest(calls, "chance")
     print(f"{calls:5} calls  precision {picked[label].mean():.2f}"
           f"  recall {picked[label].sum() / test[label].sum():.2f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 16</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">  100 calls  precision 0.69  recall 0.14
   400 calls  precision 0.36  recall 0.29
@@ -829,6 +866,7 @@ recall    = 144 found / 500 real   = 0.29</code></pre></div>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 17 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">group = pd.qcut(test.chance, 5, labels=["lowest", "low", "middle", "high", "highest"])
 print(test.groupby(group, observed=True).agg(
     loans=("chance", "size"), model_said=("chance", "mean"), really=(label, "mean")).round(3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 17</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">         loans  model_said  really
 chance
@@ -846,6 +884,7 @@ cheat = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), Logist
 cheat.fit(train[leaky], train[label])
 print("found without the flag:", found(test.chance))
 print("found with the flag:   ", found(cheat.predict_proba(test[leaky])[:, 1]))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 18</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">found without the flag: 144
 found with the flag:    187</pre>
@@ -859,6 +898,7 @@ push = pd.Series(scaled * model[-1].coef_[0], index=features)
 print("loan", one_loan.loan_id.item(), " chance", round(one_loan.chance.item(), 2))
 print(pd.DataFrame({"value": one_loan[features].iloc[0], "push": push})
         .sort_values("push", ascending=False).round(2))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 19</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">loan 1729  chance 0.92
                  value  push
@@ -900,6 +940,7 @@ always_average = (new_loans.rate - train.rate.mean()).abs().mean()
 with_model = (new_loans.rate - guess).abs().mean()
 print("wrong by, if we always say the average:", round(always_average, 2))
 print("wrong by, with the model:              ", round(with_model, 2))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 20</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">new loans: 2252
 wrong by, if we always say the average: 1.76
@@ -915,6 +956,7 @@ ready = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
 train["group"] = KMeans(3, n_init=10, random_state=0).fit_predict(ready.fit_transform(train[facts]))
 print(train.groupby("group")[facts + [label]].mean().round(2)
         .assign(loans=train.group.value_counts()))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 21</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">       credit_score    dti    ltv  rate  went_60_late  loans
 group
@@ -936,6 +978,7 @@ new = pd.DataFrame([{"credit_score": 655, "dti": 44, "ltv": 88, "rate": 6.1,
 answer = saved.predict_proba(new[features])[0, 1]
 limit = test.chance.nlargest(CALLS).min()                 # the lowest chance that got a call
 print("chance:", round(answer, 2), "-&gt;", "phone" if answer &gt;= limit else "wait")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_lesson.py 22</code></p>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">chance: 0.8 -&gt; phone</pre>
 <p><strong>What it tells you.</strong> A new loan gets a chance of 0.80, and that is high enough to be among the 400 calls. The fill values, the scaling, and the weights are all inside the file, so the new loan is treated like the training loans.</p>
@@ -987,6 +1030,7 @@ print(f"Missed, 100 highest scores:    {top.missed.mean():.0%}")
 new = pd.DataFrame({"days_waited": [3, 45], "missed_before": [0, 2]})
 new["chance"] = model.predict_proba(new[features])[:, 1].round(2)
 print(new.to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python learn_clinic.py</code>.</p>
 <div class="explain" data-explain="6f1e5d2105"><p class="explain-head">What this does</p><p>Learns from 1,500 past appointments, checks itself on 500 others, then gives two new patients a chance of not coming.</p>
 <p><strong>When to use it:</strong> As a short form to copy for any yes or no question. Change the file, the two feature names, and the label.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1050,6 +1094,7 @@ SELECT * FROM read_csv('data/loans.csv');
 
 CREATE OR REPLACE TABLE raw_payments AS
 SELECT * FROM read_csv('data/payments.csv');</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_2_load_and_check.sql</code> for you.</p>
 <p>The raw tables are never changed. If a cleaning rule turns out to be wrong, you can start again from them.</p>
 <h3 id="ml101-clean">Clean</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Fix two known problems <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE OR REPLACE TABLE loans AS
@@ -1062,6 +1107,7 @@ SELECT *
 FROM raw_payments
 QUALIFY row_number() OVER (PARTITION BY loan_id, month_end
                            ORDER BY received_on) = 1;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_2_load_and_check.sql</code> for you.</p>
 <div class="explain" data-explain="8344fdc0dd"><p class="explain-head">What this does</p><p>Turns the fake value 999 into "unknown", and keeps one row for each loan and month.</p>
 <p><strong>When to use it:</strong> Right after loading. Write one rule for each problem you know about, and say why in a comment.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1092,6 +1138,7 @@ UNION ALL
 SELECT 'newest month is complete',
        CASE WHEN max(month_end) &gt;= DATE '2025-12-31' THEN 0 ELSE 1 END, 0
 FROM payments;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_2_load_and_check.sql</code> for you.</p>
 <div class="explain" data-explain="3b80a1568a"><p class="explain-head">What this does</p><p>Counts the bad rows for each check, next to how many are allowed.</p>
 <p><strong>When to use it:</strong> Every run, before the features. A model doesn't complain about bad data. It gives wrong scores quietly.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1109,6 +1156,7 @@ one row per loan and month         0        0 True
 <div class="snippet"><div class="snippet-head"><span>SQL · One as-of date for each month <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE OR REPLACE TABLE as_of_dates AS
 SELECT unnest(generate_series(DATE '2023-01-05', DATE '2026-01-05',
                               INTERVAL 1 MONTH))::DATE AS as_of;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_3_features.sql</code> for you.</p>
 <p>Each loan appears once for each date. One loan that is open for three years gives 36 training rows, so you learn from the same loan in good and bad months.</p>
 <h3 id="ml101-features">Features: look back</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · What was known on each date <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE OR REPLACE TABLE loan_features AS
@@ -1142,6 +1190,7 @@ FROM history h
 JOIN loans l USING (loan_id)
 WHERE h.days_late_now &lt; 60 -- not already in trouble
   AND h.last_month &gt; h.as_of - INTERVAL 1 MONTH; -- still open</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_3_features.sql</code> for you.</p>
 <div class="explain" data-explain="7f796fcb3f"><p class="explain-head">What this does</p><p>For each loan and as-of date, describes the last 12 months of payments in one row.</p>
 <p><strong>When to use it:</strong> For any model about things that change over time: loans, patients, customers, machines.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1173,6 +1222,7 @@ SELECT f.*,
                  AND p.days_past_due &gt;= 60)::INT AS went_60_late
 FROM loan_features f
 WHERE f.as_of + INTERVAL 6 MONTH &lt;= DATE '2026-01-05'; -- the six months are over</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>. It runs <code>mortgage_3_features.sql</code> for you.</p>
 <div class="explain" data-explain="3f661ea13c"><p class="explain-head">What this does</p><p>Adds the answer, 1 or 0, to each row. It leaves out rows whose six months are not over.</p>
 <p><strong>When to use it:</strong> Once for training. You can't build a label for today, because nobody knows it yet. That is why you need a model.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1203,6 +1253,7 @@ for name, columns in {"without the leak": honest,
     model.fit(train[columns], train.went_60_late)
     score = model.predict_proba(test[columns])[:, 1]
     print(f"{name:18} average precision {average_precision_score(test.went_60_late, score):.3f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_4b_leakage.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="6bed42a1b0"><p class="explain-head">What this does</p><p>Trains the same model twice. The second time, it may also use the flag.</p>
 <p><strong>When to use it:</strong> Run a test like this when a score looks too good, or when one feature is far stronger than the others.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1254,6 +1305,7 @@ features = (history.join(loans, "loan_id")
     .select("as_of", "loan_id", "days_late_now", "worst_12m", "times_late_12m", "months_since_late",
             "credit_score", "dti", "rate", "channel",
             F.round(F.col("ltv") * F.col("balance") / F.col("amount"), 1).alias("current_ltv")))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_3_features_spark.py</code>, after <code>python mortgage_run_all.py</code> and <code>python -m pip install -r requirements-optional.txt</code>.</p>
 <div class="explain" data-explain="1cdeaf0add"><p class="explain-head">What this does</p><p>Builds the same features as the SQL file, with DataFrame code.</p>
 <p><strong>When to use it:</strong> When the payment table has hundreds of millions of rows, or your team already works in Spark.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1275,6 +1327,7 @@ largest difference in current_ltv: 0.0</pre></div></details></div><!--/explain--
 
 newest = from_sql.where("as_of = DATE '2026-01-05'")
 scores = newest.mapInPandas(score_batches, schema="loan_id long, score double")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_3_features_spark.py</code>, after <code>python mortgage_run_all.py</code> and <code>python -m pip install -r requirements-optional.txt</code>.</p>
 <p>On a cluster, the workers must be able to read the model file. Put it in shared storage, and install the same scikit-learn version on the workers.</p>
 <p class="sources">More: <a href="./pyspark-dataframe-cheatsheet.html#pandas-udf">pandas UDFs in the PySpark guide</a> · <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.mapInPandas.html">mapInPandas</a></p>
 
@@ -1293,6 +1346,7 @@ scores = newest.mapInPandas(score_batches, schema="loan_id long, score double")<
 # The gap matters: a label from June 2024 uses payments up to December 2024.
 train = rows[rows.as_of &lt;= "2024-06-05"]
 test = rows[(rows.as_of &gt;= "2025-01-05") &amp; (rows.as_of &lt;= "2025-03-05")]</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_4_train.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <p>Why the gap? A row from June 2024 has a label that uses payments up to December 2024. Without the gap, training would already know part of the test period.</p>
 <h3 id="ml101-pipeline">Put the preparation inside the model</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Two models with the same preparation <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def prepare():
@@ -1306,6 +1360,7 @@ models = {
     "boosted trees": make_pipeline(prepare(), HistGradientBoostingClassifier(
         max_iter=150, learning_rate=0.05, max_leaf_nodes=15, random_state=0)),
 }</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_4_train.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="7630edd20f"><p class="explain-head">What this does</p><p>Builds one object that fills gaps, scales numbers, turns words into columns, and then predicts.</p>
 <p><strong>When to use it:</strong> Always. Preparation and model are saved together, so new data is treated the same way as the training data.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1331,6 +1386,7 @@ for name, model in models.items():
     results.append(report(name, model.predict_proba(test[NUMBERS + WORDS])[:, 1]))
 print(f"train {len(train):,} rows, test {len(test):,} rows, {test[LABEL].mean():.1%} yes")
 print(pd.DataFrame(results).to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_4_train.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="fb5303a398"><p class="explain-head">What this does</p><p>Measures the rule and both models on the same test rows, in the same way.</p>
 <p><strong>When to use it:</strong> In every project, before you show a result to anybody.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1383,6 +1439,7 @@ card = {"version": VERSION, "algorithm": "logistic regression",
 with open(f"model_{VERSION}.json", "w") as f:
     json.dump(card, f, indent=2)
 train[NUMBERS + WORDS].to_parquet("training_sample.parquet")      # for monitoring later</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_4_train.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <p>Six months from now, somebody will ask: which data, which features, how good? The small JSON file answers that. Teams call it a <strong>model card</strong>.</p>
 <div class="callout warn"><p><strong>Watch out: only load model files you trust.</strong> A <code>joblib</code> or <code>pickle</code> file can run any code when it is opened. Also keep the same scikit-learn version for training and scoring.</p></div>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
@@ -1424,6 +1481,7 @@ train[NUMBERS + WORDS].to_parquet("training_sample.parquet")      # for monitori
     db.execute("INSERT INTO loan_scores BY NAME SELECT * FROM scores")
     db.execute("COMMIT")
     total = db.execute("SELECT count(*) FROM loan_scores WHERE as_of = ?", [AS_OF]).fetchone()[0]</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_5_score.py 2026-01-05</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="654286ae2c"><p class="explain-head">What this does</p><p>Scores every open loan for one date, adds the two main reasons, and saves the result in a table.</p>
 <p><strong>When to use it:</strong> Every month here. For a pharmacy, every night.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1444,6 +1502,7 @@ WHERE as_of = DATE '2026-01-05'
   AND model_version = '2025-10-01'
 ORDER BY score DESC
 LIMIT 460;                               -- 5% of 9,195 loans</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python mortgage_run_all.py</code>. Then start <code>python</code>, type <code>import duckdb</code>, and put the query between the quotes: <code>duckdb.connect("mortgage.duckdb").sql("""…""").show()</code></p>
 <h3 id="ml101-api">Answer one request at a time (optional)</h3>
 <p>Use an API when a person or a program is waiting: a card payment, or a form on a screen.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · A small API <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">"""Mortgage lab, step 7. Answer one request at a time.
@@ -1473,6 +1532,7 @@ class Loan(BaseModel):
 def score(loan: Loan):
     row = pd.DataFrame([loan.model_dump()]).astype({"credit_score": float, "dti": float})
     return {"score": round(float(model.predict_proba(row)[0, 1]), 4), "model_version": VERSION}</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>uvicorn mortgage_7_api:app</code>, after <code>python mortgage_run_all.py</code> and <code>python -m pip install -r requirements-optional.txt</code>.</p>
 <div class="explain" data-explain="30eebbc4d1"><p class="explain-head">What this does</p><p>Loads the model once, checks each request, and returns a score with the model version.</p>
 <p><strong>When to use it:</strong> Only when the answer is needed within seconds.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1512,6 +1572,7 @@ numbers = [f for f in features if f != "channel"]
 drift = pd.DataFrame({"feature": numbers, "psi": [round(psi(then[f], now[f]), 3) for f in numbers]})
 drift["status"] = np.select([drift.psi &gt;= .25, drift.psi &gt;= .10], ["look now", "watch"], "ok")
 print(drift.sort_values("psi", ascending=False).to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_6_monitor.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="a131c1eb1e"><p class="explain-head">What this does</p><p>Compares today's values of each feature with the values used in training, and gives each one a number.</p>
 <p><strong>When to use it:</strong> At each scoring run.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1537,6 +1598,7 @@ by_month = recent.groupby("as_of").apply(lambda g: pd.Series({
     "roc_auc": round(roc_auc_score(g.went_60_late, g.score), 3)}))
 by_month["actual_vs_expected"] = (by_month.actual / by_month.expected).round(2)
 print(by_month.to_string())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_6_monitor.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="1fb8bd1b49"><p class="explain-head">What this does</p><p>For each past month, compares the share of late loans that the model expected with the share that came.</p>
 <p><strong>When to use it:</strong> As soon as the six months are over. This check is slower than drift, and it is the one that counts.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1582,6 +1644,7 @@ print(f"shift learned on January: {shift:.2f}")
 print(f"July, before:  expected {july.chance.mean():.1%}")
 print(f"July, after:   expected {correct(july.chance, shift).mean():.1%}")
 print(f"July, really:           {july.went_60_late.mean():.1%}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_2_recalibrate.py</code>, after <code>python mortgage_run_all.py</code>.</p>
 <pre class="explain-out" tabindex="0">shift learned on January: 0.18
 July, before:  expected 4.5%
 July, after:   expected 5.2%
@@ -1615,6 +1678,7 @@ for step in STEPS:
     began = time.time()
     subprocess.run([sys.executable, step], check=True)     # an error here stops the run
     print(f"=== done in {time.time() - began:.1f} s", flush=True)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_run_all.py</code>.</p>
 <p>The important part is <code>check=True</code>. When the data check fails, the scoring step never runs, and yesterday's scores stay in place.</p>
 <h3 id="ml101-schedule">Put it on a schedule</h3>
 <p>Training and scoring have different rhythms. Score each month, and train again perhaps twice a year, with a person looking at the result.</p>
@@ -1637,6 +1701,7 @@ for leaves in (7, 15, 31):
         mlflow.log_metric("average_precision", score)
 best = mlflow.search_runs(order_by=["metrics.average_precision DESC"])
 print(best[["tags.mlflow.runName", "metrics.average_precision"]].round(3).to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mlflow_example.py</code>, after <code>python mortgage_run_all.py</code> and <code>python -m pip install -r requirements-optional.txt</code>.</p>
 <div class="explain" data-explain="446c2931ed"><p class="explain-head">What this does</p><p>Trains three models, and saves the settings and the result of each one.</p>
 <p><strong>When to use it:</strong> As soon as you try more than two or three settings.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1681,6 +1746,7 @@ SELECT * FROM (VALUES
   ('P2', DATE '2025-01-01', 30), ('P2', DATE '2025-02-20', 30),
   ('P3', DATE '2025-01-01', 30), ('P3', DATE '2025-01-21', 30), ('P3', DATE '2025-02-20', 40)
 ) t(patient_id, fill_date, days_supply);</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_1_medicine_refills.py</code>. It runs <code>case_1_medicine_refills.sql</code> for you.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Share of days with medicine <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH covered AS (                        -- one row for each day a patient had medicine
   SELECT DISTINCT patient_id,
          unnest(generate_series(fill_date, fill_date + (days_supply - 1)::INT,
@@ -1702,6 +1768,7 @@ LEFT JOIN covered c
   ON c.patient_id = p.patient_id AND c.day &lt;= p.last_day
 GROUP BY p.patient_id, first_day, last_day
 ORDER BY pdc;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_1_medicine_refills.py</code>. It runs <code>case_1_medicine_refills.sql</code> for you.</p>
 <div class="explain" data-explain="7b996962b6"><p class="explain-head">What this does</p><p>Makes one row for each day a patient had medicine, then counts the days.</p>
 <p><strong>When to use it:</strong> When the rule is known and agreed. Many "AI" requests end here, and that is a success.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1733,6 +1800,7 @@ FROM ordered
 WHERE NOT died                                                -- can't come back
   AND discharged + INTERVAL 30 DAY &lt;= DATE '2025-12-31'      -- 30 days have passed
 ORDER BY discharged, patient_id</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_2_readmission.py</code>.</p>
 <div class="explain" data-explain="e071f2c858"><p class="explain-head">What this does</p><p>For each stay, looks at the next one, and marks it 1 if it starts within 30 days and was not planned.</p>
 <p><strong>When to use it:</strong> For any question like "does it happen again within N days?"</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1754,6 +1822,7 @@ test["group"] = pd.qcut(test.score, 5, labels=["lowest", "low", "middle", "high"
 print(test.groupby("group", observed=True)
       .agg(stays=("score", "size"), predicted=("score", "mean"), came_back=("back_in_30", "mean"))
       .round(3).to_string())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_2_readmission.py</code>.</p>
 <div class="explain" data-explain="18e421d9e1"><p class="explain-head">What this does</p><p>Puts the test stays into five groups by score, and compares the predicted share with the real share.</p>
 <p><strong>When to use it:</strong> Whenever people read the chance itself, as doctors do.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1781,6 +1850,7 @@ WINDOW last_hour AS (PARTITION BY card_id ORDER BY paid_at
                         RANGE BETWEEN INTERVAL 30 DAY PRECEDING
                               AND INTERVAL 1 SECOND PRECEDING)
 ORDER BY paid_at, card_id</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_3_card_fraud.py</code>.</p>
 <div class="explain" data-explain="fcd2a5b59a"><p class="explain-head">What this does</p><p>Compares each payment with the recent past of the same card.</p>
 <p><strong>When to use it:</strong> For "is this normal for this person?" questions. The comparison with yourself is often the best feature.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1810,6 +1880,7 @@ for name, score in scores.items():
     found = test.assign(s=score).nlargest(REVIEWS, "s").fraud.sum()
     share = found / test.fraud.sum()
     print(f"{name:28} {found:3} fraud in {REVIEWS} reviews, {share:.0%} of all fraud")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_3_card_fraud.py</code>.</p>
 <div class="explain" data-explain="80ef298b78"><p class="explain-head">What this does</p><p>Compares two rules, a model that only looks for unusual rows, and a model that learned from known fraud.</p>
 <p><strong>When to use it:</strong> For rare events with a fixed number of checks.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1848,6 +1919,7 @@ FROM sales
 WINDOW w AS (PARTITION BY drug ORDER BY week)
 QUALIFY packs_last_year IS NOT NULL
 ORDER BY week, drug</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_4_medicine_demand.py</code>.</p>
 <div class="explain" data-explain="fad8fd57cc"><p class="explain-head">What this does</p><p>For each medicine and week, adds what was sold two weeks ago, last year, and on average.</p>
 <p><strong>When to use it:</strong> For any number that repeats by week, month, or year.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1880,6 +1952,7 @@ for name, guess in {"same as last year": done.packs_last_year,
     print(f"{name:20} wrong by {abs(done.packs - guess).sum() / done.packs.sum():.1%} of packs sold")
 enough = (done.packs &lt;= done.order_up_to).mean()
 print(f"Weeks when the 'order up to' amount was enough: {enough:.0%}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_4_medicine_demand.py</code>.</p>
 <div class="explain" data-explain="762dc0e420"><p class="explain-head">What this does</p><p>Pretends to be at four moments in 2025. Each time, it learns from the past and forecasts the next 13 weeks.</p>
 <p><strong>When to use it:</strong> For every forecast. One test period can be lucky.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1913,6 +1986,7 @@ SELECT *, round(0.25 * first_like + 0.30 * last_like
 FROM candidates
 QUALIFY row_number() OVER (PARTITION BY pharmacy_id
                            ORDER BY score DESC, hospital_id) = 1</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_5_match_patients.py</code>.</p>
 <div class="explain" data-explain="a64a85b894"><p class="explain-head">What this does</p><p>For each pharmacy patient, finds the hospital patient who looks most alike, with a score from 0 to 1.</p>
 <p><strong>When to use it:</strong> When two tables describe the same people, companies, or addresses, and have no common key.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1926,11 +2000,13 @@ QUALIFY row_number() OVER (PARTITION BY pharmacy_id
 <p>Score: 0.25 × 0.94 + 0.30 × 1 + 0.35 × 1 + 0 = 0.89, a match.</p></div></details></div><!--/explain-->
 <div class="snippet"><div class="snippet-head"><span>Python · Three answers, not two <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">pairs["decision"] = np.select([pairs.score &gt;= .87, pairs.score &gt;= .75],
                               ["match", "person decides"], "no match")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_5_match_patients.py</code>.</p>
 <h4 id="ml101-twins">Then test the hard case: twins</h4>
 <p>We added 60 twins whose brother or sister is in the hospital system, but who are not in it themselves. They share a last name, a birthday, and an address.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · A guard for people who live together <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Twins share a last name, birthday, and address. Never match them on score alone.
 different_name = (pairs.decision == "match") &amp; (pairs.first_like &lt; 0.80)
 pairs.loc[different_name, "decision"] = "person decides"</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_5_match_patients.py</code>.</p>
 <div class="explain" data-explain="df3ec000be"><p class="explain-head">What this does</p><p>Sends a pair to a person when the score is high but the first names are different.</p>
 <p><strong>When to use it:</strong> When a wrong match is dangerous. Here, it would mix the medicines of two people.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -1973,6 +2049,7 @@ auto = test[test.sure &gt;= 0.80]
 share, right = len(auto) / len(test), (auto.kind == auto.guess).mean()
 print(f"Sorted by the model: {share:.0%}, and {right:.1%} of those are right")
 print(f"Sent to a person:    {1 - share:.0%}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_6_sort_documents.py</code>.</p>
 <div class="explain" data-explain="d47722eacc"><p class="explain-head">What this does</p><p>Learns which pieces of words belong to which kind of document, and sends unsure cases to a person.</p>
 <p><strong>When to use it:</strong> For emails, tickets, scans, or notes, when you have a few hundred sorted examples of each kind.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2003,6 +2080,7 @@ def find(question, k=3):
     """Search by words: good for names, codes, and exact terms."""
     scores = (search.transform([question]) @ index.T).toarray()[0] / 2      # 0 to 1
     return passages.assign(score=scores.round(2)).nlargest(k, "score")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_7_ask_documents.py</code>.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · 2. Build the prompt, and ask <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def build_prompt(question, found):
     sources = "\n".join(f"[{p.id}] {p.text}" for p in found.itertuples())
     return f"""Answer the question using only the sources below.
@@ -2020,6 +2098,7 @@ def ask(question, model=None):
         return prompt                                     # read it before you send it anywhere
     return ollama("generate", {"model": model, "prompt": prompt, "stream": False,
                                "options": {"temperature": 0}})["response"].strip()</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_7_ask_documents.py</code>.</p>
 <div class="explain" data-explain="84f96cfcd7"><p class="explain-head">What this does</p><p>Puts the three best passages and the question into one text, with clear rules for the answer.</p>
 <p><strong>When to use it:</strong> For questions about your own policies, manuals, or contracts.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2052,6 +2131,7 @@ def find_by_meaning(question, k=3):
     vectors = embed([f"search_document: {p.title}. {p.text}" for p in passages.itertuples()])
     scores = vectors @ embed([f"search_query: {question}"])[0]
     return passages.assign(score=scores.round(2)).nlargest(k, "score")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_7_ask_documents.py</code>.</p>
 <h3 id="ml101-rag-test">Test the search by itself</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Questions with a known right passage <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">tests = [("How early can I get a refill?", "refill-1"),
          ("What temperature should vaccines be stored at?", "cold-1"),
@@ -2074,6 +2154,7 @@ model = sys.argv[1] if len(sys.argv) &gt; 1 else None
 check_search("By words", find)
 if model:
     check_search("By meaning", find_by_meaning)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_7_ask_documents.py</code>.</p>
 <div class="explain" data-explain="e7e28067f0"><p class="explain-head">What this does</p><p>Counts how often the right passage comes first, and how often it is in the top three.</p>
 <p><strong>When to use it:</strong> Before you look at a single written answer, and again after each change.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2137,6 +2218,7 @@ SELECT *,
          OVER (PARTITION BY loan_id ORDER BY month_end) AS months_could_save
 FROM open_months
 QUALIFY paid_off_next_month IS NOT NULL; -- the next month is known</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python prepay_run_all.py</code>. It runs <code>prepay_2_features.sql</code> for you.</p>
 <div class="explain" data-explain="3cdd4d4eeb"><p class="explain-head">What this does</p><p>For every month a loan is open, says what we knew at the end of that month, and if it was paid off in the next one.</p>
 <p><strong>When to use it:</strong> For any "when will it happen?" question: customers who leave, machines that fail, patients who stop a treatment.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2165,6 +2247,7 @@ trees = HistGradientBoostingClassifier(
     monotonic_cst=direction, random_state=0)
 for name, model in {"logistic": logistic, "boosted trees": trees}.items():
     test[name] = model.fit(train[FEATURES], train[LABEL]).predict_proba(test[FEATURES])[:, 1]</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python prepay_3_train.py</code>, after <code>python prepay_run_all.py</code>.</p>
 <div class="explain" data-explain="7d8b719d8a"><p class="explain-head">What this does</p><p>Trains on 2018 to 2023 and tests on February 2024 to November 2025.</p>
 <p><strong>When to use it:</strong> When the order isn't enough, and the total must be right too.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2200,6 +2283,7 @@ SELECT months, loans, round(100 * still_open) AS percent_still_open
 FROM curve
 WHERE months IN (12, 24, 36, 48, 60, 72, 84)
 ORDER BY months</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python prepay_4_survival.py</code>, after <code>python prepay_run_all.py</code>.</p>
 <div class="explain" data-explain="87e232246f"><p class="explain-head">What this does</p><p>For each age, asks: of the loans that reached this age, how many left? Then it multiplies the shares that stayed.</p>
 <p><strong>When to use it:</strong> For any "how long until …?" question where some cases are not finished yet.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2232,6 +2316,7 @@ ORDER BY months</code></pre></div>
 
 print(f"{len(today):,} open loans, ${today.balance.sum() / 1e9:.1f} billion")
 print(pd.DataFrame([next_year(c) for c in (1.0, 0.0, -1.0, -2.0)]).to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python prepay_5_what_if.py</code>, after <code>python prepay_run_all.py</code>.</p>
 <div class="explain" data-explain="0c2cd37925"><p class="explain-head">What this does</p><p>Takes every loan that is open today, changes the market rate, and adds up the expected payoffs for a year.</p>
 <p><strong>When to use it:</strong> For plans and stress tests. This is called a <strong>scenario</strong>.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2279,6 +2364,7 @@ by_age = test.groupby("age_group", observed=True).apply(lambda g: pd.Series({
     "stays": len(g), "came_back": g.back_in_30.mean(), "called": g.called.mean(),
     "found": g.loc[g.back_in_30 == 1, "called"].mean()}))           # share of real cases we called
 print(by_age.round(3).to_string())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python case_2_readmission.py</code>.</p>
 <div class="explain" data-explain="1964631b8f"><p class="explain-head">What this does</p><p>For each age group, shows how many came back, how many were called, and how many of the real cases were found.</p>
 <p><strong>When to use it:</strong> For every model about people, before it is used and at each review. Use the groups that matter in your setting.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2366,6 +2452,7 @@ print(duckdb.sql("""
     GROUP BY l.channel
     ORDER BY l.channel
 """).df().to_string(index=False))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python mortgage_look_at_data.py</code>, after you unzipped the sample data, or after <code>python mortgage_run_all.py</code>.</p>
 <div class="explain" data-explain="45829fadca"><p class="explain-head">What this does</p><p>Finds the worst month of each loan, then shows the share that was ever 60 or more days late, for each channel.</p>
 <p><strong>When to use it:</strong> As the first thing you do with any new data: join the files, count the rows, and ask one simple question.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -2585,6 +2672,7 @@ print(np.clip(scores, 600, 750))                         # cut off very low and 
 print(np.argsort(-scores)[:2])                           # positions of the two highest
 rng = np.random.default_rng(0)                           # a fixed seed: same numbers every run
 print(rng.integers(1, 7, size=5))                        # five dice</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python quick_notes.py</code>.</p>
 <p><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">nan 675.7
 ['ok' 'ok' 'ok' 'low']
@@ -2624,6 +2712,7 @@ print(loans.assign(start_year=loans.start_month.dt.year)
            .agg(loans=("loan_id", "nunique"), avg_rate=("rate", "mean"))
            .round(2)
            .head(4))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python quick_notes.py</code>.</p>
 <p><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">(19121, 12)
 credit_score    650
@@ -2644,6 +2733,7 @@ assert len(joined) == len(loans)                         # a left join must not 
 joined["previous_days_late"] = (joined.sort_values("year")
                                       .groupby("loan_id").days_late_now.shift(1))     # SQL: lag()
 print(joined.loc[joined.loan_id == 1, ["year", "loan_id", "team", "previous_days_late"]])</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python quick_notes.py</code>.</p>
 <p><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">      year  loan_id   team  previous_days_late
 0     2024        1  North                 NaN
@@ -2696,6 +2786,7 @@ line = LinearRegression().fit(x_train, train.went_60_late).predict(x_test)
 chance = LogisticRegression().fit(x_train, train.went_60_late).predict_proba(x_test)[:, 1]
 print(f"LinearRegression    from {line.min():.2f} to {line.max():.2f}")
 print(f"LogisticRegression  from {chance.min():.2f} to {chance.max():.2f}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python quick_notes.py</code>.</p>
 <p><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">LinearRegression    from 0.03 to 0.72
 LogisticRegression  from 0.03 to 0.94</pre>
@@ -2727,6 +2818,7 @@ models = {
 for name, model in models.items():
     guess = model.fit(table(train), train.rate).predict(table(new))
     print(f"{name:30} wrong by {mean_absolute_error(new.rate, guess):.2f} points")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python quick_notes.py</code>.</p>
 <p><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">DummyRegressor (average)       wrong by 1.76 points
 LinearRegression               wrong by 0.24 points
@@ -2993,7 +3085,7 @@ WATCH    inputs moved? expected = actual? Train again, compare, switch</code></p
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["graph-101.html", "Graph 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";

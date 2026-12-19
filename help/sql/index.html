@@ -121,6 +121,10 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
                 <span class="name">Data Engineering with ML 101</span>
                 <span class="description">Learn machine learning with one example, in 22 short lessons on your own laptop. Then use cases from mortgages, hospitals, and pharmacies.</span>
             </a>
+            <a href="./graph-101.html" target="_blank" rel="noopener">
+                <span class="name">Graph Databases 101</span>
+                <span class="description">Neo4j and Cypher on your own laptop: from a stadium to fraud rings, with PySpark, graph algorithms, machine learning, and lineage. Also a refresher.</span>
+            </a>
             <a href="./snowflake-guide.html" target="_blank" rel="noopener">
                 <span class="name">Snowflake Developer Guide</span>
                 <span class="description">Runnable Snowflake SQL for S3 loads, pipelines, performance, and recovery.</span>
@@ -142,7 +146,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["graph-101.html", "Graph 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";

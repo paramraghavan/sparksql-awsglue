@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Entity relationship diagram: airport, flight, ticket, and passenger</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="400" fill="#ffffff"/>
+<polyline points="160,90 285,90" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="160,112 285,112" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="168,84 168,96" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="173,84 173,96" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="168,106 168,118" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="173,106 173,118" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,97 272,90" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,83 272,90" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="267" cy="90" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,119 272,112" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,105 272,112" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="267" cy="112" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<text x="222" y="82" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">from_airport</text>
+<text x="222" y="128" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">to_airport</text>
+<polyline points="465,100 560,100" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="473,94 473,106" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="478,94 478,106" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="560,107 547,100" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="560,93 547,100" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="542" cy="100" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<text x="512" y="90" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">has</text>
+<polyline points="655,188 655,290 465,290" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="648,188 655,201" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="662,188 655,201" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="655" cy="206" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<polyline points="473,284 473,296" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="478,284 478,296" fill="none" stroke="#284586" stroke-width="1.5"/>
+<text x="560" y="282" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">holds</text>
+<polyline points="285,270 225,270 225,315 285,315" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="277,276 277,264" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="268" cy="270" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,322 272,315" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="285,308 272,315" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="267" cy="315" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<text x="217" y="289" font-size="10.5" text-anchor="end" font-weight="400" fill="#4b5973">guardian of</text>
+<text x="217" y="303" font-size="10.5" text-anchor="end" font-weight="400" fill="#4b5973">(same table)</text>
+<rect x="20" y="60" width="140" height="72" rx="6" fill="#ffffff" stroke="#284586" stroke-width="1.4"/><path d="M20,88 V66 Q20,60 26,60 H154 Q160,60 160,66 V88 Z" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="90.0" y="79" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">airport</text>
+<text x="30" y="103" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK</text>
+<text x="76" y="103" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">code</text>
+<text x="30" y="122" font-size="10" text-anchor="start" font-weight="700" fill="#284586"></text>
+<text x="76" y="122" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">city</text>
+<rect x="285" y="40" width="180" height="129" rx="6" fill="#ffffff" stroke="#284586" stroke-width="1.4"/><path d="M285,68 V46 Q285,40 291,40 H459 Q465,40 465,46 V68 Z" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="375.0" y="59" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">flight</text>
+<text x="295" y="83" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK</text>
+<text x="341" y="83" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">airline</text>
+<text x="295" y="102" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK</text>
+<text x="341" y="102" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">flight_no</text>
+<text x="295" y="121" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK</text>
+<text x="341" y="121" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">flight_date</text>
+<text x="295" y="140" font-size="10" text-anchor="start" font-weight="700" fill="#284586">FK</text>
+<text x="341" y="140" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">from_airport</text>
+<text x="295" y="159" font-size="10" text-anchor="start" font-weight="700" fill="#284586">FK</text>
+<text x="341" y="159" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">to_airport</text>
+<rect x="560" y="40" width="185" height="148" rx="6" fill="#ffffff" stroke="#284586" stroke-width="1.4"/><path d="M560,68 V46 Q560,40 566,40 H739 Q745,40 745,46 V68 Z" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="652.5" y="59" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">ticket</text>
+<text x="570" y="83" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK FK</text>
+<text x="616" y="83" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">passenger_id</text>
+<text x="570" y="102" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK FK</text>
+<text x="616" y="102" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">airline</text>
+<text x="570" y="121" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK FK</text>
+<text x="616" y="121" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">flight_no</text>
+<text x="570" y="140" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK FK</text>
+<text x="616" y="140" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">flight_date</text>
+<text x="570" y="159" font-size="10" text-anchor="start" font-weight="700" fill="#284586">UK</text>
+<text x="616" y="159" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">seat</text>
+<text x="570" y="178" font-size="10" text-anchor="start" font-weight="700" fill="#284586"></text>
+<text x="616" y="178" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">price</text>
+<rect x="285" y="235" width="180" height="110" rx="6" fill="#ffffff" stroke="#284586" stroke-width="1.4"/><path d="M285,263 V241 Q285,235 291,235 H459 Q465,235 465,241 V263 Z" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="375.0" y="254" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">passenger</text>
+<text x="295" y="278" font-size="10" text-anchor="start" font-weight="700" fill="#284586">PK</text>
+<text x="341" y="278" font-size="11.5" text-anchor="start" font-weight="600" fill="#20283a">passenger_id</text>
+<text x="295" y="297" font-size="10" text-anchor="start" font-weight="700" fill="#284586"></text>
+<text x="341" y="297" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">name</text>
+<text x="295" y="316" font-size="10" text-anchor="start" font-weight="700" fill="#284586">UK</text>
+<text x="341" y="316" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">email</text>
+<text x="295" y="335" font-size="10" text-anchor="start" font-weight="700" fill="#284586">FK</text>
+<text x="341" y="335" font-size="11.5" text-anchor="start" font-weight="400" fill="#4b5973">guardian_id</text>
+<polyline points="30,378 75,378" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="38,372 38,384" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="43,372 43,384" fill="none" stroke="#284586" stroke-width="1.5"/>
+<text x="84" y="382" font-size="10.5" text-anchor="start" font-weight="400" fill="#4b5973">exactly one</text>
+<polyline points="185,378 230,378" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="193,372 193,384" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="202" cy="378" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<text x="239" y="382" font-size="10.5" text-anchor="start" font-weight="400" fill="#4b5973">none or one</text>
+<polyline points="345,378 390,378" fill="none" stroke="#284586" stroke-width="1.5"/>
+<line x1="345" y1="370" x2="345" y2="386" stroke="#284586" stroke-width="1.5"/>
+<polyline points="345,371 358,378" fill="none" stroke="#284586" stroke-width="1.5"/>
+<polyline points="345,385 358,378" fill="none" stroke="#284586" stroke-width="1.5"/>
+<circle cx="363" cy="378" r="4.5" fill="#ffffff" stroke="#284586" stroke-width="1.5"/>
+<text x="399" y="382" font-size="10.5" text-anchor="start" font-weight="400" fill="#4b5973">none, one, or many</text>
+<text x="740" y="382" font-size="10.5" text-anchor="end" font-weight="400" fill="#4b5973">PK primary · FK foreign · UK unique</text>
+</svg>

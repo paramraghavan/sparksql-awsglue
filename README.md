@@ -26,6 +26,7 @@ Practical, copy-ready guides for everyday work, for beginners and experienced de
 | [PySpark 101](help/sql/pyspark-101.html) | Step-by-step PySpark for SQL users, with a [notebook](help/sql/pyspark-101.ipynb) |
 | [PySpark & Databricks](help/sql/pyspark-dataframe-cheatsheet.html) | DataFrame recipes, performance, and Databricks |
 | [Data Engineering with ML 101](help/sql/ml-101.html) | Machine learning for students and for SQL and Python developers, on a laptop: 22 lessons with one example, then use cases, with [labs](help/sql/ml-101/labs) from mortgages, hospitals, and pharmacies |
+| [Graph Databases 101](help/sql/graph-101.html) | Neo4j and Cypher for SQL and Python developers, on a laptop: fraud patterns, loading with PySpark, speed, graph algorithms, machine learning, and lineage, with [labs](help/sql/graph-101/labs) |
 | [AWS 101](help/sql/aws-101.html) | AWS in pictures: a quick refresher and interview prep, with key ideas, code, and the questions asked most |
 | [AWS](help/sql/aws-guide.html) | Core AWS services with Python and Infrastructure as Code, debugging, and copy-and-run recipes (S3 → Lambda, Glacier, alarms, job-failure alerts, CloudTrail) |
 | [Snowflake](help/sql/snowflake-guide.html) | Loading, pipelines, caching, clustering and search optimization, cost control, clone and SWAP |

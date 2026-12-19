@@ -1,0 +1,2258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19243e">
+<meta name="description" content="Graph databases and Neo4j for SQL and Python developers, on a laptop: Cypher, fraud patterns, loading with PySpark, speed, graph algorithms, machine learning, and lineage, with labs you can copy.">
+<title>Graph Databases 101</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #20283a; --muted: #4b5973; --blue: #284586; --line: #cdd7e8;
+    --paper: #f2f4f8; --wash: #edf3ff; --warn: #fff6e0; --warn-line: #e8c46a; --ok: #e9f7ef;
+    font: 16px/1.55 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  a { color: var(--blue); text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid #5273c9; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  h1, h2, h3, h4, p, figure { margin: 0; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); align-items: center; gap: 1.25rem; padding: 1.6rem max(1rem, calc((100% - 1160px) / 2)); background: #19243e; color: #fff; }
+  header h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.15; margin-block: .15rem .45rem; }
+  .guide-title a, .guide-title p { color: #e2eaff; }
+  .guide-title a { font-size: .9rem; }
+  .skip { position: absolute; left: 1rem; top: -8rem; padding: .4rem .7rem; background: #fff; }
+  .skip:focus { top: .5rem; }
+  .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; gap: 1.5rem; max-width: 1192px; margin: auto; padding: 1.35rem 1rem 4rem; }
+  .topics { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; padding: .4rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .topics p { margin: .55rem .55rem .15rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .topics a { display: block; padding: .3rem .55rem; text-decoration: none; font-weight: 620; font-size: .9rem; border-radius: 5px; }
+  .topics a:hover, .topics a:focus-visible { background: var(--wash); }
+  main { min-width: 0; }
+  .guide-search { position: relative; min-width: 0; }
+  #guide-search-matches { position: absolute; top: calc(100% + .4rem); inset-inline: 0; z-index: 2; max-height: min(24rem, 55vh); overflow-y: auto; padding: .65rem .8rem; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 5px 18px #19243e33; }
+  .guide-search label { display: block; margin-bottom: .3rem; font-weight: 680; }
+  .guide-search input { width: 100%; padding: .48rem .6rem; border: 1px solid #8496b8; border-radius: 6px; font: inherit; color: var(--ink); }
+  .guide-search ol { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
+  .guide-search li + li { margin-top: .5rem; }
+  .guide-search li p { margin: .1rem 0 0; overflow-wrap: anywhere; }
+  kbd { padding: 0 .3rem; border: 1px solid #8496b8; border-bottom-width: 2px; border-radius: 4px; font: .8em ui-monospace, monospace; background: #fff; color: var(--ink); }
+  section { margin-bottom: 1.2rem; padding: clamp(.85rem, 3vw, 1.5rem); border-radius: 11px; background: #fff; border: 1px solid var(--line); }
+  h2 { color: var(--blue); font-size: clamp(1.37rem, 3vw, 1.95rem); line-height: 1.25; margin-bottom: .4rem; }
+  h2 .num { color: var(--muted); font-weight: 500; }
+  h3 { margin-top: 1.4rem; font-size: 1.14rem; }
+  h4 { margin-top: 1rem; font-size: 1rem; }
+  p, figure, details, ul, ol { margin-top: .55rem; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: 0; }
+  li + li { margin-top: .25rem; }
+  .lead { color: var(--muted); }
+  .tip { color: var(--muted); font-size: .93rem; }
+  figure { margin-block: .75rem; }
+  figcaption, .sources { color: var(--muted); font-size: .88rem; margin-top: .5rem; }
+  .callout { margin-top: .85rem; padding: .75rem .95rem; border-left: 4px solid var(--blue); background: var(--wash); border-radius: 0 7px 7px 0; }
+  .callout.warn { border-color: var(--warn-line); background: var(--warn); }
+  .callout.ok { border-color: #3a9a63; background: var(--ok); }
+  .callout > :first-child { margin-top: 0; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .8rem; margin-top: .85rem; }
+  .paths div { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
+  .paths h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
+  .paths ol { margin-top: .3rem; font-size: .93rem; }
+  .tag { display: inline-block; padding: .02rem .42rem; border-radius: 99px; font-size: .74rem; font-weight: 700; vertical-align: .12em; background: #e4e9f5; color: var(--blue); white-space: nowrap; }
+  .tag.db { background: #fde7df; color: #8a2d0c; }
+  .tag.classic { background: #fdf0d5; color: #7a5300; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; padding: 0; margin: .8rem 0 0; list-style: none; }
+  .flow li { position: relative; margin: 0; padding: .65rem; background: var(--wash); border: 1px solid var(--line); border-radius: 6px; font-weight: 650; text-align: center; display: grid; gap: .2rem; align-content: center; }
+  .flow li + li::before { content: "→"; position: absolute; left: -1.03rem; top: 40%; color: var(--blue); }
+  .flow-note { font-size: .85rem; font-weight: 450; color: var(--muted); }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: .85rem; font-size: .91rem; }
+  th, td { text-align: left; vertical-align: top; padding: .48rem .55rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
+  thead { background: var(--wash); }
+  tr > :first-child { width: 28%; }
+  .task-index tr > :first-child { width: 55%; }
+  .wide tr > :first-child { width: 22%; }
+  .three tr > :first-child { width: 24%; }
+  .section-links { margin: .2rem 0 .8rem; color: var(--muted); font-size: .87rem; }
+  .snippet { margin-top: .75rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .snippet-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .35rem .65rem; font-size: .85rem; font-weight: 680; background: #f2f5fb; border-bottom: 1px solid var(--line); }
+  .copy, .back { border: 1px solid var(--line); border-radius: 6px; padding: .32rem .58rem; background: #fff; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; white-space: nowrap; }
+  pre { margin: 0; padding: .65rem .75rem; overflow-x: auto; color: #243b69; tab-size: 4; }
+  code { font: .89em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+  pre code { overflow-wrap: normal; }
+  pre .syntax-keyword { color: #7428a2; font-weight: 600; }
+  pre .syntax-string { color: #17683d; }
+  pre .syntax-literal { color: #904b10; }
+  pre .syntax-call { color: #1456a0; }
+  pre .syntax-comment { color: #5d6b82; font-style: italic; }
+  details { margin-top: .85rem; border: 1px solid var(--line); border-radius: 7px; padding: .55rem .7rem; }
+  summary { cursor: pointer; color: var(--blue); font-weight: 680; }
+  footer.refs { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; text-decoration: none; box-shadow: 0 2px 9px #19243e26; }
+  @media (max-width: 900px) { .paths { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 820px) {
+    header { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .topics { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
+    .topics p { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    header { padding-inline: 1rem; }
+    .layout { padding-inline: .65rem; }
+    .flow { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .flow li + li::before { content: "↓"; left: 50%; top: -.85rem; }
+    th, td { padding: .34rem; }
+    table { font-size: .81rem; }
+  }
+  @media print { .topics, .guide-search, .back, .copy { display: none !important; } .layout { display: block; } details { border: 0; } }
+  /* Full-width layout, like the SQL workbook: sidebar at the left edge, content fills the rest */
+  header { padding-inline: clamp(1rem, 3vw, 2.25rem); }
+  .layout { max-width: none; margin: 0; grid-template-columns: 260px minmax(0, 1fr); padding-inline: clamp(1rem, 3vw, 2.25rem); }
+  main > section, main > footer { max-width: 1250px; margin-inline: auto; }
+  @media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { header, .layout { padding-inline: .65rem; } }
+
+  .diagram { margin-block: .9rem; }
+  .diagram img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .figs .diagram { margin-block: .9rem 0; }
+  @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<style id="ux-css">
+/* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
+/* nav.sitebar selectors + explicit values so a page's own "nav" or "nav > a" rules can't leak in */
+nav.sitebar { display: flex; flex-wrap: wrap; gap: .15rem; align-items: center; grid-template-columns: none; margin: 0; border: 0; border-radius: 0;
+  padding: .3rem clamp(.65rem, 3vw, 2.25rem); background: #0f1830; box-shadow: none;
+  font: 600 .86rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+nav.sitebar > a { display: inline-block; margin: 0; padding: .38rem .7rem; border: 0; border-radius: 6px; background: transparent;
+  box-shadow: none; color: #cfd9f5; font: inherit; text-decoration: none; white-space: nowrap; }
+nav.sitebar > a + a { margin: 0; border: 0; }
+nav.sitebar > a:hover { background: #253457; color: #fff; border: 0; }
+nav.sitebar > a.home { font-weight: 750; color: #fff; margin-right: .3rem; }
+nav.sitebar > a[aria-current="page"] { background: #f2f4f8; color: #19243e; }
+nav.sitebar > a:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
+@media (max-width: 640px) { nav.sitebar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; max-width: 1250px; margin: 0 auto .9rem;
+  font-size: .9rem; color: var(--muted, #4b5973); }
+.view-bar .where { margin-right: auto; }
+.view-bar .where strong { color: var(--ink, #20283a); }
+.view-bar button, .lesson-nav a { font: inherit; font-weight: 650; border: 1px solid var(--line, #cdd7e8); border-radius: 7px;
+  background: #fff; color: var(--blue, #284586); padding: .38rem .75rem; cursor: pointer; text-decoration: none; }
+.view-bar button:hover, .lesson-nav a:hover { background: var(--wash, #edf3ff); }
+.view-bar button[disabled] { opacity: .45; cursor: default; }
+html.lesson-mode main > section:not(.is-current) { display: none; }
+.lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 1.6rem; padding-top: 1rem;
+  border-top: 1px solid var(--line, #cdd7e8); }
+.lesson-nav a { display: flex; flex-direction: column; max-width: 48%; line-height: 1.3; }
+.lesson-nav a small { font-weight: 600; color: var(--muted, #4b5973); }
+.lesson-nav .next { margin-left: auto; text-align: right; }
+html:not(.lesson-mode) .lesson-nav { display: none; }
+@media print { html.lesson-mode main > section { display: block !important; } .sitebar, .view-bar, .lesson-nav { display: none !important; } }
+
+/* sql.html: previous / next under each topic */
+.sql-lesson-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 28px; padding-top: 16px; border-top: 1px solid #cdd7e8; }
+.sql-lesson-nav button { font: inherit; font-size: 14px; font-weight: 650; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff;
+  color: #284586; padding: 8px 14px; cursor: pointer; text-align: left; max-width: 48%; }
+.sql-lesson-nav button:hover { background: #edf3ff; }
+.sql-lesson-nav .next { margin-left: auto; text-align: right; }
+
+/* At a glance */
+.glance { display: grid; gap: .25rem; margin: .7rem 0 .9rem; padding: .7rem .9rem; border: 1px solid var(--line, #cdd7e8);
+  border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f3faf6; font-size: .95rem; }
+.glance p { margin: 0; }
+.glance strong { color: #1f5f3d; }
+
+/* Smart search results */
+.smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
+  font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
+.smart-hit .meta { display: block; font-size: .8rem; color: var(--muted, #4b5973); }
+.smart-hit .fit { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .7rem; font-weight: 700;
+  vertical-align: .1em; background: #e9f7ef; color: #1f6f4a; }
+.smart-hit .fit.weak { background: #fff6e0; color: #7a5300; }
+.smart-none { list-style: none; padding: .5rem 0 !important; color: var(--ink, #20283a); }
+.smart-none p { margin: .25rem 0 0; font-size: .88rem; color: var(--muted, #4b5973); }
+.smart-note { font-size: .78rem; color: var(--muted, #4b5973); }
+.topics a[aria-current="location"] { background: var(--wash, #edf3ff); box-shadow: inset 3px 0 0 var(--blue, #284586); }
+
+/* Plain-English explanation under a script */
+.explain { margin: .55rem 0 1.1rem; padding: .7rem .95rem; border: 1px solid #d9e2f2; border-left: 4px solid #6b7fd7;
+  border-radius: 0 8px 8px 0; background: #f7f9ff; font-size: .95rem; line-height: 1.55; }
+.explain .explain-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #4b5973; }
+.explain p { margin: 0 0 .3rem; }
+.explain ol { margin: .35rem 0 0; padding-left: 1.35rem; }
+.explain li { margin: .2rem 0; }
+.explain code { font-size: .88em; }
+.asked { margin: .9rem 0 1rem; padding: .7rem .95rem .75rem; border: 1px solid #e8c46a; border-left: 4px solid #b7791f;
+  border-radius: 0 8px 8px 0; background: #fffaf0; font-size: .95rem; line-height: 1.5; }
+.asked .asked-head { margin: 0 0 .2rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #7a5212; }
+.asked ul { margin: .2rem 0 0; padding-left: 1.1rem; }
+.asked li { margin: .5rem 0 0; }
+.asked li strong { display: block; color: var(--ink); }
+
+/* AWS 101: background boxes, glossary, acronyms */
+.background { margin: .6rem 0 1.1rem; padding: .8rem 1rem .85rem; border: 1px solid #cfe0d6; border-left: 4px solid #3a9a63;
+  border-radius: 0 8px 8px 0; background: #f4faf6; }
+.background p { margin: 0 0 .5rem; }
+.background .background-head { margin: 0 0 .35rem; font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #1f5f3d; }
+.background .background-sub { margin: .75rem 0 .3rem; font-weight: 700; color: #1f5f3d; }
+.bg-map { width: 100%; border-collapse: collapse; font-size: .93rem; background: #fff; }
+.bg-map th, .bg-map td { padding: .4rem .55rem; border: 1px solid #d6e6dc; text-align: left; vertical-align: top; }
+.bg-map th { background: #e8f4ed; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #1f5f3d; }
+.bg-map td:first-child { width: 38%; }
+.glossary th[scope="row"] { white-space: nowrap; }
+abbr[title] { text-decoration: underline dotted #9fb0d0; text-decoration-thickness: 1px; text-underline-offset: .18em; cursor: help; }
+.start-here { border-left-color: #3a9a63; background: #f4faf6; }
+@media (max-width: 40rem) { .bg-map td:first-child { width: auto; } }
+
+/* Compact header that stays at the top while you scroll */
+header { position: sticky; top: 0; z-index: 30; padding-block: .5rem; gap: .45rem 1.25rem; box-shadow: 0 2px 10px #0b122340; }
+header h1 { font-size: 1.15rem; line-height: 1.3; margin: 0; }
+.guide-title { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .85rem; min-width: 0; }
+.guide-title .crumbs { font-size: .85rem; color: #b9c6e6; }
+.guide-title .crumbs a { font-size: inherit; }
+.guide-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.guide-search input { padding: .36rem .6rem; }
+#guide-search-matches { max-height: min(28rem, calc(100vh - 6rem)); }
+html { scroll-padding-top: 4.5rem; }
+.topics { top: 4.4rem; max-height: calc(100vh - 5.4rem); }
+p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
+@media (max-width: 900px) { html { scroll-padding-top: 7rem; } }
+
+/* Back button in the header (returns to where you were before a jump) */
+.hdr-back { font: inherit; font-size: .82rem; font-weight: 650; line-height: 1.2; padding: .22rem .6rem; border: 1px solid #8496b8;
+  border-radius: 6px; background: #253457; color: #fff; cursor: pointer; white-space: nowrap; }
+.hdr-back:hover { background: #31437a; }
+.hdr-back:focus-visible { outline: 2px solid #9fb6ff; outline-offset: 1px; }
+.explain-more { margin: .3rem 0 0; padding: 0; border: 0; background: none; }
+.explain-more > summary { cursor: pointer; padding: .1rem 0; font-weight: 650; font-size: .9rem; color: #2f4f8f; }
+.explain-example { margin-top: .7rem; padding-top: .55rem; border-top: 1px solid #d9e2f2; overflow-x: auto; }
+.explain-example table { margin: .35rem 0 .5rem; font-size: .88rem; background: #fff; }
+.explain-out { margin: .4rem 0 .5rem; padding: .5rem .7rem; overflow-x: auto; border: 1px solid #d9e2f2; border-radius: 6px; background: #fff; color: #20283a; font-size: .82rem; line-height: 1.5; }
+.explain-example table tr > :first-child { width: auto; }
+.bg-map tr > :first-child { width: 22%; }
+.weeks tr > :first-child { width: 4.2rem; }
+.lesson-out { margin-bottom: 0.3rem; }
+.run-it { margin: 0.3rem 0 1rem; font-size: 0.92em; }
+.try { margin: 0.9rem 0 1.8rem; }
+.deep { border-left: 4px solid #6a4bb0; margin: 1rem 0; }
+.paths > div > p { margin: 0.2rem 0 0.4rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to guide</a>
+<header id="top" tabindex="-1">
+  <div class="guide-title">
+    <h1>Graph Databases 101</h1>
+    <span class="crumbs"><a href="./index.html">← Home</a> · <a href="./pyspark-101.html">PySpark 101</a></span>
+  </div>
+  <div class="guide-search" role="search" hidden>
+    <label for="guide-search-input">Search this guide <kbd>/</kbd></label>
+    <input id="guide-search-input" type="search" placeholder="Try merge, shortest, mule, or lineage" autocomplete="off">
+    <div id="guide-search-matches" hidden>
+      <p id="guide-search-status" class="sources" role="status" hidden></p>
+      <ol id="guide-search-results" aria-label="Search results" hidden></ol>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="topics" aria-label="Guide topics">
+    <p>Start</p>
+    <a href="#g101-start">0 · Start here</a>
+    <a href="#g101-stadium">1 · The stadium: why a graph?</a>
+    <a href="#g101-compare">2 · Tables or graph?</a>
+    <a href="#g101-setup">3 · Set up your Mac</a>
+    <p>Learn by example</p>
+    <a href="#g101-first">4 · Your first graph</a>
+    <p>Build it</p>
+    <a href="#g101-model">5 · Design the graph</a>
+    <a href="#g101-load">6 · Load it: batch and streaming</a>
+    <a href="#g101-convert">7 · From tables or big data to a graph</a>
+    <a href="#g101-fraud">8 · Seven fraud patterns</a>
+    <a href="#g101-fast">9 · Make it fast</a>
+    <p>Algorithms and AI</p>
+    <a href="#g101-algos">10 · Graph algorithms</a>
+    <a href="#g101-ml">11 · Graphs for machine learning and AI</a>
+    <p>In real life</p>
+    <a href="#g101-work">12 · Use it at work</a>
+    <a href="#g101-uses">13 · Other uses: lineage and more</a>
+    <p>Look it up</p>
+    <a href="#g101-cheat">14 · Cypher cheat sheet</a>
+    <a href="#g101-changed">15 · Back after a break: what changed</a>
+    <a href="#g101-quiz">16 · Refresher: test yourself</a>
+    <p>More</p>
+    <a href="./ml-101.html">ML 101 →</a>
+    <a href="./pyspark-101.html">PySpark 101 →</a>
+  </nav>
+  <main id="main">
+
+<section id="g101-start">
+<h2><span class="num">0 ·</span> Start here</h2>
+<p class="lead">A graph database stores <strong>things and the connections between them</strong>. This guide teaches it with Neo4j and its language, Cypher, on your own laptop. We start in a stadium, and then catch fraud in a small invented bank, from one shared phone to whole groups.</p>
+<h3 id="g101-paths">Choose your path</h3>
+<div class="paths" style="grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));">
+  <div><h3>I am new to graphs</h3><p>You know some SQL.</p><ol><li><a href="#g101-stadium">The stadium</a></li><li><a href="#g101-setup">Set up your Mac</a></li><li><a href="#g101-first">Your first graph</a></li><li><a href="#g101-fraud">Fraud patterns</a></li></ol></div>
+  <div><h3>I used it years ago</h3><p>You forgot the syntax.</p><ol><li><a href="#g101-changed">What changed</a></li><li><a href="#g101-cheat">Cypher cheat sheet</a></li><li><a href="#g101-traps">Small things that bite</a></li><li><a href="#g101-quiz">Test yourself</a></li></ol></div>
+  <div><h3>I build data pipelines</h3><p>Python and PySpark.</p><ol><li><a href="#g101-model">Design the graph</a></li><li><a href="#g101-load">Load it: batch and streaming</a></li><li><a href="#g101-convert">From tables or big data to a graph</a></li><li><a href="#g101-fast">Make it fast</a></li><li><a href="#g101-work">Use it at work</a></li></ol></div>
+  <div><h3>I work with ML or AI</h3><p>You want better features.</p><ol><li><a href="#g101-algos">Graph algorithms</a></li><li><a href="#g101-ml">A model with graph facts</a></li><li><a href="#g101-llm">Graphs and language models</a></li></ol></div>
+</div>
+<div class="background">
+<p class="background-head">Background · Seven words you need</p>
+<figure class="diagram"><img src="./graph-101/words.svg" width="760" height="270" loading="lazy" alt="Two customers, Ana and Ben, are connected to the same phone. Ben is also connected to a device."><figcaption>Read it like a sentence: Ana HAS_PHONE 555-0101. Ben has it too.</figcaption></figure>
+<table class="bg-map"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th><th scope="col">In SQL, roughly</th></tr></thead><tbody>
+<tr><td>Node</td><td>A thing: a customer, a phone, an account</td><td>A row</td></tr>
+<tr><td>Label</td><td>What kind of thing it is. A node can have several: <code>:Phone:Identifier</code></td><td>The table name</td></tr>
+<tr><td>Relationship</td><td>A stored link between two nodes. It has exactly one type and one direction</td><td>A foreign key, or a row in a link table</td></tr>
+<tr><td>Property</td><td>A value on a node <em>or</em> on a relationship: name, amount, date</td><td>A column</td></tr>
+<tr><td>Path</td><td>Nodes and relationships, one after the other</td><td>A chain of joins</td></tr>
+<tr><td>Hop, or step</td><td>One relationship along a path</td><td>One join, or two with a link table</td></tr>
+<tr><td>Cypher</td><td>The query language. You draw the pattern that you look for: <code>(a)-[:KNOWS]->(b)</code></td><td>SQL</td></tr>
+</tbody></table>
+</div>
+<div class="callout warn"><p><strong>All the data is invented, and this is teaching code.</strong> The results are real output from the labs, but the fraud was hidden there by us. Don't use it to decide about real people.</p></div>
+<p><a href="./graph-101/graph-101-labs.zip">Download all the labs (zip)</a>, then follow the <a href="#g101-setup">setup</a>.</p>
+<p class="sources"><span class="tag">Tested</span> On a Mac with Neo4j 2026.11.0 Community, Cypher 25, Graph Data Science 2026.11.0, Python 3.12, and PySpark 4.0.1.</p>
+
+</section>
+
+<section id="g101-stadium">
+<h2><span class="num">1 ·</span> The stadium: why a graph?</h2>
+<div class="glance"><p><strong>In short:</strong> a graph is good at questions about <strong>who is connected to whom, and how</strong>. It isn't faster for everything, and this topic shows both sides.</p><p><strong>Think of it as:</strong> asking your neighbor, who asks their neighbor. Nobody opens the list of all visitors.</p></div>
+<p>You are watching a football final in Lucas Oil Stadium in Indianapolis. You ask: <strong>who sits exactly 5 or 10 seats away from me, and wears a Denver Broncos cap?</strong> Our invented stadium has 70 rows in circles, 900 seats in each row, and 63,000 fans.</p>
+<figure class="diagram"><img src="./graph-101/stadium.svg" width="760" height="470" loading="lazy" alt="A grid of seats around me. Twenty seats are 5 steps away, forty are 10 steps away. Five of them have a fan with a Broncos cap."><figcaption>Two rings around you. They look like diamonds because we count steps from seat to seat, and nobody climbs diagonally.</figcaption></figure>
+<h3 id="g101-stadium-cypher">Ask it in Cypher</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Start at my seat, and walk outward <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (me:Seat {id: $me})-[:NEXT_TO*1..10]-(seat:Seat)
+WITH seat, min(length(path)) AS away
+WHERE away IN [5, 10]
+MATCH (seat)&lt;-[:SITS_IN]-(fan:Fan)-[:WEARS_CAP_OF]-&gt;(:Team {name: 'Broncos'})
+RETURN away, fan.name AS fan, seat.row AS row, seat.number AS seat
+ORDER BY away, row, seat</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python stadium_1_make.py</code>, then <code>python stadium_2_find.py</code>. Python fills in <code>$me</code>, so this code gives an error if you paste it alone.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> away       fan  row  seat
+    5 Fan 30116   34   417
+    5 Fan 33722   38   423
+   10 Fan 22921   26   422
+   10 Fan 30111   34   412
+   10 Fan 38222   43   423</pre>
+<div class="explain" data-explain="da549702fc"><p class="explain-head">What this does</p><p>Finds each seat within ten steps, keeps those at distance 5 and 10, and looks at the cap of the fan who sits there.</p>
+<p><strong>When to use it:</strong> Whenever the question is "what is near this thing?", in any network.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>(me:Seat {id: $me})</code> is the starting point. An index finds this one node.</li><li><code>-[:NEXT_TO*1..10]-</code> means one to ten steps. There is no arrow, so it walks in both directions.</li><li>A seat can be reached on many ways. <code>min(length(path))</code> keeps the shortest one.</li><li><code>(seat)&lt;-[:SITS_IN]-(fan)-[:WEARS_CAP_OF]->(…)</code> continues from the seat to the fan, and from the fan to the team.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (what it touches)</p>
+<p>It looks at about 220 seats around you, not at 63,000. If the stadium were ten times larger, it would still be 220.</p></div></details></div><!--/explain-->
+<h3 id="g101-stadium-sql">Ask it in SQL</h3>
+<p>SQL can do this too. With a table <code>next_to(a, b)</code>, you need a <strong>recursive query</strong>:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · The same question, with a recursive query <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH RECURSIVE near(seat_id, away) AS (
+    SELECT ?, 0
+    UNION                                            -- UNION, not UNION ALL: no seat twice per step
+    SELECT n.b, near.away + 1
+    FROM near JOIN next_to n ON n.a = near.seat_id
+    WHERE near.away &lt; 10
+),
+closest AS (SELECT seat_id, min(away) AS away FROM near GROUP BY seat_id)
+SELECT c.away, f.name, f.row, f.number
+FROM closest c JOIN fans f ON f.seat_id = c.seat_id
+WHERE c.away IN (5, 10) AND f.cap = 'Broncos'
+ORDER BY c.away, f.row, f.number</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python stadium_1_make.py</code>, then <code>python stadium_2_find.py</code>.</p>
+<p>And in this neat stadium, there is even a shortcut. Seats have numbers, so a formula gives the distance: <code>abs(row - 35) + abs(number - 421)</code>. We measured all three, on one laptop:</p>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Time</th><th scope="col">Remark</th></tr></thead><tbody>
+<tr><th scope="row">Cypher, follow the seats</th><td>3.4 ms</td><td>About 2 to 3 ms of this is the trip to the server</td></tr>
+<tr><th scope="row">SQL, recursive query</th><td>0.5 ms</td><td>SQLite inside the program: no trip to a server</td></tr>
+<tr><th scope="row">SQL, formula</th><td>0.6 ms</td><td>Works only because seats are numbered in order</td></tr>
+</tbody></table>
+<p><strong>So SQL isn't slow here.</strong> The steps are few, the index is good, and <code>UNION</code> removes seats that were already found. With <code>UNION ALL</code>, the same query would follow every possible way and explode. What you gain with Cypher here is a question that is easier to write and to change.</p>
+<h3 id="g101-stadium-friends">Now a question with no formula</h3>
+<p>Each fan knows about ten others, who sit anywhere. <strong>Through which friends am I connected to Fan 61234?</strong> No seat number helps, and you don't know how many steps it takes.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The shortest chain of friends <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (me:Fan {name: $me}), (other:Fan {name: $other})
+MATCH path = SHORTEST 1 (me)-[:KNOWS]-+(other)
+RETURN [f IN nodes(path) | f.name] AS chain</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python stadium_1_make.py</code>, then <code>python stadium_2_find.py</code>. Python fills in <code>$me</code> and <code>$other</code>, so this code gives an error if you paste it alone.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">how am I connected to Fan 61234? Fan 31020 - Fan 49634 - Fan 3423 - Fan 9114 - Fan 44746 - Fan 61234
+SQL finds the same number of steps: True
+Cypher, shortest chain           2.3 ms
+SQL, recursive query            55.0 ms</pre>
+<p>Here the graph wins clearly. Cypher searches from <strong>both ends at once</strong> and stops when they meet. The recursive SQL query walks outward from one side through almost everybody. And we helped the SQL: we told it to stop after five steps.</p>
+<div class="callout"><p><strong>The honest rule.</strong> Few steps and a clear key: tables are fine. <strong>Many steps, an unknown number of steps, or several kinds of links mixed together: use a graph.</strong> Fraud, as you will see, is mostly the second kind.</p></div>
+
+</section>
+
+<section id="g101-compare">
+<h2><span class="num">2 ·</span> Tables or graph?</h2>
+<div class="glance"><p><strong>In short:</strong> a table finds a link by <strong>looking up a matching value</strong>. A graph <strong>stores the link</strong> and follows it.</p><p><strong>Think of it as:</strong> an address book against a string between two doors.</p></div>
+<figure class="diagram"><img src="./graph-101/tables.svg" width="760" height="300" loading="lazy" alt="Left: customers and phones are joined through a link table. Right: Ana and Ben are both linked to one phone."><figcaption>The same facts, stored in two ways.</figcaption></figure>
+<p>This is called <strong>index-free adjacency</strong>: each node knows its own relationships. You need an index only to find the <em>first</em> node. After that, the cost depends on how many links you follow, not on how large the database is.</p>
+<table class="three"><thead><tr><th scope="col"></th><th scope="col">Relational database</th><th scope="col">Graph database</th></tr></thead><tbody>
+<tr><th scope="row">Best at</th><td>Totals, reports, and changing many rows at once</td><td>Following links, and finding shapes such as loops and chains</td></tr>
+<tr><th scope="row">A link is</th><td>A foreign key, compared at query time</td><td>A stored relationship, with its own properties</td></tr>
+<tr><th scope="row">Many steps</th><td>One or two joins for each step, or a recursive query</td><td>Change one number: <code>*1..3</code> to <code>*1..5</code></td></tr>
+<tr><th scope="row">Columns</th><td>The same for each row. Missing values are NULL</td><td>Each node may differ. A missing property is just absent</td></tr>
+<tr><th scope="row">New kind of link</th><td>A new table, and new joins in each query</td><td>A new relationship type. Old queries still work</td></tr>
+<tr><th scope="row">Transactions</th><td>ACID</td><td>ACID too, in Neo4j</td></tr>
+<tr><th scope="row">Slow when</th><td>Many joins, or an unknown number of them</td><td>You scan everything, or cross a node with millions of links</td></tr>
+</tbody></table>
+<h3 id="g101-not">When not to use a graph</h3>
+<ul>
+  <li><strong>Reports over all rows:</strong> "sales by month" belongs in a warehouse.</li>
+  <li><strong>One or two fixed joins:</strong> your SQL database does this well already.</li>
+  <li><strong>Large files, logs, or measurements:</strong> keep them where they are, and put only the connections in the graph.</li>
+  <li><strong>As the only copy of your data:</strong> most teams keep the warehouse as the source, and build the graph from it.</li>
+</ul>
+<h3 id="g101-translate">From tables to a graph</h3>
+<ol>
+  <li>A row of a main table becomes a <strong>node</strong>, and the table name becomes its <strong>label</strong>.</li>
+  <li>A foreign key becomes a <strong>relationship</strong>. So does a link table, and its extra columns become properties of the relationship.</li>
+  <li>A <strong>shared value</strong>, such as a phone number, becomes a node of its own. This is the step that people forget, and it is what makes fraud visible.</li>
+</ol>
+<p>Step by step, with each kind of key: <a href="#g101-convert">from tables or big data to a graph</a>.</p>
+
+</section>
+
+<section id="g101-setup">
+<h2><span class="num">3 ·</span> Set up your Mac</h2>
+<div class="glance"><p><strong>In short:</strong> one Docker command starts Neo4j with everything the labs need. Python talks to it.</p><p><strong>Think of it as:</strong> a camping stove. Small, quick to pack away, and it cooks the same food.</p></div>
+<h3 id="g101-docker">1. Start Neo4j</h3>
+<p>Install and open <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Docker Desktop</a>. Then run this once. It works on Apple and Intel chips:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Neo4j with two plugins </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">docker run -d --name graph101 \
+  -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
+  -v graph101-data:/data \
+  -e NEO4J_AUTH=neo4j/graph101-local \
+  -e 'NEO4J_PLUGINS=["apoc","graph-data-science"]' \
+  neo4j:2026.11.0</code></pre></div>
+<table class="three"><thead><tr><th scope="col">Part</th><th scope="col">Why</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><th scope="row">Port 7474</th><td>The Browser, where you type Cypher and see pictures</td><td>Open <code>http://localhost:7474</code></td></tr>
+<tr><th scope="row">Port 7687</th><td>Programs connect here. The protocol is called <strong>Bolt</strong></td><td><code>127.0.0.1</code> means that only your Mac can reach it</td></tr>
+<tr><th scope="row"><code>-v graph101-data</code></th><td>Keeps the data when the container is replaced</td><td>Delete it with <code>docker volume rm graph101-data</code></td></tr>
+<tr><th scope="row"><code>NEO4J_AUTH</code></th><td>User and first password, at least 8 characters</td><td>This one is only for practice on your own Mac</td></tr>
+<tr><th scope="row"><code>apoc</code></th><td>Extra functions, made by the Neo4j community</td><td></td></tr>
+<tr><th scope="row"><code>graph-data-science</code></th><td><a href="#g101-algos">Algorithms</a> such as groups and PageRank</td><td></td></tr>
+</tbody></table>
+<h3 id="g101-python">2. Prepare Python</h3>
+<p>Unzip the <a href="./graph-101/graph-101-labs.zip">labs</a>, open a terminal in that folder, and run:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Mac and Linux </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run_cypher.py fraud_1_first_graph.cypher</code></pre></div>
+<p>The last line runs your <a href="#g101-first">first graph</a>. Use an empty database for the labs, because they create and delete nodes.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · How Python talks to Neo4j <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
+LOGIN = (os.environ.get("NEO4J_USER", "neo4j"), os.environ.get("NEO4J_PASSWORD", "graph101-local"))
+driver = GraphDatabase.driver(URI, auth=LOGIN, notifications_min_severity="OFF")
+
+def run(cypher, **params):
+    """Run one statement and return the rows as a pandas table."""
+    result = driver.execute_query(cypher, parameters_=params, database_="neo4j")
+    return pd.DataFrame([r.data() for r in result.records], columns=result.keys)</code></pre></div>
+<p class="run-it"><strong>Nothing to run:</strong> all the Python labs use this helper, <code>graph.py</code>.</p>
+<p class="tip">Always send values as <strong>parameters</strong> (<code>$me</code>), and never build the query by joining text. It is safer, and Neo4j can reuse the plan.</p>
+<h3 id="g101-daily">Every day</h3>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Start, stop, look, and open a Cypher prompt </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">docker start graph101
+docker stop graph101
+docker logs --tail 20 graph101
+docker exec -it graph101 cypher-shell -u neo4j -p graph101-local</code></pre></div>
+<h3 id="g101-ways">Other ways to run it</h3>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Good for</th><th scope="col">Be careful</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://neo4j.com/docs/desktop/current/">Neo4j Desktop</a></th><td>An app with windows, and no Docker</td><td>Turn on the two plugins yourself</td></tr>
+<tr><th scope="row"><code>brew install neo4j</code></th><td>A local service</td><td>Brings its own Java 21. You add the plugins by hand</td></tr>
+<tr><th scope="row"><a href="https://neo4j.com/docs/aura/">Neo4j Aura</a></th><td>A cloud service with a free size</td><td>Only for data that may leave your computer</td></tr>
+</tbody></table>
+<details><summary>If it doesn't work</summary>
+<table><thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><td><code>Cannot connect to the Docker daemon</code></td><td>Open Docker Desktop, and wait until it says it is running</td></tr>
+<tr><td><code>port is already allocated</code></td><td>Another Neo4j is running. Stop it, or use <code>-p 127.0.0.1:7688:7687</code> and set <code>NEO4J_URI=bolt://localhost:7688</code></td></tr>
+<tr><td><code>Unauthorized</code></td><td>The first password stays in the volume. If you changed it later, set <code>NEO4J_PASSWORD</code>, or delete the volume and start again</td></tr>
+<tr><td><code>Couldn't connect</code> right after the start</td><td>Wait until <code>docker logs graph101</code> says "Started"</td></tr>
+</tbody></table></details>
+<p class="tip"><strong>Community or Enterprise?</strong> Community is free, and is enough for this guide. Enterprise adds more than one database, clusters, hot backups, fine access rights, and "this property must exist" rules.</p>
+
+</section>
+
+<section id="g101-first">
+<h2><span class="num">4 ·</span> Your first graph</h2>
+<div class="glance"><p><strong>In short:</strong> round brackets are <strong>nodes</strong>, square brackets are <strong>relationships</strong>, and you draw what you want to find.</p><p><strong>Think of it as:</strong> a drawing made with the keyboard: <code>(Ana)-[:HAS_PHONE]->(555-0101)</code>.</p></div>
+<p>Six customers opened an account. Some of them share a phone or a device.</p>
+<h3 id="g101-where">Where do I run this?</h3>
+<p>In <strong>Neo4j Browser</strong>, a web page that Neo4j shows on your own Mac. Don't paste Cypher into the normal terminal: the terminal doesn't know this language.</p>
+<ol>
+  <li>Start Neo4j: <code>docker start graph101</code>. The first time, use the long command in <a href="#g101-docker">Set up your Mac</a>.</li>
+  <li>Open <code>http://localhost:7474</code> in Safari or Chrome.</li>
+  <li>Sign in. Connection URL: <code>localhost:7687</code>, user: <code>neo4j</code>, password: <code>graph101-local</code>. Click <strong>Connect</strong>.</li>
+  <li>Click <strong>Copy</strong> on a step below, paste it into the line at the top that starts with <code>$</code>, and click <strong>Run</strong>. One step at a time, in order.</li>
+</ol>
+<p>After step 1, run this to <strong>see</strong> your graph as a picture:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Draw all customers and what they are linked to </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH p = (:Customer)--&gt;() RETURN p</code></pre></div>
+<p>In the other topics, look for <strong>Run it</strong> below each code box. It says where to run it, and what must run first.</p>
+<p class="tip">Do you prefer the terminal? <code>docker exec -it graph101 cypher-shell -u neo4j -p graph101-local</code> opens a Cypher prompt. Paste a step there, end it with <code>;</code>, and press Return. <code>:exit</code> closes it.</p>
+<h3 id="g101-c1">1. CREATE: add nodes and a link</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · One customer and one phone <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE (ana:Customer {id: 1, name: 'Ana', joined: date('2025-03-01')})
+CREATE (p:Phone {number: '555-0101'})
+CREATE (ana)-[:HAS_PHONE]-&gt;(p);</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>.</p>
+<p><code>ana</code> and <code>p</code> are names that live only in this query. <code>Customer</code> is the label, and the curly brackets hold the properties.</p>
+<p class="tip">Run it only once. <code>CREATE</code> always adds, so a second run gives you a second Ana. To start again, run <code>MATCH (n:Customer|Phone|Device) DETACH DELETE n</code>.</p>
+<h3 id="g101-c2">2. MERGE: add only what is missing</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Five more customers from a list <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND [
+  {id: 2, name: 'Ben',  joined: '2025-03-02', phone: '555-0101', device: 'D7'},
+  {id: 3, name: 'Cara', joined: '2025-03-02', phone: '555-0303', device: 'D7'},
+  {id: 4, name: 'Dan',  joined: '2021-06-15', phone: '555-0404', device: 'D9'},
+  {id: 5, name: 'Eve',  joined: '2019-01-20', phone: '555-0505', device: 'D5'},
+  {id: 6, name: 'Finn', joined: '2022-08-08', phone: '555-0505', device: null}
+] AS row
+MERGE (c:Customer {id: row.id})
+  ON CREATE SET c.name = row.name, c.joined = date(row.joined)
+MERGE (p:Phone {number: row.phone})
+MERGE (c)-[:HAS_PHONE]-&gt;(p)
+FOREACH (d IN CASE WHEN row.device IS NULL THEN [] ELSE [row.device] END |
+  MERGE (dev:Device {id: d})
+  MERGE (c)-[:USES_DEVICE]-&gt;(dev));</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<div class="explain" data-explain="8c14f8f3e0"><p class="explain-head">What this does</p><p>Adds five customers with their phones and devices. If you run it twice, nothing is added twice.</p>
+<p><strong>When to use it:</strong> For every load that may run again. That means every load.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>UNWIND</code> turns a list into rows, like <code>explode</code> in Spark.</li><li><code>MERGE</code> means "find it, or create it". <code>ON CREATE SET</code> runs only when it is new.</li><li>Merge on the <strong>key alone</strong>, and set the rest afterwards. <code>MERGE (c {id: 2, name: 'Ben'})</code> would create a second customer 2 as soon as the name changes.</li><li>Merge the nodes first, and then the relationship. Three lines, not one long pattern.</li><li><code>FOREACH … CASE</code> is the usual trick for "only if the value isn't missing".</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (Ben's phone)</p>
+<p>Ben has the number 555-0101. Ana's phone node exists already, so <code>MERGE</code> connects Ben to the <strong>same node</strong>. This is how shared things become visible.</p></div></details></div><!--/explain-->
+<h3 id="g101-c3">3. MATCH, WHERE, RETURN: ask</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Who joined this year? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
+WHERE c.joined &gt;= date('2025-01-01')
+RETURN c.name AS name, c.joined AS joined
+ORDER BY name;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">name     joined
+ Ana 2025-03-01
+ Ben 2025-03-02
+Cara 2025-03-02</pre>
+<p><code>MATCH</code> is FROM, <code>WHERE</code> is WHERE, and <code>RETURN</code> is SELECT. The order is different: you say first what you look at, and last what you want back.</p>
+<h3 id="g101-c4">4. Follow the links</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Who else uses Ana's phone? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer {name: 'Ana'})-[:HAS_PHONE]-&gt;(p:Phone)&lt;-[:HAS_PHONE]-(other:Customer)
+RETURN c.name AS customer, p.number AS phone, other.name AS also_used_by;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">customer    phone also_used_by
+     Ana 555-0101          Ben</pre>
+<p>In SQL, this is a join of a table with itself, through the link table.</p>
+<h3 id="g101-c5">5. WITH: group and filter</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Phones with more than one customer <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Phone)&lt;-[:HAS_PHONE]-(c:Customer)
+WITH p, count(c) AS customers, collect(c.name) AS names
+WHERE customers &gt; 1
+RETURN p.number AS phone, customers, names
+ORDER BY phone;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">   phone  customers       names
+555-0101          2  [Ana, Ben]
+555-0505          2 [Eve, Finn]</pre>
+<p><code>WITH</code> ends one step and passes its result to the next, like a CTE. Only the names you list go on. There is no GROUP BY: every column without a total is a group.</p>
+<h3 id="g101-c6">6. OPTIONAL MATCH: keep rows without a partner</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · All customers, with or without a device <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
+OPTIONAL MATCH (c)-[:USES_DEVICE]-&gt;(d:Device)
+RETURN c.name AS name, d.id AS device
+ORDER BY name;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">name device
+ Ana    NaN
+ Ben     D7
+Cara     D7
+ Dan     D9
+ Eve     D5
+Finn    NaN</pre>
+<p>This is LEFT JOIN. With plain <code>MATCH</code>, Ana and Finn would disappear.</p>
+<h3 id="g101-c7">7. Several steps at once</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Everybody connected to Ana, up to four steps <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (ana:Customer {name: 'Ana'})-[:HAS_PHONE|USES_DEVICE*1..4]-(other:Customer)
+RETURN other.name AS connected_to, length(path) AS steps,
+       [n IN nodes(path) | coalesce(n.name, n.number, n.id)] AS how;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">connected_to  steps                            how
+         Ben      2           [Ana, 555-0101, Ben]
+        Cara      4 [Ana, 555-0101, Ben, D7, Cara]</pre>
+<p>Ana and Cara share nothing. But Ana shares a phone with Ben, and Ben shares a device with Cara. <strong>This is the moment where a graph shows more than a table.</strong></p>
+<h3 id="g101-c8">8. SET: change things, and EXISTS: ask yes or no</h3>
+<p>Cara is confirmed as a fraud. Who should we look at next?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Mark a fraud <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer {name: 'Cara'})
+SET c:ConfirmedFraud, c.confirmed_on = date('2025-03-20')
+RETURN c.name AS name, labels(c) AS labels;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Who is connected to a known fraud? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
+WHERE NOT c:ConfirmedFraud
+  AND EXISTS { (c)-[:HAS_PHONE|USES_DEVICE*1..4]-(:ConfirmedFraud) }
+RETURN c.name AS check_this_customer
+ORDER BY check_this_customer;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">check_this_customer
+                Ana
+                Ben</pre>
+<h3 id="g101-c9">9. DETACH DELETE: remove</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Delete a customer and the links <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer {name: 'Finn'})
+DETACH DELETE c;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
+<p>A node with links can't be deleted alone: <code>DELETE</code> gives an error. <code>DETACH DELETE</code> removes its relationships first.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> <code>MATCH (n) DETACH DELETE n</code> deletes <strong>everything</strong>, without asking. Check which database you are connected to.</p></div>
+<div class="asked" role="note"><p class="asked-head">Check yourself</p>
+<ul>
+  <li><strong>Must I give a direction?</strong> When you <strong>create</strong> a relationship, yes. When you <strong>search</strong>, you can leave the arrow out: <code>-[:KNOWS]-</code> finds both.</li>
+  <li><strong>What is the difference between a label and a relationship type?</strong> A node can have many labels. A relationship has exactly one type. Labels are written <code>:Customer</code>, types <code>:HAS_PHONE</code>, by custom.</li>
+  <li><strong>Where is the schema?</strong> You don't have to declare one. But you should add <a href="#g101-load">constraints</a> before you load data.</li>
+</ul></div>
+
+</section>
+
+<section id="g101-model">
+<h2><span class="num">5 ·</span> Design the graph</h2>
+<div class="glance"><p><strong>In short:</strong> start from the <strong>questions</strong>, and make a node of everything that two things can share.</p><p><strong>Think of it as:</strong> a detective's wall. The photos matter, but the strings between them solve the case.</p></div>
+<figure class="diagram"><img src="./graph-101/model.svg" width="760" height="340" loading="lazy" alt="Customers have phones, addresses, and devices, own accounts, and pay merchants. Accounts send money to accounts."><figcaption>The graph for the rest of this guide: 12,000 customers, 61,968 transfers, and 130,318 card payments.</figcaption></figure>
+<h3 id="g101-node-or">Node, relationship, or property?</h3>
+<table class="three"><thead><tr><th scope="col">Make it a …</th><th scope="col">When</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Node</th><td>You want to start from it, or <strong>two things can share it</strong></td><td>Phone, device, address, merchant</td></tr>
+<tr><th scope="row">Relationship</th><td>It connects exactly two things. Usually a verb</td><td><code>OWNS</code>, <code>SENT</code>, <code>USES_DEVICE</code></td></tr>
+<tr><th scope="row">Property</th><td>You only read or filter it</td><td>Name, amount, date</td></tr>
+<tr><th scope="row">Second label</th><td>You want to treat several kinds in the same way</td><td>Phone, address, and device are all <code>Identifier</code></td></tr>
+</tbody></table>
+<h3 id="g101-payment">Is a payment a relationship or a node?</h3>
+<p>We store a transfer as a relationship: <code>(a)-[:SENT {amount, at}]->(b)</code>. This makes "follow the money" short. But a relationship has only two ends. If a payment must also connect to a device, a place, and a case, make it a <strong>node</strong>: <code>(a)-[:MADE]->(:Payment)-[:TO]->(b)</code>, <code>(:Payment)-[:FROM_DEVICE]->(d)</code>. It costs one more step in each query, and gives you more questions to ask.</p>
+<h3 id="g101-supernode">Popular nodes</h3>
+<p>One shop in our data has 37,615 payments, and one student building has 150 customers. Such a node is called a <strong>supernode</strong>. It has two effects:</p>
+<ul>
+  <li><strong>Wrong answers:</strong> everybody in the building looks "connected". So leave out things that many people share: <code>COUNT { (i)&lt;--() } &lt;= 10</code>.</li>
+  <li><strong>Slow queries:</strong> a path through it fans out to thousands. Filter before you cross it, or start on the other side.</li>
+</ul>
+<h3 id="g101-time">Keep the time</h3>
+<ul>
+  <li>Put a date on relationships: <code>first_seen</code>, <code>at</code>. Fraud is often about <em>when</em>, not only <em>what</em>.</li>
+  <li>When an address changes, close the old link (<code>until</code>) and add a new one. Don't overwrite it. An old address can be the missing connection.</li>
+  <li>Save when a fraud was <strong>confirmed</strong>, not only that it was. You need it for <a href="#g101-ml">honest training data</a>.</li>
+</ul>
+<h3 id="g101-clean-ids">Clean the shared values first</h3>
+<p>"555-0101" and "(555) 0101" are two nodes, and the connection is lost. Write phones, emails, and addresses in one form <em>before</em> the load. And leave out fake values such as <code>000-0000</code> or "unknown", or half of your customers will share one phone.</p>
+
+</section>
+
+<section id="g101-load">
+<h2><span class="num">6 ·</span> Load it: batch and streaming</h2>
+<div class="glance"><p><strong>In short:</strong> constraints first, then nodes, then relationships. In batches, and <strong>safe to run twice</strong>.</p><p><strong>Think of it as:</strong> building with bricks. First the corners, then the walls between them.</p></div>
+<p>Run this once, in the labs folder, with the <a href="#g101-python">Python environment</a> on. Most labs after this topic need this bank:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Make the data, and load it </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python fraud_2_make_data.py
+python fraud_3_load.py</code></pre></div>
+<h3 id="g101-constraints">1. Constraints first</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · One unique key for each kind of node <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">for label, key in [("Customer", "id"), ("Account", "id"), ("Merchant", "id"),
+                   ("Phone", "value"), ("Address", "value"), ("Device", "value")]:
+    run(f"CREATE CONSTRAINT {label.lower()}_key IF NOT EXISTS FOR (n:{label}) REQUIRE n.{key} IS UNIQUE")
+run("CREATE INDEX sent_at IF NOT EXISTS FOR ()-[t:SENT]-() ON (t.at)")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python fraud_2_make_data.py</code>, then <code>python fraud_3_load.py</code>.</p>
+<p>A <strong>unique constraint</strong> also creates an index. Without it, each <code>MERGE</code> reads all nodes of that label to see if the key exists. The load then gets slower with every row, and two loads at the same time can create the same customer twice.</p>
+<h3 id="g101-batches">2. Send lists, not single rows</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · 5,000 rows in each call <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def load(cypher, table, size=5000):
+    """Send a pandas table to Cypher in batches. Each batch arrives as $rows."""
+    rows = table.astype(object).where(table.notna(), None).to_dict("records")
+    for start in range(0, len(rows), size):
+        driver.execute_query(cypher, rows=rows[start:start + size], database_="neo4j")</code></pre></div>
+<p class="run-it"><strong>Nothing to run:</strong> all the Python labs use this helper, <code>graph.py</code>.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Customers and accounts <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $rows AS r
+MERGE (c:Customer {id: r.customer_id})
+  SET c.name = r.name, c.joined = date(r.joined)
+MERGE (a:Account {id: r.customer_id})
+MERGE (c)-[:OWNS]-&gt;(a)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python fraud_2_make_data.py</code>, then <code>python fraud_3_load.py</code>. Python fills in <code>$rows</code>, so this code gives an error if you paste it alone.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Transfers <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $rows AS r
+MATCH (a:Account {id: r.from_id}), (b:Account {id: r.to_id})
+MERGE (a)-[t:SENT {id: r.transfer_id}]-&gt;(b)
+  ON CREATE SET t.amount = r.amount, t.at = localdatetime(replace(r.at, ' ', 'T'))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python fraud_2_make_data.py</code>, then <code>python fraud_3_load.py</code>. Python fills in <code>$rows</code>, so this code gives an error if you paste it alone.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">   label  nodes
+ Account  12000
+Customer  12000
+  Device  11058
+   Phone  10931
+ Address   8947
+Merchant    600
+relationship  how_many
+        PAID    130318
+        SENT     61968
+ USES_DEVICE     12049
+   HAS_PHONE     12000
+        OWNS     12000
+    LIVES_AT     12000</pre>
+<div class="explain" data-explain="f486f277c6"><p class="explain-head">What this does</p><p>Loads the whole bank, about 240,000 relationships, in about 10 seconds.</p>
+<p><strong>When to use it:</strong> For nightly or hourly loads from a warehouse.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Nodes are there already, so the transfers use <code>MATCH</code> for both accounts. If an account is missing, the row is dropped silently. <strong>Count the rows</strong> before and after.</li><li>The transfer has its own <code>id</code>. <code>MERGE (a)-[:SENT {id: …}]->(b)</code> makes a second run harmless, and still allows many transfers between two accounts.</li><li>The second run of the script gives the same counts.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (one transfer that arrives twice)</p>
+<p><code>MERGE</code> finds the relationship with this id, and <code>ON CREATE SET</code> doesn't run. Nothing changes.</p></div></details></div><!--/explain-->
+<h3 id="g101-spark">3. The same with PySpark</h3>
+<p>For many gigabytes, let Spark do the heavy work, and send only the result. The <strong>Neo4j Connector for Apache Spark</strong> reads and writes.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · First make it smaller: one row for each pair of accounts <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">transfers = spark.read.csv("data/transfers.csv", header=True, inferSchema=True)
+pairs = (transfers.groupBy("from_id", "to_id")
+         .agg(F.count("*").alias("times"), F.round(F.sum("amount"), 2).alias("total"),
+              F.max("at").alias("last_at")))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python fraud_9_spark.py</code>.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Then write it <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">(pairs.coalesce(1).write.format("org.neo4j.spark.DataSource").mode("append")
+    .option("query", """
+        MATCH (a:Account {id: event.from_id}), (b:Account {id: event.to_id})
+        MERGE (a)-[p:PAYS]-&gt;(b)
+        SET p.times = event.times, p.total = event.total, p.last_at = event.last_at
+    """)
+    .option("batch.size", "5000").save())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python fraud_9_spark.py</code>.</p>
+<div class="explain" data-explain="53bb37c834"><p class="explain-head">What this does</p><p>Adds one <code>PAYS</code> relationship for each pair of accounts, with the number and the sum of their transfers.</p>
+<p><strong>When to use it:</strong> When the raw events are many, but most questions need only "who pays whom, and how much".</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>event</code> is one row of the DataFrame. The connector sends the rows in batches.</li><li><code>coalesce(1)</code> writes with one task. Two tasks that touch the same node at the same time wait for each other, and can end in a <strong>deadlock</strong> error. Nodes can be written in parallel, because each row touches its own node.</li><li>For the connector, use the package that fits your Spark: <code>org.neo4j.connectors:spark:6.1.2-s_2.13</code> for Spark 4.0 and 4.1.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (the effect)</p>
+<p>61,968 transfers became 50,956 pairs. With real payments, where people pay the same shop each week, the difference is much larger.</p></div></details></div><!--/explain-->
+<h3 id="g101-stream">4. Events that keep arriving</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · Small batches from a stream <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def write_batch(batch, batch_id):
+    (batch.dropDuplicates(["id"]).coalesce(1)
+        .write.format("org.neo4j.spark.DataSource").mode("append")
+        .option("query", """
+            MATCH (a:Account {id: event.from_id}), (b:Account {id: event.to_id})
+            MERGE (a)-[t:SENT {id: event.id}]-&gt;(b)
+              ON CREATE SET t.amount = event.amount, t.at = localdatetime(event.at)
+        """).save())
+
+stream = (spark.readStream.schema("id LONG, from_id LONG, to_id LONG, amount DOUBLE, at STRING")
+    .option("maxFilesPerTrigger", 1).json("data/stream_in")
+    .writeStream.foreachBatch(write_batch)
+    .option("checkpointLocation", "data/stream_check")
+    .trigger(availableNow=True).start())
+stream.awaitTermination()</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python fraud_10_stream.py</code>.</p>
+<div class="explain" data-explain="1ee4a3b81a"><p class="explain-head">What this does</p><p>Reads new events as they arrive, and writes them in small batches.</p>
+<p><strong>When to use it:</strong> When a fraud must be visible within seconds or minutes, not tomorrow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The lab reads files. In real work, change the source to <code>readStream.format("kafka")</code>.</li><li>Each event has an <code>id</code>, and we use <code>MERGE</code>. So an event that arrives twice, or a batch that runs again after a crash, does no harm.</li><li><code>checkpointLocation</code> remembers what was already read.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output. Event 900002 was sent twice, in two files)</p>
+<pre class="explain-out" tabindex="0">    id  sender  receiver
+900001      11        12
+900002      12        13
+900003      13        11</pre></div></details></div><!--/explain-->
+<p class="tip">There is also a ready-made <a href="https://neo4j.com/docs/kafka/current/">Neo4j Connector for Kafka</a>, if you don't need Spark in between.</p>
+<h3 id="g101-which-load">Which way should I use?</h3>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Use it for</th><th scope="col">Remember</th></tr></thead><tbody>
+<tr><th scope="row"><code>LOAD CSV</code></th><td>A few files, by hand</td><td>Everything is text: use <code>toInteger()</code>, <code>date()</code>. Files must be in the import folder or on the web</td></tr>
+<tr><th scope="row">Python driver with <code>UNWIND</code></th><td>Up to some millions of rows</td><td>1,000 to 10,000 rows in each call</td></tr>
+<tr><th scope="row">Spark connector</th><td>Large tables, or a lake</td><td>Nodes in parallel, relationships with few tasks</td></tr>
+<tr><th scope="row">Kafka connector, or Spark streaming</th><td>Events, all day</td><td>An id on each event</td></tr>
+<tr><th scope="row"><code>neo4j-admin database import</code></th><td>The first load, with billions of rows</td><td>The fastest way, but the database is offline</td></tr>
+</tbody></table>
+<details class="deep"><summary><strong>Go deeper</strong> · many changes in one statement</summary>
+<p>One large transaction keeps everything in memory and may fail. Cut it into parts. This must run outside an open transaction. In the Browser, put <code>:auto</code> in front:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Delete or change a lot, 10,000 rows at a time </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Account)-[t:SENT]-&gt;()
+WHERE t.at &lt; localdatetime('2020-01-01T00:00')
+CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
+</details>
+
+</section>
+
+<section id="g101-convert">
+<h2><span class="num">7 ·</span> From tables or big data to a graph</h2>
+<div class="glance"><p><strong>In short:</strong> keys become <strong>constraints</strong>, foreign keys become <strong>relationships</strong>, and large files are <strong>made smaller first</strong>. The old database usually stays.</p><p><strong>Think of it as:</strong> drawing a train map from a timetable. The timetable is still right. The map answers other questions.</p></div>
+<h3 id="g101-when-move">When do teams take this journey?</h3>
+<table class="three"><thead><tr><th scope="col">You notice</th><th scope="col">Example</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><th scope="row">Each new question needs one more join</th><td>"And who shares an address with <em>them</em>?"</td><td>Good reason for a graph</td></tr>
+<tr><th scope="row">You don't know how many steps it takes</th><td>Recursive queries that are slow, or hard to change</td><td>Good reason</td></tr>
+<tr><th scope="row">The links are spread over several systems</th><td>Customers in one database, devices in a log, cases in a file</td><td>Good reason: the graph joins them once</td></tr>
+<tr><th scope="row">The answer is needed while somebody waits</th><td>Is this payment linked to a known fraud?</td><td>Good reason, if the links matter</td></tr>
+<tr><th scope="row">Reports and totals are slow</th><td>Sales by month takes an hour</td><td>Stay. Improve the warehouse</td></tr>
+<tr><th scope="row">One slow query with two joins</th><td>Orders of one customer</td><td>Stay. Look for a missing index first</td></tr>
+<tr><th scope="row">One large calculation each night</th><td>Groups over billions of links, and nobody asks single questions</td><td>Perhaps Spark with GraphFrames is enough</td></tr>
+</tbody></table>
+<p><strong>It is usually a copy, not a move.</strong> Start small:</p>
+<ol>
+  <li>Choose <strong>one question</strong> that is hard today, and write down today's answer and time.</li>
+  <li>Copy only the tables and columns that this question needs.</li>
+  <li>Compare both answers on the same data. Does the graph find more, or answer sooner?</li>
+  <li>If yes, keep it up to date: each night first, and <a href="#g101-stream">as a stream</a> when it must be faster.</li>
+  <li>The relational database stays the <strong>source of truth</strong>. You can always build the graph again from it.</li>
+</ol>
+<h3 id="g101-convert-tables">Example 1: four tables with every kind of key</h3>
+<p>A small airline. In graph books, a <strong>vertex</strong> is a node, and an <strong>edge</strong> is a relationship.</p>
+<figure class="diagram"><img src="./graph-101/convert.svg" width="760" height="330" loading="lazy" alt="Left: the tables airport, passenger, flight, and ticket with their keys. Right: airports, a flight, and two passengers, connected by relationships."><figcaption>The table <code>ticket</code> disappears. It becomes the <code>FLEW_ON</code> relationship.</figcaption></figure>
+<h4>The tables</h4>
+<figure class="diagram"><img src="./graph-101/er.svg" width="760" height="400" loading="lazy" alt="Entity relationship diagram. An airport has many flights, in two roles: departure and arrival. A flight has many tickets, and a passenger has many tickets. A passenger may have one guardian, who is also a passenger."><figcaption>How the four tables are connected. <code>ticket</code> is the link table: each ticket belongs to one flight and one passenger. A seat is unique together with its flight.</figcaption></figure>
+<div class="snippet"><div class="snippet-head"><span>SQL · The tables <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE airport (
+  code         TEXT PRIMARY KEY,            -- one-column key
+  city         TEXT NOT NULL
+);
+CREATE TABLE passenger (
+  passenger_id INTEGER PRIMARY KEY,
+  name         TEXT NOT NULL,
+  email        TEXT UNIQUE,                 -- unique, but may be empty
+  guardian_id  INTEGER REFERENCES passenger -- points to the same table
+);
+CREATE TABLE flight (
+  airline      TEXT,
+  flight_no    INTEGER,
+  flight_date  TEXT,
+  from_airport TEXT NOT NULL REFERENCES airport,  -- two foreign keys
+  to_airport   TEXT NOT NULL REFERENCES airport,  --   to the same table
+  PRIMARY KEY (airline, flight_no, flight_date)  -- a key of three columns
+);
+CREATE TABLE ticket (                       -- a link table
+  passenger_id INTEGER REFERENCES passenger,
+  airline      TEXT,
+  flight_no    INTEGER,
+  flight_date  TEXT,
+  seat         TEXT NOT NULL,
+  price        REAL,
+  PRIMARY KEY (passenger_id, airline, flight_no, flight_date),
+  UNIQUE (airline, flight_no, flight_date, seat),  -- one person in each seat
+  FOREIGN KEY (airline, flight_no, flight_date) REFERENCES flight
+);
+CREATE INDEX flight_by_date ON flight (flight_date);</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<h4>What each key becomes</h4>
+<table class="three"><thead><tr><th scope="col">In the tables</th><th scope="col">In the graph</th><th scope="col">Be careful</th></tr></thead><tbody>
+<tr><th scope="row">Primary key, one column<br><code>airport.code</code></th><td>A property with a <strong>unique constraint</strong>. It also creates the index</td><td>Keep your own key. Don't use Neo4j's internal id</td></tr>
+<tr><th scope="row">Primary key of several columns<br>(composite, or concatenated)<br><code>airline, flight_no, flight_date</code></th><td>One unique constraint over <strong>all three</strong> properties</td><td>The index works only if you give all the parts. See below</td></tr>
+<tr><th scope="row">Unique<br><code>passenger.email</code></th><td>A unique constraint. Several nodes without an email are fine</td><td>Is the value shared in real life? Then make it a <a href="#g101-node-or">node</a></td></tr>
+<tr><th scope="row">Foreign key<br><code>flight.from_airport</code></th><td>A <strong>relationship</strong>. Don't keep the column as well</td><td>Two keys to one table need two types: <code>DEPARTS_FROM</code>, <code>ARRIVES_AT</code></td></tr>
+<tr><th scope="row">Foreign key to the same table<br><code>passenger.guardian_id</code></th><td>A relationship between two nodes with the same label</td><td>NULL means no relationship. Filter those rows out</td></tr>
+<tr><th scope="row">Link table<br><code>ticket</code></th><td>A relationship. Its other columns become properties</td><td>If a third thing must connect to it, such as a suitcase, make it a <a href="#g101-payment">node</a></td></tr>
+<tr><th scope="row">Index on a normal column<br><code>flight_date</code></th><td>An index, if queries <em>start</em> there</td><td>Indexes on foreign keys are not needed: the link is stored</td></tr>
+<tr><th scope="row"><code>NOT NULL</code></th><td>Only Enterprise can check it</td><td>In Community, check before you load</td></tr>
+<tr><th scope="row">Small code table<br>status, color</th><td>Mostly a property</td><td>As a node, "active" would be linked to everybody: a <a href="#g101-supernode">supernode</a></td></tr>
+</tbody></table>
+<h4>Step 1: keys first</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Each key becomes a constraint <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">for statement in (
+    # PRIMARY KEY with one column
+    "CREATE CONSTRAINT airport_code IF NOT EXISTS FOR (a:Airport) REQUIRE a.code IS UNIQUE",
+    "CREATE CONSTRAINT passenger_id IF NOT EXISTS FOR (p:Passenger) REQUIRE p.id IS UNIQUE",
+    # UNIQUE. Nodes without an email are allowed, as in SQL
+    "CREATE CONSTRAINT passenger_email IF NOT EXISTS FOR (p:Passenger) REQUIRE p.email IS UNIQUE",
+    # PRIMARY KEY with three columns
+    """CREATE CONSTRAINT flight_key IF NOT EXISTS
+       FOR (f:Flight) REQUIRE (f.airline, f.number, f.date) IS UNIQUE""",
+    # CREATE INDEX
+    "CREATE INDEX flight_by_date IF NOT EXISTS FOR (f:Flight) ON (f.date)",
+):
+    run(statement)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<div class="callout warn"><p><strong>Watch out with keys of several columns.</strong></p><ul>
+<li><strong>Give all the parts.</strong> In SQL, an index on <code>(airline, flight_no, flight_date)</code> also helps you find all flights of one airline. In our test, Neo4j read <strong>every</strong> flight for this. If you often search by airline alone, add an index for it.</li>
+<li><strong>A missing part turns the check off.</strong> Two flights without a date, and otherwise the same, are both accepted. Only an Enterprise <code>NODE KEY</code> refuses them.</li>
+<li><strong>Use the same type everywhere.</strong> <code>10</code> and <code>'10'</code>, or a date and a text, are different keys.</li></ul></div>
+<details class="deep"><summary><strong>Go deeper</strong> · or join the parts into one text key</summary>
+<p>You can also store one property: <code>key: 'XA|10|2026-03-01'</code>. It is short to write in each <code>MATCH</code>, and easy for the Spark connector. Use a separator that never appears in the data. Without one, <code>'1' + '23'</code> and <code>'12' + '3'</code> become the same key. Keep the parts as properties too, because you want to filter by date.</p>
+</details>
+<h4>Step 2: rows become nodes</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Three tables, three labels <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">load("""
+    UNWIND $rows AS row
+    MERGE (a:Airport {code: row.code})
+    SET a.city = row.city
+""", table("SELECT * FROM airport"))
+
+load("""
+    UNWIND $rows AS row
+    MERGE (p:Passenger {id: row.passenger_id})
+    SET p.name = row.name, p.email = row.email
+""", table("SELECT * FROM passenger"))
+
+load("""
+    UNWIND $rows AS row
+    MERGE (f:Flight {airline: row.airline, number: row.flight_no, date: date(row.flight_date)})
+""", table("SELECT * FROM flight"))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<h4>Step 3: foreign keys become relationships</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Two airports for each flight, and a guardian for a child <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">load("""
+    UNWIND $rows AS row
+    MATCH (f:Flight {airline: row.airline, number: row.flight_no, date: date(row.flight_date)})
+    MATCH (a:Airport {code: row.from_airport})
+    MATCH (b:Airport {code: row.to_airport})
+    MERGE (f)-[:DEPARTS_FROM]-&gt;(a)
+    MERGE (f)-[:ARRIVES_AT]-&gt;(b)
+""", table("SELECT * FROM flight"))
+
+load("""
+    UNWIND $rows AS row
+    MATCH (child:Passenger {id: row.passenger_id})
+    MATCH (adult:Passenger {id: row.guardian_id})
+    MERGE (child)-[:TRAVELS_WITH]-&gt;(adult)
+""", table("SELECT * FROM passenger WHERE guardian_id IS NOT NULL"))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<h4>Step 4: the link table becomes a relationship with properties</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · A ticket connects a passenger and a flight <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">load("""
+    UNWIND $rows AS row
+    MATCH (p:Passenger {id: row.passenger_id})
+    MATCH (f:Flight {airline: row.airline, number: row.flight_no, date: date(row.flight_date)})
+    MERGE (p)-[t:FLEW_ON]-&gt;(f)
+    SET t.seat = row.seat, t.price = row.price
+""", table("SELECT * FROM ticket"))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<div class="explain" data-explain="b6496780fb"><p class="explain-head">What this does</p><p>Finds the passenger by one key and the flight by three, and connects them. Seat and price go on the relationship.</p>
+<p><strong>When to use it:</strong> For each link table, also called a junction or bridge table.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The primary key of <code>ticket</code> is passenger plus flight. So there is at most one ticket for each pair, and <code>MERGE (p)-[t:FLEW_ON]->(f)</code> is right.</li><li>If the same pair could appear more often, the link table has its own id. Then put it in the <code>MERGE</code>: <code>[t:FLEW_ON {id: row.ticket_id}]</code>. Without it, the rows would become one, silently.</li><li><code>MATCH</code> finds nothing for a key that doesn't exist, and the row is lost without an error. That is why step 5 counts.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (one rule that doesn't move by itself)</p>
+<p><code>UNIQUE (airline, flight_no, flight_date, seat)</code> says that each seat is sold once. Here the seat is on the relationship, and the flight is on a node, so no constraint can see both. Keep this rule in the source. Or copy the flight's text key to the relationship, and add a unique constraint on <code>(t.flight_key, t.seat)</code>.</p></div></details></div><!--/explain-->
+<h4>Step 5: count both sides</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Each table and each foreign key, against the graph <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">CHECKS = {
+    "passenger rows = nodes": ("SELECT count(*) FROM passenger", "MATCH (n:Passenger) RETURN count(n)"),
+    "flight rows = nodes": ("SELECT count(*) FROM flight", "MATCH (n:Flight) RETURN count(n)"),
+    "from_airport = DEPARTS_FROM": ("SELECT count(from_airport) FROM flight", "MATCH ()-[r:DEPARTS_FROM]-&gt;() RETURN count(r)"),
+    "to_airport = ARRIVES_AT": ("SELECT count(to_airport) FROM flight", "MATCH ()-[r:ARRIVES_AT]-&gt;() RETURN count(r)"),
+    "guardian_id = TRAVELS_WITH": ("SELECT count(guardian_id) FROM passenger", "MATCH ()-[r:TRAVELS_WITH]-&gt;() RETURN count(r)"),
+    "ticket rows = FLEW_ON": ("SELECT count(*) FROM ticket", "MATCH ()-[r:FLEW_ON]-&gt;() RETURN count(r)"),
+    "sum of prices": ("SELECT sum(price) FROM ticket", "MATCH ()-[r:FLEW_ON]-&gt;() RETURN sum(r.price)"),
+}
+for name, (sql, cypher) in CHECKS.items():
+    a, b = table(sql).iloc[0, 0], run(cypher).iloc[0, 0]
+    print(f"{name:30}{a:6.0f}{b:6.0f}  {'ok' if a == b else 'DIFFERENT'}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">passenger rows = nodes             5     5  ok
+flight rows = nodes                4     4  ok
+from_airport = DEPARTS_FROM        4     4  ok
+to_airport = ARRIVES_AT            4     4  ok
+guardian_id = TRAVELS_WITH         1     1  ok
+ticket rows = FLEW_ON              7     7  ok
+sum of prices                    724   724  ok</pre>
+<h4>Was it worth it?</h4>
+<p><strong>Who shared a flight with Ana, or with somebody who did?</strong> Both give the same answer:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · In SQL: three-column joins, twice in each round <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH RECURSIVE reach(passenger_id, steps) AS (
+  SELECT 1, 0
+  UNION
+  SELECT other.passenger_id, reach.steps + 1
+  FROM reach
+  JOIN ticket mine  ON mine.passenger_id = reach.passenger_id
+  JOIN ticket other ON (other.airline, other.flight_no, other.flight_date)
+                     = (mine.airline, mine.flight_no, mine.flight_date)
+  WHERE reach.steps &lt; 3
+)
+SELECT p.name, min(reach.steps) AS flights_away
+FROM reach JOIN passenger p USING (passenger_id)
+WHERE p.passenger_id &lt;&gt; 1
+GROUP BY p.name ORDER BY flights_away, p.name</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (:Passenger {id: 1})-[:FLEW_ON*2..6]-(other:Passenger)
+WHERE other.id &lt;&gt; 1
+RETURN other.name AS name, min(length(path)) / 2 AS flights_away
+ORDER BY flights_away, name</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python convert_1_tables.py</code>. It makes the tables and the graph, and needs no other lab.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">Who shared a flight with Ana, or with somebody who did?
+name  flights_away
+ Ben             1
+Cara             1
+ Dan             2
+ Eve             3
+SQL gives the same: True</pre>
+<p>With seven tickets, both are instant. What you gain here is a question that you can read, and change: for one more round, write <code>*2..8</code>.</p>
+<h3 id="g101-convert-big">Example 2: a large file</h3>
+<p>Files in a lake have no keys and no rules. And <strong>a row isn't a relationship</strong>. If you load 500,000 boardings one by one, you copy the lake into a more expensive place. Ask what the graph must <em>answer</em>. For "how do I get from A to B?", it needs airports and routes.</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">Do this in Spark</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row">1 · Choose</th><td>Keep only the columns and the time you need, such as the last 12 months</td><td>Details stay in the lake. Keep their id, so that you can look them up</td></tr>
+<tr><th scope="row">2 · Clean</th><td>Remove duplicates. Write keys in one form</td><td><code>aus</code> and <code>AUS</code> would be two nodes</td></tr>
+<tr><th scope="row">3 · Nodes</th><td><code>distinct()</code> over every column that holds this key</td><td>An airport may appear only as a destination</td></tr>
+<tr><th scope="row">4 · Links</th><td><code>groupBy</code> the two ends, and count</td><td>One relationship for each pair, with totals</td></tr>
+<tr><th scope="row">5 · Write</th><td>Constraint, nodes, then relationships</td><td>As <a href="#g101-load">before</a></td></tr>
+<tr><th scope="row">6 · Count</th><td>The total of all links = the rows you used</td><td>Nothing was lost</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · Clean: the keys that the file doesn't have <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">raw = spark.read.parquet("data/boardings.parquet")
+rows = (raw.dropDuplicates(["boarding_id"])                          # the same event, sent twice
+        .withColumn("from_airport", F.upper(F.trim("from_airport")))    # aus and AUS are one place
+        .withColumn("to_airport", F.upper(F.trim("to_airport"))))
+good = rows.where("from_airport RLIKE '^[A-Z]{3}$' AND to_airport RLIKE '^[A-Z]{3}$'")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17), then <code>python convert_2_big_data.py</code>. It makes its own file.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Find the nodes and the links <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">nodes = (good.select(F.col("from_airport").alias("code"))
+         .union(good.select("to_airport")).distinct())
+links = (good.groupBy("from_airport", "to_airport")
+         .agg(F.count("*").alias("boardings"),
+              F.countDistinct("passenger_id").alias("passengers"),
+              F.max("day").alias("last_day")))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17), then <code>python convert_2_big_data.py</code>. It makes its own file.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Write them, without any Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">(nodes.write.format("org.neo4j.spark.DataSource").mode("overwrite")
+    .option("labels", ":Airport")
+    .option("node.keys", "code").save())                       # MERGE on this key
+
+(links.coalesce(1).write.format("org.neo4j.spark.DataSource").mode("overwrite")
+    .option("relationship", "ROUTE")
+    .option("relationship.save.strategy", "keys")
+    .option("relationship.source.labels", ":Airport").option("relationship.source.save.mode", "Match")
+    .option("relationship.source.node.keys", "from_airport:code")      # column : property
+    .option("relationship.target.labels", ":Airport").option("relationship.target.save.mode", "Match")
+    .option("relationship.target.node.keys", "to_airport:code")
+    .option("relationship.properties", "boardings,passengers,last_day").save())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17), then <code>python convert_2_big_data.py</code>. It makes its own file.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">rows in the file          505,000
+after duplicates          500,000
+rows we can use           499,500
+nodes in Neo4j                 12
+relationships in Neo4j         48
+boardings in Neo4j        499,500
+
+No direct flight from AUS to PHX. Fewest flights: 3</pre>
+<div class="explain" data-explain="5a363a46b4"><p class="explain-head">What this does</p><p>Makes 12 nodes and 48 relationships from half a million rows, and writes them with the options of the Spark connector.</p>
+<p><strong>When to use it:</strong> For logs, events, and wide tables in a lake or a warehouse.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>node.keys</code> is the key for <code>MERGE</code>. With <code>mode("overwrite")</code>, a second run updates and doesn't add.</li><li><code>from_airport:code</code> means: the column <code>from_airport</code> is the property <code>code</code> of the node.</li><li><code>source.save.mode</code> is <code>Match</code>: connect only nodes that exist.</li><li>5,000 duplicates and 500 rows with an unknown airport are gone. Save such rows in a table, and look at them. Don't only drop them.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (when you do need each event)</p>
+<p>For fraud, single transfers matter, with their time and amount. Then load them as relationships or nodes, but only for the months you search, and add a <a href="#g101-spark">summary for each pair</a> for the other questions.</p></div></details></div><!--/explain-->
+<h3 id="g101-convert-traps">Common mistakes</h3>
+<ul>
+  <li><strong>Each table becomes a label, also the link tables.</strong> You get the old database again, with two steps where one is enough.</li>
+  <li><strong>The foreign key stays as a property.</strong> Then people compare values, and nobody follows the link. It also gets out of date.</li>
+  <li><strong>Everything is moved.</strong> Long texts, audit columns, and ten years of history make the graph large, and answer nothing.</li>
+  <li><strong>Deleted rows stay in the graph.</strong> <code>MERGE</code> adds and updates, and never deletes. Set <code>last_seen</code> on each load, and remove what is older.</li>
+  <li><strong>Nobody asked a question first.</strong> Then no model is right.</li>
+</ul>
+
+
+</section>
+
+<section id="g101-fraud">
+<h2><span class="num">8 ·</span> Seven fraud patterns</h2>
+<div class="glance"><p><strong>In short:</strong> one payment rarely looks wrong. <strong>The connections do.</strong> These patterns go from simple to harder.</p><p><strong>Think of it as:</strong> footprints. One says little, but the trail tells the story.</p></div>
+<figure class="diagram"><img src="./graph-101/patterns.svg" width="760" height="430" loading="lazy" alt="Six patterns: one device with many customers, a chain of made-up people, a money mule, a money loop, copied cards at one shop, and an account takeover."><figcaption>Six of the seven shapes. Pattern 2 starts from a known fraud and looks at its neighbors.</figcaption></figure>
+<p>First <a href="#g101-load">load the bank</a>. Then run them all with <code>python run_cypher.py fraud_4_patterns.cypher</code>, or one at a time.</p>
+<h3 id="g101-f1">1. Many customers, one device</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Devices used by four or more customers <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (d:Device)&lt;-[:USES_DEVICE]-(c:Customer)
+WITH d, count(c) AS customers
+WHERE customers &gt;= 4
+RETURN d.value AS device, customers
+ORDER BY customers DESC, device
+LIMIT 5;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 1</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">    device  customers
+D-THIEF-10          6
+ D-THIEF-3          6
+ D-THIEF-4          6
+ D-THIEF-2          5
+    D10540          5</pre>
+<p>The simplest check, and a good first day. Expect false alarms: families share a tablet, and a library computer has hundreds of users.</p>
+<h3 id="g101-f2">2. Close to a known fraud</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Who shares something with confirmed frauds? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (bad:Customer)-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-&gt;(i:Identifier)
+      &lt;-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-(c:Customer)
+WHERE bad.fraud_confirmed_on IS NOT NULL
+  AND c.fraud_confirmed_on IS NULL
+  AND COUNT { (i)&lt;--() } &lt;= 10
+RETURN c.id AS customer, c.name AS name,
+       count(DISTINCT bad) AS known_frauds, collect(DISTINCT i.value) AS shared
+ORDER BY known_frauds DESC, customer
+LIMIT 5;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 2</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> customer       name  known_frauds         shared
+      133 Cara Gupta             4        [D5817]
+     3603   Dan Moss             4    [D-THIEF-2]
+    10541  Leo Gupta             4       [D10540]
+     3262   Leo Khan             3 [P1163, D3261]
+     4667 Hugo Ortiz             3        [P4229]</pre>
+<div class="explain" data-explain="221f85bb35"><p class="explain-head">What this does</p><p>Starts at each confirmed fraud, and finds customers who share a phone, address, or device with it.</p>
+<p><strong>When to use it:</strong> Each time a case is confirmed. It turns one found fraud into a list of people to check.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>:HAS_PHONE|LIVES_AT|USES_DEVICE</code> follows any of the three.</li><li><code>COUNT { (i)&lt;--() } &lt;= 10</code> leaves out the student building.</li><li><code>count(DISTINCT bad)</code>: two people can share two things, and must count once.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (customer 3262)</p>
+<p>Leo Khan shares the phone P1163 and the device D3261 with three confirmed frauds. That is a reason to <strong>look</strong>, not a proof.</p></div></details></div><!--/explain-->
+<h3 id="g101-f3">3. A group of made-up people</h3>
+<p>Criminals invent people from real and false details. This is called <strong>synthetic identity fraud</strong>. To save effort, they reuse phones and addresses. No single thing is shared by all, but each person shares something with the next.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · New customers in one chain, who joined within days <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
+WHERE c.joined &gt;= date('2025-01-01')
+MATCH path = (c)-[:HAS_PHONE|LIVES_AT|USES_DEVICE*2..6]-(other:Customer)
+WHERE other.joined &gt;= date('2025-01-01')
+  AND abs(duration.inDays(c.joined, other.joined).days) &lt;= 10
+  AND all(n IN nodes(path) WHERE n:Customer OR COUNT { (n)&lt;--() } &lt;= 10)
+WITH c, count(DISTINCT other) + 1 AS people
+WHERE people &gt;= 4
+RETURN count(c) AS customers_in_new_groups, max(people) AS largest_group;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 3</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> customers_in_new_groups  largest_group
+                     362              8</pre>
+<div class="explain" data-explain="8287de5726"><p class="explain-head">What this does</p><p>From each new customer, walks up to six steps over shared things, and counts other new customers who joined within ten days.</p>
+<p><strong>When to use it:</strong> For new accounts, each day.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Two steps are one shared thing: customer, phone, customer. So <code>*2..6</code> reaches up to three people further.</li><li><code>all(n IN nodes(path) WHERE …)</code> checks each thing on the way. If one is too popular, the path doesn't count.</li><li>The <strong>time</strong> separates criminals from families. A family shares an address too, but didn't join in the same week.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (why the simple check misses it)</p>
+<p>In a chain of eight people, each phone or device may have only two users. Pattern 1 looks for four, and finds nothing.</p></div></details></div><!--/explain-->
+<h3 id="g101-f4">4. Money mule</h3>
+<p>A <strong>mule</strong> lends their account to criminals. Many people pay in, and almost everything leaves again at once.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Many senders, then one large payment out <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Account)-[out:SENT]-&gt;(:Account)
+WHERE out.amount &gt; 1000
+MATCH (from:Account)-[in:SENT]-&gt;(a)
+WHERE out.at - duration('P3D') &lt;= in.at &lt; out.at
+WITH a, out, count(DISTINCT from) AS senders, sum(in.amount) AS came_in
+WHERE senders &gt;= 6 AND 0.9 &lt;= out.amount / came_in &lt;= 1.0
+RETURN a.id AS account, senders, round(came_in) AS came_in,
+       round(out.amount) AS went_out, date(out.at) AS day
+ORDER BY senders DESC, account
+LIMIT 5;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 4</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> account  senders  came_in  went_out        day
+    2881       18   8373.0    8028.0 2025-06-08
+    7322       18  10889.0   10593.0 2025-11-30
+     104       17   9230.0    8672.0 2025-06-02
+    6942       17   9631.0    8874.0 2025-05-24
+    8283       17   9999.0    9701.0 2025-01-17</pre>
+<p>Landlords also receive many payments, and they are in our data. They aren't found, because their money stays. <strong>A good pattern describes what the innocent people don't do.</strong></p>
+<h3 id="g101-f5">5. Money that comes back</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · A loop: later each time, and a little smaller <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (a:Account)-[first:SENT]-&gt;(b:Account)-[rest:SENT*2..4]-&gt;(a)
+WHERE first.amount &gt; 3000
+  AND all(r IN rest WHERE r.amount &gt; 3000)
+WITH a, relationships(path) AS steps
+WHERE all(i IN range(1, size(steps) - 1) WHERE
+        steps[i].at &gt; steps[i - 1].at
+        AND steps[i].at &lt; steps[i - 1].at + duration('P2D')
+        AND 0.9 &lt;= steps[i].amount / steps[i - 1].amount &lt;= 1.0)
+RETURN [s IN steps | startNode(s).id] + a.id AS accounts,
+       [s IN steps | round(s.amount)] AS amounts
+ORDER BY accounts
+LIMIT 5;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 5</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">                            accounts                                  amounts
+             [146, 11061, 8645, 146]                 [7200.0, 7117.0, 6782.0]
+       [416, 8483, 11236, 6731, 416]         [7818.0, 7441.0, 7119.0, 6983.0]
+    [626, 545, 483, 1982, 5333, 626] [6537.0, 6321.0, 6191.0, 5892.0, 5822.0]
+       [817, 11802, 1877, 9398, 817]         [6075.0, 5790.0, 5656.0, 5571.0]
+[1311, 8632, 9249, 4556, 3571, 1311] [9068.0, 8927.0, 8689.0, 8426.0, 8282.0]</pre>
+<div class="explain" data-explain="61ebde984b"><p class="explain-head">What this does</p><p>Finds money that travels through three to five accounts and returns to the first.</p>
+<p><strong>When to use it:</strong> When you look for money laundering, or for sales that were invented to look like business.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The path starts and ends with the same <code>a</code>. That is all you need to describe a loop.</li><li><code>relationships(path)</code> gives the transfers in order. Each must come after the one before, within two days.</li><li>Each amount is 90% to 100% of the one before: somebody keeps a small share.</li><li>The filter on the amount comes early, so that the search doesn't follow small payments.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (in SQL)</p>
+<p>You would join the transfer table three, four, and five times, and combine the results.</p></div></details></div><!--/explain-->
+<h3 id="g101-f6">6. The shop where cards were copied</h3>
+<p>Many customers report false payments, each in another shop. Where were they all <strong>before</strong>? Banks call this the <strong>common point of purchase</strong>.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Which shop do the victims have in common? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)-[bad:PAID {disputed: true}]-&gt;(:Merchant)
+MATCH (c)-[before:PAID]-&gt;(shop:Merchant)
+WHERE bad.at - duration('P60D') &lt;= before.at &lt; bad.at AND NOT before.disputed
+WITH shop, count(DISTINCT c) AS victims
+WITH shop, victims, COUNT { MATCH (shop)&lt;-[:PAID]-(x:Customer) RETURN DISTINCT x } AS all_customers
+WHERE victims &gt;= 5
+RETURN shop.id AS shop, victims, all_customers,
+       round(100.0 * victims / all_customers, 1) AS percent
+ORDER BY percent DESC
+LIMIT 4;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 6</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> shop  victims  all_customers  percent
+  137       99            295     33.6
+    2       84          11490      0.7
+   13        8           1245      0.6
+   11        7           1538      0.5</pre>
+<p>Shop 2 also has 84 victims. But it is the largest shop, and nearly everybody goes there. <strong>Compare with all customers:</strong> 34% of the customers of shop 137 became victims, and less than 1% of the others.</p>
+<h3 id="g101-f7">7. Account takeover</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · A new device, and large money within an hour <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)-[u:USES_DEVICE]-&gt;(d:Device)
+WHERE date(u.first_seen) &gt; c.joined
+MATCH (c)-[:OWNS]-&gt;(:Account)-[t:SENT]-&gt;(payee:Account)
+WHERE u.first_seen &lt;= t.at &lt;= u.first_seen + duration('PT1H') AND t.amount &gt; 1000
+WITH d, payee, collect(DISTINCT c.id) AS customers, round(sum(t.amount)) AS money
+RETURN d.value AS new_device, size(customers) AS customers, money, payee.id AS paid_to
+ORDER BY customers DESC, money DESC
+LIMIT 5;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py fraud_4_patterns.cypher 7</code></p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">new_device  customers   money  paid_to
+D-THIEF-10          6 20714.0     9900
+ D-THIEF-3          6 18457.0    10639
+ D-THIEF-4          6 15676.0     7231
+ D-THIEF-2          4 18072.0      462
+ D-THIEF-6          4 13827.0    10615</pre>
+<p>One strange device signs in to several accounts, and all of them pay the same new person. Each event alone looks normal: people do buy new phones.</p>
+<h3 id="g101-score">How good are they?</h3>
+<p>The data is invented, so we know the truth and can check:</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">new group (made-up people)   found  362   right 100%   of all real cases 100%
+mule                         found   45   right 100%   of all real cases 100%
+loop                         found  104   right 100%   of all real cases 100%
+takeover                     found   45   right 100%   of all real cases  92%</pre>
+<div class="callout warn"><p><strong>Watch out: these numbers are too good.</strong> We hid the fraud, and then wrote patterns for exactly that. Real criminals don't follow our rules, and they change when you block them. With real data, measure how many alerts were right, and how much money each pattern saved.</p></div>
+<h3 id="g101-more-fraud">More patterns you will meet</h3>
+<table class="three"><thead><tr><th scope="col">Kind</th><th scope="col">What happens</th><th scope="col">The shape in the graph</th></tr></thead><tbody>
+<tr><th scope="row">Bust-out</th><td>A customer behaves well for months, then spends the full credit and disappears</td><td>Several such customers share details, and pay the same shops at the end</td></tr>
+<tr><th scope="row">Refund abuse</th><td>Buy, send back, and claim again</td><td>Many accounts, one address or card, many returns</td></tr>
+<tr><th scope="row">Promotion abuse</th><td>One person takes the "new customer" offer many times</td><td>Many new accounts on one device</td></tr>
+<tr><th scope="row">Insurance ring</th><td>The same people appear in many accidents, in changing roles</td><td>Driver, witness, and doctor are connected again and again</td></tr>
+<tr><th scope="row">Loan application fraud</th><td>Many applications at several lenders, with the same employer or phone</td><td>A phone or employer with too many applications</td></tr>
+<tr><th scope="row">Seller and buyer together</th><td>False sales or reviews</td><td>Small groups that trade only with each other</td></tr>
+</tbody></table>
+
+</section>
+
+<section id="g101-fast">
+<h2><span class="num">9 ·</span> Make it fast</h2>
+<div class="glance"><p><strong>In short:</strong> start from <strong>few nodes</strong>, limit the steps, and look at the plan.</p><p><strong>Think of it as:</strong> a city map. First find the right house. Then walk. Don't visit every street.</p></div>
+<h3 id="g101-profile">Look at the plan</h3>
+<p>Put <code>PROFILE</code> before a query to run it and see the work of each step. <code>EXPLAIN</code> shows the plan without running it. Count the <strong>db hits</strong>: the lookups in the database.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Finding the same customer in several ways <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">work("no label", "MATCH (n) WHERE n.id = 3262 RETURN n.name")
+work("label, but no index", "MATCH (c:Customer) WHERE c.name = 'Leo Khan' RETURN c.id")
+work("a function on the key", "MATCH (c:Customer) WHERE toString(c.id) = '3262' RETURN c.name")
+work("label and unique key", "MATCH (c:Customer {id: 3262}) RETURN c.name")
+run("CREATE INDEX customer_name IF NOT EXISTS FOR (c:Customer) ON (c.name)")
+run("CALL db.awaitIndexes()")
+work("name, now with an index", "MATCH (c:Customer) WHERE c.name = 'Leo Khan' RETURN c.id")
+run("DROP INDEX customer_name")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python slow_and_fast.py</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">no label                      363,082 lookups   starts with AllNodesScan
+label, but no index            24,027 lookups   starts with NodeByLabelScan
+a function on the key          24,002 lookups   starts with NodeByLabelScan
+label and unique key                3 lookups   starts with NodeUniqueIndexSeek
+name, now with an index            53 lookups   starts with NodeIndexSeek</pre>
+<div class="explain" data-explain="d33f699711"><p class="explain-head">What this does</p><p>Runs each query with <code>PROFILE</code>, and adds up the lookups.</p>
+<p><strong>When to use it:</strong> Before a query goes live, and whenever one is slow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>AllNodesScan</code>: you forgot the label, so it read <strong>every</strong> node.</li><li><code>NodeByLabelScan</code>: it read all customers. No index fits, or a function hides the key.</li><li><code>NodeIndexSeek</code> or <code>NodeUniqueIndexSeek</code>: it went straight to the right place. This is what you want to see first.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (words to look for in a plan)</p>
+<table><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><td><code>CartesianProduct</code></td><td>Two patterns without a connection: each row with each row</td><td>Connect them. It is fine if both sides have one row</td></tr>
+<tr><td><code>Eager</code></td><td>It must collect all rows before it goes on</td><td>Split reading and writing into two statements</td></tr>
+<tr><td><code>Expand(All)</code> with many rows</td><td>It follows too many links</td><td>Filter earlier, or start on the other side</td></tr>
+<tr><td><code>VarLengthExpand(Pruning,BFS)</code></td><td>It visits each node once</td><td>Good. You get it when you ask for <code>DISTINCT</code> nodes or the shortest length</td></tr>
+</tbody></table></div></details></div><!--/explain-->
+<h3 id="g101-rules">Eight rules</h3>
+<ol>
+  <li><strong>Always write the label</strong> at the start: <code>(c:Customer {id: 5})</code>.</li>
+  <li><strong>An index for each starting point.</strong> Indexes are for the first node. The steps after it don't use them.</li>
+  <li><strong>Write the relationship type.</strong> <code>-[:SENT]-></code> is better than <code>--></code>.</li>
+  <li><strong>Limit the steps.</strong> <code>*1..4</code>, never only <code>*</code>.</li>
+  <li><strong>Filter early.</strong> Put the strongest condition in the first <code>MATCH</code>.</li>
+  <li><strong>Avoid supernodes</strong>, or check the number of links before you cross.</li>
+  <li><strong>Use parameters</strong>, so that plans are reused.</li>
+  <li><strong>Return what you need</strong>, not whole paths with all properties.</li>
+</ol>
+<h3 id="g101-paths-nodes">Paths are not nodes</h3>
+<p>This is the most common reason for a query that never ends. In the stadium, within ten steps of your seat, there are about <strong>220 seats</strong>, but <strong>92,880 different ways</strong> to walk to them. If you only need the seats, say so with <code>DISTINCT</code> or <code>min(length(path))</code>. Then Neo4j visits each seat once.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · two ways to write "shortest", with very different speed</summary>
+<p>For the stadium, this version gives the same seats, but took 62 ms. The version with <code>min(length(path))</code> took about 3 ms:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Correct, but slower for this question </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (me:Seat {id: $me})
+MATCH path = SHORTEST 1 (me)-[:NEXT_TO]-{1,10}(seat:Seat)
+RETURN seat, length(path) AS away</code></pre></div>
+<p><code>SHORTEST</code> is made for the way <em>between two known nodes</em>, and there it is excellent. For "everything within ten steps", use the other form. Measure with <code>PROFILE</code>, and don't guess.</p>
+</details>
+<details class="deep"><summary><strong>Go deeper</strong> · indexes, memory, and size</summary>
+<ul>
+  <li><strong>Kinds of indexes:</strong> range (equal, less, more, starts with), text (contains, ends with), point (places), full-text (search words), and vector (<a href="#g101-llm">similar meaning</a>). Relationships can have indexes too.</li>
+  <li><strong>Two columns:</strong> <code>ON (c.country, c.joined)</code> helps only if you filter by <strong>both</strong>. This is different from SQL. If you need only the country, add <code>AND c.joined IS NOT NULL</code>, or make an index on <code>country</code> alone.</li>
+  <li><strong>Memory:</strong> the <em>page cache</em> should hold the part of the graph that you use. The <em>heap</em> is for running queries. <code>neo4j-admin server memory-recommendation</code> gives a start.</li>
+  <li><strong>Each index slows writing.</strong> Remove those that nobody uses: <code>SHOW INDEXES YIELD name, readCount</code>.</li>
+  <li><strong>More readers:</strong> an Enterprise cluster spreads reading over several servers. Writing to one database still goes through one leader.</li>
+  <li><strong>Stop a query that runs away:</strong> set <code>db.transaction.timeout</code>, and use <code>SHOW TRANSACTIONS</code>.</li>
+</ul>
+</details>
+
+</section>
+
+<section id="g101-algos">
+<h2><span class="num">10 ·</span> Graph algorithms</h2>
+<div class="glance"><p><strong>In short:</strong> a Cypher pattern finds a shape <em>you</em> describe. An algorithm looks at the <strong>whole graph</strong> and gives each node a group or a number.</p><p><strong>Think of it as:</strong> a photo from a plane. You see the towns, not the houses.</p></div>
+<table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Algorithm</th><th scope="col">In fraud work</th></tr></thead><tbody>
+<tr><th scope="row">Who is connected at all?</th><td><strong>Weakly connected components</strong> (<code>gds.wcc</code>)</td><td>Groups that share details, of any length. Start with this one</td></tr>
+<tr><th scope="row">Which parts are tightly connected?</th><td><strong>Louvain</strong>, Leiden</td><td>Circles of accounts that mostly pay each other</td></tr>
+<tr><th scope="row">Who is important?</th><td><strong>PageRank</strong>, degree</td><td>Accounts where much money ends up</td></tr>
+<tr><th scope="row">Who is a bridge?</th><td><strong>Betweenness</strong></td><td>The account between two groups</td></tr>
+<tr><th scope="row">Who behaves alike?</th><td><strong>Node similarity</strong></td><td>Two customers with nearly the same shops</td></tr>
+<tr><th scope="row">A list of numbers for each node?</th><td><strong>FastRP</strong>, node2vec (<em>embeddings</em>)</td><td>Input for a model</td></tr>
+</tbody></table>
+<h3 id="g101-project">1. Copy a part of the graph into memory</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Customers who share something <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Customer)--&gt;(i:Identifier)&lt;--(b:Customer)
+WHERE a.id &lt; b.id AND COUNT { (i)&lt;--() } &lt;= 10       // leave out the student building
+RETURN gds.graph.project('people', a, b, {}, {undirectedRelationshipTypes: ['*']})</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_6_algorithms.py</code>.</p>
+<p>Algorithms work on a <strong>projection</strong>: a small copy in memory, with only what you need. Here, two customers are connected directly if they share a phone, address, or device. We leave out the student building. Otherwise 150 strangers would become one "group".</p>
+<h3 id="g101-wcc">2. Find the groups</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Groups of five or more <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CALL gds.wcc.stream('people') YIELD nodeId, componentId
+WITH componentId, gds.util.asNode(nodeId) AS c
+WITH componentId, count(*) AS people, count(c.fraud_confirmed_on) AS known_frauds,
+     max(c.joined) AS newest, min(c.joined) AS oldest
+WHERE people &gt;= 5
+RETURN people, known_frauds, duration.inDays(oldest, newest).days AS days_between_joining
+ORDER BY known_frauds DESC, people DESC LIMIT 5</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_6_algorithms.py</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> people  known_frauds  days_between_joining
+      8             8                     8
+      8             7                     5
+      8             7                     9
+      7             7                     8
+      7             7                     6</pre>
+<p>In the second line, seven of eight people are confirmed frauds. <strong>Who is the eighth?</strong> And all joined within a few days. <a href="#g101-f3">Pattern 3</a> did this with a limit of six steps. The algorithm has no limit.</p>
+<h3 id="g101-pagerank">3. Find important accounts</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Where does the money end up? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Account)-[t:SENT]-&gt;(b:Account)
+WITH a, b, sum(t.amount) AS total
+RETURN gds.graph.project('money', a, b, {relationshipProperties: {total: total}})</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_6_algorithms.py</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> account  score  different_senders
+    3835   52.4                 30
+    7996   37.0                  4
+    7271   26.6                 27
+    1328   23.1                  5
+    5871   21.4                 14</pre>
+<p>A high score isn't a crime. In our data, the first one and the third one have many senders: clubs and landlords look like this too. Use the score to <strong>sort</strong> the cases, or as a <a href="#g101-ml">feature</a>.</p>
+<p class="tip"><code>.stream</code> returns rows, <code>.write</code> saves the result on the nodes, and <code>.stats</code> gives only a summary. The free edition of the library has all algorithms, and uses up to four processor cores.</p>
+
+</section>
+
+<section id="g101-ml">
+<h2><span class="num">11 ·</span> Graphs for machine learning and AI</h2>
+<div class="glance"><p><strong>In short:</strong> yes, and it is one of the best uses. The graph adds facts about a customer's <strong>neighbors</strong>, which a normal table doesn't have.</p><p><strong>Think of it as:</strong> a reference. You learn something about a person from the people around them.</p></div>
+<p>New to machine learning? Read <a href="./ml-101.html">ML 101</a> first. This topic uses its words: feature, label, baseline, and leak.</p>
+<h3 id="g101-features">1. Facts from the graph</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Four features for each customer, as known on one day <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer) WHERE c.joined &lt;= $as_of
+OPTIONAL MATCH (c)-[u1]-&gt;(i:Identifier)&lt;-[u2]-(o:Customer)
+WHERE u1.first_seen &lt; $as_of_time AND u2.first_seen &lt; $as_of_time
+  AND COUNT { (i)&lt;-[u]-() WHERE u.first_seen &lt; $as_of_time } &lt;= 10
+WITH c, count(DISTINCT o) AS shares_with,
+     count(DISTINCT CASE WHEN abs(duration.inDays(c.joined, o.joined).days) &lt;= 10 THEN o END) AS joined_together,
+     count(DISTINCT CASE WHEN o.fraud_confirmed_on &lt;= $as_of THEN o END) AS known_frauds_near,
+     count(DISTINCT CASE WHEN date(u1.first_seen) &gt; c.joined THEN i END) AS new_devices
+RETURN c.id AS id, shares_with, joined_together, known_frauds_near, new_devices</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_7_model.py</code>. Python fills in <code>$as_of</code> and <code>$as_of_time</code>, so this code gives an error if you paste it alone.</p>
+<div class="explain" data-explain="28c41ebc6c"><p class="explain-head">What this does</p><p>For each customer: how many others share something, how many of them joined in the same days, how many are known frauds, and how many new devices.</p>
+<p><strong>When to use it:</strong> To train a model, or to fill a feature table each night.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>$as_of</code> is the day you pretend it is. Everything later is left out: later devices, and frauds that were confirmed later.</li><li>This is the place for mistakes. <code>fraud_confirmed_on IS NOT NULL</code> would use cases that nobody knew on that day. The test would look wonderful, and real use would not.</li><li>Even the number of users of a device is counted as of that day.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (see also)</p>
+<p><a href="./ml-101.html#ml101-asof">The as-of date</a> and <a href="./ml-101.html#ml101-leak">how a leak looks</a> in ML 101.</p></div></details></div><!--/explain-->
+<h3 id="g101-model-compare">2. Does it help?</h3>
+<p>We train on 30 June and test on 30 September. The label: will this customer be confirmed as a fraud in the next three months? The team can check 100 customers.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · A rule, and a model without and with the graph <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">train, test = table("2025-06-30"), table("2025-09-30")
+plain = ["days_customer", "n_out", "sum_out", "max_out", "n_in", "sum_in"]
+graph = ["shares_with", "joined_together", "known_frauds_near", "new_devices"]
+print(f"train {len(train):,} customers, {train.fraud_next.sum()} frauds   "
+      f"test {len(test):,} customers, {test.fraud_next.sum()} frauds")
+
+def report(name, score):
+    top = test.assign(score=score).nlargest(100, "score")
+    print(f"{name:32} of 100 checks, {top.fraud_next.sum():3} were fraud   "
+          f"average precision {average_precision_score(test.fraud_next, score):.2f}")
+
+def model(columns):
+    m = HistGradientBoostingClassifier(max_iter=80, learning_rate=0.05, max_leaf_nodes=8, random_state=0)
+    return m.fit(train[columns], train.fraud_next).predict_proba(test[columns])[:, 1]
+
+report("rule: known frauds nearby", test.known_frauds_near * 100 + test.joined_together)
+report("model without the graph", model(plain))
+report("model with the graph", model(plain + graph))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_7_model.py</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">train 10,653 customers, 95 frauds   test 11,343 customers, 149 frauds
+rule: known frauds nearby        of 100 checks,  51 were fraud   average precision 0.32
+model without the graph          of 100 checks,  19 were fraud   average precision 0.19
+model with the graph             of 100 checks,  66 were fraud   average precision 0.56</pre>
+<p>Of 100 checks, the model finds 19 frauds without the graph, and <strong>66 with it</strong>. Even the simple rule, "how many known frauds are nearby?", finds 51. So build the rule first. The size of the gain comes from our invented data. With yours, measure it in the same way.</p>
+<h3 id="g101-store">3. A feature store</h3>
+<p>A <strong>feature store</strong> is a table of features that training and live use share, so that both get the same numbers. Compute the slow ones at night and save them with a date. Compute the fast ones when a payment arrives.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · From the graph to a feature table, with PySpark <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">risky = (spark.read.format("org.neo4j.spark.DataSource")
+    .option("query", """
+        MATCH (c:Customer)-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-&gt;(i:Identifier)&lt;--(o:Customer)
+        WHERE o.fraud_confirmed_on IS NOT NULL AND COUNT { (i)&lt;--() } &lt;= 10
+        RETURN c.id AS customer_id, count(DISTINCT o) AS known_frauds_nearby
+    """).load())
+risky.write.mode("overwrite").parquet("data/feature_known_frauds")
+print("PAYS relationships written:", pairs.count())
+print("feature rows saved:", spark.read.parquet("data/feature_known_frauds").count())</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python fraud_9_spark.py</code>.</p>
+<table class="three"><thead><tr><th scope="col">Feature</th><th scope="col">Computed</th><th scope="col">Where it lives</th></tr></thead><tbody>
+<tr><th scope="row">Group size, PageRank, embedding</th><td>Each night, over the whole graph</td><td>Feature table, with <code>as_of</code> and a version</td></tr>
+<tr><th scope="row">Known frauds nearby</th><td>Each hour, or after each confirmed case</td><td>Feature table, and a property on the node</td></tr>
+<tr><th scope="row">New device? New payee?</th><td>At the moment of the payment</td><td><a href="#g101-check">Live query</a></td></tr>
+</tbody></table>
+<p class="tip">In training, use the saved values from that day. Don't compute last year's features from today's graph: it knows too much.</p>
+<h3 id="g101-llm">4. Graphs and language models</h3>
+<p>A language model is good with words, and bad at knowing your data. A graph is the opposite. Three ways to use them together:</p>
+<table class="three"><thead><tr><th scope="col">Use</th><th scope="col">How it works</th><th scope="col">Be careful</th></tr></thead><tbody>
+<tr><th scope="row">Explain a case</th><td>Cypher collects the facts, and the model writes the note</td><td>Give it only facts, and show them next to the text</td></tr>
+<tr><th scope="row">GraphRAG</th><td>Search finds the right documents. Then the graph adds what is connected: the customer, the policy, the earlier case</td><td>Check access rights before the search, not after</td></tr>
+<tr><th scope="row">Questions in plain English</th><td>The model writes Cypher from your schema</td><td>Use a user who can only read, set a time limit, and show the query. It is often almost right</td></tr>
+</tbody></table>
+<p>The first one, in our lab. A graph gives the facts, and nothing else goes to the model:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The facts about one customer <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer {id: $id})
+MATCH (c)-[r:HAS_PHONE|LIVES_AT|USES_DEVICE]-&gt;(i:Identifier)&lt;--(o:Customer)
+WHERE COUNT { (i)&lt;--() } &lt;= 10
+WITH c, r, i, count(o) AS others, count(o.fraud_confirmed_on) AS known_frauds
+RETURN 'Customer ' + c.id + ' ' +
+       CASE type(r) WHEN 'HAS_PHONE' THEN 'has phone ' WHEN 'LIVES_AT' THEN 'lives at ' ELSE 'uses device ' END +
+       i.value + ', shared with ' + others + ' other customer(s). Confirmed frauds among them: ' + known_frauds + '.' AS fact
+ORDER BY fact</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_11_explain.py</code>. Python fills in <code>$id</code>, so this code gives an error if you paste it alone.</p>
+<pre class="explain-out" tabindex="0">Write two short sentences for a fraud investigator. Use only these facts. Do not say that the customer is a fraud. Say what to check next.
+
+- Customer 3262 has phone P1163, shared with 2 other customer(s). Confirmed frauds among them: 2.
+- Customer 3262 uses device D3261, shared with 1 other customer(s). Confirmed frauds among them: 1.</pre>
+<p class="lesson-out"><strong>You see (llama3.2:3b, on a laptop):</strong></p>
+<pre class="explain-out" tabindex="0">Here are two short sentences for a fraud investigator:
+
+Customer 3262's phone P1163 is shared with two other customers, both of whom have been confirmed as frauds. Next, the investigator should review the device D3261, which is shared with one confirmed fraud, to determine if it poses a similar risk.</pre>
+<p>The text is usable, and every claim in it can be checked. Note that the small model added a sentence that we didn't ask for. So a person reads it before it goes into a case.</p>
+<p class="tip">Neo4j can also store <strong>embeddings</strong> of texts in a vector index. Then one query finds similar texts <em>and</em> follows their connections. How search by meaning works: <a href="./ml-101.html#ml101-uc7">ask your documents</a> in ML 101.</p>
+
+</section>
+
+<section id="g101-work">
+<h2><span class="num">12 ·</span> Use it at work</h2>
+<div class="glance"><p><strong>In short:</strong> the graph stands <strong>next to</strong> your warehouse. It gets data all day, gives features each night, and answers live checks in milliseconds.</p><p><strong>Think of it as:</strong> the investigator in the team. Others keep the books.</p></div>
+<figure class="diagram"><img src="./graph-101/pipeline.svg" width="760" height="330" loading="lazy" alt="Files, payments, and outside data go through PySpark into Neo4j. It feeds a feature table, a live check, and the investigators. Their confirmed cases go back into the graph."><figcaption>The most valuable arrow is the dashed one: each confirmed case makes the graph smarter.</figcaption></figure>
+<h3 id="g101-check">Check one payment while the customer waits</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Five facts in one query <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer {id: $from_id})-[:OWNS]-&gt;(a:Account)
+MATCH (payee:Account {id: $to_id})&lt;-[:OWNS]-(p:Customer)
+RETURN NOT EXISTS { (a)-[t:SENT]-&gt;(payee) WHERE t.at &lt; $now } AS new_payee,
+       EXISTS { (c)-[u:USES_DEVICE]-&gt;() WHERE $now - duration('P1D') &lt;= u.first_seen &lt;= $now
+                AND date(u.first_seen) &gt; c.joined } AS new_device_today,
+       coalesce(p.fraud_confirmed_on &lt;= date($now), false) AS payee_is_known_fraud,
+       COUNT { MATCH (x)-[t:SENT]-&gt;(payee) WHERE $now - duration('P2D') &lt;= t.at &lt; $now RETURN DISTINCT x } AS senders_to_payee_2_days,
+       COUNT { MATCH (c)-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-&gt;(i:Identifier)&lt;--(o:Customer)
+               WHERE o.fraud_confirmed_on &lt;= date($now) AND COUNT { (i)&lt;--() } &lt;= 10
+               RETURN DISTINCT o } AS known_frauds_nearby</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>, then <code>python fraud_8_check_one.py</code>. Python fills in <code>$from_id</code>, <code>$now</code> and <code>$to_id</code>, so this code gives an error if you paste it alone.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">normal payment -&gt; let it pass []
+after a strange sign-in -&gt; stop and ask ['new device, new payee, large amount']
+middle 1.8 ms, 99 of 100 under 3.1 ms</pre>
+<div class="explain" data-explain="9165bad426"><p class="explain-head">What this does</p><p>Collects five facts about one payment, and gives a decision with reasons.</p>
+<p><strong>When to use it:</strong> When somebody is waiting: a transfer, a card payment, a new account.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Both accounts are found with a unique key. From there, it looks only at their neighbors.</li><li><code>EXISTS { }</code> stops at the first hit. <code>COUNT { }</code> counts without creating rows.</li><li>The answer is a <strong>list of reasons</strong>, not only a number. The investigator and the customer need to know why.</li><li>The time is for one laptop and a small graph. Measure with your own data, and look at the slowest 1%.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (the second payment)</p>
+<p>A strange device signed in today, the payee is new, and the amount is large. Each one is harmless. Together, they are a reason to stop and ask.</p></div></details></div><!--/explain-->
+<h3 id="g101-outside">Add data from outside</h3>
+<p>An API can tell you that a phone number is three days old, or that an address is a mail drop. Call it <strong>once for each new value</strong>, not for each payment, and save the answer on the node with a date:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Which phones still need a check? </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Phone)
+WHERE p.checked_at IS NULL OR p.checked_at &lt; datetime() - duration('P90D')
+RETURN p.value LIMIT 500</code></pre></div>
+<p>Expect the API to be slow or down. Set a time limit, try again later, and let the payment check work without this fact.</p>
+<h3 id="g101-ops">What to watch</h3>
+<table class="three"><thead><tr><th scope="col">Watch</th><th scope="col">Why</th><th scope="col">How</th></tr></thead><tbody>
+<tr><th scope="row">Counts after each load</th><td>A missing key drops rows silently</td><td>Compare with the source, for nodes and relationships</td></tr>
+<tr><th scope="row">New popular nodes</th><td>Often a fake value, such as phone 000-0000</td><td>List the ten nodes with the most links</td></tr>
+<tr><th scope="row">Alerts that were right</th><td>If nine of ten are wrong, people stop reading them</td><td>Save the investigator's answer for each alert</td></tr>
+<tr><th scope="row">Delay</th><td>A stream that is an hour late can't stop a payment</td><td>Compare the event time with now</td></tr>
+<tr><th scope="row">Slow queries</th><td>One bad query slows all others</td><td>The query log, and <code>SHOW TRANSACTIONS</code></td></tr>
+</tbody></table>
+<h3 id="g101-people">People first</h3>
+<ul>
+  <li><strong>Connected isn't guilty.</strong> A shared address may be a family, a shelter, or a student home. Let a person decide before you close an account, and give the customer a way to answer.</li>
+  <li><strong>Check each group.</strong> People who share homes or phones because they have little money get more alerts. See <a href="./ml-101.html#ml101-fair">check each group by itself</a>.</li>
+  <li><strong>Protect the data.</strong> A graph makes it easy to find everything about a person. Limit who may ask, record who did, and delete what you no longer need. For phones and emails, a keyed hash is often enough to see that two are equal.</li>
+</ul>
+
+</section>
+
+<section id="g101-uses">
+<h2><span class="num">13 ·</span> Other uses: lineage and more</h2>
+<div class="glance"><p><strong>In short:</strong> if you often ask <strong>"what depends on this?"</strong> or <strong>"how did we get here?"</strong>, you have a graph.</p><p><strong>Think of it as:</strong> dominoes. Which ones fall if I push this one?</p></div>
+<h3 id="g101-lineage">Data lineage</h3>
+<p>You want to change a file. Which reports will break? And if a dashboard is wrong, where did its data come from?</p>
+<figure class="diagram"><img src="./graph-101/lineage.svg" width="760" height="260" loading="lazy" alt="Two raw files become clean tables, features, scores, and two dashboards. Everything after raw customers is red."><figcaption>Change <code>raw/customers</code>, and the Alerts dashboard is affected. The Finance dashboard isn't.</figcaption></figure>
+<div class="snippet"><div class="snippet-head"><span>Cypher · What is affected if this file changes? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (d:Data {name: 's3://raw/customers'})-[:READ_BY|WRITES*1..20]-&gt;(hit:Data)
+RETURN hit.name AS will_be_affected, length(path) / 2 AS jobs_away
+ORDER BY jobs_away;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py lineage.cypher</code>. It builds the graph first. After that, you can also paste this into <a href="#g101-where">Neo4j Browser</a>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">will_be_affected  jobs_away
+ customers_clean          1
+  fraud_features          2
+    fraud_scores          3
+Alerts dashboard          4</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Where does this dashboard come from? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (report:Data {name: 'Alerts dashboard'})&lt;-[:READ_BY|WRITES*1..20]-(source:Data)
+WHERE NOT (source)&lt;-[:WRITES]-()
+RETURN DISTINCT source.name AS comes_from
+ORDER BY comes_from;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py lineage.cypher</code>. It builds the graph first. After that, you can also paste this into <a href="#g101-where">Neo4j Browser</a>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">        comes_from
+s3://raw/customers
+ s3://raw/payments</pre>
+<p>Only the arrow changes: <code>-[…]-></code> goes downstream, and <code>&lt;-[…]-</code> goes upstream. Jobs are nodes, so you can also ask which job to run again.</p>
+<h3 id="g101-more-uses">Four more, each in a few lines</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Recommendations: people who bought this also bought … <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (:Shopper {name: 'Ana'})-[:BOUGHT]-&gt;(:Product)&lt;-[:BOUGHT]-(other)-[:BOUGHT]-&gt;(idea:Product)
+WHERE NOT EXISTS { (:Shopper {name: 'Ana'})-[:BOUGHT]-&gt;(idea) }
+RETURN idea.name AS suggest, count(DISTINCT other) AS bought_by
+ORDER BY bought_by DESC;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py other_uses.cypher</code>. It builds the small graphs, asks all four questions, and cleans up.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">suggest  bought_by
+   Lamp          2
+  Stove          1</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Access rights: why can Eva read this? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (u:User {name: 'Eva'})-[:MEMBER_OF*0..10]-&gt;()-[:CAN_READ]-&gt;(s:System)
+RETURN s.name AS can_read, [n IN nodes(path) | n.name] AS because;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py other_uses.cypher</code>. It builds the small graphs, asks all four questions, and cleans up.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">         can_read                                           because
+Payments database [Eva, Developers, Engineering, Payments database]</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Parts of a product: how many spokes for one bike? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (:Part {name: 'Bike'})-[:NEEDS*]-&gt;(p:Part)
+RETURN p.name AS part, reduce(n = 1, r IN relationships(path) | n * r.pieces) AS pieces
+ORDER BY pieces;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py other_uses.cypher</code>. It builds the small graphs, asks all four questions, and cleans up.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> part  pieces
+Wheel       2
+Spoke      72</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · IT systems: what stops if the login is down? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (:Service {name: 'Login'})&lt;-[:DEPENDS_ON*1..10]-(s:Service)
+RETURN DISTINCT s.name AS stops_working
+ORDER BY stops_working;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py other_uses.cypher</code>. It builds the small graphs, asks all four questions, and cleans up.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">stops_working
+     Payments
+     Web shop</pre>
+<table class="three"><thead><tr><th scope="col">Field</th><th scope="col">Typical question</th><th scope="col">Nodes and links</th></tr></thead><tbody>
+<tr><th scope="row">Supply chain</th><td>Which products are late if this factory stops?</td><td>Supplier, part, factory, product</td></tr>
+<tr><th scope="row">One view of a customer</th><td>Are these five records one person?</td><td>Records, emails, phones. See also <a href="./ml-101.html#ml101-uc5">matching patients</a></td></tr>
+<tr><th scope="row">Medicine</th><td>Which drugs act on proteins linked to this disease?</td><td>Drug, protein, gene, disease</td></tr>
+<tr><th scope="row">Company ownership</th><td>Who owns this company in the end?</td><td>Person, company, share in percent</td></tr>
+<tr><th scope="row">Mortgage securities</th><td>Which investors hold loans from this area?</td><td>Loan, pool, security, investor</td></tr>
+<tr><th scope="row">Knowledge graph</th><td>What do we know about this topic, and from which source?</td><td>Topic, document, person, project</td></tr>
+</tbody></table>
+
+</section>
+
+<section id="g101-cheat">
+<h2><span class="num">14 ·</span> Cypher cheat sheet</h2>
+<div class="glance"><p><strong>In short:</strong> copy, change the names, run. Every statement here runs on the fraud graph.</p><p><strong>Think of it as:</strong> a phrase book for a trip. Ten sentences carry you a long way.</p></div>
+<h3 id="g101-shapes">Read the drawing</h3>
+<table class="three"><thead><tr><th scope="col">Write</th><th scope="col">It means</th><th scope="col">Remember</th></tr></thead><tbody>
+<tr><th scope="row"><code>(c:Customer {id: 5})</code></th><td>A customer with id 5, called <code>c</code> in this query</td><td>Forget the label, and it reads all nodes</td></tr>
+<tr><th scope="row"><code>(a)-[:SENT]->(b)</code></th><td>a sent to b</td><td><code>&lt;-[:SENT]-</code> is the other way</td></tr>
+<tr><th scope="row"><code>(a)-[:KNOWS]-(b)</code></th><td>Either direction</td><td>Only for searching, not for <code>CREATE</code></td></tr>
+<tr><th scope="row"><code>-[t:SENT {id: 7}]-></code></th><td>A relationship with a name and a property</td><td>Then you can use <code>t.amount</code></td></tr>
+<tr><th scope="row"><code>-[:A|B]-></code></th><td>Type A or B</td><td>One colon is enough</td></tr>
+<tr><th scope="row"><code>(n:Phone|Device)</code></th><td>Label Phone or Device</td><td><code>:A&amp;B</code> means both, <code>:!A</code> means not A</td></tr>
+<tr><th scope="row"><code>-[:KNOWS*1..3]-></code></th><td>One to three steps</td><td>Newer form: <code>-[:KNOWS]->{1,3}</code></td></tr>
+<tr><th scope="row"><code>SHORTEST 1 (a)-[:KNOWS]-+(b)</code></th><td>One shortest way. <code>+</code> means one or more steps</td><td><code>ALL SHORTEST</code> gives all of the same length</td></tr>
+</tbody></table>
+<h3 id="g101-cs-read">Read and filter</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · First rows, filters, pages <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// the first rows, like SELECT … LIMIT
+MATCH (c:Customer)
+RETURN c.id, c.name, c.joined
+ORDER BY c.joined DESC
+LIMIT 5;
+
+// filters: AND, OR, NOT, IN, ranges, text, missing values
+MATCH (c:Customer)
+WHERE c.joined &gt;= date('2025-06-01')
+  AND c.name STARTS WITH 'Ana'
+  AND NOT c.id IN [1, 2, 3]
+  AND c.fraud_kind IS NULL
+RETURN count(*) AS customers;
+
+// a page of results
+MATCH (c:Customer) RETURN c.id ORDER BY c.id SKIP 20 LIMIT 10;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher read</code></p>
+<h3 id="g101-cs-group">Group and sort</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Totals, HAVING, and the newest row of a group <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// GROUP BY is automatic: every column without a total is a group
+MATCH (c:Customer)
+RETURN c.fraud_kind AS kind, count(*) AS customers
+ORDER BY customers DESC;
+
+// HAVING is WITH … WHERE
+MATCH (a:Account)-[t:SENT]-&gt;()
+WITH a, count(t) AS transfers, sum(t.amount) AS total
+WHERE transfers &gt; 15
+RETURN a.id, transfers, round(total, 2) AS total
+ORDER BY transfers DESC LIMIT 5;
+
+// the newest row of each group
+MATCH (a:Account)-[t:SENT]-&gt;()
+WHERE a.id &lt;= 3
+WITH a, t ORDER BY t.at DESC
+WITH a, collect(t)[0] AS newest
+RETURN a.id, newest.amount, newest.at;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher group</code></p>
+<h3 id="g101-cs-paths">Paths</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · One step, several steps, the shortest way <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// one step, either direction
+MATCH (:Customer {id: 133})-[:USES_DEVICE]-(d:Device) RETURN d.value;
+
+// several kinds of relationship, two to four steps
+MATCH (c:Customer {id: 133})-[:HAS_PHONE|USES_DEVICE*2..4]-(o:Customer)
+RETURN DISTINCT o.id;
+
+// the shortest way between two customers
+MATCH path = SHORTEST 1 (a:Customer {id: 133})-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-{1,8}(b:Customer {id: 5818})
+RETURN length(path) AS steps, [n IN nodes(path) | coalesce(n.name, n.value)] AS way;
+
+// LEFT JOIN: keep the customer when nothing is found
+MATCH (c:Customer) WHERE c.id &lt;= 3
+OPTIONAL MATCH (c)-[p:PAID {disputed: true}]-&gt;(m:Merchant)
+RETURN c.id, count(p) AS disputed;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher paths</code></p>
+<h3 id="g101-cs-sub">Small queries inside a query</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · EXISTS, COUNT, and CALL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// is there at least one? how many?
+MATCH (c:Customer)
+WHERE EXISTS { (c)-[:PAID {disputed: true}]-&gt;() }
+RETURN c.id, COUNT { (c)-[:PAID]-&gt;() } AS payments
+ORDER BY c.id LIMIT 5;
+
+// a small query for each row
+MATCH (c:Customer) WHERE c.id &lt;= 2
+CALL (c) {
+  MATCH (c)-[p:PAID]-&gt;(m:Merchant)
+  RETURN m.id AS shop, p.amount AS amount
+  ORDER BY amount DESC LIMIT 2
+}
+RETURN c.id, shop, amount;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher subqueries</code></p>
+<h3 id="g101-cs-write">Write, change, delete</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · MERGE, SET, REMOVE, DELETE <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// add it if it is missing, and change it if it is there
+MERGE (n:Note {id: 1})
+  ON CREATE SET n.created = date()
+  ON MATCH  SET n.seen_again = true
+SET n += {text: 'Call the customer', done: false};
+
+// connect two nodes that exist
+MATCH (c:Customer {id: 133}), (n:Note {id: 1})
+MERGE (c)-[:HAS_NOTE]-&gt;(n);
+
+// remove a property, then a node with its relationships
+MATCH (n:Note {id: 1}) REMOVE n.done;
+MATCH (n:Note) DETACH DELETE n;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher write</code></p>
+<h3 id="g101-cs-lists">Lists, if/else, dates</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · UNWIND, collect, CASE <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// list to rows, and rows to list
+UNWIND ['P1', 'P2', 'P2'] AS phone
+RETURN collect(DISTINCT phone) AS phones, size(collect(phone)) AS how_many;
+
+// change or filter a list
+RETURN [x IN range(1, 5) WHERE x % 2 = 1 | x * 10] AS result;
+
+// if / else
+MATCH (c:Customer) WHERE c.id &lt;= 3
+RETURN c.id, CASE WHEN c.fraud_kind IS NULL THEN 'ok' ELSE 'fraud' END AS status;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher lists</code></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Dates and durations <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">RETURN date('2025-06-01') + duration('P1M') AS a_month_later,
+       duration.inDays(date('2025-01-01'), date('2025-06-01')).days AS days_between,
+       datetime.truncate('month', datetime('2025-06-17T10:00:00Z')) AS month_start;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher dates</code></p>
+<h3 id="g101-cs-schema">Indexes, constraints, and a look around</h3>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Create, show, and drop <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE INDEX customer_joined IF NOT EXISTS FOR (c:Customer) ON (c.joined);
+CREATE INDEX customer_both IF NOT EXISTS FOR (c:Customer) ON (c.fraud_kind, c.joined);
+CREATE CONSTRAINT note_id IF NOT EXISTS FOR (n:Note) REQUIRE n.id IS UNIQUE;
+SHOW INDEXES YIELD name, type, labelsOrTypes, properties;
+DROP INDEX customer_joined IF EXISTS;
+DROP INDEX customer_both IF EXISTS;
+DROP CONSTRAINT note_id IF EXISTS;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher schema</code></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · What is in this database, and what is running? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">// what is in this database?
+CALL db.schema.visualization();
+MATCH (n) RETURN labels(n) AS labels, count(*) AS nodes ORDER BY nodes DESC;
+MATCH ()-[r]-&gt;() RETURN type(r) AS type, count(*) AS how_many ORDER BY how_many DESC;
+// what is running now? stop one with:  TERMINATE TRANSACTION 'its-id'
+SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher look around</code></p>
+<h3 id="g101-sql-map">From SQL to Cypher</h3>
+<table><thead><tr><th scope="col">SQL</th><th scope="col">Cypher</th></tr></thead><tbody>
+<tr><td><code>SELECT name FROM customer WHERE id = 5</code></td><td><code>MATCH (c:Customer {id: 5}) RETURN c.name</code></td></tr>
+<tr><td><code>JOIN</code></td><td>Draw the relationship: <code>(c)-[:OWNS]->(a)</code></td></tr>
+<tr><td><code>LEFT JOIN</code></td><td><code>OPTIONAL MATCH</code></td></tr>
+<tr><td><code>GROUP BY … HAVING</code></td><td><code>WITH x, count(*) AS n WHERE n > 1</code></td></tr>
+<tr><td><code>WITH name AS (SELECT …)</code></td><td><code>WITH</code> between two steps</td></tr>
+<tr><td><code>WHERE EXISTS (SELECT …)</code></td><td><code>WHERE EXISTS { (c)-[:PAID]->() }</code></td></tr>
+<tr><td><code>coalesce(a, b)</code>, <code>CASE</code>, <code>IS NULL</code></td><td>The same</td></tr>
+<tr><td><code>MERGE</code>, or <code>INSERT … ON CONFLICT</code></td><td><code>MERGE … ON CREATE SET … ON MATCH SET</code></td></tr>
+<tr><td><code>row_number() … = 1</code></td><td>Sort, then <code>collect(x)[0]</code>, or <code>CALL (c) { … LIMIT 1 }</code></td></tr>
+<tr><td><code>UNION ALL</code></td><td><code>UNION ALL</code></td></tr>
+<tr><td><code>EXPLAIN ANALYZE</code></td><td><code>PROFILE</code></td></tr>
+</tbody></table>
+
+</section>
+
+<section id="g101-changed">
+<h2><span class="num">15 ·</span> Back after a break: what changed</h2>
+<div class="glance"><p><strong>In short:</strong> the ideas are the same. Some <strong>syntax was removed</strong>, so old notes and old answers on the web give errors.</p><p><strong>Think of it as:</strong> your old street with new signs.</p></div>
+<p>We ran each old form on Neo4j 2026.11. These are the ones that hurt:</p>
+<table class="three"><thead><tr><th scope="col">Old</th><th scope="col">Today</th><th scope="col">If you run the old one</th></tr></thead><tbody>
+<tr><th scope="row"><code>CREATE INDEX ON :Person(name)</code></th><td><code>CREATE INDEX person_name FOR (p:Person) ON (p.name)</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>CREATE CONSTRAINT ON (o:Order) ASSERT o.id IS UNIQUE</code></th><td><code>CREATE CONSTRAINT order_id FOR (o:Order) REQUIRE o.id IS UNIQUE</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>exists(n.name)</code></th><td><code>n.name IS NOT NULL</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>size((n)-->())</code></th><td><code>COUNT { (n)-->() }</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>USING PERIODIC COMMIT</code></th><td><code>CALL (row) { … } IN TRANSACTIONS OF 1000 ROWS</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>{name}</code> as a parameter, <code>toInt()</code></th><td><code>$name</code>, <code>toInteger()</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>CALL db.indexes()</code></th><td><code>SHOW INDEXES</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>CALL dbms.listQueries()</code></th><td><code>SHOW TRANSACTIONS</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>id(n)</code></th><td>Your own key, or <code>elementId(n)</code></td><td>Still runs. Don't save it: the number can be used again after a delete</td></tr>
+<tr><th scope="row"><code>CALL { WITH a … }</code></th><td><code>CALL (a) { … }</code></td><td>Still runs</td></tr>
+<tr><th scope="row"><code>shortestPath((a)-[*..6]-(b))</code></th><td><code>SHORTEST 1 (a)--{1,6}(b)</code></td><td>Still runs</td></tr>
+</tbody></table>
+<h3 id="g101-new">What is new and useful</h3>
+<ul>
+  <li><strong>Relationships can have indexes.</strong> Older notes say they can't. We use one for the time of a transfer.</li>
+  <li><strong>Version numbers are dates</strong> now: 2026.11 is November 2026. The last one with the old numbers is 5.26, which gets long support.</li>
+  <li><strong>Two Cypher versions.</strong> Cypher 25 gets the new features. Cypher 5 stays as it is. Put <code>CYPHER 5</code> before a query to run it the old way.</li>
+  <li><strong>New words in Cypher 25:</strong> <code>FILTER</code>, <code>LET</code>, and <code>NEXT</code> can replace some uses of <code>WITH</code>.</li>
+  <li><strong>GQL</strong> is an ISO standard for graph queries since 2024. Cypher is close to it, so your knowledge is useful elsewhere.</li>
+  <li><strong>Vector indexes</strong> for <a href="#g101-llm">search by meaning</a>, also in the free edition.</li>
+</ul>
+<h3 id="g101-traps">Small things that bite</h3>
+<table class="three"><thead><tr><th scope="col">You write</th><th scope="col">What happens</th><th scope="col">Better</th></tr></thead><tbody>
+<tr><th scope="row"><code>MERGE (a:Customer {id: 1})-[:OWNS]->(b:Account {id: 9})</code></th><td>If the <em>whole</em> pattern isn't there, it creates all of it, also nodes that exist</td><td><code>MERGE</code> each node, then the relationship</td></tr>
+<tr><th scope="row"><code>MERGE (p:Phone {value: null})</code></th><td>Error</td><td>Filter the rows first: <code>WHERE row.phone IS NOT NULL</code></td></tr>
+<tr><th scope="row"><code>WHERE o.status &lt;> 'closed'</code></th><td>Rows without a status disappear, because NULL is neither true nor false</td><td><code>coalesce(o.status, '') &lt;> 'closed'</code></td></tr>
+<tr><th scope="row">A <code>WHERE</code> after <code>OPTIONAL MATCH</code></th><td>It belongs to the optional part. It doesn't remove the row</td><td>To remove rows, add <code>WITH *</code> and then <code>WHERE</code></td></tr>
+<tr><th scope="row">Two <code>OPTIONAL MATCH</code>, then <code>count()</code></th><td>3 phones × 4 devices = 12 rows. Both counts are 12</td><td><code>COUNT { }</code> for each, or <code>count(DISTINCT …)</code></td></tr>
+<tr><th scope="row"><code>WITH c</code></th><td>All other names are gone after this line</td><td>List what you still need: <code>WITH c, total</code></td></tr>
+<tr><th scope="row"><code>SET c = {name: 'Ana'}</code></th><td>Deletes all other properties</td><td><code>SET c += {name: 'Ana'}</code></td></tr>
+<tr><th scope="row"><code>:customer</code>, <code>:has_phone</code></th><td>Names are case-sensitive. You get no rows, and only a warning</td><td><code>:Customer</code>, <code>:HAS_PHONE</code></td></tr>
+</tbody></table>
+<h3 id="g101-gremlin">If you know Gremlin</h3>
+<p>Gremlin is the language of Apache TinkerPop. Amazon Neptune understands Gremlin <em>and</em> openCypher, an open form of Cypher. Gremlin says <strong>how to walk</strong>. Cypher says <strong>what to find</strong>.</p>
+<table><thead><tr><th scope="col">Gremlin</th><th scope="col">Cypher</th></tr></thead><tbody>
+<tr><td><code>g.V().has('airport','code','AUS')</code></td><td><code>MATCH (a:Airport {code: 'AUS'})</code></td></tr>
+<tr><td><code>.out('route').values('code')</code></td><td><code>-[:ROUTE]->(b) RETURN b.code</code></td></tr>
+<tr><td><code>.outE('route').has('dist', gt(500)).inV()</code></td><td><code>-[r:ROUTE]->(b) WHERE r.dist > 500</code></td></tr>
+<tr><td><code>.repeat(out()).times(3).path()</code></td><td><code>MATCH path = (a)-->{3}(b) RETURN path</code></td></tr>
+<tr><td><code>.groupCount().by('country')</code></td><td><code>RETURN a.country, count(*)</code></td></tr>
+<tr><td><code>vertex</code>, <code>edge</code></td><td>Node, relationship</td></tr>
+</tbody></table>
+<p class="sources">Docs: <a href="https://neo4j.com/docs/cypher-cheat-sheet/current/">Cypher cheat sheet</a> · <a href="https://neo4j.com/docs/cypher-manual/current/deprecations-additions-removals-compatibility/">what was added and removed</a> · <a href="https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-opencypher.html">openCypher in Neptune</a></p>
+
+</section>
+
+<section id="g101-quiz">
+<h2><span class="num">16 ·</span> Refresher: test yourself</h2>
+<div class="glance"><p><strong>In short:</strong> say your answer aloud, then open it. If you can explain it to a colleague, you know it.</p><p><strong>Think of it as:</strong> a short run before the game.</p></div>
+<h3 id="g101-card">The whole method on one card</h3>
+<div class="snippet"><div class="snippet-head"><span>Text · Copy this to your project </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">QUESTION   who or what is connected, over how many steps?
+MODEL      things = nodes, verbs = relationships, shared values = nodes
+KEYS       one unique constraint for each label, before loading
+LOAD       clean -&gt; nodes -&gt; relationships, in batches, MERGE on the key
+CHECK      count against the source. New popular nodes?
+QUERY      start at few nodes, name the types, limit the steps
+PROFILE    index seek first? few db hits? no surprise CartesianProduct?
+USE        live check, nightly features, pictures for people
+LEARN      confirmed cases go back into the graph, with their date</code></pre></div>
+<h3 id="g101-q-ideas">Ideas</h3>
+<details><summary>Why can a graph be faster than joins?</summary><p>Each node holds its own links, so a step doesn't search an index again. The cost depends on the links you follow, not on the size of the database. For one or two joins with a good index, you won't notice a difference.</p></details>
+<details><summary>When would you <em>not</em> use Neo4j?</summary><p>For totals over all rows, for fixed and short joins, and for large raw files. Keep the warehouse, and build the graph from it.</p></details>
+<details><summary>How do you decide between a node and a property?</summary><p>Ask if two things can share it, or if you want to start from it. A phone number is a node in fraud work, because the sharing is the signal. An amount is a property.</p></details>
+<details><summary>What is a supernode, and what do you do about it?</summary><p>A node with very many links, such as a large shop. Leave it out when it carries no meaning, filter by type and time before you cross it, or store a summary relationship for each pair.</p></details>
+<h3 id="g101-q-cypher">Cypher and speed</h3>
+<details><summary>Write it: pairs of customers who share both a phone and an address.</summary><pre class="explain-out" tabindex="0">MATCH (a:Customer)-[:HAS_PHONE]->(:Phone)&lt;-[:HAS_PHONE]-(b:Customer)
+WHERE a.id &lt; b.id
+  AND EXISTS { (a)-[:LIVES_AT]->(:Address)&lt;-[:LIVES_AT]-(b) }
+RETURN a.id, b.id</pre><p><code>a.id &lt; b.id</code> gives each pair once.</p></details>
+<details><summary>A query is slow. What do you do?</summary><p>Run <code>PROFILE</code>. Does it start with an index? Where does the number of rows jump? Is there a <code>CartesianProduct</code>? Then add the label or index, filter earlier, limit the steps, or ask for <code>DISTINCT</code> nodes and not for all paths.</p></details>
+<details><summary>Why did MERGE create a duplicate?</summary><p>The pattern had more than the key in it, or the whole path was merged at once, or two loads ran at the same time without a unique constraint.</p></details>
+<details><summary>What is the difference between WHERE and HAVING in Cypher?</summary><p>There is no HAVING. You group in <code>WITH</code>, and a <code>WHERE</code> after it filters the groups.</p></details>
+<details><summary>EXPLAIN or PROFILE?</summary><p><code>EXPLAIN</code> shows the plan and doesn't run the query. <code>PROFILE</code> runs it and counts rows and db hits. Use <code>EXPLAIN</code> first for a query that writes or may never end.</p></details>
+<h3 id="g101-q-pipeline">Pipelines and fraud</h3>
+<details><summary>How do you make a load safe to run again?</summary><p>A unique key for each node, an id for each event, <code>MERGE</code> on these keys, and <code>ON CREATE SET</code> for values that must not change. Then a repeated batch does nothing.</p></details>
+<details><summary>Spark writes relationships and you get deadlocks. Why?</summary><p>Two tasks lock the same node in a different order. Write relationships with one or few tasks, or partition the rows so that the same node is always in the same task, use smaller batches, and let the driver try again.</p></details>
+<details><summary>Design it: show a possible fraud group within a minute.</summary><p>Events go to Kafka. Spark or the Kafka connector writes small batches with <code>MERGE</code>. After each batch, run a short query only for the customers in this batch: shared identifiers, known frauds nearby, joined together. Write an alert with its reasons. Run the heavy algorithms each night. Watch the delay and the share of alerts that were right.</p></details>
+<details><summary>How do you keep the feature store and the live check in step?</summary><p>Define each feature once, in one query or file. Save values with their date and version. In training, use the saved values as of that day. Compare a sample of live values with the table each day.</p></details>
+<details><summary>Your pattern finds many families. What now?</summary><p>Add what families don't do: many people who joined within days, money that leaves at once, a device that is new for all. Leave out popular addresses. Then measure how many alerts are right, before and after.</p></details>
+<details><summary>How do you know that the graph is worth its cost?</summary><p>Compare on the same cases and the same days: the rules you have today, the model without the graph, and the model with it. Count the frauds found for the number of cases the team can check.</p></details>
+<details><summary>How do you explain an alert?</summary><p>Show the path: "this customer uses the same device as three confirmed frauds, and joined in the same week". A picture of five nodes is often clearer than a score.</p></details>
+<h3 id="g101-tasks">Practice tasks</h3>
+<details><summary>1. In the stadium, count the fans with a Colts cap within three steps of you.</summary><pre class="explain-out" tabindex="0">MATCH (me:Seat {id: 31020})-[:NEXT_TO*1..3]-(s:Seat)
+WITH DISTINCT s
+MATCH (s)&lt;-[:SITS_IN]-(f:Fan)-[:WEARS_CAP_OF]->(:Team {name: 'Colts'})
+RETURN count(f) AS colts</pre><p>There are 12, among 24 seats.</p></details>
+<details><summary>2. Which three customers paid in the most different shops?</summary><pre class="explain-out" tabindex="0">MATCH (c:Customer)-[:PAID]->(m:Merchant)
+RETURN c.id, count(DISTINCT m) AS shops
+ORDER BY shops DESC, c.id LIMIT 3</pre><p>Customer 1136 with 19 shops, and customers 4660 and 10224 with 18.</p></details>
+<details><summary>3. In pattern 1, the dorm doesn't appear. What happens if you look at addresses and not at devices?</summary><p>You get 474 addresses with four or more customers. Most are families, and one is the student building with 150. You need a limit on top, or a list of known large buildings.</p></details>
+<details><summary>4. In the lineage graph, which tables does the job <code>fraud_features</code> read?</summary><pre class="explain-out" tabindex="0">MATCH (d:Data)-[:READ_BY]->(:Job {name: 'fraud_features'})
+RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean</code>.</p></details>
+<p class="sources">Keep reading: <a href="https://graphacademy.neo4j.com/">Neo4j GraphAcademy</a>, free courses · <a href="https://neo4j.com/docs/cypher-manual/current/">Cypher manual</a> · <a href="https://neo4j.com/docs/graph-data-science/current/">Graph Data Science</a> · <a href="https://neo4j.com/docs/spark/current/">Spark connector</a> · <a href="./ml-101.html">ML 101</a> · <a href="./pyspark-101.html">PySpark 101</a></p>
+
+</section>
+
+  </main>
+</div>
+<a class="back" href="#top">↑ Back to top</a>
+<script>
+  // ---- Syntax highlighting for Python and shell snippets ----
+  const pythonTokens = /(?<comment>#[^\n]*)|(?<string>(?:[fFrRbBuU]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(?<keyword>\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b)|(?<literal>\b(?:True|False|None|\d[\d_]*(?:\.\d+)?)\b)|(?<call>\b[A-Za-z_]\w*(?=\s*\())/g;
+  const shellTokens = /(?<comment>#[^\n]*)|(?<string>"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(?<keyword>\b(?:export|source)\b)|(?<literal>(?<=\s)--?[A-Za-z][\w-]*)|(?<call>\b(?:docker|ollama|npm|python3(?:\.\d+)?|python|pip|curl|cfn-lint)\b)/g;
+  const sqlTokens = /(?<comment>--[^\n]*)|(?<string>'(?:''|[^'])*'|`[^`]*`)|(?<keyword>\b(?:SELECT|FROM|WHERE|GROUP|ORDER|PARTITION|BY|OVER|AS|ON|USING|JOIN|LEFT|ANTI|AND|OR|NOT|IS|NULL|IF|EXISTS|CASE|WHEN|THEN|ELSE|END|CREATE|REPLACE|TABLE|VALUES|BETWEEN|ROWS|RANGE|PRECEDING|WINDOW|QUALIFY|FILTER|WITH|UNION|ALL|DISTINCT|DESC|LIMIT|INTERVAL|false|true|DAY|MONTH|HOUR|SECOND)\b)|(?<literal>\b(?:\d+(?:\.\d+)?|INT|DATE)\b)|(?<call>\b[a-z_]+(?=\())/g;
+  const cypherTokens = /(?<comment>\/\/[^\n]*)|(?<string>'[^'\n]*'|"[^"\n]*")|(?<call>:!?[A-Z]\w*|\b[a-z][\w.]*(?=\())|(?<keyword>\b(?:OPTIONAL|MATCH|WHERE|RETURN|WITH|UNWIND|AS|ORDER|BY|DESC|ASC|SKIP|LIMIT|CREATE|MERGE|ON|SET|REMOVE|DETACH|DELETE|CALL|IN|TRANSACTIONS|OF|ROWS|AND|OR|NOT|IS|NULL|EXISTS|COUNT|CASE|WHEN|THEN|ELSE|END|DISTINCT|SHORTEST|ALL|FOREACH|STARTS|ENDS|CONTAINS|INDEX|CONSTRAINT|FOR|REQUIRE|UNIQUE|IF|SHOW|INDEXES|DROP|YIELD|PROFILE|EXPLAIN|true|false)\b)|(?<literal>\$\w+|\b\d+(?:\.\d+)?\b)/g;
+  for (const code of document.querySelectorAll('pre > code[data-language="sql"], pre > code[data-language="cypher"], pre > code[data-language="python"], pre > code[data-language="shell"]')) {
+    const source = code.textContent;
+    const tokens = code.dataset.language === "cypher" ? cypherTokens : code.dataset.language === "sql" ? sqlTokens : code.dataset.language === "shell" ? shellTokens : pythonTokens;
+    const out = document.createDocumentFragment();
+    let cursor = 0;
+    for (const match of source.matchAll(tokens)) {
+      out.append(source.slice(cursor, match.index));
+      const span = document.createElement("span");
+      span.className = "syntax-" + Object.keys(match.groups).find(g => match.groups[g] !== undefined);
+      span.textContent = match[0];
+      out.append(span);
+      cursor = match.index + match[0].length;
+    }
+    out.append(source.slice(cursor));
+    code.replaceChildren(out);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const back = document.querySelector(".back");
+    new IntersectionObserver(([entry]) => { back.hidden = entry.isIntersecting; })
+      .observe(document.getElementById("top"));
+  }
+
+  // ---- Search ----
+  const searchBox = document.querySelector(".guide-search");
+  const searchInput = document.getElementById("guide-search-input");
+  const searchMatches = document.getElementById("guide-search-matches");
+  const searchStatus = document.getElementById("guide-search-status");
+  const searchResults = document.getElementById("guide-search-results");
+  const searchableTasks = [...document.querySelectorAll(".task-index a[data-search]")].map(link => ({
+    id: link.hash.slice(1),
+    title: link.textContent,
+    command: link.closest("tr").querySelector("code").textContent,
+    terms: link.dataset.search,
+  }));
+  const searchableTopics = [...document.querySelectorAll("main section[id]")].map(section => ({
+    id: section.id,
+    title: section.querySelector("h2").textContent.replace(/^\d+\s*·\s*/, ""),
+    blocks: [...section.querySelectorAll("h3, h4, p, li, tr, summary, .snippet-head span, pre")]
+      .filter(node => !node.closest(".task-index"))
+      .map(node => ({ node, text: node.textContent.trim().replace(/\s+/g, " ") })),
+  }));
+
+  searchBox.hidden = false;
+  document.addEventListener("keydown", event => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (event.key === "/" && !typing) { event.preventDefault(); searchInput.focus(); }
+  });
+  searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) searchMatches.hidden = false; });
+  searchInput.addEventListener("keydown", event => {
+    if (event.key === "Escape") { searchMatches.hidden = true; searchInput.blur(); }
+    if (event.key === "Enter") searchResults.querySelector("a")?.click();
+  });
+
+  function revealDetails(node) {
+    for (let detail = node?.closest("details"); detail; detail = detail.parentElement.closest("details")) detail.open = true;
+  }
+  function revealAnchor() { revealDetails(document.getElementById(location.hash.slice(1))); }
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) revealDetails(document.getElementById(link.hash.slice(1)));
+  });
+  window.addEventListener("hashchange", revealAnchor);
+  revealAnchor();
+
+  function showResult(title, id, preview, node) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + id;
+    link.textContent = title;
+    item.append(link);
+    if (preview) {
+      const excerpt = document.createElement("p");
+      excerpt.className = "sources";
+      excerpt.textContent = preview;
+      item.append(excerpt);
+    }
+    link.addEventListener("click", event => {
+      searchMatches.hidden = true;
+      revealDetails(node);
+      window.guideShow?.(node);
+      if (node && !node.id) {
+        event.preventDefault();
+        requestAnimationFrame(() => node.scrollIntoView({ block: "start" }));
+      }
+    });
+    searchResults.append(item);
+  }
+
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    searchResults.replaceChildren();
+    searchMatches.hidden = !query;
+    searchStatus.hidden = !query;
+    searchResults.hidden = true;
+    if (!query) return;
+
+    const stopWords = new Set(["a", "an", "can", "do", "how", "i", "in", "is", "it", "my", "of", "the", "to", "with", "what", "why"]);
+    const words = query.split(/\s+/).filter(word => !stopWords.has(word));
+    const terms = words.length ? words : [query];
+    const answered = new Set();
+    let count = 0;
+
+    const rank = task => {
+      const title = (task.title + " " + task.command).toLowerCase();
+      const pos = task.terms.toLowerCase().indexOf(terms[0]);
+      return (terms.every(word => title.includes(word)) ? 0 : 1000) + (pos < 0 ? 999 : pos);
+    };
+    searchableTasks
+      .filter(task => terms.every(word => [task.title, task.command, task.terms].join(" ").toLowerCase().includes(word)))
+      .sort((x, y) => rank(x) - rank(y))
+      .forEach(task => {
+        const target = document.getElementById(task.id);
+        showResult(task.title, task.id, task.command, target);
+        answered.add(target.closest("section").id);
+        count += 1;
+      });
+
+    for (const topic of searchableTopics) {
+      if (answered.has(topic.id)) continue;
+      const whole = topic.blocks.map(block => block.text.toLowerCase()).join(" ");
+      if (!terms.every(word => whole.includes(word))) continue;
+      const exact = topic.blocks.find(block => block.text.toLowerCase().includes(query));
+      const match = exact || topic.blocks.find(block => terms.every(word => block.text.toLowerCase().includes(word)))
+                          || topic.blocks.find(block => block.text.toLowerCase().includes(terms[0]));
+      let preview = "";
+      if (match) {
+        const foundAt = match.text.toLowerCase().indexOf(exact ? query : terms[0]);
+        const start = Math.max(0, foundAt - 36);
+        const end = start + 140;
+        preview = (start ? "…" : "") + match.text.slice(start, end) + (match.text.length > end ? "…" : "");
+      }
+      showResult(topic.title, match?.node.id || topic.id, preview, match?.node);
+      count += 1;
+    }
+
+    searchStatus.textContent = count ? count + (count === 1 ? " result" : " results") : "No results. Try a shorter word, such as merge, shortest, mule, or lineage.";
+    searchResults.hidden = count === 0;
+  });
+
+  // ---- Copy buttons ----
+  document.querySelectorAll(".copy").forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const code = button.closest(".snippet").querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Copied";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        button.textContent = "Selected";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 1600);
+    });
+  });
+</script>
+<script type="module" id="ux-js">
+// ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
+const SITE = [
+  ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["graph-101.html", "Graph 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["snowflake-guide.html", "Snowflake"],
+];
+const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
+
+// 1. Site tabs on every page
+{
+  const bar = document.createElement("nav");
+  bar.className = "sitebar";
+  bar.setAttribute("aria-label", "Guides on this site");
+  for (const [file, label] of SITE) {
+    const a = document.createElement("a");
+    a.href = "./" + file;
+    a.textContent = label;
+    if (file === "index.html") a.className = "home";
+    if (file === page) a.setAttribute("aria-current", "page");
+    bar.append(a);
+  }
+  document.body.prepend(bar);
+}
+
+// 2. One topic at a time, with previous / next (guides and PySpark 101)
+const main = document.querySelector("main");
+const sections = main && !document.querySelector(".content-section") && !document.body.hasAttribute("data-single-page")
+  ? [...main.querySelectorAll(":scope > section")] : [];
+const sectionId = s => s.id || s.querySelector("h2[id]")?.id || "";
+const sectionTitle = s => (s.querySelector("h2")?.textContent || "").replace(/^\s*\d+\s*·\s*/, "").replace(/\s*[#¶]\s*$/, "").trim();
+
+if (sections.length > 3) {
+  const KEY = "guide-view";
+  let mode = localStorage.getItem(KEY) === "all" ? "all" : "lesson";
+  let current = sections[0];
+  const bar = document.createElement("div");
+  bar.className = "view-bar";
+  bar.innerHTML = '<span class="where"></span><button type="button" data-go="-1">← Previous</button>' +
+    '<button type="button" data-go="1">Next →</button><button type="button" class="mode"></button>';
+  main.prepend(bar);
+
+  sections.forEach((s, i) => {
+    const nav = document.createElement("nav");
+    nav.className = "lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous"], [i + 1, "next", "Next →"]]) {
+      const t = sections[j];
+      if (!t) continue;
+      const a = document.createElement("a");
+      a.className = cls;
+      a.href = "#" + sectionId(t);
+      a.innerHTML = `<small>${word}</small>`;
+      a.append(sectionTitle(t));
+      nav.append(a);
+    }
+    s.append(nav);
+  });
+
+  const update = () => {
+    document.documentElement.classList.toggle("lesson-mode", mode === "lesson");
+    sections.forEach(s => s.classList.toggle("is-current", s === current));
+    const i = sections.indexOf(current);
+    bar.querySelector(".where").innerHTML = mode === "lesson" ? "Now reading: <strong></strong>" : "All topics on one page";
+    if (mode === "lesson") bar.querySelector(".where strong").textContent =
+      (current.querySelector("h2")?.textContent || "").replace(/\s*[#¶]\s*$/, "").replace(/\s+/g, " ").trim();
+    bar.querySelector('[data-go="-1"]').disabled = mode !== "lesson" || i === 0;
+    bar.querySelector('[data-go="1"]').disabled = mode !== "lesson" || i === sections.length - 1;
+    bar.querySelector(".mode").textContent = mode === "lesson" ? "Show all on one page" : "One topic at a time";
+    bar.querySelector(".mode").title = mode === "lesson"
+      ? "Show every topic on one long page (useful for printing or your browser's Find)" : "Show one topic with previous and next buttons";
+    for (const a of document.querySelectorAll('nav a[href^="#"]')) {
+      if (a.closest(".lesson-nav")) continue;
+      if (a.hash === "#" + sectionId(current)) a.setAttribute("aria-current", "location");
+      else if (a.getAttribute("aria-current") === "location") a.removeAttribute("aria-current");
+    }
+  };
+  const scrollTo = el => requestAnimationFrame(() => {
+    if (el && el !== current && el.closest("main > section")) el.scrollIntoView({ block: "start" });
+    else if (el && !el.closest("main")) el.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + scrollY - 12) });
+  });
+  const show = (el, scroll = true) => {
+    current = el?.closest?.("main > section") || (el ? current : sections[0]) || sections[0];
+    if (el && !el.closest("main")) current = sections[0];
+    update();
+    if (scroll) scrollTo(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new Event("scroll"))));   // refresh page highlighters
+  };
+  window.guideShow = el => show(el, false);   // used by the guides' own search results
+  const byHash = hash => hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+
+  bar.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]");
+    if (go) { const t = sections[sections.indexOf(current) + Number(go.dataset.go)]; if (t) location.hash = sectionId(t); }
+    if (e.target.closest(".mode")) {
+      mode = mode === "lesson" ? "all" : "lesson";
+      localStorage.setItem(KEY, mode);
+      update();
+      scrollTo(current);
+    }
+  });
+  window.addEventListener("hashchange", () => show(byHash(location.hash)));
+  document.addEventListener("click", e => {        // clicking a link to the hash you're already on
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) show(byHash(a.hash));
+  });
+  show(byHash(location.hash), Boolean(location.hash));
+}
+
+// 3a. sql.html: give every topic heading a stable id, so search results can open the exact question.
+// Same rule as search-index/extract_docs.py (sql_heading_ids): "<section id>--<slug of heading text>", -2, -3… for repeats.
+{
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  const seen = new Set();
+  let added = false;
+  for (const h of document.querySelectorAll(".content-section[id] h2, .content-section[id] h3")) {
+    if (h.id || h.closest("details")) continue;
+    const base = `${h.closest(".content-section[id]").id}--${slug(h.textContent) || "topic"}`;
+    let id = base;
+    for (let n = 2; seen.has(id) || document.getElementById(id); n++) id = `${base}-${n}`;
+    seen.add(id);
+    h.id = id;
+    added = true;
+  }
+  // The page opened its #hash before these ids existed (e.g. a link from another guide): open it again.
+  if (added && location.hash.includes("--") && typeof window.openGuideSearchResult === "function") window.openGuideSearchResult();
+}
+
+// 3. sql.html: previous / next under each topic
+for (const panel of document.querySelectorAll(".track")) {
+  const items = [...panel.querySelectorAll(".nav-item[data-section]")];
+  items.forEach((item, i) => {
+    const section = document.getElementById(item.dataset.section);
+    if (!section) return;
+    const nav = document.createElement("nav");
+    nav.className = "sql-lesson-nav";
+    nav.setAttribute("aria-label", "Previous and next topic");
+    for (const [j, cls, word] of [[i - 1, "prev", "← Previous: "], [i + 1, "next", "Next: "]]) {
+      const target = items[j];
+      if (!target) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = word + target.textContent.trim() + (cls === "next" ? " →" : "");
+      b.addEventListener("click", () => {
+        target.click();
+        (panel.querySelector(".main-container") || window).scrollTo?.({ top: 0 });
+      });
+      nav.append(b);
+    }
+    section.append(nav);
+  });
+}
+
+// 4. Smart search: match questions by meaning with a small language model running in the browser
+const input = document.getElementById("guide-search-input");
+const results = document.getElementById("guide-search-results");
+const status = document.getElementById("guide-search-status");
+const matchesBox = document.getElementById("guide-search-matches");
+if (input && results) {
+  const CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+  const GOOD = 0.45, MAYBE = 0.32;          // calibrated: on-topic questions score 0.45–0.8, unrelated ones under 0.25
+  const STOP = new Set("a an and are as at be by can do does for from get how i in is it my of on or should the to use what when where which who why with you your me let's lets add".split(" "));
+  let engine;                               // { embed, index, vectors }
+  let loading;
+  let failed = false;
+  const load = () => loading ??= (async () => {
+    const [tf, index] = await Promise.all([
+      import(CDN),
+      fetch("./search-index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    ]);
+    tf.env.allowLocalModels = false;
+    const embed = await tf.pipeline("feature-extraction", index.model, { dtype: index.dtype });
+    const bytes = Uint8Array.from(atob(index.vectors), c => c.charCodeAt(0));
+    engine = { embed, index, vectors: new Int8Array(bytes.buffer) };
+  })().catch(err => { failed = true; console.info("Smart search unavailable, keyword search still works:", err); });
+
+  const boost = (words, d) => {           // small bonus when the query's words appear in the title
+    if (!words.length) return 0;
+    const title = (d.t + " " + d.s).toLowerCase(), text = (d.x || "").toLowerCase();
+    const hit = words.filter(w => title.includes(w)).length;
+    const soft = words.filter(w => !title.includes(w) && text.includes(w)).length;
+    const hub = /^(Jump to a task|Recipes|How to use|Cheat sheet)/.test(d.t) || (!d.s && d.p !== "SQL") ? 0.04 : 0;
+    return 0.08 * hit / words.length + 0.03 * soft / words.length - hub;
+  };
+
+  async function rank(query) {
+    const out = await engine.embed(query, { pooling: "mean", normalize: true });
+    const q = out.data, { index, vectors } = engine, dims = index.dims;
+    const words = (query.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 2);
+    const scored = index.docs.map((d, i) => {
+      let s = 0;
+      for (let k = 0; k < dims; k++) s += vectors[i * dims + k] * q[k];
+      return { d, score: s / index.scale + boost(words, d) };
+    });
+    return scored.sort((a, b) => b.score - a.score);
+  }
+
+  const clearSmart = () => results.querySelectorAll(".smart").forEach(n => n.remove());
+  const li = (cls, html) => { const n = document.createElement("li"); n.className = "smart " + cls; if (html) n.innerHTML = html; return n; };
+  const showList = () => { results.hidden = false; if (matchesBox) matchesBox.hidden = false; if (status) status.hidden = false; };
+
+  function render(query, ranked) {
+    clearSmart();
+    const keywordCount = results.querySelectorAll("li:not(.smart)").length;
+    const best = ranked[0]?.score ?? 0;
+    const good = ranked.filter(r => r.score >= GOOD && r.score >= best - 0.12).slice(0, 5);   // close to the best only
+    const maybe = good.length ? [] : ranked.filter(r => r.score >= MAYBE).slice(0, 3);
+    const hits = good.length ? good : maybe;
+    if (!hits.length) {
+      const none = li("smart-none");
+      none.innerHTML = "<strong>No close match.</strong><p></p>";
+      none.querySelector("p").textContent = keywordCount
+        ? "Nothing matches the meaning of your question closely; the exact word matches are shown above."
+        : `Nothing in these guides answers “${query}” closely, so no results are forced. Try other words, such as the service or error name.`;
+      results.append(none);
+      showList();
+      return;
+    }
+    // Meaning matches go first: below a long list of exact-word matches nobody would see them.
+    const firstKeyword = results.querySelector("li:not(.smart)");
+    const place = n => firstKeyword ? firstKeyword.before(n) : results.append(n);
+    place(li("smart-head", good.length ? "Best matches by meaning" : "Possibly related (weak match)"));
+    for (const { d, score } of hits) {
+      const [file, hash] = d.u.split("#");
+      const item = li("smart-hit");
+      const a = document.createElement("a");
+      a.href = file === page ? "#" + hash : "./" + d.u;
+      a.textContent = d.t;
+      const fit = document.createElement("span");
+      fit.className = "fit" + (score >= GOOD ? "" : " weak");
+      fit.textContent = score >= GOOD ? "good match" : "possible";
+      fit.title = "Similarity " + score.toFixed(2);
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = d.p + (d.s ? " · " + d.s : "") + (file === page ? "" : " · opens " + (SITE.find(s => s[0] === file)?.[1] || file));
+      item.append(a, fit, meta);
+      a.addEventListener("click", e => {
+        if (file !== page) { e.stopPropagation(); return; }     // other page: let the browser navigate
+        if (matchesBox) matchesBox.hidden = true;
+      });
+      place(item);
+    }
+    if (firstKeyword) place(li("smart-head", "Exact word matches"));
+    if (keywordCount && status) status.textContent = `${hits.length} by meaning · ` + status.textContent.replace(/^\d+ by meaning · /, "");
+    if (!keywordCount && status) status.textContent = `No exact word matches. ${hits.length} ${hits.length === 1 ? "match" : "matches"} by meaning:`;
+    showList();
+  }
+
+  let timer;
+  const run = () => {
+    clearTimeout(timer);
+    const query = input.value.trim();
+    clearSmart();
+    if (query.length < 3 || failed) return;
+    timer = setTimeout(async () => {
+      if (!engine) {
+        if (status && !results.querySelector("li")) { status.hidden = false; status.textContent = "Loading smart search (about 23 MB, first time only)…"; }
+        await load();
+        if (!engine) { if (status && !results.querySelector("li")) status.textContent = "No results."; return; }
+      }
+      const ranked = await rank(query);
+      if (input.value.trim() === query) render(query, ranked);
+    }, 300);
+  };
+  input.addEventListener("input", run);
+  input.addEventListener("focus", () => { load(); }, { once: true });
+  document.getElementById("guide-search-form")?.addEventListener("submit", () => setTimeout(run, 0));
+}
+</script>
+<script type="module" id="explain-length">
+// Full or short explanations: folds the walkthrough under every code block, and remembers the choice
+{
+  const bar = document.querySelector(".view-bar"), KEY = "graph-explanations";
+  const blocks = document.querySelectorAll("details.explain-more");
+  if (bar && blocks.length) {
+    let short = false;
+    try { short = localStorage.getItem(KEY) === "short"; } catch {}
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "explain-toggle";
+    const apply = () => {
+      blocks.forEach(d => { d.open = !short; });
+      button.textContent = short ? "Full explanations" : "Short explanations";
+      button.title = short ? "Show the steps and example under every code block" : "Hide the steps and examples; keep the code and summaries";
+    };
+    button.addEventListener("click", () => {
+      const top = button.getBoundingClientRect().top;
+      short = !short;
+      try { localStorage.setItem(KEY, short ? "short" : "full"); } catch {}
+      apply();
+      scrollBy(0, button.getBoundingClientRect().top - top);
+    });
+    bar.append(button);
+    apply();
+    // A link straight to a topic was scrolled to before the blocks folded: go there again
+    if (short && location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }
+}
+</script>
+<script id="back-button">
+{
+  const host = document.querySelector(".guide-title, header.bar > div:first-child, .site-brand");
+  if (host) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hdr-back";
+    button.textContent = "← Back";
+    button.title = "Go back to where you were";
+    button.hidden = true;
+    const here = () => history.state?.backStep;
+    if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: 0 }, "");
+    let top = here();
+    const update = () => { button.hidden = !(here() > 0); };
+    const push = history.pushState.bind(history);        // links that change the URL without a hashchange
+    history.pushState = (state, title, url) => { push({ ...(state || {}), backStep: ++top }, title, url); update(); };
+    addEventListener("hashchange", () => {
+      if (here() === undefined) history.replaceState({ ...(history.state || {}), backStep: ++top }, "");
+      update();
+    });
+    addEventListener("popstate", () => setTimeout(update));
+    button.addEventListener("click", () => history.back());
+    const title = host.querySelector("h1, .site-title");
+    (title || host).after(button);
+    update();
+  }
+}
+</script>
+</body>
+</html>

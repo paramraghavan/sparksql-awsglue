@@ -317,6 +317,7 @@ The script reads these pages in `help/sql`:
 | `aws-101.html` | AWS 101 |
 | `databricks-101.html` | Databricks 101 |
 | `ml-101.html` | ML 101 |
+| `graph-101.html` | Graph 101 |
 | `snowflake-guide.html` | Snowflake |
 | `pyspark-dataframe-cheatsheet.html` | PySpark & Databricks |
 | `pyspark-101.html` | PySpark 101 |
