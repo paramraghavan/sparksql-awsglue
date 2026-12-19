@@ -255,6 +255,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Extend</p>
     <a href="#ai">15 · Cortex AI</a>
     <a href="#reference">16 · Cheat sheet &amp; checklist</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">17 · Explain it aloud</a>
   </nav>
   <main id="main">
 
@@ -361,6 +363,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#iff" data-search="iff case conditional sum flag bucket ilike try_to_number try_cast safe cast qualify">Use IFF, ILIKE, TRY_ casts, QUALIFY</a></th><td><code>SQL patterns</code></td></tr>
 <tr><th scope="row"><a href="#cross-region-dr" data-search="failover failback disaster recovery dr region outage us-east us-west replication automatic snapshot lag rpo refresh data loss replay watermark">Fail over to another region</a></th><td><code>FAILOVER GROUP</code></td></tr>
 <tr><th scope="row"><a href="#query-lineage" data-search="lineage dependencies job run audit python query history">Trace which tables a job touched</a></th><td><code>QUERY_HISTORY + Python</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 
 <details id="lab-setup">
@@ -3645,6 +3648,27 @@ SELECT * FROM t AT (OFFSET =&gt; -3600);   UNDROP TABLE t;   CREATE TABLE t2 CLO
   <li><a href="https://learn.snowflake.com/">Snowflake University</a> and the SnowPro certifications.</li>
   <li><a href="https://community.snowflake.com/">Snowflake Community</a> for questions and user groups.</li>
 </ul>
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">17 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>How is Snowflake built, and why does it matter?</summary><p><strong>It can sound like this:</strong> It has three layers. The data is stored once, in small compressed parts. Virtual warehouses do the work, and each team can have its own. On top, the cloud services plan queries and check access. Because storage and compute are separate, a large load doesn't slow down the reports, and a warehouse costs nothing while it sleeps.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Larger warehouse, or more clusters?</strong> Larger for one heavy query. More clusters when many users wait in a queue.</li></ul></details>
+<details><summary>A query is slow. How do you find out why?</summary><p><strong>It can sound like this:</strong> I open the query profile and look for the step that takes most of the time. Then I check three things. How many partitions did it read, compared with all? Did it spill to disk? Did a join create many more rows? If it reads nearly everything, I fix the filter. If it spills, I reduce the data or try one size larger.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>When do you add a clustering key?</strong> For a very large table, if most queries filter by the same column and still read too much. It costs credits all the time, so I measure first.</li><li><strong>Why can a function in the filter hurt?</strong> Snowflake may not be able to skip partitions. I write a range on the plain column.</li></ul></details>
+<details><summary>Dynamic tables, or streams and tasks?</summary><p><strong>It can sound like this:</strong> I start with a dynamic table. I write the query and say how fresh the result must be, and Snowflake does the updates. I use streams and tasks when I need my own steps: a MERGE with special rules, a procedure, or a call to another system. They give more control, but I must handle the order and the errors myself.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What is a stream?</strong> It shows what changed in a table since I last used it in a write. Reading it alone doesn't move it forward.</li><li><strong>What if nobody reads the stream for weeks?</strong> It can become stale, and the changes are lost. I watch it, and rebuild if I must.</li></ul></details>
+<details><summary>How do you organize access?</summary><p><strong>It can sound like this:</strong> Rights go to roles, and roles go to people. I make access roles, such as read sales, and give them to job roles, such as analyst. Job roles belong to SYSADMIN, so that nothing gets lost. ACCOUNTADMIN is only for a few people, with a second factor. For sensitive columns I use masking policies.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>A new table can't be read by the analysts. Why?</strong> The grant was only for the tables that existed. I add a grant on future tables in the schema.</li></ul></details>
+<details><summary>How do you control the cost?</summary><p><strong>It can sound like this:</strong> Most of it is warehouse time. I set auto-suspend to about one minute, start with the smallest size, and give each kind of work its own warehouse, so that I see who spends what. A resource monitor warns, and can stop a warehouse. Then I look for the queries that cost most, because a few of them often make most of the bill.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Does Time Travel cost money?</strong> Yes, old versions need storage. For a table that is rebuilt each day, I use a transient table with a short time.</li><li><strong>When is a larger warehouse not more expensive?</strong> If the query then takes half the time. Twice the price for half the time is the same cost.</li></ul></details>
 </section>
 
     <footer class="guide-feedback" id="feedback">

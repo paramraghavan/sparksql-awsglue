@@ -293,6 +293,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#g101-cheat">14 · Cypher cheat sheet</a>
     <a href="#g101-changed">15 · Back after a break: what changed</a>
     <a href="#g101-quiz">16 · Refresher: test yourself</a>
+    <a href="#g101-aloud">17 · Explain it aloud</a>
     <p>More</p>
     <a href="./ml-101.html">ML 101 →</a>
     <a href="./pyspark-101.html">PySpark 101 →</a>
@@ -305,7 +306,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <h3 id="g101-paths">Choose your path</h3>
 <div class="paths" style="grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));">
   <div><h3>I am new to graphs</h3><p>You know some SQL.</p><ol><li><a href="#g101-stadium">The stadium</a></li><li><a href="#g101-setup">Set up your Mac</a></li><li><a href="#g101-first">Your first graph</a></li><li><a href="#g101-fraud">Fraud patterns</a></li></ol></div>
-  <div><h3>I used it years ago</h3><p>You forgot the syntax.</p><ol><li><a href="#g101-changed">What changed</a></li><li><a href="#g101-cheat">Cypher cheat sheet</a></li><li><a href="#g101-traps">Small things that bite</a></li><li><a href="#g101-quiz">Test yourself</a></li></ol></div>
+  <div><h3>I used it years ago</h3><p>You forgot the syntax.</p><ol><li><a href="#g101-changed">What changed</a></li><li><a href="#g101-cheat">Cypher cheat sheet</a></li><li><a href="#g101-traps">Small things that bite</a></li><li><a href="#g101-quiz">Test yourself</a></li><li><a href="#g101-aloud">Explain it aloud</a></li></ol></div>
   <div><h3>I build data pipelines</h3><p>Python and PySpark.</p><ol><li><a href="#g101-model">Design the graph</a></li><li><a href="#g101-load">Load it: batch and streaming</a></li><li><a href="#g101-convert">From tables or big data to a graph</a></li><li><a href="#g101-fast">Make it fast</a></li><li><a href="#g101-work">Use it at work</a></li></ol></div>
   <div><h3>I work with ML or AI</h3><p>You want better features.</p><ol><li><a href="#g101-algos">Graph algorithms</a></li><li><a href="#g101-ml">A model with graph facts</a></li><li><a href="#g101-llm">Graphs and language models</a></li></ol></div>
 </div>
@@ -328,6 +329,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-algos" data-search="community pagerank gds algorithm">Find groups or important nodes</a></th><td><code>WCC, PageRank</code></td></tr>
 <tr><th scope="row"><a href="#g101-lineage" data-search="lineage impact downstream upstream">Find what depends on a table</a></th><td><code>Lineage</code></td></tr>
 <tr><th scope="row"><a href="#g101-traps" data-search="gotchas duplicates merge null mistakes">Avoid small mistakes in Cypher</a></th><td><code>Small things that bite</code></td></tr>
+<tr><th scope="row"><a href="#g101-aloud" data-search="speak spoken answer practice questions follow-up explain presentation mock">Practice explaining it aloud</a></th><td><code>Ten questions</code></td></tr>
 </tbody></table>
 <div class="background">
 <p class="background-head">Background · Seven words you need</p>
@@ -463,12 +465,12 @@ SQL, recursive query            55.0 ms</pre>
 <tr><th scope="row"><code>graph-data-science</code></th><td><a href="#g101-algos">Algorithms</a> such as groups and PageRank</td><td></td></tr>
 </tbody></table>
 <h3 id="g101-python">2. Prepare Python</h3>
-<p>Unzip the <a href="./graph-101/graph-101-labs.zip">labs</a>, open a terminal in that folder, and run:</p>
+<p>Unzip the <a href="./graph-101/graph-101-labs.zip">labs</a>, open a terminal in that folder, and run the lines below. You need Python 3.11 or newer. Check with <code>python3 --version</code>.</p>
 <div class="snippet"><div class="snippet-head"><span>Terminal · Mac and Linux </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python run_cypher.py fraud_1_first_graph.cypher</code></pre></div>
-<p>The last line runs your <a href="#g101-first">first graph</a>. Use an empty database for the labs, because they create and delete nodes.</p>
+<p>The last line runs your <a href="#g101-first">first graph</a>, and empties it again at the end. You type it yourself in the next topic. Use an empty database for the labs, because they create and delete nodes.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · How Python talks to Neo4j <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">URI = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
 LOGIN = (os.environ.get("NEO4J_USER", "neo4j"), os.environ.get("NEO4J_PASSWORD", "graph101-local"))
 driver = GraphDatabase.driver(URI, auth=LOGIN, notifications_min_severity="OFF")
@@ -479,6 +481,7 @@ def run(cypher, **params):
     return pd.DataFrame([r.data() for r in result.records], columns=result.keys)</code></pre></div>
 <p class="run-it"><strong>Nothing to run:</strong> all the Python labs use this helper, <code>graph.py</code>.</p>
 <p class="tip">Always send values as <strong>parameters</strong> (<code>$me</code>), and never build the query by joining text. It is safer, and Neo4j can reuse the plan.</p>
+<p class="tip"><strong>On Windows:</strong> run the Docker command in Git Bash or WSL, because it uses Mac and Linux line breaks. For Python, use <code>py -m venv .venv</code> and <code>.venv\Scripts\activate</code> in the Command Prompt. We tested only on a Mac.</p>
 <h3 id="g101-daily">Every day</h3>
 <div class="snippet"><div class="snippet-head"><span>Terminal · Start, stop, look, and open a Cypher prompt </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">docker start graph101
 docker stop graph101
@@ -494,7 +497,8 @@ docker exec -it graph101 cypher-shell -u neo4j -p graph101-local</code></pre></d
 <details><summary>If it doesn't work</summary>
 <table><thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead><tbody>
 <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Open Docker Desktop, and wait until it says it is running</td></tr>
-<tr><td><code>port is already allocated</code></td><td>Another Neo4j is running. Stop it, or use <code>-p 127.0.0.1:7688:7687</code> and set <code>NEO4J_URI=bolt://localhost:7688</code></td></tr>
+<tr><td><code>port is already allocated</code></td><td>Another Neo4j is running. Stop it, or use the ports <code>-p 127.0.0.1:7475:7474 -p 127.0.0.1:7688:7687</code>. Then open <code>http://localhost:7475</code>, and run <code>export NEO4J_URI=bolt://localhost:7688</code> before the labs. After a failed start, run <code>docker rm graph101</code> first</td></tr>
+<tr><td><code>The container name "/graph101" is already in use</code></td><td>You created it before. Run <code>docker start graph101</code></td></tr>
 <tr><td><code>Unauthorized</code></td><td>The first password stays in the volume. If you changed it later, set <code>NEO4J_PASSWORD</code>, or delete the volume and start again</td></tr>
 <tr><td><code>Couldn't connect</code> right after the start</td><td>Wait until <code>docker logs graph101</code> says "Started"</td></tr>
 </tbody></table></details>
@@ -1793,6 +1797,78 @@ ORDER BY shops DESC, c.id LIMIT 3</pre><p>Customer 1136 with 19 shops, and custo
 RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean</code>.</p></details>
 <p class="sources">Keep reading: <a href="https://graphacademy.neo4j.com/">Neo4j GraphAcademy</a>, free courses · <a href="https://neo4j.com/docs/cypher-manual/current/">Cypher manual</a> · <a href="https://neo4j.com/docs/graph-data-science/current/">Graph Data Science</a> · <a href="https://neo4j.com/docs/spark/current/">Spark connector</a> · <a href="./ml-101.html">ML 101</a> · <a href="./pyspark-101.html">PySpark 101</a></p>
 
+</section>
+
+<section id="g101-aloud">
+<h2><span class="num">17 ·</span> Explain it aloud</h2>
+<div class="glance"><p><strong>In short:</strong> answer first, then the reason, an example, the limit, and how you checked. In about one minute, in your own words.</p><p><strong>Think of it as:</strong> showing a friend the way. You say where to go first, and the details when they ask.</p></div>
+<p>Knowing something and saying it clearly are two different skills. You need the second one in a design review, in a presentation, and in a spoken test with a person or with an AI. This topic trains it.</p>
+<h3 id="g101-aloud-q">Ten questions, and what may come next</h3>
+<details><summary>1. When would you use a graph database, and when not?</summary><p><strong>Say these points:</strong> Name the kind of question · a case where a table is better · one measured example.</p>
+<p><strong>It can sound like this:</strong> I use a graph when the question is about connections, and I don't know how many steps it takes. For example: is this new customer linked to a known fraud through shared phones or devices? I stay with a warehouse for totals, and for one or two joins on a good key. In a practice project with invented data, I measured both. For a few steps, SQL was just as fast. For the shortest chain between two people, the graph took about 2 milliseconds and the recursive SQL about 55. So I choose by the question, not by the tool.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Why is each step cheap in a graph?</strong> Each node keeps its own links, so a step follows them and doesn't search an index again. The cost depends on the links I follow, not on the size of the database.</li><li><strong>Would you replace the relational database?</strong> Usually not. It stays the source of truth. The graph is a copy of the parts that the questions need, and I can build it again.</li></ul></details>
+<details><summary>2. How would you model customers, accounts, phones, and payments?</summary><p><strong>Say these points:</strong> Start from the questions · what is a node, and why · relationship or node for a payment · time.</p>
+<p><strong>It can sound like this:</strong> I start from the questions, not from the tables. Customers, accounts, phones, devices, and addresses are nodes, because two customers can share a phone, and that sharing is the signal. Names and amounts are properties. A payment is a relationship from one account to another, with an amount and a time. That makes following the money short. I put a date on each link, because fraud is often about when. And I clean phone numbers before loading, or the same phone becomes two nodes.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>When does a payment become a node?</strong> When it must connect to a third thing, such as a device or a case. A relationship has only two ends. The price is one more step in each query.</li><li><strong>What if a customer changes address?</strong> I close the old link with an end date and add a new one. An old address can be the missing connection.</li></ul></details>
+<details><summary>3. How do you load millions of rows, and make it safe to run again?</summary><p><strong>Say these points:</strong> Constraints first · nodes, then relationships · batches · MERGE on a key · count afterwards.</p>
+<p><strong>It can sound like this:</strong> First I create a unique constraint for each kind of node. It also gives me an index. Then I load the nodes, and after that the relationships. I send lists of 1,000 to 10,000 rows, and use UNWIND and MERGE on the key. Each event has its own id, so a second run changes nothing. At the end I compare the counts with the source, because a MATCH that finds no account drops the row silently. For a very large first load, I would use the offline import tool.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What happens without the constraint?</strong> Each MERGE reads all nodes of that label, so the load gets slower with every batch. And two loads at the same time can create the same customer twice.</li><li><strong>Spark gives you deadlocks. Why?</strong> Two tasks lock the same node in a different order. I write relationships with one or few tasks, use smaller batches, and try again after an error.</li></ul></details>
+<details><summary>4. Why does MERGE sometimes create duplicates?</summary><p><strong>Say these points:</strong> MERGE matches the whole pattern · merge on the key only · nodes first · constraint.</p>
+<p><strong>It can sound like this:</strong> MERGE looks for the whole pattern that I give it. If any part is different, it creates all of it. So if I merge a customer on id and name, and the name changes, I get a second customer. I merge on the key only, and set the other values afterwards. I also merge both nodes first, and then the relationship. And I keep a unique constraint, so two loads at the same time can't create the same key.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What is the difference between ON CREATE SET and SET?</strong> ON CREATE SET runs only for something new. SET runs each time. I use the first for values that must not change, such as the first date.</li><li><strong>What if the key is missing?</strong> MERGE on a NULL property gives an error. I filter those rows before, and count them.</li></ul></details>
+<details><summary>5. A Cypher query is slow. How do you find out why?</summary><p><strong>Say these points:</strong> PROFILE · how it starts · where rows jump · one change · measure again.</p>
+<p><strong>It can sound like this:</strong> I run it with PROFILE and read two things: how it starts, and where the number of rows jumps. If it starts with AllNodesScan or NodeByLabelScan, I check the label and the index. In a practice project, the same lookup needed about 363,000 lookups without a label, and 3 with a unique key. If it starts well but the rows explode, it follows too many links. Then I name the relationship type, limit the steps, filter earlier, or ask for distinct nodes. I change one thing, and measure again.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>EXPLAIN or PROFILE?</strong> EXPLAIN shows the plan and doesn't run the query. I use it first if the query writes, or may never end.</li><li><strong>Why can a path query never end?</strong> There are many more paths than nodes. In a small grid I had about 220 seats within ten steps, but more than 92,000 ways to reach them. If I need only the seats, I say so with DISTINCT.</li></ul></details>
+<details><summary>6. What is a supernode, and how do you handle it?</summary><p><strong>Say these points:</strong> What it is · wrong answers and slow queries · two or three ways to deal with it.</p>
+<p><strong>It can sound like this:</strong> A supernode has very many links, such as a large shop or a student building. It causes two problems. Queries get slow, because one step fans out to thousands. And answers get wrong, because everybody in the building looks connected. First I ask if it carries meaning. If not, I leave it out, for example by using only phones and addresses with ten links or fewer. If it matters, I filter by type and time before I cross it, or I store one summary link for each pair.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you choose the limit of ten?</strong> I look at the data: how many people share a normal address? Then I test a few limits, and count how many alerts were right.</li><li><strong>How do you notice a new supernode?</strong> After each load I list the nodes with the most links. Often it is a fake value, such as phone 000-0000.</li></ul></details>
+<details><summary>7. How would you move relational tables into a graph?</summary><p><strong>Say these points:</strong> One question first · rows, foreign keys, link tables · composite keys · check · keep the source.</p>
+<p><strong>It can sound like this:</strong> I start with one question that is hard today, and copy only the tables that it needs. Most rows become nodes. A foreign key becomes a relationship. A link table with two foreign keys becomes a relationship too, and its other columns become properties. Primary and unique keys become constraints. Before I load large data, I make it smaller in Spark, for example one link for each pair with a count and a total. Then I compare the answer with the old query on the same data.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What about a composite key?</strong> I can make a constraint on both properties together, or build one text key from them. I choose one form and use it everywhere.</li><li><strong>Which tables do you not copy?</strong> Large event tables and tables for reports. I keep their id on the link, so that I can look up the details.</li></ul></details>
+<details><summary>8. Design a system that shows a possible fraud group within a minute.</summary><p><strong>Say these points:</strong> Ask about volume and delay · stream in · small query per batch · reasons · nightly work · what to watch.</p>
+<p><strong>It can sound like this:</strong> First I ask how many events arrive, how fast an alert must be, and how many alerts the team can check. Then: events go to Kafka, and Spark writes them to the graph in small batches, with MERGE on the event id. After each batch, I run a short query only for the customers in it: shared phones and devices, known frauds nearby, accounts opened together. The alert carries its reasons. Heavy algorithms run each night. I watch the delay, and the share of alerts that were right.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if an event arrives twice, or a batch runs again?</strong> Each event has an id and I use MERGE, so the second one changes nothing. The checkpoint remembers what was read.</li><li><strong>What if the graph is down?</strong> The payment check must still work with simple rules. The events wait in Kafka, and I load them later.</li><li><strong>It finds many families. What now?</strong> I add what families don't do: many people who joined within days, or money that leaves at once. Then I measure again how many alerts are right.</li></ul></details>
+<details><summary>9. How can a graph help a machine learning model?</summary><p><strong>Say these points:</strong> Which features · a baseline · a result · the leak.</p>
+<p><strong>It can sound like this:</strong> The graph adds facts about a customer's neighbors: how many share a device, how many joined in the same days, how many are known frauds. I always compare with a simple rule first. In a practice project with invented data, of 100 checks, the model without the graph found 19 frauds, the rule found 51, and the model with the graph found 66. The main danger is a leak. Each feature may use only what was known on that day. So I filter links by their first date, and frauds by the day they were confirmed.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you use these features in production?</strong> Slow ones, such as group size, each night in a feature table with a date. Fast ones, such as a new device, in a live query.</li><li><strong>Would you expect the same gain with real data?</strong> Not the same numbers. The fraud in my data was hidden there on purpose. I would run the same comparison on real cases.</li></ul></details>
+<details><summary>10. How can a graph and a language model work together?</summary><p><strong>Say these points:</strong> Three ways · the safe one first · access rights · what can go wrong.</p>
+<p><strong>It can sound like this:</strong> I know three ways. In the first, my own query collects the facts, and the model only writes the text. I would start there, because each fact can be checked. The second is GraphRAG: search finds the right documents, and the graph adds what is connected to them. In the third, the model writes Cypher from a question. That is useful, but often almost right. So I give it a user who can only read, set a time limit, and show the query. In all three, I check access rights before the search, not after.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you test it?</strong> I collect real questions with known answers, and check the facts in each answer, not only the style. I run them again after each change.</li><li><strong>What went wrong in your own test?</strong> A small model added a sentence that we had not asked for. So a person reads the text before it is used.</li></ul></details>
+<h3 id="g101-aloud-code">Say code in words</h3>
+<p>On a call, nobody sees your screen. Say what the query does, not each bracket:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Two customers with the same device </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Customer)-[:USES_DEVICE]->(d:Device)&lt;-[:USES_DEVICE]-(b:Customer)
+WHERE a.id &lt; b.id
+RETURN a.id, b.id, d.value</code></pre></div>
+<p><strong>Say:</strong> "I start at a customer, follow <em>uses device</em> to the device, and go back to another customer. I keep only pairs where the first id is smaller, so that each pair appears once. Then I return both customers and the device."</p>
+<p>Speech software can mishear special words. Say the long form the first time: "Cypher, the query language of Neo4j", "weakly connected components", and "the Graph Data Science library", not only WCC or GDS.</p>
+<h3 id="g101-aloud-project">Talk about a project</h3>
+<p>Fill in this card for one project. Use a lab from this guide if you don't have one yet.</p>
+<div class="snippet"><div class="snippet-head"><span>Text · Project card </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">PROBLEM    Who had which problem? (one sentence)
+MY PART    What did I do myself? Say "I", not "we"
+CHOICE     What did I choose, and what did I decide against? Why?
+RESULT     One number, before and after. Measured how?
+TROUBLE    What went wrong, and how did I find it?
+NEXT       What would I do differently today?
+HONEST     Practice or real work? Invented or real data?</code></pre></div>
+<h3 id="g101-aloud-score">Give yourself points</h3>
+<table class="three"><thead><tr><th scope="col">Question</th><th scope="col">0 points</th><th scope="col">2 points</th></tr></thead><tbody>
+<tr><th scope="row">Did I answer it?</th><td>I talked about the topic</td><td>The first sentence was the answer</td></tr>
+<tr><th scope="row">Is there a reason?</th><td>"It is best practice"</td><td>I said what it makes better</td></tr>
+<tr><th scope="row">Is there an example?</th><td>None</td><td>My own, with a number</td></tr>
+<tr><th scope="row">Is there a limit?</th><td>It is always right</td><td>I said when I would do something else</td></tr>
+<tr><th scope="row">Did I check it?</th><td>"It worked"</td><td>I said what I compared or measured</td></tr>
+</tbody></table>
+<p>8 of 10 points is a good answer. You don't know something? Say so, and say how you would find out. That is better than a guess.</p>
 </section>
 
   </main>

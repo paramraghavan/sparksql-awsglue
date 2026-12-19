@@ -288,6 +288,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Review</p>
     <a href="#db101-refresher">14 · Refresher: what changed, and common mistakes</a>
     <a href="#db101-practice">15 · Practice, videos, and glossary</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">16 · Explain it aloud</a>
     <p>More</p>
     <a href="./pyspark-101.html">PySpark 101 →</a>
     <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Guide →</a>
@@ -362,6 +364,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-cost" data-search="cost dbu bill expensive">Find out what costs money</a></th><td><code>Compute table</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc-errors" data-search="error failed fix problem">Fix an error in the project</a></th><td><code>Error table</code></td></tr>
 <tr><th scope="row"><a href="#db101-names" data-search="renamed delta live tables dlt workflows lakeflow">Find the new name of an old product</a></th><td><code>Old and new names</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 <h3 id="db101-free">Try it for free</h3>
 <p><strong>Databricks Free Edition</strong> costs nothing and is meant for learning. It is serverless only, with daily limits, one small SQL warehouse, and up to five job tasks at the same time. It doesn't include the database change connectors, R, or Scala, and you can't use it for commercial work. When you have an account, <a href="#db101-first-query">run your first query</a>, then <a href="#db101-usecases">build the small project</a>.</p>
@@ -2131,6 +2134,7 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <details><summary>10. You move this from SQL Server: UPDATE o SET o.amount = n.amount FROM orders o JOIN new_prices n ON o.id = n.id. What do you write?</summary><p><code>MERGE INTO orders AS o USING new_prices AS n ON o.id = n.id WHEN MATCHED THEN UPDATE SET amount = n.amount</code>. First make sure <code>new_prices</code> has only one row for each <code>id</code>.</p></details>
 <details><summary>11. A PySpark job from EMR starts with SparkSession.builder, sets executor memory, uses rdd.map, and writes Parquet to S3. What changes for serverless?</summary><p>Use the <code>spark</code> that is already there. Remove the memory settings. Replace <code>rdd.map</code> with DataFrame functions. Write with <code>saveAsTable</code> to a Unity Catalog table. Then run it as a task in a Lakeflow job.</p></details>
 <details><summary>12. Explain the whole platform in one minute.</summary><p>One possible answer: "Orders start in a database. Lakeflow Connect copies the changes to a Bronze Delta table. A pipeline cleans them into Silver and adds them up in Gold. A job runs this every morning and checks the totals. Unity Catalog decides who can read each table. People see the result in a dashboard that uses a SQL warehouse."</p></details>
+
 <h3 id="db101-videos">Videos worth watching</h3>
 <table class="three"><thead><tr><th scope="col">Topic</th><th scope="col">Video</th><th scope="col">Start at</th></tr></thead><tbody>
 <tr><th scope="row">Databricks overview</th><td><a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=287s">Databricks Was HARD Until I Learned These 21 CONCEPTS</a>, Ansh Lamba</td><td>4:47</td></tr>
@@ -2176,6 +2180,27 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 </tbody></table>
 <p class="sources">Next: <a href="./pyspark-101.html">PySpark 101</a> to learn the code, then the <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Developer Guide</a> for daily work.</p>
 
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">16 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>What is a lakehouse, and what does Delta Lake add?</summary><p><strong>It can sound like this:</strong> A lakehouse keeps the data in files in cheap cloud storage, but works like a warehouse. Delta Lake makes that possible. Next to the Parquet files there is a log, and each change is one entry in it. So a write happens completely or not at all, readers see one consistent version, and I can go back to an older one.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Is every table on Databricks a Delta table?</strong> Tables are Delta by default. But there are also Iceberg tables, external tables in other formats, foreign tables, and views.</li><li><strong>Is it a replacement for an application database?</strong> No. It is made for large reads and batches, not for thousands of small changes per second.</li></ul></details>
+<details><summary>Explain Bronze, Silver, and Gold with an example.</summary><p><strong>It can sound like this:</strong> Take orders. Bronze keeps each event as it arrived, so I can always start again. Silver has one clean row for each order: right types, no duplicates, the newest status. Gold answers a business question, such as sales per day. If a rule was wrong, I fix it and build Silver again from Bronze.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Do you always need three layers?</strong> No. A small lookup table can go straight to one clean table. A layer needs a reason.</li><li><strong>Where do you check quality?</strong> Mostly on the way to Silver. I keep the bad rows in their own table, so that somebody can look at them.</li></ul></details>
+<details><summary>Auto Loader or Lakeflow Connect?</summary><p><strong>It can sound like this:</strong> It depends on where the data is. If files already arrive in cloud storage, I use Auto Loader. It remembers which files it has read. If the data is in an application or a database with a managed connector, I use Lakeflow Connect. It also handles changes and deletes. I wouldn't build a file export only to use Auto Loader.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>When do you use COPY INTO?</strong> For simple loads of a small number of files, from SQL. For many files, or a schema that changes, Auto Loader is better.</li><li><strong>What if a new column appears?</strong> Auto Loader can add it, and keep values that don't fit in a rescue column. I decide before if the stream should stop or go on.</li></ul></details>
+<details><summary>How do permissions work in Unity Catalog?</summary><p><strong>It can sound like this:</strong> Each table has three names: catalog, schema, and table. To read it, I need USE CATALOG, USE SCHEMA, and SELECT. I give rights to groups, not to single people. For sensitive data, I can hide rows or mask columns. It also records lineage, so I can see what depends on a table before I change it.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Somebody has SELECT but still gets an error. Why?</strong> Probably USE CATALOG or USE SCHEMA is missing.</li></ul></details>
+<details><summary>Two jobs write to the same Delta table. What happens?</summary><p><strong>It can sound like this:</strong> Delta uses optimistic control. Nobody waits for a lock. Each job writes its files, and checks at the end if another job changed the same data. If not, both succeed. If yes, the later one gets an error and must run again. So I let jobs work on different parts, keep the write short, and make the job safe to repeat.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Can two appends conflict?</strong> Normally not, because they only add files.</li><li><strong>How do you lower the chance of a conflict?</strong> I put the date or the key into the MERGE condition, so that each job touches only its own part.</li></ul></details>
 </section>
 
   </main>

@@ -655,6 +655,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
         <div class="nav-section">
             <div class="nav-label">Interview practice</div>
             <button type="button" class="nav-item" data-section="sql-practice">Practice Questions</button>
+            <button type="button" class="nav-item" data-section="explain-aloud">Explain It Aloud</button>
         </div>
 
         <div class="nav-section">
@@ -4187,6 +4188,25 @@ DROP TABLE workbook_practice_orders;</code></pre>
 </details><p>The Databricks solution uses a scratch Delta table and drops it at the end. <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using" target="_blank" rel="noopener noreferrer">Databricks CREATE TABLE</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table" target="_blank" rel="noopener noreferrer">ALTER TABLE</a>.</p></div>
 <p><strong>Expected:</strong> The first query shows NEW, the default. The final query shows only order 1 with status COMPLETE and channel web. Without the <code>WHERE</code> clause, an <code>UPDATE</code> or <code>DELETE</code> would apply to every row.</p>
 </details>
+</div>
+<div class="content-section" id="explain-aloud"><h1>Explain It Aloud</h1>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>How do you get the latest order for each customer?</summary><p><strong>It can sound like this:</strong> I number the orders of each customer with ROW_NUMBER, partitioned by customer and sorted by date, newest first. Then I keep number one in an outer query, because WHERE runs before window functions. I add the order id to the sort, so that two orders with the same time always give the same result.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if you want to keep ties?</strong> I use RANK. Then all rows with the newest date stay.</li><li><strong>Why not GROUP BY with MAX?</strong> It gives me the date, but not the other columns. I would need a second join.</li></ul></details>
+<details><summary>Your join returns more rows than you expected. What do you check?</summary><p><strong>It can sound like this:</strong> I ask what one row means in each table. Usually the key isn't unique on one side, so each match repeats the row, and the sums are too high. I check it with a GROUP BY on the key and HAVING COUNT greater than one. Then I fix the cause: I group the table first, or use EXISTS if I only need to know that a match exists.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Why not add DISTINCT?</strong> It hides the problem, and it can remove rows that are really different.</li><li><strong>How do you prove the fix?</strong> I compare the row count and one total with the table before the join.</li></ul></details>
+<details><summary>Why can a filter turn a LEFT JOIN into an INNER JOIN?</summary><p><strong>It can sound like this:</strong> A LEFT JOIN keeps rows without a match and fills the right side with NULL. If I then write WHERE on a column of the right table, NULL isn't true, so those rows disappear. I put the condition into the ON part. Then the row stays, only without a match.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>When is WHERE correct?</strong> When I look for rows without a match: WHERE right key IS NULL.</li><li><strong>What is the danger with NOT IN?</strong> If the list contains one NULL, no row comes back. I use NOT EXISTS.</li></ul></details>
+<details><summary>A query is slow. What do you do?</summary><p><strong>It can sound like this:</strong> I look at the plan with EXPLAIN ANALYZE before I change anything. I look for a step that reads many rows and keeps few, and for estimates that are far from the real rows. Then I try one change: an index, a filter without a function on the column, or fewer columns. I run it again, and check that the result is the same and that it reads less.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>When does an index not help?</strong> When the query needs most of the table, or the table is very small. Each index also makes writing slower.</li><li><strong>Why does a function on the column hurt?</strong> A normal index stores the plain value. I rewrite the filter as a range, or build an index on the expression.</li></ul></details>
+<details><summary>Two people change the same row at the same time. What happens?</summary><p><strong>It can sound like this:</strong> It depends on the locking. In PostgreSQL, the second update waits until the first one commits. With SELECT FOR UPDATE, I lock the row before I change it, and I can set a timeout or use NOWAIT. With optimistic locking, nobody waits: the row has a version number, and my update says WHERE version equals the one I read. If no row changed, somebody was faster, and I try again.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Which one do you choose?</strong> Optimistic if conflicts are rare. Locks if they are common, or if a repeat is expensive.</li><li><strong>What is a deadlock?</strong> Two transactions wait for each other. The database stops one. I change rows in the same order everywhere, and try again after the error.</li></ul></details>
 </div>
         <div class="content-section" id="sql-design-transactions">
             <h1>Design &amp; Transactions</h1>

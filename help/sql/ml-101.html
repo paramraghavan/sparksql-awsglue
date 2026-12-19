@@ -302,6 +302,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Look it up</p>
     <a href="#ml101-notes">23 · Quick notes: NumPy, pandas, and models</a>
     <a href="#ml101-refresh">24 · Refresher</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">25 · Explain it aloud</a>
     <p>More</p>
     <a href="./sql.html">SQL practice →</a>
     <a href="./databricks-101.html">Databricks 101 →</a>
@@ -361,6 +363,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#ml101-uc7" data-search="rag embeddings llm documents">Answer questions from documents</a></th><td><code>Search, then a language model</code></td></tr>
 <tr><th scope="row"><a href="#ml101-adapt" data-search="adapt customize own data">Use the pipeline for my own question</a></th><td><code>Swap table</code></td></tr>
 <tr><th scope="row"><a href="#ml101-cheat" data-search="cheat sheet summary card">See the whole method on one card</a></th><td><code>One card</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 <h3 id="ml101-labs">The labs</h3>
 <p>Almost all the code on this page comes from files you can run. <a href="./ml-101/ml-101-labs.zip">Download all the labs (zip)</a>, then follow the <a href="#ml101-setup">setup</a>.</p>
@@ -2939,6 +2942,7 @@ print(roc_auc_score(test[label], chance))                 # 5 measure</code></pr
 <details><summary>When do you need a feature store?</summary><p>When several models share features, or when training and an API need the same values. For one batch model, a table with an as-of date is enough.</p></details>
 <details><summary>When is RAG better than training a model on your text?</summary><p>When facts change, when you need a source for each answer, or when users have different permissions.</p></details>
 <details><summary>How do you explain a model to a doctor or a loan officer?</summary><p>Start with what it is for and how often it is wrong, in numbers of patients or loans. Then the main features, then the reasons for one case. Show a mistake as well.</p></details>
+
 <h3 id="ml101-cheat">The whole method on one card</h3>
 <div class="snippet"><div class="snippet-head"><span>Text · Copy this to your project </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">ASK      who acts, how many, on which day, what is "yes"
 COLLECT  raw tables that never change, two dates for each event
@@ -2951,6 +2955,27 @@ USE      table of scores: date, version, reasons. Safe to run twice
 WATCH    inputs moved? expected = actual? Train again, compare, switch</code></pre></div>
 <p class="sources">Keep reading: <a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Google: rules of machine learning</a> · <a href="./sql.html">SQL practice</a> · <a href="./pyspark-101.html">PySpark 101</a> · <a href="./databricks-101.html">Databricks 101</a></p>
 
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">25 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>What is a data leak, and how do you prevent it?</summary><p><strong>It can sound like this:</strong> A leak means that the model sees something in training that nobody knew at that time. The test looks wonderful, and real use is bad. I choose an as-of date. Features may use only data that had arrived before it, and the label looks at the time after it. If one feature is much stronger than all others, I check it first.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Give an example.</strong> To predict late payments, I must not use a phone call that the support team made because the loan was already late.</li><li><strong>How do you split the data?</strong> By time: older months for training, newer ones for the test. And I leave a gap, so that labels don't overlap.</li></ul></details>
+<details><summary>Only 2% of the cases are positive. How do you measure the model?</summary><p><strong>It can sound like this:</strong> Not with accuracy. A model that always says no is right in 98% of cases and is useless. I ask how many cases the team can handle. If it is 400, I look at the 400 with the highest score: how many are right, that is precision, and how many of all real cases are among them, that is recall. And I compare with a simple rule.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if a missed case is very expensive?</strong> Then recall matters more. I lower the limit and accept more false alarms, and I agree on it with the business.</li><li><strong>Must the chances be honest?</strong> If somebody uses the number itself, yes. I check that of all cases with 10%, about 10% really happen.</li></ul></details>
+<details><summary>What is overfitting, and how do you see it?</summary><p><strong>It can sound like this:</strong> The model learns the training data by heart, with its accidents. I see it when the result is very good in training, and clearly worse on data that the model has not seen. I make the model simpler, use fewer features, or get more data. I choose the settings with validation data, and use the test data only once, at the end.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Why only once?</strong> If I choose by the test result, the test becomes part of the training, and the number is too good.</li></ul></details>
+<details><summary>Why start with a simple model or a rule?</summary><p><strong>It can sound like this:</strong> It shows what a complex model must beat. A rule in SQL takes a day, everybody understands it, and sometimes it is enough. After that I try logistic regression, and then boosted trees. If the gain is small, I keep the simple one, because it is easier to explain, run, and repair.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you know the gain isn't luck?</strong> I compare both models on many random samples of the test data, and look at the range of the difference.</li></ul></details>
+<details><summary>The model is live. What do you watch?</summary><p><strong>It can sound like this:</strong> First the data: did all files arrive, and do the values look as they did in training? Then the scores: has their average moved? Later, when the real results are known, I compare expected and actual. If they drift apart, I look for the reason before I train again. A new model replaces the old one only if it is better on the same data.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>The results are known only after three months. What do you do until then?</strong> I watch the inputs and the scores. They change first. And I check a few cases by hand.</li></ul></details>
 </section>
 
   </main>

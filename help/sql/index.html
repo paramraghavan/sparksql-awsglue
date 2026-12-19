@@ -36,20 +36,10 @@
         .home-part { margin-top: 34px; line-height: 1.55; }
         .home-part h2 { margin: 30px 0 8px; font-size: 1.35rem; }
         .home-part a, #guide-search-results a { color: #2e448e; }
-        .home-part table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
-        .home-part th, .home-part td { padding: 9px 11px; border: 1px solid #d5dcea; text-align: left; vertical-align: top; }
-        .home-part thead th { background: #edf3ff; }
         .home-part li { margin: 5px 0; }
-        .home-part details { margin-top: 18px; padding: 12px 16px; border: 1px solid #c7d0e2; border-radius: 8px; background: #fff; }
-        .home-part summary { cursor: pointer; }
-        @media (max-width: 640px) {
-            .home-part table, .home-part tbody, .home-part tr, .home-part td, .home-part tbody th { display: block; width: 100%; }
-            .home-part thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-            .home-part tr { border: 1px solid #d5dcea; margin-bottom: 10px; }
-            .home-part th, .home-part td { border: 0; }
-            .home-part tbody th { background: #edf3ff; }
-            .home-part td[data-label]::before { content: attr(data-label) ": "; font-weight: 650; }
-        }
+        .home-part .prompt { margin: 8px 0; padding: 12px 14px; border: 1px solid #c7d0e2; border-radius: 8px; background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
+        .copy-prompt { padding: 7px 12px; border: 1px solid #8496b8; border-radius: 7px; background: #fff; color: #2e448e; font: inherit; font-weight: 650; cursor: pointer; }
+        .copy-prompt:focus-visible { outline: 3px solid #4056a3; outline-offset: 2px; }
         .hint { margin: 16px 0 0; color: #4e596f; font-size: .9rem; }
         @media (max-width: 760px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 540px) { nav { grid-template-columns: 1fr; } }
@@ -188,68 +178,37 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
         </nav>
         <p class="hint" id="tab-hint">Each workbook opens in a new tab.</p>
         <div class="home-part">
-            <h2 id="start-here">Where do I start?</h2>
-            <p>Find the line that fits you, and go from left to right.</p>
-            <table>
-                <thead><tr><th scope="col">You are</th><th scope="col">Go in this order</th><th scope="col">At the end you can</th></tr></thead>
-                <tbody>
-                    <tr><th scope="row">A student, new to data</th><td data-label="Go in this order"><a href="./sql.html">SQL</a> → <a href="./pyspark-101.html">PySpark 101</a> → <a href="./ml-101.html#ml101-first">ML 101, 22 lessons</a> → <a href="./ml-101.html#ml101-prepay">portfolio project</a></td><td data-label="At the end you can">Show a project of your own, and explain every line</td></tr>
-                    <tr><th scope="row">A SQL developer</th><td data-label="Go in this order"><a href="./pyspark-101.html">PySpark 101</a> → <a href="./databricks-101.html">Databricks 101</a> → <a href="./pyspark-dataframe-cheatsheet.html#delta-merge">Delta and MERGE</a> → <a href="./aws-101.html">AWS 101</a></td><td data-label="At the end you can">Build a daily pipeline that can run twice without harm</td></tr>
-                    <tr><th scope="row">A Python developer, new to the cloud</th><td data-label="Go in this order"><a href="./aws-101.html">AWS 101</a> → <a href="./aws-guide.html#setup">AWS lab setup</a> → <a href="./aws-guide.html#serverless-app">a serverless app</a> → <a href="./aws-guide.html#debug">debugging</a></td><td data-label="At the end you can">Build, deploy, and repair a small app</td></tr>
-                    <tr><th scope="row">A data engineer, new to ML or graphs</th><td data-label="Go in this order"><a href="./ml-101.html#ml101-first">ML lessons 1 to 5</a> → <a href="./ml-101.html#ml101-data">training table</a> → <a href="./graph-101.html#g101-first">first graph</a> → <a href="./graph-101.html#g101-fraud">fraud patterns</a></td><td data-label="At the end you can">Give a model honest data, and add facts from a graph</td></tr>
-                    <tr><th scope="row">Experienced, back after a break</th><td data-label="Go in this order">The table below: <a href="#find-it-fast">find it fast</a></td><td data-label="At the end you can">Work again today</td></tr>
-                </tbody>
-            </table>
-
-            <h2 id="find-it-fast">Find it fast</h2>
-            <table>
-                <thead><tr><th scope="col">Guide</th><th scope="col">Find a task</th><th scope="col">Cheat sheet</th><th scope="col">When it fails</th><th scope="col">Refresh or practice</th></tr></thead>
-                <tbody>
-                    <tr><th scope="row">PySpark</th><td data-label="Find a task"><a href="./pyspark-dataframe-cheatsheet.html#quick-reference">Tasks</a></td><td data-label="Cheat sheet"><a href="./pyspark-dataframe-cheatsheet.html#cheat-sheet">Commands</a> · <a href="./pyspark-dataframe-cheatsheet.html#sql-map">from SQL</a></td><td data-label="When it fails"><a href="./pyspark-dataframe-cheatsheet.html#errors">Errors</a> · <a href="./pyspark-dataframe-cheatsheet.html#slow-job">slow jobs</a></td><td data-label="Refresh or practice"><a href="./pyspark-101.html#practice">Practice tasks</a></td></tr>
-                    <tr><th scope="row">Databricks</th><td data-label="Find a task"><a href="./databricks-101.html#db101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./databricks-101.html#db101-summary">Six lines</a></td><td data-label="When it fails"><a href="./databricks-101.html#db101-uc-errors">Errors</a></td><td data-label="Refresh or practice"><a href="./databricks-101.html#db101-refresher">What changed</a> · <a href="./databricks-101.html#db101-tasks">practice</a></td></tr>
-                    <tr><th scope="row">AWS</th><td data-label="Find a task"><a href="./aws-guide.html#quick-reference">Tasks</a> · <a href="./aws-guide.html#recipes">recipes</a></td><td data-label="Cheat sheet"><a href="./aws-guide.html#cli-cheat-sheet">CLI</a> · <a href="./aws-guide.html#boto3-cheat-sheet">boto3</a></td><td data-label="When it fails"><a href="./aws-guide.html#errors">Errors</a> · <a href="./aws-guide.html#debug">debugging</a></td><td data-label="Refresh or practice"><a href="./aws-101.html#iv-outdated">Outdated answers</a> · <a href="./aws-101.html#aws101-iam">questions by topic</a></td></tr>
-                    <tr><th scope="row">Machine learning</th><td data-label="Find a task"><a href="./ml-101.html#ml101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./ml-101.html#ml101-notes">Quick notes</a> · <a href="./ml-101.html#ml101-cheat">one card</a></td><td data-label="When it fails"><a href="./ml-101.html#ml101-mistakes">Common mistakes</a></td><td data-label="Refresh or practice"><a href="./ml-101.html#ml101-quiz">Test yourself</a> · <a href="./ml-101.html#ml101-tasks">practice</a></td></tr>
-                    <tr><th scope="row">Graphs</th><td data-label="Find a task"><a href="./graph-101.html#g101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./graph-101.html#g101-cheat">Cypher</a> · <a href="./graph-101.html#g101-sql-map">from SQL</a></td><td data-label="When it fails"><a href="./graph-101.html#g101-traps">Small traps</a> · <a href="./graph-101.html#g101-profile">slow queries</a></td><td data-label="Refresh or practice"><a href="./graph-101.html#g101-changed">What changed</a> · <a href="./graph-101.html#g101-quiz">test yourself</a></td></tr>
-                    <tr><th scope="row">Snowflake</th><td data-label="Find a task"><a href="./snowflake-guide.html#how-to-use">Tasks</a></td><td data-label="Cheat sheet"><a href="./snowflake-guide.html#reference">Cheat sheet</a></td><td data-label="When it fails"><a href="./snowflake-guide.html#history">Debugging</a></td><td data-label="Refresh or practice"><a href="./snowflake-guide.html#concepts">Core concepts</a></td></tr>
-                </tbody>
-            </table>
-
-            <h2 id="how-to-learn">How to learn from these guides</h2>
-            <p>Reading feels like learning, but you remember what you <strong>do</strong> and what you <strong>recall</strong>. For each topic:</p>
+            <h2 id="practice-ai">Practice with an AI</h2>
+            <p>This prompt turns an AI chat into a practice examiner. It asks you questions, reacts to your answers, and gives you points.</p>
             <ol>
-                <li><strong>Read "In short"</strong>, and say it in your own words.</li>
-                <li><strong>Guess the result</strong> before you run the code. A wrong guess teaches you most.</li>
-                <li><strong>Run it, then change one thing</strong>: another column, a missing value, a second run.</li>
-                <li><strong>Check yourself</strong> at the end of the topic. Answer aloud, and only then open the answer.</li>
-                <li><strong>Come back</strong> tomorrow and next week, and answer the same questions again.</li>
+                <li>Copy the prompt, and paste it into an AI chat. Use voice if the chat has it.</li>
+                <li>Change the topic in the first line, for example to Snowflake, AWS, Databricks, machine learning, or graph databases.</li>
+                <li>Answer aloud, in your own words.</li>
             </ol>
-            <p>Several tools can do the job? Look for <strong>"Not sure?"</strong> at the start of the topic. It names one to start with, and says when to change. These picks follow the official advice and common practice. If your team already has a standard, use that.</p>
-            <p>In a hurry? Press <strong>Short explanations</strong> at the top of a guide. It closes the long explanations and leaves the code.</p>
-
-            <details>
-                <summary><strong>For teachers:</strong> a twelve-week course with these guides</summary>
-                <p>Each week: one short talk, one lab in class, and one thing to hand in. Start each class with two questions from last week's "Check yourself".</p>
-                <table>
-                    <thead><tr><th scope="col">Week</th><th scope="col">Topic</th><th scope="col">Students hand in</th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">1</th><td data-label="Topic"><a href="./sql.html">SQL</a>: select, filter, group</td><td data-label="Students hand in">Five queries, each with one sentence about the result</td></tr>
-                        <tr><th scope="row">2</th><td data-label="Topic"><a href="./sql.html">SQL</a>: joins and window functions</td><td data-label="Students hand in">A query that had too many rows, and why</td></tr>
-                        <tr><th scope="row">3</th><td data-label="Topic"><a href="./pyspark-101.html#mental-model">PySpark 101</a>, parts 1 to 7</td><td data-label="Students hand in">Last week's queries in PySpark, with the same results</td></tr>
-                        <tr><th scope="row">4</th><td data-label="Topic"><a href="./pyspark-101.html#joins">PySpark 101</a>, parts 8 to 14</td><td data-label="Students hand in">A small report job that checks its data</td></tr>
-                        <tr><th scope="row">5</th><td data-label="Topic"><a href="./databricks-101.html#db101-delta">Delta Lake</a> and <a href="./databricks-101.html#db101-medallion">medallion layers</a></td><td data-label="Students hand in">A drawing of one order on its way through the three layers</td></tr>
-                        <tr><th scope="row">6</th><td data-label="Topic"><a href="./databricks-101.html#db101-usecases">A small project</a>, use cases 1 to 6</td><td data-label="Students hand in">The project, run twice with the same result</td></tr>
-                        <tr><th scope="row">7</th><td data-label="Topic"><a href="./aws-101.html#aws101-global">AWS 101</a>: Regions, access, networks, compute, storage</td><td data-label="Students hand in">A drawing of a small web app, with its permissions</td></tr>
-                        <tr><th scope="row">8</th><td data-label="Topic"><a href="./aws-101.html#aws101-messaging">AWS 101</a>: events, data, reliability, cost</td><td data-label="Students hand in">The same drawing: what fails, and what does it cost?</td></tr>
-                        <tr><th scope="row">9</th><td data-label="Topic"><a href="./ml-101.html#ml101-first">ML 101</a>, lessons 1 to 14</td><td data-label="Students hand in">A rule and a model, compared in one table</td></tr>
-                        <tr><th scope="row">10</th><td data-label="Topic"><a href="./ml-101.html#ml101-trust">ML 101</a>, lessons 15 to 22, and <a href="./ml-101.html#ml101-data">the training table</a></td><td data-label="Students hand in">A leak that they built on purpose, and how they found it</td></tr>
-                        <tr><th scope="row">11</th><td data-label="Topic"><a href="./graph-101.html#g101-first">Graph 101</a>: first graph, fraud patterns</td><td data-label="Students hand in">One pattern, drawn and as a query, with a false alarm that it gives</td></tr>
-                        <tr><th scope="row">12</th><td data-label="Topic">A project of their own</td><td data-label="Students hand in">Ten minutes: the question, the data, the result, and what is still wrong</td></tr>
-                    </tbody>
-                </table>
-                <p>Only ML? ML 101 has its own <a href="./ml-101.html#ml101-course">ten-week course</a>.</p>
-            </details>
+            <button type="button" class="copy-prompt" id="copy-prompt" hidden>Copy the prompt</button>
+            <pre class="prompt" id="ai-prompt"><code>You are a friendly but exact technical examiner. Topic: SQL and PySpark for a data engineer.
+Ask me ONE question at a time. Wait for my answer. I will speak, so ignore small mistakes.
+After each answer, ask one follow-up about something I said: a number, a choice, or what can fail.
+After five questions, stop and give me 0, 1, or 2 points for each of these:
+answered the question, gave a reason, gave a real example, named a limit, said how I checked it.
+Then show my weakest answer, and tell me what was missing. Don't write a full answer for me to learn by heart.
+If you aren't sure about a fact, say so.</code></pre>
+            <p>An AI can be wrong, so check its facts in the guides. Don't paste private data.</p>
         </div>
     </main>
+<script>
+// Home page: copy the practice prompt
+(() => {
+  const button = document.getElementById("copy-prompt");
+  if (!navigator.clipboard) return;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("ai-prompt").textContent); button.textContent = "Copied"; }
+    catch { button.textContent = "Select the text and copy it"; }
+    setTimeout(() => { button.textContent = "Copy the prompt"; }, 1600);
+  });
+})();
+</script>
 <script>
 // Home page: word search over every guide. It works at once; the meaning search (below) joins when it is ready.
 (() => {

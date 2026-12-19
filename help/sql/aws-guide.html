@@ -316,6 +316,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#reference">26 · Cheat sheet &amp; checklist</a>
     <p>More</p>
     <a href="#repo-guides">27 · More from 123ofaws</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">28 · Explain it aloud</a>
     <p>Review</p>
     <a href="./aws-101.html">AWS 101 refresher &amp; interview prep →</a>
   </nav>
@@ -467,6 +469,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#cli-guide" data-search="aws cli commands ec2 iam lambda logs cloudwatch sqs sns dynamodb glue athena emr cloudformation ecs secrets cost quotas">Find the CLI command for a task</a></th><td><code>AWS CLI field guide</code></td></tr>
 <tr><th scope="row"><a href="#concepts-scope" data-search="global regional zonal az scope resource unique name same queue name topic name other region">Is this resource global, regional, or zonal?</a></th><td><code>Scope table</code></td></tr>
 <tr><th scope="row"><a href="./aws-101.html" data-search="interview questions answers prep preparation system design behavioral aws 101 refresher overview basics beginner">Review AWS in one page, or prepare for an interview</a></th><td><code>AWS 101 in pictures</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 </section>
 
@@ -1229,16 +1232,27 @@ print("Lab ready:", PREFIX, boto3.client("sts").get_caller_identity()["Account"]
 
 <h3 id="localstack">LocalStack: a local AWS in Docker</h3>
 <p>moto is best for unit tests and learning in Python. <a href="https://docs.localstack.cloud/">LocalStack</a> runs a local AWS endpoint in Docker, so the CLI, Terraform, SAM, and any language can use it. Point the client at <code>http://localhost:4566</code>:</p>
-<div class="snippet"><div class="snippet-head"><span>Shell · LocalStack</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">docker run --rm -d -p 4566:4566 --name localstack localstack/localstack
+<div class="snippet"><div class="snippet-head"><span>Shell · LocalStack</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">brew install localstack/tap/lstk          # or: npm install -g @localstack/lstk
+lstk login                                # once: opens the browser, needs a LocalStack account
+lstk start                                # Docker must be running
 export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
 aws --endpoint-url http://localhost:4566 s3 mb s3://demo
 aws --endpoint-url http://localhost:4566 s3 ls</code></pre></div>
 <div class="explain" data-explain="9f21a38e4e"><p class="explain-head">What this does</p><p>Runs LocalStack, a local copy of many AWS services in Docker, and talks to it with the normal CLI.</p>
 <p><strong>When to use it:</strong> When you want to test with the AWS CLI, Terraform, or several programs at once. For Python tests alone, moto is simpler.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>Starts the LocalStack container in the background on port 4566.</li><li>Sets dummy credentials and a region; LocalStack accepts any values.</li><li>Creates a bucket and lists buckets with <code>--endpoint-url http://localhost:4566</code>, which sends the command to LocalStack instead of AWS.</li></ol>
+<ol><li>Installs <code>lstk</code>, the LocalStack command-line tool, signs in, and starts the container on port 4566.</li><li>Sets dummy credentials and a region; LocalStack accepts any values.</li><li>Creates a bucket and lists buckets with <code>--endpoint-url http://localhost:4566</code>, which sends the command to LocalStack instead of AWS.</li></ol>
 <div class="explain-example"><p><strong>Example</strong>:</p>
-<p>After <code>s3 mb</code>, the last line lists <code>demo</code>. Your real account is untouched: run <code>aws s3 ls</code> without <code>--endpoint-url</code> and <code>demo</code> isn't there. Set <code>AWS_ENDPOINT_URL=http://localhost:4566</code> to avoid typing the option each time. <code>docker stop localstack</code> ends it. Some services need a paid plan or an account, so check LocalStack's site first.</p></div></details></div><!--/explain-->
+<p>After <code>s3 mb</code>, the last line lists <code>demo</code>. Your real account is untouched: run <code>aws s3 ls</code> without <code>--endpoint-url</code> and <code>demo</code> isn't there. Set <code>AWS_ENDPOINT_URL=http://localhost:4566</code> to avoid typing the option each time. <code>lstk stop</code> ends it.</p></div></details></div><!--/explain-->
+<div class="callout warn"><p><strong>LocalStack needs an account since March 2026.</strong> The old command <code>docker run … localstack/localstack</code> stops and asks for a token. The free plan is for non-commercial use, and some services need a paid plan. Check <a href="https://www.localstack.cloud/pricing">the plans</a> before you use it at work.</p></div>
+<h4 id="moto-server">No account? Use the moto server</h4>
+<p>moto can also run as a small server. Then the AWS CLI and programs in other languages can use it. It needs no account and no Docker:</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Terminal 1: start the server</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python -m pip install "moto[all,server]"
+moto_server -p 5055                       # Ctrl+C stops it, and all data is gone</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Shell · Terminal 2: use it</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
+aws --endpoint-url http://localhost:5055 s3 mb s3://demo
+aws --endpoint-url http://localhost:5055 s3 ls</code></pre></div>
+<p>The last line lists <code>demo</code>. The names and answers look like AWS, but moto runs your Lambda code only with Docker, and it doesn't check permissions by default.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · LocalStack client</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import boto3
 s3 = boto3.client("s3", endpoint_url="http://localhost:4566", region_name="us-east-1")</code></pre></div>
 <div class="explain" data-explain="54ada9e83d"><p class="explain-head">What this does</p><p>Points a boto3 client at LocalStack instead of AWS.</p>
@@ -8280,6 +8294,27 @@ creds = session.client("sts").assume_role(RoleArn="arn:aws:iam::222222222222:rol
   <li><a href="https://github.com/paramraghavan/123ofaws/blob/main/handbook/notes/aws_interview_quick_prep.md">AWS interview quick prep</a>: short answers to common questions.</li>
   <li><a href="https://github.com/paramraghavan/123ofaws/blob/main/handbook/notes/aws_python_boto3_interview_handbook.md">AWS, Python, and boto3 interview handbook</a>: a longer question bank.</li>
 </ul>
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">28 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>You get AccessDenied. How do you find the cause?</summary><p><strong>It can sound like this:</strong> First I check who I am, with aws sts get-caller-identity. Often it is the wrong profile. Then I read the message: it names the action and often the kind of policy. I look for an explicit deny, because it always wins. Then I check the identity policy, the policy on the resource, and limits such as an SCP or a permissions boundary. With S3, I also check the KMS key.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What is special about two accounts?</strong> Both sides must allow it: my policy and the policy on the resource.</li><li><strong>How do you fix it?</strong> I allow the one action on the one resource. I don't add a star and hope.</li></ul></details>
+<details><summary>A Lambda function sometimes does the same work twice. Why?</summary><p><strong>It can sound like this:</strong> Because most event sources deliver at least once, and a failed call is tried again. So the function must be safe to repeat. I take an id from the event, and save it in DynamoDB with a condition: write only if it doesn't exist. If it exists, the work is already done. And I send messages that keep failing to a dead-letter queue.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if the function stops after it saved the id?</strong> Then the work would be lost. I save a status, in progress or done, with an expiry time, so that it can be tried again.</li><li><strong>It also runs out of time. What do you check?</strong> Calls to other services without a timeout, and the memory, because more memory also gives more CPU.</li></ul></details>
+<details><summary>Queries on an S3 data lake are slow and expensive. What do you change?</summary><p><strong>It can sound like this:</strong> I look at how much data each query reads. Athena's price depends on it. I store the data as Parquet, so that it reads only the needed columns. I partition by the column that most queries filter, often the date. And I join many small files into files of about 128 megabytes or more. Then I compare the bytes scanned before and after.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Can you have too many partitions?</strong> Yes. A partition for each customer gives many tiny files. I partition by day and sort by customer.</li></ul></details>
+<details><summary>How do you deploy without storing AWS keys?</summary><p><strong>It can sound like this:</strong> The pipeline signs in with OIDC. GitHub gives it a token, and AWS exchanges it for a role that is valid for a short time. The role trusts only my repository and branch. The infrastructure is code, so each change is reviewed. I look at the plan first, deploy to test, and then to production with an approval.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if a deployment is bad?</strong> I go back to the last version. For Lambda, I send a small part of the traffic to the new version first, and an alarm takes it back.</li></ul></details>
+<details><summary>The bill is much higher this month. What do you do?</summary><p><strong>It can sound like this:</strong> I open Cost Explorer, by service and by day, and find the line that changed. Then I go one level deeper, by usage type and by tag. Common causes are a NAT gateway with much traffic, logs that are kept forever, or a test machine that still runs. I fix the cause, and add a budget with an alert, so that I see it after a day and not after a month.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you lower NAT costs?</strong> S3 and DynamoDB have free gateway endpoints. Their traffic then doesn't go through the NAT gateway.</li></ul></details>
 </section>
 
 

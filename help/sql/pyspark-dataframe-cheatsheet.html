@@ -294,6 +294,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Reference</p>
     <a href="#reference">17 · Cheat sheet &amp; checklist</a>
     <a href="#repo-guides">18 · More from this repo</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">19 · Explain it aloud</a>
   </nav>
   <main id="main">
 
@@ -406,6 +408,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#skew" data-search="skew slow task straggler hot key partition">Check for skew</a></th><td><code>spark_partition_id()</code></td></tr>
 <tr><th scope="row"><a href="#unit-tests" data-search="test pytest unit assertdataframeequal fixture ci">Unit-test a transformation</a></th><td><code>assertDataFrameEqual</code></td></tr>
 <tr><th scope="row"><a href="#dbutils" data-search="dbutils widgets secrets parameters fs display notebook">Use widgets, secrets, dbutils</a></th><td><code>dbutils.widgets / secrets</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 </section>
 
@@ -535,7 +538,7 @@ orders.orderBy("order_id").show()</code></pre></div>
 
 <details id="local-jupyter">
 <summary>Set up local Jupyter (macOS)</summary>
-<p>Install Java 17 first. These commands use Python 3.11; with Python 3.12, change the first command to <code>python3.12</code>. PySpark 4.0 needs Python 3.9–3.13 and pandas 2.x; newer versions of either break parts of it. On Windows, activate with <code>.venv\Scripts\activate</code> and set <code>JAVA_HOME</code> to your JDK folder.</p>
+<p>Install Java 17 and Python first, for example with <code>brew install openjdk@17 python@3.11</code>. These commands use Python 3.11; with Python 3.12, change the first command to <code>python3.12</code>. PySpark 4.0 needs Python 3.9–3.13 and pandas 2.x; newer versions of either break parts of it. On Windows, activate with <code>.venv\Scripts\activate</code> and set <code>JAVA_HOME</code> to your JDK folder.</p>
 <div class="snippet"><div class="snippet-head"><span>Shell · Local Jupyter setup</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python3.11 -m venv .venv
 source .venv/bin/activate
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
@@ -551,6 +554,7 @@ python -m notebook</code></pre></div>
 <thead><tr><th scope="col">Message</th><th scope="col">What to do</th></tr></thead>
 <tbody>
 <tr><td><code>JAVA_GATEWAY_EXITED</code></td><td>Spark didn't find Java 17. Check <code>java -version</code> and <code>JAVA_HOME</code>.</td></tr>
+<tr><td><code>Unable to locate a Java Runtime</code></td><td>macOS doesn't see Java from Homebrew by itself. Use <code>export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"</code></td></tr>
 <tr><td><code>No module named 'pyspark'</code></td><td>You opened a new terminal. Run <code>source .venv/bin/activate</code> again.</td></tr>
 </tbody></table></div></details></div><!--/explain-->
 </details>
@@ -3524,6 +3528,27 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
   <li><a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/handbook/09-interview-questions.md">Interview questions and answers</a>: concepts, performance, design, and coding problems.</li>
   <li><a href="https://github.com/paramraghavan/sparksql-awsglue/blob/main/handbook/notes/pyspark_bigdata_interview_guide.md">PySpark, Spark SQL, and Glue interview guide</a>: a longer question bank.</li>
 </ul>
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">19 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>A Spark job has become very slow. How do you find the cause?</summary><p><strong>It can sound like this:</strong> I open the Spark UI and find the slowest stage. Then I compare its tasks. If one task takes much longer than the others, the data is skewed: one key has too many rows. If all tasks are slow, I look at spill, at the size of the shuffle, and at the number of files. I change one thing and compare the same stage again.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you fix skew?</strong> I let adaptive execution split the large partitions. If that isn't enough, I broadcast the small table, handle the large key by itself, or add a salt.</li><li><strong>Why not just add machines?</strong> One large key still runs in one task. More machines would wait for it.</li></ul></details>
+<details><summary>How do you build an incremental load?</summary><p><strong>It can sound like this:</strong> I read only what is new, remove duplicates by key, and keep the newest version of each. Then I use MERGE on the key, and update only if the incoming row is newer. So a late or repeated row does no harm. I save how far I have read only after the write has worked.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What about deletes?</strong> The source must send them, for example as a change feed. If not, I compare the keys with a full list from time to time.</li><li><strong>Why remove duplicates before MERGE?</strong> If two source rows match one target row, Delta stops with an error, because it can't know which one to use.</li></ul></details>
+<details><summary>Explain SCD type 1 and type 2.</summary><p><strong>It can sound like this:</strong> Type 1 replaces the old value, so I only know today's state. Type 2 keeps history: I close the old row with an end date, and add a new row. Then a report for March can use the address from March. I choose type 2 only for columns whose history somebody needs, because each query must then pick the right version.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you join a sale to the right version?</strong> On the customer key, and the sale date must be from the start date up to, but not including, the end date.</li><li><strong>What if a change arrives late?</strong> I need a rule. Either I rebuild the history of that customer, or I put the row between the two versions.</li></ul></details>
+<details><summary>How does Structured Streaming avoid losing or repeating data?</summary><p><strong>It can sound like this:</strong> The checkpoint remembers which data was read. After a crash, Spark runs the last batch again. So the write must also be safe to repeat. The Delta sink does that. In foreachBatch, I do it myself, with MERGE on a key. Each stream has its own checkpoint, and I don't delete it.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What is a watermark?</strong> It says how long Spark waits for late events. After that, it can forget the old state, and memory stays small.</li><li><strong>When do you not need a stream that always runs?</strong> If once an hour is enough. Then availableNow reads what is new and stops, and I pay for less.</li></ul></details>
+<details><summary>A job ends with an out-of-memory error. What do you do?</summary><p><strong>It can sound like this:</strong> First I ask where: in the driver or in an executor. In the driver, the cause is often collect or toPandas on a large table, or a broadcast that is too big. In an executor, it is often skew, very large partitions, or a Python function. I fix the cause first, and add memory only if the work really needs it.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you get a sample safely?</strong> With limit before toPandas, or I write the result to a table and look at it there.</li></ul></details>
 </section>
 
 

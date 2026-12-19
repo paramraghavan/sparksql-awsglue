@@ -284,6 +284,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#iv-day">17 · Interview day</a>
     <p>Reference</p>
     <a href="#aws101-glossary">18 · Glossary: AWS acronyms</a>
+    <p>Say it</p>
+    <a href="#explain-aloud">19 · Explain it aloud</a>
     <p>More</p>
     <a href="./aws-guide.html">AWS Developer Guide →</a>
   </nav>
@@ -1185,6 +1187,7 @@ except ClientError as e:                                            # branch on 
   <li><strong>An incident or failure:</strong> what broke, how you found it, the fix, and the change that stopped it happening again.</li>
 </ul>
 <p><strong>The day before:</strong> map each service in the job description to a topic above or a story; look at every picture on this page and say its key ideas out loud; read the <a href="#iv-outdated">outdated answers</a>; prepare two questions to ask them.</p></div>
+
 <p class="tip">More practice material: <a href="./aws-guide.html#repo-interview">the 123ofaws interview notes</a>.</p>
 </section>
 
@@ -1276,6 +1279,27 @@ except ClientError as e:                                            # branch on 
 <tr><th scope="row"><abbr title="Virtual Private Cloud">VPC</abbr></th><td>Virtual Private Cloud</td><td>Your private network in AWS.</td></tr>
 <tr><th scope="row"><abbr title="Web Application Firewall">WAF</abbr></th><td>Web Application Firewall</td><td>Filters web requests to block attacks such as SQL injection.</td></tr>
 </tbody></table></div>
+</section>
+
+<section id="explain-aloud">
+<h2><span class="num">19 ·</span> Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>Design a small web application that survives the loss of a data center.</summary><p><strong>It can sound like this:</strong> First I ask about users, data, and how long it may be down. Then I use two or more Availability Zones. A load balancer is in front. The application runs in containers in private subnets, in at least two zones, and keeps no state. The database is RDS with Multi-AZ, so a copy is ready in another zone. Files go to S3. Health checks and alarms tell me when something fails.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What happens to the database in a failure?</strong> RDS switches to the standby, and the name stays the same. The application loses its connections for a short time and must connect again.</li><li><strong>Does this also survive the loss of a Region?</strong> No. For that I need backups or a copy in a second Region. It costs more, so the business must need it.</li></ul></details>
+<details><summary>What is the difference between a security group and a network ACL?</summary><p><strong>It can sound like this:</strong> A security group belongs to a resource, such as a server. It is stateful: if a request may come in, the answer may go out. It has only allow rules. A network ACL belongs to a subnet. It is stateless, so I need rules for both directions, and it can also deny. I do most work with security groups.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>A connection times out. What do you check?</strong> The route, the security group on both sides, and then the ACL. If it says refused, I reached the machine, but nothing is listening.</li></ul></details>
+<details><summary>Why use an IAM role and not an access key?</summary><p><strong>It can sound like this:</strong> A key is like a password that doesn't expire. It can end up in code or in a log. A role gives short-lived credentials, and AWS renews them by itself. So a server or a function gets a role with only the rights it needs, and people sign in through single sign-on.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How does a role work between two accounts?</strong> The role in the other account trusts mine, and my side may call AssumeRole. Both must allow it.</li></ul></details>
+<details><summary>SQS, SNS, or EventBridge?</summary><p><strong>It can sound like this:</strong> SQS is a queue: one group of workers takes the messages, and they wait safely if the workers are slow. SNS sends one message to many receivers at once. EventBridge chooses the receiver by rules on the content, and works with many AWS services. I often combine them: SNS or EventBridge, and then one queue for each receiver.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What if a message can't be processed?</strong> After a few tries it goes to a dead-letter queue, and an alarm tells me.</li><li><strong>Can a message arrive twice?</strong> Yes, in a standard queue. So the worker must be safe to repeat, for example with an id that it remembers.</li></ul></details>
+<details><summary>What are RTO and RPO?</summary><p><strong>It can sound like this:</strong> RTO is how long we may be down. RPO is how much data we may lose, measured in time. If both are one day, a daily backup is enough. If they are minutes, I need a running copy in a second Region. I ask the business for the two numbers first, because shorter times cost much more.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you know that the plan works?</strong> I restore a backup on a fixed schedule, and measure how long it takes.</li></ul></details>
 </section>
 
   </main>

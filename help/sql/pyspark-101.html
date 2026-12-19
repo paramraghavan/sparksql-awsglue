@@ -301,6 +301,7 @@ html { scroll-padding-top: 4.5rem; }
 <li><a href="#quality">14. Data quality checks and job structure</a></li>
 <li><a href="#aws">15. AWS: LocalStack S3 and the Glue Data Catalog</a></li>
 <li><a href="#practice">16. Practice tasks</a></li>
+<li><a href="#explain-aloud">17. Explain it aloud</a></li>
 <li><a href="#quick-reference">Quick reference</a></li>
 </ul>
 </nav>
@@ -1630,7 +1631,7 @@ orders + a duplicate: [&#39;1 duplicated order_id values&#39;]</code></pre>
 </section>
 <section>
 <h2 id="aws">15. AWS: LocalStack S3 and the Glue Data Catalog</h2>
-<p>This part is optional. It shows how the same code works against S3, using <strong>LocalStack</strong>: a local AWS simulator that runs in Docker on <code>http://localhost:4566</code>, so no AWS account or cost is involved. Install Docker and LocalStack’s <code>lstk</code> CLI with the <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-mac-local-spark.md">setup guide</a>, then create a bucket and upload the input file:</p>
+<p>This part is optional. It shows how the same code works against S3, using <strong>LocalStack</strong>: a local AWS simulator that runs in Docker on <code>http://localhost:4566</code>, so no AWS account or cost is involved. You need a LocalStack account. The free plan is for non-commercial use. Install Docker and LocalStack’s <code>lstk</code> CLI with the <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-mac-local-spark.md">setup guide</a>, and run <code>lstk login</code> once. Then create a bucket and upload the input file:</p>
 <div class="sourceCode" id="cb66"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> start</span>
 <span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> aws s3 mb s3://de-lab</span>
 <span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> aws s3 cp data/input/orders.csv s3://de-lab/raw/orders/orders.csv</span></code></pre></div>
@@ -1803,7 +1804,28 @@ Task 5: Current row per customer from a history table (SCD type 2 style)
 |       C002|   NY|    2026-01-05|      true|
 +-----------+-----+--------------+----------+</code></pre>
 </details>
+
 <p><strong>You are ready for a first data engineering job when you can, without copying:</strong> read CSV/JSON/Parquet with a schema; clean and cast columns; filter, join, aggregate and use window functions; de-duplicate to the latest row per key; write partitioned Parquet; explain why files on S3 are not OLTP tables and how to “update” them; and describe what the Glue Data Catalog stores. Then continue with the <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Developer Guide</a>: Delta Lake, streaming, testing and debugging.</p>
+</section>
+<section>
+<h2 id="explain-aloud">17. Explain it aloud</h2>
+<p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
+<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<details><summary>What is the difference between a transformation and an action?</summary><p><strong>It can sound like this:</strong> A transformation, such as select or filter, only describes the work. An action, such as count, show, or write, starts it. Because Spark waits, it can plan all steps together, for example read only the columns that I need. It also means that an error may appear later than the line that caused it.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What happens if you call two actions?</strong> Spark may do the work twice. If the result is expensive and I need it again, I cache it, and free it afterwards.</li></ul></details>
+<details><summary>What is a shuffle, and why does it matter?</summary><p><strong>It can sound like this:</strong> A shuffle moves rows between machines, so that equal keys are together. Joins, groupBy, and window functions need it. It writes to disk and uses the network, so it is often the slowest part. I filter rows and drop columns before it. If one table is small, I broadcast it, and the large table doesn't move.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you see a shuffle?</strong> Exchange in the plan from explain, or shuffle read and write in the Spark UI.</li><li><strong>When is a broadcast dangerous?</strong> When the table is too large for memory on each executor.</li></ul></details>
+<details><summary>When do you write a UDF?</summary><p><strong>It can sound like this:</strong> Only if no built-in function can do it. Spark can't look into a Python UDF, and it must send the data to Python and back. Built-in functions stay in the engine. If I need Python, I try a pandas UDF first, because it works with batches. And I test how it treats missing values.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>How do you test it?</strong> As a plain Python function first, with None and an empty text. Then in Spark with a few rows.</li></ul></details>
+<details><summary>Why do you give a schema when you read a CSV file?</summary><p><strong>It can sound like this:</strong> Without it, Spark must read the file once more to guess, and the guess can be wrong. A postal code such as 00123 becomes the number 123. With a schema, the types are the same every day, and I notice when a file changes. I also count the rows that could not be read.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What happens to a bad value?</strong> In the default mode it becomes NULL, and the job goes on. So I check the number of NULLs, or choose a stricter mode.</li></ul></details>
+<details><summary>How do you make a daily load safe to run twice?</summary><p><strong>It can sound like this:</strong> I never only append. I replace one day: I write the partition of that date again, so a second run gives the same result. If rows can change later, I use a Delta table and MERGE on the key. After the load, I check the row count and look for duplicate keys.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What can go wrong with overwrite?</strong> By default it can remove all partitions, not only today's. I set the overwrite mode to dynamic, or use replaceWhere with Delta.</li></ul></details>
 </section>
 <section>
 <h2 id="quick-reference">Quick reference</h2>
