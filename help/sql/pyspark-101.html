@@ -1125,6 +1125,7 @@ only showing top 2 rows</code></pre>
 +--------+-----------+---------+-------------+</code></pre>
 <p>The extra condition sits in the <code>ON</code> clause, so it limits which customers <em>match</em>. Every order is still kept, which is why the non-complete orders 3 and 6 have a NULL name. To drop those orders instead, filter before or after the join.</p>
 <h3 id="join-grain">Existence checks and join grain</h3>
+<div class="tip" role="note"><strong>Not sure? Choose <code>left_semi</code> to keep rows that have a match, and <code>left_anti</code> to find rows that have none.</strong> Neither one adds rows. Use a normal join only when you need columns from both tables.</div>
 <div class="sourceCode" id="cb36"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="op">=</span> spark.createDataFrame([(<span class="st">&quot;C001&quot;</span>,), (<span class="st">&quot;C001&quot;</span>,), (<span class="st">&quot;C003&quot;</span>,)], <span class="st">&quot;customer_id STRING&quot;</span>)  <span class="co"># C001 twice!</span></span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;semi:&quot;</span>, [r.order_id <span class="cf">for</span> r <span class="kw">in</span> orders.join(lookup, <span class="st">&quot;customer_id&quot;</span>, <span class="st">&quot;left_semi&quot;</span>).orderBy(<span class="st">&quot;order_id&quot;</span>).collect()])</span>
@@ -1308,6 +1309,7 @@ bad messages: [3]</code></pre>
 </section>
 <section>
 <h2 id="write">11. Write files</h2>
+<div class="tip" role="note"><strong>Not sure? Choose Parquet in this lab, and Delta on Databricks.</strong> Start with no partitions. Add <code>partitionBy</code> only for large data that you always filter by the same column, such as a date.</div>
 <div class="sourceCode" id="cb48"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>(orders</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>    .withColumn(<span class="st">&quot;order_month&quot;</span>, F.date_format(<span class="st">&quot;order_date&quot;</span>, <span class="st">&quot;yyyy-MM&quot;</span>))</span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    .write</span>
@@ -1343,6 +1345,7 @@ bad messages: [3]</code></pre>
 <li><strong>Prefer Parquet</strong> (or Delta) over CSV for curated data: it stores the schema, compresses well, and lets Spark read only the columns and row groups a query needs.</li>
 </ul>
 <h3 id="tables">Temporary views and tables</h3>
+<div class="tip" role="note"><strong>Not sure? Choose a temporary view.</strong> It only gives a DataFrame a name for SQL. Save a table when another job or another person needs the result.</div>
 <div class="sourceCode" id="cb50"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>orders.createOrReplaceTempView(<span class="st">&quot;orders_v&quot;</span>)              <span class="co"># a name for this DataFrame, this session only</span></span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>spark.sql(<span class="st">&quot;SELECT status, count(*) AS n FROM orders_v GROUP BY status ORDER BY status&quot;</span>).show()</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1415,6 +1418,7 @@ bad messages: [3]</code></pre>
 +--------+--------+</code></pre>
 <p>Why a new path? <code>mode("overwrite")</code> deletes the old files <strong>before</strong> writing the new ones, so overwriting the path you are reading fails or loses data, and a crash halfway leaves readers with nothing. Pipelines therefore write a new version, validate it, and then <strong>switch a pointer</strong>: change a Glue table’s <code>LOCATION</code>, or rewrite a small <code>_current</code> file that readers follow. Rollback is pointing back. S3 has no atomic folder rename, so “move the folder” is not a safe switch. Table formats (<strong>Delta Lake</strong>, Iceberg, Hudi) do this for you, with real <code>UPDATE</code>, <code>DELETE</code> and <code>MERGE</code> and older versions kept for time travel.</p>
 <h3 id="incremental">Incremental loads and MERGE</h3>
+<div class="tip" role="note"><strong>Not sure? Choose <code>MERGE</code> if you have Delta.</strong> You can run it again without adding duplicates. Choose append only if rows never change and you load each one once.</div>
 <p>A batch job usually loads only what is new since the last run, using a <strong>watermark</strong> (the newest date or ID already loaded), and appends:</p>
 <div class="sourceCode" id="cb54"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>last_loaded <span class="op">=</span> <span class="st">&quot;2026-01-02&quot;</span>   <span class="co"># in a real job, read this from the target or a control table</span></span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>new_rows <span class="op">=</span> orders.where(F.col(<span class="st">&quot;order_date&quot;</span>) <span class="op">&gt;</span> F.lit(last_loaded))</span>
@@ -1442,6 +1446,7 @@ bad messages: [3]</code></pre>
 </section>
 <section>
 <h2 id="sql-or-df">12. Spark SQL or DataFrame API?</h2>
+<div class="tip" role="note"><strong>Not sure? Choose the one your team reads best.</strong> If you come from SQL, start with Spark SQL for joins and totals. Use the DataFrame API for reading, writing, and anything in a loop.</div>
 <p>Both compile to the <strong>same plan</strong>, so neither is faster. <code>spark.sql(...)</code> returns a DataFrame, so you can mix them freely. Choose by readability:</p>
 <div class="table-scroll"><table>
 <colgroup>

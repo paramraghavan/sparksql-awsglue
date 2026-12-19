@@ -906,6 +906,7 @@ ALTER TABLE orders SWAP WITH orders_new;
 <div class="glance"><p><strong>In short:</strong> Ask: if this table vanished, would I need Snowflake to bring it back? Yes → <strong>permanent</strong>. I can rebuild it → <strong>transient</strong>. Only this session needs it → <strong>temporary</strong>.</p><p><strong>Think of it as:</strong> writing in ink, in pencil, or on a whiteboard that is cleaned when you leave the room.</p></div>
 
 <h3 id="table-types">Permanent, transient, or temporary?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose permanent for data you must keep, and transient for staging.</strong> Ask: "If I lost this, could I build it again?" If yes, transient saves storage cost.</p></div>
 <table>
 <thead><tr><th scope="col">Type</th><th scope="col">Lifetime and recovery</th><th scope="col">Use for</th></tr></thead>
 <tbody>
@@ -932,6 +933,7 @@ SELECT 101::NUMBER AS order_id, 'pending'::VARCHAR AS status, 1::NUMBER AS row_v
 <p>Tip: create a <code>TRANSIENT</code> schema or database for staging. Every table inside it is then transient by default.</p>
 
 <h3 id="views">Views</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a normal view.</strong> It costs nothing to store and is always up to date. If it is slow and many people read it, change it to a dynamic table.</p></div>
 <table>
 <thead><tr><th scope="col">Kind</th><th scope="col">Use when</th></tr></thead>
 <tbody>
@@ -958,6 +960,7 @@ GROUP BY order_date;</code></pre></div>
 </tbody></table><p>Order 102 is missing because it is still pending. When it is paid, the view shows it straight away with nothing to refresh. Use a plain view if you don't need to hide anything: <code>SECURE</code> can make queries slower.</p></div></details></div><!--/explain-->
 
 <h3 id="special-tables">Iceberg, hybrid, and external tables</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose none of these.</strong> A normal Snowflake table is the right start. Choose Iceberg only if other engines must read or write the same files.</p></div>
 <table>
 <thead><tr><th scope="col">Table</th><th scope="col">Choose it when</th></tr></thead>
 <tbody>
@@ -983,6 +986,7 @@ GROUP BY order_date;</code></pre></div>
 </figure>
 
 <h3 id="stage-types">What is a stage?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a named stage.</strong> External if the files are already in S3, internal if you upload them. Others can use it too, and you can control who may.</p></div>
 <p>A <strong>stage</strong> is a named file location that <code>COPY</code>, <code>PUT</code>, <code>GET</code>, and <code>LIST</code> work with. Internal stages use Snowflake-managed storage. External stages point to your bucket.</p>
 <table>
 <thead><tr><th scope="col">Stage</th><th scope="col">When to use it</th></tr></thead>
@@ -1272,10 +1276,11 @@ LIST @orders_out/paid_orders/;</code></pre></div>
 <div class="glance"><p><strong>In short:</strong> <strong>Dynamic table</strong> = keep this result fresh. <strong>Stream</strong> = what changed since I last looked. <strong>Task</strong> = run this on a timer. <strong>MERGE</strong> = apply the changes.</p><p><strong>Think of it as:</strong> a dishwasher that starts by itself, against washing by hand with a timer. Dynamic tables do it for you. Streams and tasks let you decide each step.</p></div>
 
 <h3 id="pipeline-automation">Pick a pattern</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Snowpipe to load files, and dynamic tables for everything after that.</strong> You describe the result, and Snowflake keeps it fresh. Choose streams and tasks for deletes or special steps.</p></div>
 <table>
 <thead><tr><th scope="col">Need</th><th scope="col">Use</th></tr></thead>
 <tbody>
-<tr><th scope="row">Declare the result and let Snowflake keep it fresh</th><td><a href="#dynamic-tables">Dynamic Tables</a>. The simplest option, with incremental refresh where possible. Start here.</td></tr>
+<tr><th scope="row">Declare the result and let Snowflake keep it fresh</th><td><a href="#dynamic-tables">Dynamic Tables</a>. The simplest option, with incremental refresh where possible.</td></tr>
 <tr><th scope="row">Custom incremental logic, deletes, or side effects</th><td><a href="#streams-tasks">Streams + Tasks</a> running a <code>MERGE</code> or procedure.</td></tr>
 <tr><th scope="row">Files arriving continuously</th><td><a href="#snowpipe">Snowpipe</a> into a landing table, then either of the above.</td></tr>
 <tr><th scope="row">Version-controlled, tested SQL models</th><td><a href="#clients">dbt</a>, run by a scheduler or a task.</td></tr>
@@ -1494,6 +1499,7 @@ WHERE order_id = 101 AND row_version = 1;   -- use the version your app read ear
 <div class="glance"><p><strong>In short:</strong> A <strong>UDF</strong> returns a value inside a query. A <strong>procedure</strong> is a script you <code>CALL</code>. <strong>Snowpark</strong> is DataFrame code that runs <em>inside</em> Snowflake. <strong>Connectors</strong> move SQL and results in and out.</p><p><strong>Think of it as:</strong> a formula in a cell, a recipe with many steps, and a phone line to the kitchen.</p></div>
 
 <h3 id="udfs">User-defined functions and stored procedures</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose plain SQL, then a SQL function.</strong> Use Python only for something SQL can't do, and a procedure only for a job with several steps.</p></div>
 <table>
 <thead><tr><th scope="col">Object</th><th scope="col">Use when</th></tr></thead>
 <tbody>
@@ -1546,6 +1552,7 @@ CALL purge_landing(30);   -- needs orders_landing from the Snowpipe or Streams e
 <p>Procedures run with the owner's rights by default (<code>EXECUTE AS OWNER</code>). Use <code>EXECUTE AS CALLER</code> when the procedure must respect the caller's privileges. Inside Snowflake Scripting, prefix variables with <code>:</code> when you use them in SQL.</p>
 
 <h3 id="clients">Choose a client: Python, Snowpark, Spark, or dbt</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the Python Connector for a script, and dbt for a project of SQL models.</strong> Choose Snowpark if your data work is in Python and should run inside Snowflake.</p></div>
 <table><thead><tr><th scope="col">Tool</th><th scope="col">Use it when</th></tr></thead>
 <tbody>
 <tr><th scope="row">Python Connector</th><td>A script submits SQL and fetches modest results. Add <code>[pandas]</code> for <code>fetch_pandas_all()</code> and <code>write_pandas()</code>.</td></tr>
@@ -1766,6 +1773,7 @@ ORDER BY operator_id;</code></pre></div>
 </tbody></table><p>Compare depth with the table size. 85 is poor in a table of 200 partitions, but may be acceptable in one with 100,000. The real test is how many partitions your own queries scan.</p></div></details></div><!--/explain-->
 
 <h3 id="keys">Clustering keys and search optimization: when to add them, and what they cost</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose neither.</strong> Most tables are fast without them, and both cost money all the time. First look at the query, and at how the data is loaded.</p></div>
 <p>Snowflake has no indexes. The word "key" means three different things here, and only the first two change performance:</p>
 <table>
 <thead><tr><th scope="col"></th><th scope="col">Clustering key</th><th scope="col">Search optimization ("search key")</th><th scope="col">Primary, unique, and foreign keys</th></tr></thead>
@@ -2597,6 +2605,7 @@ ORDER BY credits DESC;</code></pre></div>
 <p>Example: an hourly 5-minute job on Small, at $3 per credit: 2 × (5 + 1) / 60 = 0.2 credits per run; × 24 × 30 = 144 credits per month; × $3 = <strong>$432 per month</strong>. On X-Small, if it finishes in 9 minutes: 1 × (9 + 1) / 60 × 720 = 120 credits = $360 per month.</p>
 
 <h3 id="warehouse-sizing">Size, scale, and suspend</h3>
+<div class="callout" role="note"><p><strong>Not sure? Start with X-Small, and stop it after 60 seconds without work.</strong> Go up one size only if the query gets about twice as fast. Then it costs about the same.</p></div>
 <table>
 <thead><tr><th scope="col">Symptom</th><th scope="col">First move</th><th scope="col">Verify</th></tr></thead>
 <tbody>
@@ -2627,6 +2636,7 @@ ORDER BY credits DESC;</code></pre></div>
 </tbody></table><p>The queries are the same and equally fast. The only difference is the idle time.</p></div></details></div><!--/explain-->
 
 <h3 id="scale-up-out">Scale up vs. scale out</h3>
+<div class="callout" role="note"><p><strong>Not sure? Look at the Query Profile first.</strong> One slow query: go <strong>up</strong> one size. Many queries waiting: go <strong>out</strong> with more clusters.</p></div>
 <p><strong>Mental model:</strong> a warehouse is a cluster of servers. <strong>Scaling up</strong> swaps it for a bigger cluster, so each query gets more power. <strong>Scaling out</strong> adds more clusters of the same size alongside it, so more queries run at once. They fix different problems, so look at where the time went first (<a href="#slow-query">queued or executing?</a>).</p>
 <table class="compare">
 <thead><tr><th scope="col"></th><th scope="col">Scale up (bigger size)</th><th scope="col">Scale out (more clusters)</th></tr></thead>
@@ -3044,6 +3054,7 @@ SELECT * FROM SHARED_ORDERS.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY LIMIT 10;</code></
 <div class="glance"><p><strong>In short:</strong> Let Snowflake move the data. One SQL statement copies a table inside Snowflake. A script that reads rows out and inserts them back is slower, costs more, and has more ways to go wrong.</p><p><strong>Think of it as:</strong> moving house. One truck takes everything at once. Carrying each cup by hand takes longer, and some get lost.</p></div>
 
 <h3 id="sync-choose">Pick a method</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose no copy: a view, or a share for another account.</strong> If you need a real copy in the same account, choose a dynamic table.</p></div>
 <p>First ask whether you need a copy at all. A view or a share is always up to date and has nothing to sync.</p>
 <table>
 <thead><tr><th scope="col">Where is the target?</th><th scope="col">You need</th><th scope="col">Use</th><th scope="col">Good to know</th></tr></thead>

@@ -485,6 +485,7 @@ docker stop graph101
 docker logs --tail 20 graph101
 docker exec -it graph101 cypher-shell -u neo4j -p graph101-local</code></pre></div>
 <h3 id="g101-ways">Other ways to run it</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Docker, as on this page.</strong> The labs are tested with it, and it brings both plugins. Choose Neo4j Desktop if you can't use Docker.</p></div>
 <table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Good for</th><th scope="col">Be careful</th></tr></thead><tbody>
 <tr><th scope="row"><a href="https://neo4j.com/docs/desktop/current/">Neo4j Desktop</a></th><td>An app with windows, and no Docker</td><td>Turn on the two plugins yourself</td></tr>
 <tr><th scope="row"><code>brew install neo4j</code></th><td>A local service</td><td>Brings its own Java 21. You add the plugins by hand</td></tr>
@@ -639,6 +640,7 @@ DETACH DELETE c;</code></pre></div>
 <div class="glance"><p><strong>In short:</strong> start from the <strong>questions</strong>, and make a node of everything that two things can share.</p><p><strong>Think of it as:</strong> a detective's wall. The photos matter, but the strings between them solve the case.</p></div>
 <figure class="diagram"><img src="./graph-101/model.svg" width="760" height="340" loading="lazy" alt="Customers have phones, addresses, and devices, own accounts, and pay merchants. Accounts send money to accounts."><figcaption>The graph for the rest of this guide: 12,000 customers, 61,968 transfers, and 130,318 card payments.</figcaption></figure>
 <h3 id="g101-node-or">Node, relationship, or property?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a node if two things can share it, and a property if not.</strong> A phone that two customers use is a node. A birthday is a property.</p></div>
 <table class="three"><thead><tr><th scope="col">Make it a …</th><th scope="col">When</th><th scope="col">Example</th></tr></thead><tbody>
 <tr><th scope="row">Node</th><td>You want to start from it, or <strong>two things can share it</strong></td><td>Phone, device, address, merchant</td></tr>
 <tr><th scope="row">Relationship</th><td>It connects exactly two things. Usually a verb</td><td><code>OWNS</code>, <code>SENT</code>, <code>USES_DEVICE</code></td></tr>
@@ -646,6 +648,7 @@ DETACH DELETE c;</code></pre></div>
 <tr><th scope="row">Second label</th><td>You want to treat several kinds in the same way</td><td>Phone, address, and device are all <code>Identifier</code></td></tr>
 </tbody></table>
 <h3 id="g101-payment">Is a payment a relationship or a node?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a relationship.</strong> It is simpler, and good for following money. Change to a node when a payment must connect to a third thing, such as a device.</p></div>
 <p>We store a transfer as a relationship: <code>(a)-[:SENT {amount, at}]->(b)</code>. This makes "follow the money" short. But a relationship has only two ends. If a payment must also connect to a device, a place, and a case, make it a <strong>node</strong>: <code>(a)-[:MADE]->(:Payment)-[:TO]->(b)</code>, <code>(:Payment)-[:FROM_DEVICE]->(d)</code>. It costs one more step in each query, and gives you more questions to ask.</p>
 <h3 id="g101-supernode">Popular nodes</h3>
 <p>One shop in our data has 37,615 payments, and one student building has 150 customers. Such a node is called a <strong>supernode</strong>. It has two effects:</p>
@@ -765,6 +768,7 @@ stream.awaitTermination()</code></pre></div>
 900003      13        11</pre></div></details></div><!--/explain-->
 <p class="tip">There is also a ready-made <a href="https://neo4j.com/docs/kafka/current/">Neo4j Connector for Kafka</a>, if you don't need Spark in between.</p>
 <h3 id="g101-which-load">Which way should I use?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the Python driver with <code>UNWIND</code>.</strong> It works for small and for fairly large data, and with <code>MERGE</code> you can run it again every day. Use <code>LOAD CSV</code> to try something by hand.</p></div>
 <table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Use it for</th><th scope="col">Remember</th></tr></thead><tbody>
 <tr><th scope="row"><code>LOAD CSV</code></th><td>A few files, by hand</td><td>Everything is text: use <code>toInteger()</code>, <code>date()</code>. Files must be in the import folder or on the web</td></tr>
 <tr><th scope="row">Python driver with <code>UNWIND</code></th><td>Up to some millions of rows</td><td>1,000 to 10,000 rows in each call</td></tr>
@@ -785,6 +789,7 @@ CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
 <h2><span class="num">7 ·</span> From tables or big data to a graph</h2>
 <div class="glance"><p><strong>In short:</strong> keys become <strong>constraints</strong>, foreign keys become <strong>relationships</strong>, and large files are <strong>made smaller first</strong>. The old database usually stays.</p><p><strong>Think of it as:</strong> drawing a train map from a timetable. The timetable is still right. The map answers other questions.</p></div>
 <h3 id="g101-when-move">When do teams take this journey?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Stay with your tables.</strong> Move when your questions follow links over three or more steps, or an unknown number of steps. Keep the old database, and copy only what the graph needs.</p></div>
 <table class="three"><thead><tr><th scope="col">You notice</th><th scope="col">Example</th><th scope="col">What to do</th></tr></thead><tbody>
 <tr><th scope="row">Each new question needs one more join</th><td>"And who shares an address with <em>them</em>?"</td><td>Good reason for a graph</td></tr>
 <tr><th scope="row">You don't know how many steps it takes</th><td>Recursive queries that are slow, or hard to change</td><td>Good reason</td></tr>
@@ -1392,6 +1397,7 @@ print("feature rows saved:", spark.read.parquet("data/feature_known_frauds").cou
 </tbody></table>
 <p class="tip">In training, use the saved values from that day. Don't compute last year's features from today's graph: it knows too much.</p>
 <h3 id="g101-llm">4. Graphs and language models</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the first one: explain a case.</strong> You write the query, so you know the facts are right. The model only writes the text.</p></div>
 <p>A language model is good with words, and bad at knowing your data. A graph is the opposite. Three ways to use them together:</p>
 <table class="three"><thead><tr><th scope="col">Use</th><th scope="col">How it works</th><th scope="col">Be careful</th></tr></thead><tbody>
 <tr><th scope="row">Explain a case</th><td>Cypher collects the facts, and the model writes the note</td><td>Give it only facts, and show them next to the text</td></tr>

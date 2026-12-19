@@ -482,6 +482,7 @@ print("VPC", vpc, "public", public, "private", private)</code></pre></div>
 <section id="aws101-compute">
 <h2><span class="num">4 ·</span> Compute</h2>
 <div class="glance"><p><strong>In short:</strong> from most to least work for you: servers (<strong>EC2</strong>), containers (<strong>ECS, EKS</strong>), functions (<strong>Lambda</strong>).</p><p><strong>Think of it as:</strong> owning a car, renting one, or taking a taxi.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose Lambda for short jobs, and ECS on Fargate for the rest.</strong> Name EC2 or EKS only with a reason: full control of the machine, or a team that already uses Kubernetes.</p></div>
 <div class="background">
 <p class="background-head">Background · Ways to run your code</p>
 <p>Code always runs on some computer, but how much of that computer you manage has changed. A <strong>virtual machine</strong> splits one physical server into several, each with its own OS (Operating System) that you install, patch, and size. A <strong>container</strong> packages your app with its libraries into an <em>image</em> that runs the same way anywhere and starts in seconds. A <strong>function</strong> is just your code: the platform runs it each time an event arrives and you pay per run.</p>
@@ -543,6 +544,7 @@ print(handler(event, None))</code></pre></div>
 <section id="aws101-storage">
 <h2><span class="num">5 ·</span> Storage</h2>
 <div class="glance"><p><strong>In short:</strong> <strong>S3</strong> for files of any size, <strong>EBS</strong> as the disk of one server, <strong>EFS</strong> as a folder that many servers share.</p><p><strong>Think of it as:</strong> a warehouse, the drawer of your desk, and the shared cupboard.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose S3.</strong> EBS is the disk of one server. EFS is a folder that many servers share.</p></div>
 <div class="background">
 <p class="background-head">Background · Three kinds of storage</p>
 <p><strong>Block storage</strong> is a raw disk attached to one machine; the OS (Operating System) formats it with a file system. It is fast and suits boot disks and databases. <strong>File storage</strong> is a shared folder that many machines use over the network at once. <strong>Object storage</strong> keeps whole files (objects) under a name (the key), reached over HTTP (Hypertext Transfer Protocol); it is almost unlimited and cheap, but you replace an object whole rather than edit bytes inside it.</p>
@@ -599,6 +601,7 @@ s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Ru
 <section id="aws101-databases">
 <h2><span class="num">6 ·</span> Databases</h2>
 <div class="glance"><p><strong>In short:</strong> questions that change, and joins: <strong>RDS or Aurora</strong>. Very many quick lookups by a known key: <strong>DynamoDB</strong>.</p><p><strong>Think of it as:</strong> a library where you can search for anything, and a cloakroom where you need the ticket.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose PostgreSQL on RDS or Aurora.</strong> Choose DynamoDB when you always read by a known key, at large scale.</p></div>
 <div class="background">
 <p class="background-head">Background · Relational and NoSQL databases</p>
 <p>A <strong>relational database</strong> keeps data in tables of rows and columns, linked by keys, and you query it with SQL (Structured Query Language). Transactions keep the data correct even when many changes run at once : the ACID (Atomicity, Consistency, Isolation, Durability) guarantees. It is the right default when you need flexible queries and joins.</p>
@@ -658,6 +661,7 @@ print([(i["order_date"], str(i["total"])) for i in resp["Items"]])</code></pre><
 <section id="aws101-messaging">
 <h2><span class="num">7 ·</span> Messaging and events</h2>
 <div class="glance"><p><strong>In short:</strong> put a <strong>queue</strong> or an <strong>event</strong> between two services. Then one can be slow or down, and the other goes on.</p><p><strong>Think of it as:</strong> a letter box. You don't have to be at home when the letter arrives.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose SQS.</strong> Add SNS or EventBridge in front when several systems need the same message. Choose Kinesis when order and replay matter.</p></div>
 <div class="background">
 <p class="background-head">Background · Why not call the other service directly?</p>
 <p>If service A calls service B directly and B is slow or down, A is stuck too: they are <strong>tightly coupled</strong>. A <strong>message queue</strong> sits between them. A drops a message and carries on; B picks it up when it is ready. Bursts are absorbed, and B can be stopped for maintenance without losing work.</p>

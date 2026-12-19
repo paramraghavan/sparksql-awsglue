@@ -596,7 +596,7 @@ arn:aws:iam::123456789012:role/app-reader        # IAM: global, no region</code>
 <thead><tr><th scope="col">I need to…</th><th scope="col">Default choice</th><th scope="col">Also consider</th></tr></thead>
 <tbody>
 <tr><th scope="row">Run code on an event or a request</th><td><a href="#lambda">Lambda</a></td><td>Fargate when it runs over 15 minutes or needs a long-lived process</td></tr>
-<tr><th scope="row">Run a container or web service</th><td><a href="#containers">ECS on Fargate</a></td><td>App Runner (simplest), EKS (Kubernetes), EC2 (full control)</td></tr>
+<tr><th scope="row">Run a container or web service</th><td><a href="#containers">ECS on Fargate</a></td><td>ECS Express Mode (simplest), EKS (Kubernetes), EC2 (full control)</td></tr>
 <tr><th scope="row">Store files and data-lake data</th><td><a href="#s3">S3</a></td><td>EFS (shared POSIX file system), EBS (a disk for one EC2 instance)</td></tr>
 <tr><th scope="row">Key-value or document data at any scale</th><td><a href="#dynamodb">DynamoDB</a></td><td>ElastiCache/MemoryDB for caching</td></tr>
 <tr><th scope="row">Relational data with joins and transactions</th><td><a href="#rds">RDS or Aurora (PostgreSQL)</a></td><td>Aurora Serverless v2 for spiky load</td></tr>
@@ -1722,11 +1722,12 @@ print(other.client("sts").get_caller_identity()["Arn"])      # an assumed-role A
 </div>
 
 <h3 id="cross-account">Cross-account access to S3 and KMS</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose A: assume a role.</strong> All the rights are in one place, and it is easy to take them back.</p></div>
 <p>Account <code>111111111111</code> (analytics) needs to read a bucket in account <code>222222222222</code> (production), and the objects are encrypted with a KMS key. There are two ways to do it. In both, <strong>each account must agree</strong>: one side grants, and the other side allows its own identity to use the grant.</p>
 <table class="three">
 <thead><tr><th scope="col">Option</th><th scope="col">What you set up</th><th scope="col">Choose it when</th></tr></thead>
 <tbody>
-<tr><th scope="row">A. Assume a role in the target account <em>(usually best)</em></th><td>In production: a role whose trust policy names the analytics role, and whose permission policy allows the bucket and the key. In analytics: permission to call <code>sts:AssumeRole</code> on it.</td><td>Several resources, or several services. Production controls everything in one role, and CloudTrail shows who assumed it.</td></tr>
+<tr><th scope="row">A. Assume a role in the target account</th><td>In production: a role whose trust policy names the analytics role, and whose permission policy allows the bucket and the key. In analytics: permission to call <code>sts:AssumeRole</code> on it.</td><td>Several resources, or several services. Production controls everything in one role, and CloudTrail shows who assumed it.</td></tr>
 <tr><th scope="row">B. Resource policies that name the other account</th><td>In production: a <strong>bucket policy</strong> and a <strong>KMS key policy</strong> that name the analytics role. In analytics: an identity policy that allows the same actions.</td><td>One bucket, and the tool can't switch roles (for example some Spark or Glue jobs). Objects written cross-account must be owned by the bucket owner (the default since 2023).</td></tr>
 </tbody></table>
 <p>Option B needs three policies. Miss any one and you get <code>AccessDenied</code>:</p>
@@ -1914,12 +1915,13 @@ aws cloudtrail lookup-events --max-results 20 \
 <p class="lead">Start with the most managed option that fits. Move down the list only when you hit a real limit.</p>
 
 <h3 id="compute-choose">Choose a compute service</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Lambda.</strong> Choose ECS on Fargate if the work takes over 15 minutes, runs all the time, or is already a container. These two cover most new work.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Service</th><th scope="col">Best for</th><th scope="col">Limits to know</th></tr></thead>
 <tbody>
 <tr><th scope="row">Lambda</th><td>Event handlers, APIs, glue code, file processing</td><td>15 min max; 128 MB–10 GB memory; 6 MB synchronous payload; cold starts</td></tr>
 <tr><th scope="row">ECS on Fargate</th><td>Containers, web services, long jobs, workers</td><td>You size CPU and memory per task; pay while running</td></tr>
-<tr><th scope="row">App Runner</th><td>A web app from a container or source with the least setup</td><td>Fewer knobs than ECS</td></tr>
+<tr><th scope="row">ECS Express Mode</th><td>A web app or API from a container image, with the least setup</td><td>It creates a Fargate service, load balancer, and scaling for you. AWS recommends it instead of <strong>App Runner</strong>, which is closed to new customers</td></tr>
 <tr><th scope="row">EKS</th><td>Teams already standardised on Kubernetes</td><td>Cluster fee and Kubernetes skills required</td></tr>
 <tr><th scope="row">AWS Batch</th><td>Queues of batch jobs, HPC, big parallel runs</td><td>Job start-up time; runs on Fargate or EC2</td></tr>
 <tr><th scope="row">EC2</th><td>Full OS control, GPUs, special licences, legacy apps</td><td>You patch, scale, and secure the OS</td></tr>
@@ -2733,6 +2735,7 @@ aws s3api head-object --bucket prod-lake --key curated/orders/part-0000.parquet 
 </ul>
 
 <h3 id="s3-lifecycle">Storage classes and lifecycle rules</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Standard, and Intelligent-Tiering for a data lake.</strong> Intelligent-Tiering moves files to cheaper storage by itself, and you pay a small monitoring fee but no fee to read them. Use Glacier only for files you hardly ever need.</p></div>
 <table>
 <thead><tr><th scope="col">Class</th><th scope="col">Use for</th></tr></thead>
 <tbody>
@@ -2887,6 +2890,7 @@ s3.put_object(Bucket=&quot;lab&quot;, Key=&quot;locks/job.lock&quot;, Body=b&quo
 </aside>
 
 <h3 id="s3-copy-tools">Copy data: pick the right tool</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>aws s3 sync</code>.</strong> You can run it again, and it copies only what is new or changed. For one file, use <code>aws s3 cp</code>. For many terabytes or a regular transfer, use DataSync.</p></div>
 <p>"Copy some files to S3" ranges from one report to 100 TB across accounts. The right tool depends on size, whether it repeats, and whether data already exists at the destination.</p>
 <table class="three">
 <thead><tr><th scope="col">Tool</th><th scope="col">Best for</th><th scope="col">Watch out for</th></tr></thead>
@@ -3011,6 +3015,7 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 <p class="lead">Use a managed database. Pick by access pattern: known key lookups at scale → DynamoDB; joins, ad-hoc queries, and transactions → PostgreSQL on RDS or Aurora.</p>
 
 <h3 id="db-choose">Choose a database</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose PostgreSQL on RDS.</strong> It handles joins, transactions, and questions you haven't thought of yet. Choose DynamoDB when you always read by a known key and the load is large or changes a lot.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Need</th><th scope="col">Service</th><th scope="col">Why</th></tr></thead>
 <tbody>
@@ -3019,7 +3024,7 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
 <tr><th scope="row">Cache, sessions, leaderboards</th><td>ElastiCache (Valkey/Redis OSS, Memcached)</td><td>Microsecond reads in memory</td></tr>
 <tr><th scope="row">Analytics warehouse</th><td>Redshift</td><td>Columnar, large scans and aggregates</td></tr>
 <tr><th scope="row">Search and log analytics</th><td>OpenSearch Service</td><td>Full-text search, dashboards</td></tr>
-<tr><th scope="row">Graph or time series</th><td>Neptune / Timestream</td><td>Purpose-built engines</td></tr>
+<tr><th scope="row">Graph or time series</th><td>Neptune / Timestream for InfluxDB</td><td>Purpose-built engines. The older Timestream for LiveAnalytics is closed to new customers</td></tr>
 </tbody></table>
 
 <h3 id="dynamodb">DynamoDB from Python</h3>
@@ -3259,6 +3264,7 @@ lab-ae69b8-orders-restored db.t4g.micro available</pre>
 </div>
 
 <h3 id="sg-nacl">Security groups vs network ACLs</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose security groups.</strong> Leave the network ACL as it is, unless you must block an address for a whole subnet.</p></div>
 <table class="three">
 <thead><tr><th scope="col"></th><th scope="col">Security group</th><th scope="col">Network ACL</th></tr></thead>
 <tbody>
@@ -3517,6 +3523,7 @@ aws ec2 delete-network-acl-entry --network-acl-id "$NACL" --ingress --rule-numbe
 
 <h3 id="api-gateway">API Gateway and function URLs</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Managed HTTP and WebSocket APIs in front of Lambda or other backends, with auth and throttling.</p><p><strong>Use it for:</strong> Public or partner APIs on Lambda, request validation, API keys and usage plans, JWT auth.</p><p><strong>Not for:</strong> Very high-volume, simple APIs where an ALB is cheaper, or internal calls between services.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose an HTTP API.</strong> It is cheaper and simpler. Choose a REST API only for a feature in its row.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Option</th><th scope="col">Use when</th><th scope="col">Notes</th></tr></thead>
 <tbody>
@@ -3582,6 +3589,7 @@ why: ENI_SG_RULES_MISMATCH</pre>
 <p class="lead">Decouple components with messages: producers don't wait for consumers, bursts are absorbed, and failures are retried instead of lost.</p>
 
 <h3 id="integration-choose">Choose a messaging service</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose SQS.</strong> It keeps the work safe until somebody does it. If several systems need the same message, put SNS or EventBridge in front of it: SNS for a simple copy to all, EventBridge to send by content or on a schedule.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Service</th><th scope="col">Pattern</th><th scope="col">Key facts</th></tr></thead>
 <tbody>
@@ -3933,6 +3941,7 @@ aws emr-serverless get-job-run --application-id 00abc123 --job-run-id 00xyz --qu
 
 <h3 id="secrets">Secrets Manager vs Parameter Store</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Store secrets and config outside your code: Secrets Manager (rotation) or Parameter Store.</p><p><strong>Use it for:</strong> Database passwords, API keys, feature flags, environment-specific settings.</p><p><strong>Not for:</strong> Large files or data (store them in S3).</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Choose Secrets Manager for passwords, and Parameter Store for everything else.</strong> Passwords can then change by themselves, and normal settings cost nothing.</p></div>
 <table class="three">
 <thead><tr><th scope="col"></th><th scope="col">Secrets Manager</th><th scope="col">SSM Parameter Store</th></tr></thead>
 <tbody>
@@ -4025,6 +4034,7 @@ print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextB
 <p class="lead">If it isn't in code, it doesn't exist. IaC makes environments repeatable, reviewable in pull requests, and recoverable. Click in the console to learn; deploy with code.</p>
 
 <h3 id="iac-choose">Choose a tool</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the tool your team already uses.</strong> Starting new: <strong>Terraform</strong> for most teams, because it also covers tools outside AWS. Only Lambda and an API? <strong>SAM</strong> is less to learn.</p></div>
 <table>
 <thead><tr><th scope="col">Tool</th><th scope="col">Pick it when</th></tr></thead>
 <tbody>
@@ -5983,6 +5993,7 @@ df = spark.read.parquet(f"s3://{bucket}/input/")
 <div class="callout"><p><strong>Can SNS topics and SQS queues have the same name in both Regions?</strong> Yes. Names are unique per account <em>and</em> Region. <code>arn:aws:sns:us-east-1:111111111111:etl-notifications</code> and <code>arn:aws:sns:us-east-2:111111111111:etl-notifications</code> are different topics. Build the ARN or URL from the current Region and the name never needs to change.</p></div>
 
 <h3 id="failover-triggers">S3 triggers: gate or rewire</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the gate.</strong> It is one switch, and easy to turn back.</p></div>
 <p>Should you turn off the S3 trigger in the old Region? Yes, during the drain, so no new work starts there. Two ways to do it:</p>
 <table class="three">
 <thead><tr><th scope="col">Approach</th><th scope="col">How</th><th scope="col">Trade-off</th></tr></thead>

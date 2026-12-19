@@ -651,6 +651,7 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
 <p class="lead">Spark reads a <em>folder</em>, not a file: every file in the path becomes part of one DataFrame, and every write produces a folder of part files. For tables in Databricks, prefer Delta tables in Unity Catalog (<a href="#delta-lake">section 9</a>); use raw files for landing zones and exchange.</p>
 
 <h3 id="which-read">Which way to bring data in?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose by where you run.</strong> Files that keep arriving on Databricks: <strong>Auto Loader</strong>. Files you load once, or anywhere else: <code>spark.read</code> with a schema. A database or an application on Databricks: <strong>Lakeflow Connect</strong>, if it has a connector.</p></div>
 <p>Ask first: <strong>where is the data now, and will more arrive?</strong></p>
 <table class="three">
 <thead><tr><th scope="col">Where is the data?</th><th scope="col">Start with</th><th scope="col">Example</th></tr></thead>
@@ -666,6 +667,7 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
 <p class="tip"><code>spark.read</code> doesn't remember what it read. Run it again tomorrow, and it reads <em>all</em> the files again. A stream remembers, in its checkpoint. For more sources, see <a href="./databricks-101.html#db101-which-ingest">Which tool for which source?</a> in Databricks 101.</p>
 
 <h3 id="which-format">CSV, JSON, Parquet, or Delta?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Delta on Databricks, and Parquet elsewhere.</strong> Use CSV and JSON only to receive data, or to give it to somebody who needs them.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Format</th><th scope="col">Choose it when</th><th scope="col">Good to know</th></tr></thead>
 <tbody>
@@ -1271,6 +1273,7 @@ print("rows before:", orders.count(), "after:", joined.count())</code></pre></di
 <p class="tip">For a composite key with matching names, pass a list: <code>join(other, ["key1", "key2"], "left")</code>. Joining on part of a composite key multiplies rows.</p>
 
 <h3 id="which-filter-join">Only filter by another table: join, semi join, or isin?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>left_semi</code> to keep, and <code>left_anti</code> to find what is missing.</strong> Neither one adds rows. Use a normal join only when you need columns from both tables.</p></div>
 <p>You want the customers who have an order, and no columns from the orders.</p>
 <table class="three">
 <thead><tr><th scope="col">Way</th><th scope="col">What you get</th><th scope="col">Use it when</th></tr></thead>
@@ -1395,6 +1398,7 @@ orders.withColumn("running_amount", F.sum("amount").over(running)).show()</code>
 <p class="tip">A window with <code>orderBy</code> but no frame uses <code>RANGE UNBOUNDED PRECEDING … CURRENT ROW</code>, so tied order values are summed together. Spell out <code>rowsBetween</code> for running totals. A window with no <code>partitionBy</code> moves all data into one task; avoid it on large data.</p>
 
 <h3 id="which-rank">row_number, rank, or dense_rank?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>row_number</code>.</strong> Most questions are "give me one row for each key". The other two are for real rankings, where ties matter.</p></div>
 <p>They differ only when two rows are equal. Real output for four scores:</p>
 <table>
 <thead><tr><th scope="col">Name</th><th scope="col">Points</th><th scope="col"><code>row_number</code></th><th scope="col"><code>rank</code></th><th scope="col"><code>dense_rank</code></th></tr></thead>
@@ -1411,6 +1415,7 @@ orders.withColumn("running_amount", F.sum("amount").over(running)).show()</code>
 </ul>
 
 <h3 id="which-dedupe">Remove duplicates: which way?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>row_number</code>, newest first, and keep number 1.</strong> You decide which row stays, and the result is the same each time.</p></div>
 <p>Ask: <strong>are the rows fully equal, and does it matter which one stays?</strong></p>
 <table class="three">
 <thead><tr><th scope="col">Your situation</th><th scope="col">Use</th><th scope="col">Good to know</th></tr></thead>
@@ -1606,6 +1611,7 @@ print(delta_table)</code></pre></div>
 <p class="tip">Unity Catalog names have three levels: <code>catalog.schema.table</code>. Managed tables let Unity Catalog choose and clean up the storage location. To write Delta files to a volume path instead, use <code>.save("/Volumes/…/folder")</code> and read with <code>spark.read.format("delta").load(path)</code>.</p>
 
 <h3 id="which-write">Which write should I use?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>MERGE</code> on the key.</strong> A second run changes nothing. If the input is the complete day or month, use <code>replaceWhere</code>. Use <code>append</code> only if rows never change and the job can't load the same file twice.</p></div>
 <p>Ask: <strong>what did I receive, and what must happen to the old rows?</strong></p>
 <table class="three">
 <thead><tr><th scope="col">What you have</th><th scope="col">Use</th><th scope="col">If the job runs twice</th></tr></thead>
@@ -2103,6 +2109,7 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 </tbody></table>
 
 <h3 id="which-batch-stream">Batch, stream once a day, or stream all day?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the stream that stops: <code>availableNow=True</code>.</strong> It loads only new data, and you pay only while it runs. For a small table, plain batch is simpler.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Choose</th><th scope="col">Use it when</th><th scope="col">You pay for</th></tr></thead>
 <tbody>
@@ -2110,7 +2117,7 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <tr><th scope="row">Stream that stops: <code>trigger(availableNow=True)</code></th><td>New data arrives, and once an hour or day is fast enough</td><td>The time of the run, and only for new data</td></tr>
 <tr><th scope="row">Stream that keeps running: <code>trigger(processingTime="1 minute")</code></th><td>Somebody acts on it within minutes</td><td>Compute, all day and all night</td></tr>
 </tbody></table>
-<p>The second one is often the best answer. <strong>Example (tested):</strong> a folder has 2 rows, and the stream loads 2. Start it again with no new file, and the table still has 2. Add a file with 1 row, and it has 3. You didn't write any code to remember the files.</p>
+<p><strong>Example (tested):</strong> a folder has 2 rows, and the stream loads 2. Start it again with no new file, and the table still has 2. Add a file with 1 row, and it has 3. You didn't write any code to remember the files.</p>
 <p>Can you say who will look at the data within a minute, and what they will do? If not, you probably don't need a stream that runs all day.</p>
 
 <h3 id="stream-lab">Try streaming locally: windowed counts with a watermark <span class="tag classic">Local + classic</span></h3>
@@ -2282,6 +2289,7 @@ dbutils.jobs.taskValues.set(key="row_count", value=orders.count())</code></pre><
 <p class="tip">Prefer importing functions from <code>.py</code> files in the repo (<code>from my_pkg.transforms import clean_orders</code>) over <code>%run</code>: imports are testable and versioned. Notebook-scoped libraries install with <code>%pip install</code>.</p>
 
 <h3 id="compute-choice">Choose compute</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose serverless.</strong> Choose classic jobs compute only if you need RDDs, special machines, or setup scripts.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Compute</th><th scope="col">Use for</th><th scope="col">Trade-off</th></tr></thead>
 <tbody>
@@ -2537,6 +2545,7 @@ Rows: 120 -&gt; 120</pre>
 <p class="tip">Aim for files of roughly 128 MB–1 GB. Size the count from the data: 1,000 partitions of 2 MiB coalesced to 50 gives about 40 MiB per task. Too few partitions overload each task and remove parallelism. For Delta tables, use <a href="#delta-maintenance"><code>OPTIMIZE</code></a> or optimized writes instead.</p>
 
 <h3 id="which-partition">repartition or coalesce?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose neither.</strong> Spark usually picks a good number by itself. For one output file, choose <code>repartition(1)</code>. For somewhat fewer files after light work, choose <code>coalesce(n)</code>.</p></div>
 <table class="three">
 <thead><tr><th scope="col">Question</th><th scope="col"><code>repartition(n)</code></th><th scope="col"><code>coalesce(n)</code></th></tr></thead>
 <tbody>
@@ -2569,6 +2578,7 @@ finally:
 <p class="tip">On serverless, write the intermediate result to a Delta table instead. Databricks classic also has the automatic <em>disk cache</em> for remote Parquet and Delta files, which needs no code.</p>
 
 <h3 id="which-cache">cache, checkpoint, or save a table?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>cache()</code>.</strong> Use it only if you need the same slow result twice in one job, and call <code>unpersist()</code> at the end. On Databricks serverless, save a table instead.</p></div>
 <p>If you use a result only once, do none of these.</p>
 <table class="three">
 <thead><tr><th scope="col">Way</th><th scope="col">Use it when</th><th scope="col">Good to know</th></tr></thead>

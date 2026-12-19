@@ -482,6 +482,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 </tbody></table>
 <p class="tip">Many people learn "three types": all-purpose, job, and SQL warehouse. That is a good start. Pipeline compute is the fourth one you will see in the menus.</p>
 <h3 id="db101-serverless">Serverless or classic?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose serverless.</strong> It starts in seconds, and there is nothing to size. Choose classic only if you need something on the last row of this table.</p></div>
 <p><strong>Serverless is not another type.</strong> It is a way to run notebooks, jobs, pipelines, and SQL warehouses without choosing machines.</p>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Serverless</th><th scope="col">Classic</th></tr></thead><tbody>
 <tr><th scope="row">Who picks and starts the machines?</th><td>Databricks</td><td>You do</td></tr>
@@ -490,6 +491,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">When do you need it?</th><td>Start here for most new work</td><td>For R, RDDs, special machine types, or setup scripts</td></tr>
 </tbody></table>
 <h3 id="db101-warehouse-types">The SQL warehouse types</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a serverless SQL warehouse.</strong> Choose Pro only if your workspace has no serverless.</p></div>
 <table class="three"><thead><tr><th scope="col">Type</th><th scope="col">Typical start time</th><th scope="col">Choose it when</th></tr></thead><tbody>
 <tr><th scope="row">Serverless</th><td>2 to 6 seconds</td><td>It is available to you. This is the usual choice</td></tr>
 <tr><th scope="row">Pro</th><td>About 4 minutes</td><td>Serverless isn't available, or you need your own network setup</td></tr>
@@ -519,6 +521,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <h2><span class="num">4 ·</span> First steps, if you know SQL or PySpark</h2>
 <div class="glance"><p><strong>In short:</strong> most of what you know still works. This topic shows <strong>where you type your code</strong>, and <strong>the few things that surprise people</strong>.</p><p><strong>Think of it as:</strong> driving a rental car in another country. You can drive. You only need to know which side of the road to use.</p></div>
 <h3 id="db101-where">Where do you type your code?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a notebook.</strong> It runs both SQL and Python. If you write only SQL, use the SQL editor.</p></div>
 <table class="three"><thead><tr><th scope="col">Place</th><th scope="col">Good for</th><th scope="col">Runs on</th></tr></thead><tbody>
 <tr><th scope="row">SQL editor</th><td>Queries, when you work only with SQL</td><td>A SQL warehouse</td></tr>
 <tr><th scope="row">Notebook</th><td>Python and SQL together, in small steps called <strong>cells</strong></td><td>Serverless, or a cluster. A notebook with only SQL can also use a SQL warehouse</td></tr>
@@ -618,6 +621,7 @@ spark.sql(
 |Ana     |120.0 |</pre>
 <p>If you append data with an extra column, the write stops with a schema mismatch. A Parquet folder would accept it without a word.</p></div></details></div><!--/explain-->
 <h3 id="db101-sql-or-python">SQL or PySpark?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose SQL.</strong> More people can read it, and it runs on the same engine. Change to PySpark for the first thing that is awkward in SQL, such as a loop over 50 tables.</p></div>
 <table><thead><tr><th scope="col">Use SQL when…</th><th scope="col">Use PySpark when…</th></tr></thead><tbody>
 <tr><td>You clean, join, and add up tables</td><td>You repeat the same logic for many tables</td></tr>
 <tr><td>Analysts must read or change the code</td><td>You want functions and unit tests</td></tr>
@@ -765,6 +769,7 @@ SELECT * FROM shop.silver.orders_parquet;</code></pre></div>
 <p>A Delta table refuses data that doesn't fit. This is called <strong>schema enforcement</strong>. Sometimes the new column is welcome, and then you allow it on purpose. That is <strong>schema evolution</strong>.</p>
 <p><strong>Example:</strong> the shop starts to send <code>coupon_code</code>. Without any setting, the load stops, and you find out on the first day. After you agree to the change, you allow it with <code>mergeSchema</code> or add the column yourself. Older orders then show <code>NULL</code>, because nobody recorded a coupon for them. The code is in the <a href="./pyspark-dataframe-cheatsheet.html#delta-schema">PySpark guide</a>.</p>
 <h3 id="db101-layout">Keeping tables fast</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a managed table with <code>CLUSTER BY AUTO</code>.</strong> Databricks then picks the columns and does the housekeeping. Don't start with partitions.</p></div>
 <ul>
   <li>Many tiny files make reading slow. <code>OPTIMIZE</code> combines them into larger ones.</li>
   <li><strong>Liquid clustering</strong> (<code>CLUSTER BY</code>) keeps similar rows together, so a query can skip files. Databricks recommends it for new tables instead of partitions.</li>
@@ -1058,6 +1063,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <p><strong>Example:</strong> the shop wants to rename the column <code>amount</code> in <code>shop.silver.orders</code>. Who will notice? Open the table in Catalog Explorer and choose <strong>Lineage</strong>. It shows that <code>daily_revenue</code> and <code>fact_orders</code> read this column, and which jobs and dashboards use those tables. You can warn the right people before the change, instead of after it.</p>
 <p>It also works in the other direction. When a Gold number looks wrong, lineage leads you back to the Bronze table it came from.</p>
 <h3 id="db101-managed">Managed or external?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a managed table.</strong> It is the default, and Databricks looks after the files. Choose an external table only if other tools must write to the same files.</p></div>
 <table class="three"><thead><tr><th scope="col">Kind</th><th scope="col">Who looks after the files</th><th scope="col">Use it when</th></tr></thead><tbody>
 <tr><th scope="row">Managed table</th><td>Unity Catalog. Dropping the table also removes the files later</td><td>Normal choice for new tables</td></tr>
 <tr><th scope="row">External table</th><td>You. Dropping the table leaves the files</td><td>Other tools write to the same files</td></tr>
@@ -1109,6 +1115,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row"><a href="#db101-jobs">Lakeflow Jobs</a></th><td>Runs the steps on a schedule, in order</td><td>Starts it all at 6:00</td></tr>
 </tbody></table>
 <h3 id="db101-which-ingest">Which tool for which source?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Look at where the data is.</strong> Files in S3: <strong>Auto Loader</strong>. An application or a database: a <strong>Lakeflow Connect managed connector</strong>. These two cover most projects.</p></div>
 <p>Ask one question first: <strong>where is the data now?</strong></p>
 <table class="three"><thead><tr><th scope="col">Where is the data?</th><th scope="col">Start with</th><th scope="col">In the shop</th></tr></thead><tbody>
 <tr><th scope="row">An application, such as Salesforce or Workday</th><td>Lakeflow Connect, managed connector</td><td>Customer contacts from Salesforce</td></tr>
@@ -1123,6 +1130,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 </tbody></table>
 <p class="tip"><strong>The rule behind the table:</strong> start with the tool that does the most for you. Go one step down only when it doesn't support your source, or you need something it can't do. Databricks gives the same advice.</p>
 <h3 id="db101-connect-or-loader">Lakeflow Connect or Auto Loader?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose by what you already have.</strong> Files already arrive in S3: <strong>Auto Loader</strong>. The data is still in an application or a database that has a connector: the <strong>managed connector</strong>. If both are possible, don't build an export only to use Auto Loader. That is one more thing to look after.</p></div>
 <p>The names can confuse you. <strong>Lakeflow Connect</strong> is the name of the whole family of ways to bring data in, and in the documentation Auto Loader now belongs to it. When people ask "Connect or Auto Loader?", they usually mean a <strong>managed connector</strong> or <strong>Auto Loader</strong>.</p>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Managed connector</th><th scope="col">Auto Loader</th></tr></thead><tbody>
 <tr><th scope="row">Where does it read?</th><td>Inside the application or database</td><td>Files in cloud storage, such as S3</td></tr>
@@ -1140,6 +1148,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 </ul>
 <p>You can use both in one project: a connector for the orders and Auto Loader for the price files. Both write Bronze tables, and everything after that is the same.</p>
 <h3 id="db101-copy-or-query">Copy the data, or query it where it is?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Copy the data.</strong> Databricks recommends this for most cases. Query it where it is only to try an idea, or for a few rows now and then.</p></div>
 <p>You don't always need to load anything. <strong>Lakehouse Federation</strong> lets you query another database from Databricks. The data stays there, and you can only read it.</p>
 <table class="three"><thead><tr><th scope="col">Choose</th><th scope="col">Use it when</th><th scope="col">Be careful</th></tr></thead><tbody>
 <tr><th scope="row"><strong>Copy it</strong> (ingest)</th><td>Many people or reports read it, the tables are large, or you need its history</td><td>The copy is only as new as the last load</td></tr>
@@ -1148,6 +1157,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 </tbody></table>
 <p><strong>Example:</strong> one analyst wants to look at yesterday's returns in PostgreSQL. Federation is enough. Next month 50 people open a returns dashboard every morning. Now copy the table, so that they don't slow down the checkout.</p>
 <h3 id="db101-batch-stream">Batch or streaming?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a stream that runs once an hour or once a day, and stops.</strong> It loads only what is new, and you pay only while it works. In a pipeline, choose a scheduled update. In code, use <code>trigger(availableNow=True)</code>. Let it run all day only if somebody acts on the data within minutes.</p></div>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Batch</th><th scope="col">Streaming</th></tr></thead><tbody>
 <tr><th scope="row">When does it run?</th><td>At set times, such as every night</td><td>All the time, or whenever there is new data</td></tr>
 <tr><th scope="row">What does it read?</th><td>Whatever your query asks for</td><td>Only what is new since last time</td></tr>
@@ -1157,6 +1167,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <h3 id="db101-etl">ETL or ELT?</h3>
 <p>The letters stand for <strong>extract</strong>, <strong>transform</strong>, and <strong>load</strong>. ETL cleans the data first and then loads it. ELT loads it first and cleans it afterwards. The medallion layers follow ELT: <code>abc</code> is loaded into Bronze, and Silver decides what to do with it. The benefit is that you still have the original if your cleaning rule was wrong.</p>
 <h3 id="db101-cdc">Query the table, or read its change log?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose query-based.</strong> It is easier to set up, and no gateway runs all day. It needs a column such as <code>updated_at</code> that always changes with the row. Choose log-based if you must see every delete or every change.</p></div>
 <p>For a database, Lakeflow Connect has two ways to find changes. Follow the same three changes: order 101 gets a new price, order 102 is deleted, and order 103 is added.</p>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Query-based</th><th scope="col">Log-based CDC</th></tr></thead><tbody>
 <tr><th scope="row">How does it find changes?</th><td>Asks for rows where <code>updated_at</code> is newer than last time</td><td>Reads the database's own record of changes</td></tr>
@@ -1166,13 +1177,14 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row">Price changed twice between runs</th><td>Only the last price is seen</td><td>Both can be seen</td></tr>
 <tr><th scope="row">What must you set up?</th><td>A column that always changes when the row changes</td><td>Change capture in the database, a user for reading it, and a network connection</td></tr>
 </tbody></table>
-<p><strong>How to choose:</strong> use query-based when a scheduled copy of the latest values is enough. Use log-based when you must see every delete or every change. Many applications never really delete a row. They set a column such as <code>deleted_at</code> (a <strong>soft delete</strong>), and a query-based connector can be told to treat that as a delete.</p>
+<p>Many applications never really delete a row. They set a column such as <code>deleted_at</code> (a <strong>soft delete</strong>), and a query-based connector can be told to treat that as a delete.</p>
 <div class="callout warn"><p><strong>Watch out:</strong></p><ul>
   <li>The log-based database connectors use an <strong>ingestion gateway</strong> that runs all the time on classic compute. Include it in your cost estimate.</li>
   <li>Databases keep their change log for a limited time. If the connector is stopped for too long, the log may be gone, and you must load the whole table again.</li>
   <li>SQL Server has two features with similar names. <em>Change Data Capture</em> keeps each change. <em>Change Tracking</em> only says which rows changed, so steps in between can be lost. If both are on, Lakeflow Connect uses Change Tracking.</li>
 </ul></div>
 <h3 id="db101-scd">Keep history, or only the latest value?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Type 1.</strong> Most tables need only the current value. Choose Type 2 for the few where a report must show an old value, such as the city of a customer or the price of a product. You can't add the history later, so ask before the first load.</p></div>
 <p>You choose this for the table you write to. The names come from data warehousing: <strong>SCD</strong> means <em>slowly changing dimension</em>.</p>
 <table class="three"><thead><tr><th scope="col">Setting</th><th scope="col">What you have after the price change</th><th scope="col">Use it when</th></tr></thead><tbody>
 <tr><th scope="row">Type 1: history off</th><td>One row: 101 is $120</td><td>You only need the current value</td></tr>
@@ -1181,13 +1193,13 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <p class="tip">To build both types yourself and compare the results, go to <a href="#db101-uc8">use case 8</a>.</p>
 <p>With history off, the Bronze table is a copy of the current source. It is not a record of everything that happened, so you can't use it to replay old changes.</p>
 <h3 id="db101-auto-loader">Files: which tool?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose Auto Loader.</strong> In SQL, that is a <strong>streaming table</strong>. It is also what Databricks recommends for files that keep arriving. <code>COPY INTO</code> still works for some thousands of files, and <code>read_files</code> is for a first look.</p></div>
 <table class="three"><thead><tr><th scope="col">Tool</th><th scope="col">Does it remember what it loaded?</th><th scope="col">Use it for</th></tr></thead><tbody>
 <tr><th scope="row"><code>read_files</code> in SQL, <code>spark.read</code> in Python</th><td>No. It reads everything each time</td><td>Looking at files, or a one-time load</td></tr>
 <tr><th scope="row"><code>COPY INTO</code> (SQL)</th><td>Yes</td><td>Scheduled loads, up to thousands of files. See <a href="#db101-uc2">use case 2</a></td></tr>
 <tr><th scope="row"><strong>Auto Loader</strong> (Python), or a streaming table (SQL)</th><td>Yes, in a checkpoint</td><td>Files that keep arriving, also millions. See <a href="#db101-uc6">use case 6</a>, or the <a href="./pyspark-dataframe-cheatsheet.html#auto-loader">Python code</a></td></tr>
 </tbody></table>
 <p><strong>Example:</strong> a supplier sends one file a day. <code>COPY INTO</code> in a daily job is enough. A website writes a new file every few seconds. Use Auto Loader, because looking through a folder with a million files each time would be slow.</p>
-<p class="tip">Starting something new in SQL? Databricks now recommends a <strong>streaming table</strong> over <code>COPY INTO</code>, because it handles more files. <code>COPY INTO</code> still works, and is easy to understand.</p>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>Why does a query on updated_at miss deletes?</strong> The row is gone, so no query can return it. You need the change log, a soft-delete column, or a separate comparison of keys.</li>
@@ -1214,6 +1226,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row">Materialized view</th><td>Stores the result of a query. A refresh brings it up to date</td><td>Joins and totals in Gold</td></tr>
 </tbody></table>
 <h3 id="db101-which-table">Table, view, materialized view, or streaming table?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose by layer.</strong> Bronze: a <strong>streaming table</strong>. Gold: a <strong>materialized view</strong>. For a short name on a quick query, use a view. Use a normal table when your own job writes the rows.</p></div>
 <p>All four answer to a <code>SELECT</code>. The difference is <strong>when the work is done</strong>.</p>
 <table class="three"><thead><tr><th scope="col">Kind</th><th scope="col">When is the work done?</th><th scope="col">Use it for</th></tr></thead><tbody>
 <tr><th scope="row">Table</th><td>When your job writes to it</td><td>Data that you change yourself, with <code>INSERT</code>, <code>UPDATE</code>, or <code>MERGE</code></td></tr>
@@ -1290,12 +1303,14 @@ def daily_revenue():
 <p>If event 5 arrives before event 1, the result is the same, because <code>seq</code> decides and not the time of arrival. <code>seq</code> must never be <code>NULL</code>.</p>
 <p>Run this as a pipeline, not as a normal notebook. <code>AUTO CDC</code> needs serverless pipelines, or the Pro or Advanced edition.</p></div></details></div><!--/explain-->
 <h3 id="db101-expect">Three things to do with a bad row</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose plain <code>expect</code>.</strong> You see how many rows are bad, and lose none. Drop or stop only after you know what the bad rows are.</p></div>
 <table class="three"><thead><tr><th scope="col">Rule</th><th scope="col">What happens</th><th scope="col">Use it when</th></tr></thead><tbody>
 <tr><th scope="row"><code>expect</code></th><td>Keeps the row and counts it</td><td>You want to know, but it isn't serious</td></tr>
 <tr><th scope="row"><code>expect_or_drop</code></th><td>Leaves the row out and counts it</td><td>The row is useless without the value</td></tr>
 <tr><th scope="row"><code>expect_or_fail</code></th><td>Stops the update</td><td>Wrong data would be worse than late data</td></tr>
 </tbody></table>
 <h3 id="db101-which-change">Which way to change a table?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>MERGE INTO</code> on the key.</strong> It handles new and changed rows, and a second run changes nothing. It doesn't remove rows that are missing from your file. If you have the complete day or month, replace it instead.</p></div>
 <p>Ask: <strong>what did I receive, and what must happen to the old rows?</strong></p>
 <table class="three"><thead><tr><th scope="col">What you have</th><th scope="col">Use</th><th scope="col">In the shop</th></tr></thead><tbody>
 <tr><th scope="row">Only new rows, never corrected</th><td><code>INSERT INTO</code>, or an append flow</td><td>Clicks on the website</td></tr>
@@ -1310,6 +1325,7 @@ def daily_revenue():
 <p><strong>Example: the same file, run twice by mistake.</strong> With <code>INSERT INTO</code>, every row is there twice. With <code>INSERT OVERWRITE</code>, <code>REPLACE WHERE</code>, or <code>MERGE</code> on the key, the table is the same as after the first run. Choose one of these when a job may be started again.</p>
 <div class="callout warn"><p><strong>Watch out:</strong> <code>REPLACE WHERE</code> deletes the rows that match your condition and then adds the new ones. If a new row doesn't match the condition, the command normally stops and changes nothing. If your file for March has only half of March, the other half is gone.</p></div>
 <h3 id="db101-choose-silver">MERGE, AUTO CDC, or materialized view?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose AUTO CDC for changes, and a materialized view for results.</strong> Write your own MERGE only if neither fits.</p></div>
 <table><thead><tr><th scope="col">Your situation</th><th scope="col">Start with</th></tr></thead><tbody>
 <tr><th scope="row">The table is simply the result of a query</th><td>Materialized view</td></tr>
 <tr><th scope="row">You receive inserts, updates, and deletes</th><td>AUTO CDC</td></tr>
@@ -1337,6 +1353,7 @@ def daily_revenue():
 <ol class="flow"><li>Trigger<span class="flow-note">6:00, or a new file</span></li><li>Run the pipeline<span class="flow-note">Bronze, Silver, Gold</span></li><li>Check the numbers<span class="flow-note">stop if they are wrong</span></li><li>Refresh the dashboard<span class="flow-note">only after the check</span></li></ol>
 <p><strong>Pipeline or job?</strong> A pipeline keeps tables up to date. A job decides when things run and what comes next. A job often has a pipeline as one of its tasks.</p>
 <h3 id="db101-triggers">When should the job start?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a schedule.</strong> It is the easiest to understand and to repair. Choose a file trigger if nobody can say when the file comes.</p></div>
 <table class="three"><thead><tr><th scope="col">Start it</th><th scope="col">Use it when</th><th scope="col">In the shop</th></tr></thead><tbody>
 <tr><th scope="row">On a schedule</th><td>People expect the result at a fixed time</td><td>The sales report at 6:00</td></tr>
 <tr><th scope="row">When a file arrives</th><td>You don't know when the file comes</td><td>The supplier sends prices some time in the morning</td></tr>

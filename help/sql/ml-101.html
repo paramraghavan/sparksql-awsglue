@@ -389,6 +389,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <div class="glance"><p><strong>In short:</strong> a model is <strong>one step in a data pipeline</strong>. The steps before and after it are work you already know.</p><p><strong>Think of it as:</strong> a restaurant. The model is the stove. Without good ingredients, delivered on time, the stove doesn't help.</p></div>
 <figure class="diagram"><img src="./ml-101/bigpicture.svg" width="760" height="330" loading="lazy" alt="Sources, clean tables, features, a model, and scores from left to right. A person or system acts, the real result is recorded, and it becomes the next training data."><figcaption>The blue boxes are tables. The loop at the bottom is what keeps a model useful.</figcaption></figure>
 <h3 id="ml101-rules">A rule or a model?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the rule.</strong> Write it in SQL first. It is quick, easy to explain, and gives you the number that a model must beat. Many projects can stop there.</p></div>
 <figure class="diagram"><img src="./ml-101/rules.svg" width="760" height="250" loading="lazy" alt="A rule takes data and a rule written by a person and gives an answer. Machine learning takes data and past answers and gives a model."><figcaption>With a rule, you write the pattern. With machine learning, you supply examples of it.</figcaption></figure>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Use a rule or SQL</th><th scope="col">Try a model</th></tr></thead><tbody>
 <tr><th scope="row">Can you write the pattern down?</th><td>Yes: "refill is 5 days late"</td><td>No: many small signs together</td></tr>
@@ -1437,6 +1438,7 @@ rule: late now, then often late           0.325        0.309              0.260 
 <h3 id="ml101-measure">What the calls would find</h3>
 <figure class="diagram"><img src="./ml-101/confusion.svg" width="760" height="330" loading="lazy" alt="A table with four boxes for the test: 509 found, 1,022 calls not needed, 1,104 missed, and 27,997 left alone. Precision is 33 percent and recall is 32 percent."><figcaption>This is called a confusion matrix. The numbers are from the logistic model in the lab.</figcaption></figure>
 <h3 id="ml101-metrics">Which number for which question</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose precision and recall for the number your team can handle.</strong> If the answer is a number, choose the mean absolute error. Don't use accuracy when "yes" is rare.</p></div>
 <table class="three"><thead><tr><th scope="col">Number</th><th scope="col">Plain question</th><th scope="col">Use it when</th></tr></thead><tbody>
 <tr><th scope="row">Precision</th><td>Of those we picked, how many were real?</td><td>Each pick costs time or money</td></tr>
 <tr><th scope="row">Recall</th><td>Of the real ones, how many did we pick?</td><td>A miss is expensive or dangerous</td></tr>
@@ -1447,6 +1449,7 @@ rule: late now, then often late           0.325        0.309              0.260 
 <tr><th scope="row">Mean absolute error</th><td>How far off are we, on average?</td><td>The answer is a number, such as packs or dollars</td></tr>
 </tbody></table>
 <h3 id="ml101-threshold">Where do you draw the line?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose the number of cases your team can check.</strong> If they can make 1,500 calls, take the 1,500 highest chances. You don't need a formula to start.</p></div>
 <p>The model gives a chance. People decide what to do with it. Here is the same model with four sizes of team:</p>
 <table><thead><tr><th scope="col">The team calls</th><th scope="col">Calls</th><th scope="col">Real problems among them</th><th scope="col">Of all problems, found</th></tr></thead><tbody>
 <tr><td>Top 1%</td><td>306</td><td>65%</td><td>12%</td></tr>
@@ -1489,6 +1492,7 @@ train[NUMBERS + WORDS].to_parquet("training_sample.parquet")      # for monitori
 <div class="glance"><p><strong>In short:</strong> a model creates value when <strong>somebody acts on the score</strong>. A table that arrives every morning is usually enough.</p><p><strong>Think of it as:</strong> the weather forecast. It's printed once a day, and that is enough to decide about an umbrella.</p></div>
 <figure class="diagram"><img src="./ml-101/serve.svg" width="760" height="300" loading="lazy" alt="Batch scoring: a features table, a job with the model file, a scores table, and a worklist. An API: an application, a service with the model file, an answer, and a decision."><figcaption>Start with batch. Build an API only when somebody waits for the answer.</figcaption></figure>
 <h3 id="ml101-batch">Score every loan, on a schedule</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose this way, not an API.</strong> Most teams work from a daily or monthly list. Build the API in the next part only if somebody waits for the answer.</p></div>
 <div class="snippet"><div class="snippet-head"><span>Python · Score, explain, and save <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">with duckdb.connect("mortgage.duckdb") as db:
     loans = db.execute("SELECT * FROM loan_features WHERE as_of = ? ORDER BY loan_id",
                        [AS_OF]).df()
@@ -1684,6 +1688,7 @@ July, really:           6.4%</pre>
 <p>It helps, but it closes only about a third of the gap. In July, the newest complete answers were from January, before the hard times began. <strong>This delay is the real problem:</strong> with a six-month label, every correction is six months late. Teams add an early signal with a shorter label, such as "30 days late next month", to see a change sooner.</p>
 </details>
 <h3 id="ml101-retrain">Train again, safely</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose a fixed rhythm, such as twice a year, and watch the results.</strong> Train earlier if the predictions stop coming true. Always compare the new model with the old one before you switch.</p></div>
 <ol>
   <li>Run the same steps with newer months. The result is a new version.</li>
   <li>Compare the old and the new model on the same recent test period.</li>
@@ -2675,6 +2680,7 @@ QUALIFY row_number() OVER (PARTITION BY loan_id
 <div class="glance"><p><strong>In short:</strong> the calls you need most of the time, and <strong>which model to start with</strong>. Use this topic to look things up.</p><p><strong>Think of it as:</strong> the labels on a toolbox. You don't learn them by heart, but you know which drawer to open.</p></div>
 <p>All examples use <code>learn_loans.csv</code> from the lessons. Run them with <code>python quick_notes.py</code>.</p>
 <h3 id="ml101-notes-which">Which tool for which job?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose SQL to prepare the data, pandas to look at it, and scikit-learn for the model.</strong> These three are enough to start, and for most projects with tables. Choose PySpark only when the data doesn't fit on one computer.</p></div>
 <table class="three"><thead><tr><th scope="col">Tool</th><th scope="col">Use it for</th><th scope="col">Choose something else when</th></tr></thead><tbody>
 <tr><th scope="row">SQL (DuckDB, or your warehouse)</th><td>Joins, filters, and totals on large tables. Features by date</td><td>You need a model or a loop</td></tr>
 <tr><th scope="row">pandas</th><td>A table that fits in memory: look, clean, plot, and hand it to a model</td><td>It doesn't fit in memory. Use SQL or PySpark</td></tr>
@@ -2779,6 +2785,7 @@ print(joined.loc[joined.loan_id == 1, ["year", "loan_id", "team", "previous_days
 <tr><th scope="row">Part of a NumPy array</th><td><code>part = a[:2]</code> is a window on <code>a</code>. If you change it, <code>a</code> changes too</td><td><code>part = a[:2].copy()</code></td></tr>
 </tbody></table>
 <h3 id="ml101-notes-model">Which model should I use?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Choose <code>LogisticRegression</code> for yes or no, and <code>Ridge</code> for a number.</strong> Then try one more: <code>HistGradientBoosting</code>, for the same kind of answer. It is a strong choice for data in tables. Keep it only if it is clearly better on new data. These two steps cover most work with tables.</p></div>
 <p>Ask first: <strong>what does the answer look like?</strong> Then start with the first model in that row. Move on only if the next one is clearly better on new data.</p>
 <table class="three"><thead><tr><th scope="col">The answer is</th><th scope="col">Start with</th><th scope="col">Then try</th></tr></thead><tbody>
 <tr><th scope="row">A number: price, rate, days</th><td><code>LinearRegression</code> or <code>Ridge</code></td><td><code>HistGradientBoostingRegressor</code></td></tr>

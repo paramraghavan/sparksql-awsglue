@@ -1268,6 +1268,7 @@ INNER JOIN departments d
 </details>
 
             <h3>LEFT JOIN</h3>
+            <div class="note" role="note"><strong>Not sure? Ask if a row may disappear.</strong> If every employee must stay in the result, choose <code>LEFT JOIN</code>. If you want only the rows that match on both sides, choose <code>INNER JOIN</code>.</div>
             <p class="sql-question">Show every employee’s name and department name. Keep employees without a matching department.</p>
 <details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
 <pre><code>-- All rows from left, NULLs if no match
@@ -1452,6 +1453,7 @@ ORDER BY e.emp_id, s.sale_id;</code></pre>
             <h1>Aggregation - GROUP BY & HAVING</h1><p><strong>Grain:</strong> one row per GROUP BY combination. WHERE filters source rows; HAVING filters groups. Include each selected non-aggregate expression in the grouping for clear, portable SQL. Define whether missing values count before choosing COUNT(*) or COUNT(column).</p>
 
             <h3>COUNT(*) and COUNT expressions</h3>
+            <div class="note" role="note"><strong>Not sure? Choose <code>COUNT(*)</code> to count rows.</strong> After a <code>LEFT JOIN</code>, count a column that is never empty in the right table. Otherwise an employee with no sales counts as 1.</div>
             <p class="sql-question">For the values 10, 10, 20, and NULL, compare the row count, the count of a constant, the count of known amounts, and the count of distinct known amounts.</p>
 <details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
 <pre id="aggregate-count-variants"><code>WITH amounts(amount) AS (VALUES (10), (10), (20), (NULL))
@@ -1659,6 +1661,7 @@ UNPIVOT (employees FOR salary_band IN (under_90k, k90_to_120k, k120_plus));</cod
             <h1>Union & Set Operations</h1>
 
             <h3>UNION - Combine Results</h3>
+            <div class="note" role="note"><strong>Not sure? Choose <code>UNION ALL</code>.</strong> It keeps every row and does less work. Choose <code>UNION</code> only when you want duplicates removed.</div>
             <p class="sql-question">Show distinct employee names for people who earn more than 120,000 or were hired before January 1, 2019.</p>
 <details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
 <pre><code>-- Distinct names from either group
@@ -1728,6 +1731,7 @@ WHERE cnt >= 2;</code></pre>
 </details>
 
             <h3>EXISTS</h3>
+            <div class="note" role="note"><strong>Not sure? Choose <code>EXISTS</code> to keep rows that have a match, and <code>NOT EXISTS</code> to find rows that have none.</strong> Neither one adds rows, and a NULL doesn't break them. <code>NOT IN</code> returns nothing if the list has a NULL.</div>
             <p class="sql-question">Show the names of employees who have made at least one sale.</p>
 <details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
 <pre><code>-- Employees who have made sales
@@ -1774,6 +1778,7 @@ FROM employees e1;</code></pre>
             </div>
 
             <h3 id="sql-interview-cte">Subquery, CTE, or temporary table</h3>
+<div class="note" role="note"><strong>Not sure? Choose a CTE.</strong> It gives each step a name, so others can read it from top to bottom. Use a temporary table only if several statements need the same rows.</div>
             <p>Use a subquery for a short query nested where it is needed, or a CTE to name intermediate results within a statement. Use a temporary table when you need stored intermediate rows across several statements, such as a staged list of high earners that you will inspect and join. In SQLite, you can index a temp table if repeated lookups justify it. Scope and materialization behavior depend on the engine. <a href="https://www.sqlite.org/lang_createindex.html" target="_blank" rel="noopener noreferrer">SQLite indexes</a> · <a href="https://www.sqlite.org/lang_with.html" target="_blank" rel="noopener noreferrer">SQLite CTEs</a></p>
 
             <h3>Simple CTE</h3>
@@ -1863,6 +1868,7 @@ SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with 
             </ul>
 
             <h3 id="sql-interview-ranks">ROW_NUMBER / RANK / DENSE_RANK</h3>
+            <div class="note" role="note"><strong>Not sure? Choose <code>ROW_NUMBER</code> to get exactly one row for each group.</strong> Add a second sort column, so that the result is the same each time. Choose <code>DENSE_RANK</code> if people with equal values must all be shown.</div>
             <p>All three number rows within each department. They differ when salaries tie:</p>
             <ul>
                 <li><strong>ROW_NUMBER:</strong> A unique number within each department, starting at 1. Add a unique tie-breaker to make it predictable.</li>
