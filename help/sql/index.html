@@ -112,6 +112,10 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
                     <span class="name">PySpark DataFrame Cheatsheet</span>
                     <span class="description">Copyable patterns for file I/O, joins, windows, partitions, and Delta.</span>
                 </a>
+                <a href="./databricks-101.html" target="_blank" rel="noopener">
+                    <span class="name">Databricks 101</span>
+                    <span class="description">For SQL and PySpark developers new to Databricks: ideas, pictures, and step-by-step use cases. Also a refresher.</span>
+                </a>
             </section>
             <a href="./snowflake-guide.html" target="_blank" rel="noopener">
                 <span class="name">Snowflake Developer Guide</span>
@@ -134,7 +138,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";

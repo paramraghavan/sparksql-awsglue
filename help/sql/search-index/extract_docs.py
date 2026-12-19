@@ -16,6 +16,7 @@ PAGES = {  # file → (page label shown in results)
     "snowflake-guide.html": "Snowflake",
     "pyspark-dataframe-cheatsheet.html": "PySpark & Databricks",
     "pyspark-101.html": "PySpark 101",
+    "databricks-101.html": "Databricks 101",
     "sql.html": "SQL",
 }
 clean = lambda s: re.sub(r"\s+", " ", s or "").strip()

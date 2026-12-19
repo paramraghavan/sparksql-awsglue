@@ -272,6 +272,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#delta-lake">9 · Delta Lake</a>
     <a href="#streaming">10 · Streaming &amp; incremental</a>
     <a href="#databricks">11 · Databricks essentials</a>
+    <a href="./databricks-101.html">Databricks 101 →</a>
     <p>Operate</p>
     <a href="#performance">12 · Performance</a>
     <a href="#misc">13 · Debug &amp; troubleshoot</a>
@@ -373,6 +374,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#window" data-search="window latest row per key dedupe row_number running total lag qualify">Keep the latest row per key</a></th><td><code>row_number().over(w)</code></td></tr>
 <tr><th scope="row"><a href="#pandas-udf" data-search="udf python function pandas vectorized custom logic">Run custom Python logic</a></th><td><code>@pandas_udf</code></td></tr>
 <tr><th scope="row"><a href="#delta-merge" data-search="upsert merge incremental cdc delta insert update">Upsert into Delta</a></th><td><code>MERGE INTO</code></td></tr>
+<tr><th scope="row"><a href="#delta-scd" data-search="scd scd1 scd2 type 1 type 2 slowly changing dimension history valid_from valid_to is_current">Keep history of changes (SCD2)</a></th><td><code>merge_key + valid_to</code></td></tr>
 <tr><th scope="row"><a href="#delta-history" data-search="time travel history restore version undo rollback">Undo a bad write</a></th><td><code>DESCRIBE HISTORY / RESTORE</code></td></tr>
 <tr><th scope="row"><a href="#auto-loader" data-search="auto loader cloudfiles incremental files land stream ingest s3">Load new files as they arrive</a></th><td><code>Auto Loader</code></td></tr>
 <tr><th scope="row"><a href="#foreach-batch" data-search="stream merge foreachbatch upsert streaming">Upsert from a stream</a></th><td><code>foreachBatch + MERGE</code></td></tr>
@@ -1445,7 +1447,7 @@ print(psdf["amount"].sum())</code></pre></div>
 <!-- ============================== 9. DELTA ============================== -->
 <section id="delta-lake">
 <h2><span class="num">9 ·</span> Delta Lake <span class="tag db">Databricks</span></h2>
-<nav class="section-links" aria-label="In this section"><a href="#delta">Create</a> · <a href="#delta-writes">Append / overwrite</a> · <a href="#delta-merge">MERGE</a> · <a href="#delta-update-delete">Update / delete</a> · <a href="#delta-replace-where">replaceWhere</a> · <a href="#delta-history">Time travel</a> · <a href="#delta-schema">Schema evolution</a> · <a href="#delta-cdf">Change Data Feed</a> · <a href="#delta-maintenance">OPTIMIZE &amp; VACUUM</a> · <a href="#liquid-clustering">Clustering</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#delta">Create</a> · <a href="#delta-writes">Append / overwrite</a> · <a href="#delta-merge">MERGE</a> · <a href="#delta-scd">SCD1 / SCD2</a> · <a href="#delta-update-delete">Update / delete</a> · <a href="#delta-replace-where">replaceWhere</a> · <a href="#delta-history">Time travel</a> · <a href="#delta-schema">Schema evolution</a> · <a href="#delta-cdf">Change Data Feed</a> · <a href="#delta-maintenance">OPTIMIZE &amp; VACUUM</a> · <a href="#liquid-clustering">Clustering</a></nav>
 <p class="lead"><strong>Mental model:</strong> a Delta table is a folder of Parquet files plus a <code>_delta_log</code> transaction log. Every write commits a new <strong>version</strong> to the log. That gives you ACID transactions, <code>MERGE</code>/<code>UPDATE</code>/<code>DELETE</code>, schema enforcement, and time travel on plain object storage. On Databricks it is the default table format.</p>
 <div class="callout warn"><p><strong>Run order:</strong> <a href="#delta">create the scratch table</a> first, then run the write examples in order (or recreate the table for a clean start). Replace <code>my_catalog.my_schema</code> with a schema you can write to.</p></div>
 
@@ -1546,6 +1548,182 @@ source = changed.unionByName(inserted)
 <div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
 <p>Run it after the SQL version and no row changes, because both versions of 101 have <code>source_seq</code> 2. If nothing happens on a first run either, check whether you forgot <code>.execute()</code>.</p></div></details></div><!--/explain-->
 </details>
+
+<h3 id="delta-scd">Keep history, or only the latest value: SCD1 and SCD2</h3>
+<p><strong>SCD</strong> means <strong>slowly changing dimension</strong>. A dimension describes a person or thing, such as a customer. Now and then a detail changes, and you choose what happens to the old value.</p>
+<table>
+<thead><tr><th scope="col"></th><th scope="col">SCD1</th><th scope="col">SCD2</th></tr></thead>
+<tbody>
+<tr><td><strong>What it does</strong></td><td>Writes over the old value</td><td>Ends the old row and adds a new one</td></tr>
+<tr><td><strong>Rows for each customer</strong></td><td>One</td><td>One for each version, with dates</td></tr>
+<tr><td><strong>Use it when</strong></td><td>Only the latest value matters, such as a phone number</td><td>Reports must show what was true on that day, such as sales by city</td></tr>
+<tr><td><strong>Example: Ana moves from Austin to Denver</strong></td><td>All her sales count for Denver</td><td>Her old sales stay in Austin</td></tr>
+</tbody></table>
+<p class="tip">New to the idea? <a href="./databricks-101.html#db101-uc8">Databricks 101 explains it step by step</a>, with SQL and a pipeline version. Here you build the same example as functions that work for many tables.</p>
+<h4>1. Make the example tables</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Customers for SCD1 and SCD2</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def customer_rows(rows):
+    return spark.createDataFrame(
+        rows, "customer_id INT, name STRING, city STRING, changed_on STRING"
+    ).withColumn("changed_on", F.to_date("changed_on"))
+
+first_load = customer_rows([(1, "Ana", "Austin", "2026-01-01"),
+                            (2, "Ben", "Boise",  "2026-01-01")])
+# March 10: Ana moved, Ben is the same, Cy is new
+updates = customer_rows([(1, "Ana", "Denver", "2026-03-10"),
+                         (2, "Ben", "Boise",  "2026-03-10"),
+                         (3, "Cy",  "Reno",   "2026-03-10")])
+
+suffix = uuid4().hex[:8]
+scd1_table = f"{delta_schema}.customers_scd1_{suffix}"
+scd2_table = f"{delta_schema}.customers_scd2_{suffix}"
+
+first_load.write.format("delta").saveAsTable(scd1_table)
+(
+    first_load.withColumnRenamed("changed_on", "valid_from")
+    .withColumn("valid_to", F.lit(None).cast("date"))
+    .withColumn("is_current", F.lit(True))
+    .write.format("delta").saveAsTable(scd2_table)
+)</code></pre></div>
+<div class="explain" data-explain="9017345a69"><p class="explain-head">What this does</p><p>Makes two customer tables with the same two people, and a small batch of updates.</p>
+<p><strong>When to use it:</strong> Once, before the next examples. It needs <code>delta_schema</code> from <a href="#delta">the first Delta example</a>.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>first_load</code> is what you know in January. <code>updates</code> arrives on March 10.</li><li>The SCD1 table keeps the columns as they are.</li><li>The SCD2 table has three more: <code>valid_from</code>, <code>valid_to</code>, and <code>is_current</code>. An empty <code>valid_to</code> means "still true".</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<p>No output. Each table has two rows: Ana in Austin, and Ben in Boise.</p></div></details></div><!--/explain-->
+<h4>2. SCD1: keep only the latest value</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · SCD1 as a function</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from delta.tables import DeltaTable
+
+def apply_scd1(updates, table, key, order_col):
+    newest_first = Window.partitionBy(key).orderBy(F.col(order_col).desc())
+    latest = (
+        updates.withColumn("_rn", F.row_number().over(newest_first))
+        .where("_rn = 1").drop("_rn")
+    )
+    (
+        DeltaTable.forName(spark, table).alias("t")
+        .merge(latest.alias("s"), f"t.{key} = s.{key}")
+        .whenMatchedUpdateAll(condition=f"s.{order_col} &gt; t.{order_col}")
+        .whenNotMatchedInsertAll()
+        .execute()
+    )
+
+apply_scd1(updates, scd1_table, "customer_id", "changed_on")
+spark.table(scd1_table).orderBy("customer_id").show()</code></pre></div>
+<div class="explain" data-explain="e6657b538a"><p class="explain-head">What this does</p><p>Writes over the old values of known customers, and adds new customers.</p>
+<p><strong>When to use it:</strong> When nobody asks what the value was before.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The window keeps the newest row for each key. So two changes for one customer in a batch are no problem.</li><li><code>whenMatchedUpdateAll</code> writes over the row, but only if the update is newer.</li><li><code>whenNotMatchedInsertAll</code> adds new customers.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">city</th><th scope="col">changed_on</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Ana</td><td>Denver</td><td>2026-03-10</td></tr>
+<tr><td>2</td><td>Ben</td><td>Boise</td><td>2026-03-10</td></tr>
+<tr><td>3</td><td>Cy</td><td>Reno</td><td>2026-03-10</td></tr>
+</tbody></table>
+<p>Austin is gone. Running it again gives the same table.</p></div></details></div><!--/explain-->
+<h4>3. SCD2: keep every version</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · SCD2 as a function</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def apply_scd2(updates, table, key, order_col, track):
+    if not updates.groupBy(key).count().where("count &gt; 1").isEmpty():
+        raise ValueError(f"More than one row for the same {key}")
+
+    target = DeltaTable.forName(spark, table)
+    differs = " OR ".join(f"NOT (s.{c} &lt;=&gt; t.{c})" for c in track)
+    is_change = f"s.{order_col} &gt; t.valid_from AND ({differs})"
+
+    # Changed keys a second time, with an empty merge_key: these become new rows
+    current = target.toDF().where("is_current")
+    new_versions = (
+        updates.alias("s")
+        .join(current.alias("t"), F.expr(f"s.{key} = t.{key}"))
+        .where(is_change).select("s.*")
+        .withColumn("merge_key", F.lit(None).cast(updates.schema[key].dataType))
+    )
+    staged = updates.withColumn("merge_key", F.col(key)).unionByName(new_versions)
+
+    new_row = {c: f"s.{c}" for c in [key, *track]}
+    new_row.update(valid_from=f"s.{order_col}", valid_to="NULL", is_current="true")
+    (
+        target.alias("t")
+        .merge(staged.alias("s"), f"t.{key} = s.merge_key AND t.is_current")
+        .whenMatchedUpdate(condition=is_change, set={
+            "valid_to": f"s.{order_col}", "is_current": "false"})
+        .whenNotMatchedInsert(values=new_row)
+        .execute()
+    )
+
+apply_scd2(updates, scd2_table, "customer_id", "changed_on", ["name", "city"])
+spark.table(scd2_table).orderBy("customer_id", "valid_from").show()</code></pre></div>
+<div class="explain" data-explain="ba0449d720"><p class="explain-head">What this does</p><p>Ends the current row of a customer who changed, adds the new version, and adds new customers, all in one commit.</p>
+<p><strong>When to use it:</strong> When old reports must not change after somebody moves.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first check stops if a key is in the batch twice. Without it, a <em>new</em> customer who is there twice gets two current rows, and no error.</li><li><code>track</code> lists the columns that need history. <code>&lt;=&gt;</code> compares them and also works with <code>NULL</code>.</li><li>A changed customer goes into <code>staged</code> twice, because one source row can do only one thing in a <code>MERGE</code>.</li><li>The copy with a real <code>merge_key</code> ends the old row. The copy with an empty one never matches, so it is added as the new row.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">city</th><th scope="col">valid_from</th><th scope="col">valid_to</th><th scope="col">is_current</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Ana</td><td>Austin</td><td>2026-01-01</td><td>2026-03-10</td><td>false</td></tr>
+<tr><td>1</td><td>Ana</td><td>Denver</td><td>2026-03-10</td><td>NULL</td><td>true</td></tr>
+<tr><td>2</td><td>Ben</td><td>Boise</td><td>2026-01-01</td><td>NULL</td><td>true</td></tr>
+<tr><td>3</td><td>Cy</td><td>Reno</td><td>2026-03-10</td><td>NULL</td><td>true</td></tr>
+</tbody></table>
+<p>Ben didn't change, so he has no new version. A second run added 0 rows and updated 0 rows.</p></div></details></div><!--/explain-->
+<h4>4. Join to a table with history</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Use the version that was true on that day</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">sales = spark.createDataFrame(
+    [(1, "2026-02-10", 100), (1, "2026-04-05", 50)],
+    "customer_id INT, order_date STRING, amount INT",
+).withColumn("order_date", F.to_date("order_date"))
+
+s, c = sales.alias("s"), spark.table(scd2_table).alias("c")
+on_that_day = (
+    (F.col("s.customer_id") == F.col("c.customer_id"))
+    &amp; (F.col("s.order_date") &gt;= F.col("c.valid_from"))
+    &amp; (F.col("c.valid_to").isNull() | (F.col("s.order_date") &lt; F.col("c.valid_to")))
+)
+joined = s.join(c, on_that_day, "left")
+assert joined.count() == sales.count(), "A sale matched more than one version"
+
+joined.groupBy("c.city").agg(F.sum("s.amount").alias("sales")).orderBy("city").show()</code></pre></div>
+<div class="explain" data-explain="df3fe8d956"><p class="explain-head">What this does</p><p>Finds the right version of the customer for each sale, then adds up sales by city.</p>
+<p><strong>When to use it:</strong> Every time you join to an SCD2 table.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The join matches the customer <em>and</em> the date.</li><li><code>valid_to</code> is the first day that is not included. A sale on March 10 counts for Denver.</li><li><code>"left"</code> keeps sales without a matching customer. The <code>assert</code> stops if a sale was counted more than once.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">city</th><th scope="col">sales</th></tr></thead>
+<tbody>
+<tr><td>Austin</td><td>100</td></tr>
+<tr><td>Denver</td><td>50</td></tr>
+</tbody></table>
+<p>With <code>customer_id</code> as the only condition, the total was <strong>300 in place of 150</strong>, because each sale matched both versions of Ana. If you need only today's city, filter with <code>is_current</code> first.</p></div></details></div><!--/explain-->
+<details id="delta-scd2-days">
+<summary>Several changes for one customer in the same batch</summary>
+<div class="snippet"><div class="snippet-head"><span>Python · Apply the batch one day at a time</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">several = customer_rows([(1, "Ana", "Reno",  "2026-05-01"),
+                         (1, "Ana", "Miami", "2026-06-01")])
+
+days = [r.changed_on for r in
+        several.select("changed_on").distinct().orderBy("changed_on").collect()]
+for day in days:
+    apply_scd2(several.where(F.col("changed_on") == F.lit(day)),
+               scd2_table, "customer_id", "changed_on", ["name", "city"])
+
+spark.table(scd2_table).where("customer_id = 1").orderBy("valid_from").show()</code></pre></div>
+<div class="explain" data-explain="a45cd758a4"><p class="explain-head">What this does</p><p>Splits the batch by date and applies the oldest day first.</p>
+<p><strong>When to use it:</strong> After a few missed runs, when one batch holds several days.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The list of days is short, so <code>collect()</code> is fine here.</li><li>Each pass has at most one row for each customer.</li><li>Each pass is its own commit. If the job stops halfway, run it again. Days that are done change nothing.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
+<table>
+<thead><tr><th scope="col">city</th><th scope="col">valid_from</th><th scope="col">valid_to</th><th scope="col">is_current</th></tr></thead>
+<tbody>
+<tr><td>Austin</td><td>2026-01-01</td><td>2026-03-10</td><td>false</td></tr>
+<tr><td>Denver</td><td>2026-03-10</td><td>2026-05-01</td><td>false</td></tr>
+<tr><td>Reno</td><td>2026-05-01</td><td>2026-06-01</td><td>false</td></tr>
+<tr><td>Miami</td><td>2026-06-01</td><td>NULL</td><td>true</td></tr>
+</tbody></table>
+<p>If a customer can change twice on the same day, use a timestamp in place of a date. With many days or very large tables, <code>AUTO CDC</code> in a <a href="#declarative-pipelines">Lakeflow pipeline</a> is a better choice.</p></div></details></div><!--/explain-->
+</details>
+<div class="callout warn"><p><strong>What these functions don't do:</strong> <code>apply_scd2</code> ignores a change that is older than the current row, and it doesn't notice deleted customers. If changes can arrive late, use <code>AUTO CDC … STORED AS SCD TYPE 2</code>, which puts them in the right order. <a href="#delta-history">Time travel</a> doesn't replace SCD2, because <code>VACUUM</code> removes old versions.</p></div>
 
 <h3 id="delta-update-delete">Update or delete specific rows</h3>
 <p>For one-off corrections. Preview the filter first; each statement commits its own version.</p>
@@ -1742,7 +1920,7 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <div class="explain-example"><p><strong>Example</strong> (real output, open-source Delta 4.0.0):</p>
 <p><code>DESCRIBE DETAIL</code> shows <code>clusteringColumns</code> as <code>[customer_id, order_date]</code>. The query <code>WHERE customer_id = 42</code> can now skip files that hold only other customers.</p>
 <p>With <a href="#write">folder partitions</a>, a million customers would mean a million folders. On a small table, under about 1 GB, you won't notice a difference.</p></div></details></div><!--/explain-->
-<div class="callout ok remember"><p><strong>Remember:</strong> Delta = Parquet + a transaction log. <code>MERGE</code> with a sequence guard makes loads replay-safe, <code>replaceWhere</code> replaces a slice atomically, history lets you undo, and <code>VACUUM</code> limits how far back you can go.</p></div>
+<div class="callout ok remember"><p><strong>Remember:</strong> Delta = Parquet + a transaction log. <code>MERGE</code> with a sequence guard makes loads replay-safe, <a href="#delta-scd">SCD2</a> keeps old values, <code>replaceWhere</code> replaces a slice atomically, history lets you undo, and <code>VACUUM</code> limits how far back you can go.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/delta/merge">MERGE</a> · <a href="https://docs.databricks.com/aws/en/delta/selective-overwrite">Selective overwrite</a> · <a href="https://docs.databricks.com/aws/en/delta/history">History</a> · <a href="https://docs.databricks.com/aws/en/delta/update-schema">Schema updates</a> · <a href="https://docs.databricks.com/aws/en/delta/delta-change-data-feed">Change Data Feed</a> · <a href="https://docs.databricks.com/aws/en/delta/clustering">Liquid clustering</a> · <a href="https://docs.databricks.com/aws/en/delta/vacuum">VACUUM</a></p>
 </section>
 
@@ -1892,6 +2070,8 @@ def upsert_batch(batch_df, batch_id):
 <h2><span class="num">11 ·</span> Databricks essentials <span class="tag db">Databricks</span></h2>
 <nav class="section-links" aria-label="In this section"><a href="#unity-catalog">Unity Catalog</a> · <a href="#dbutils">dbutils, widgets, secrets</a> · <a href="#compute-choice">Choose compute</a> · <a href="#jobs">Jobs &amp; deployment</a> · <a href="#declarative-pipelines">Declarative pipelines</a></nav>
 
+<div class="callout"><p><strong>New to Databricks, or need a refresher?</strong> <a href="./databricks-101.html">Databricks 101</a> explains the ideas in pictures: the lakehouse, compute, medallion layers, Unity Catalog, and Lakeflow. This section is the short version for writing code.</p></div>
+
 <h3 id="unity-catalog">Unity Catalog: names, volumes, and permissions</h3>
 <ul>
   <li><strong>Tables</strong> use three-part names: <code>catalog.schema.table</code>. Set defaults with <code>spark.sql("USE CATALOG my_catalog")</code> and <code>USE SCHEMA</code>, but use full names in jobs.</li>
@@ -1928,7 +2108,7 @@ dbutils.jobs.taskValues.set(key="row_count", value=orders.count())</code></pre><
 <table class="three">
 <thead><tr><th scope="col">Compute</th><th scope="col">Use for</th><th scope="col">Trade-off</th></tr></thead>
 <tbody>
-<tr><th scope="row">Serverless notebooks and jobs</th><td>Most new PySpark work and scheduled jobs</td><td>Instant start, no tuning; no RDD, <code>sparkContext</code>, or <code>cache()</code>.</td></tr>
+<tr><th scope="row">Serverless notebooks and jobs</th><td>Most new PySpark work and scheduled jobs</td><td>Instant start, no tuning; no RDD or <code>sparkContext</code>. <code>cache()</code> is only a preview feature there.</td></tr>
 <tr><th scope="row">Classic jobs compute</th><td>Jobs needing custom libraries, init scripts, specific instance types, or RDDs</td><td>Full control; slower start; you tune size.</td></tr>
 <tr><th scope="row">All-purpose (interactive) cluster</th><td>Shared development</td><td>Costs more per hour than jobs compute; set auto-termination.</td></tr>
 <tr><th scope="row">SQL warehouse</th><td>SQL-only dashboards, BI, and dbt</td><td>Runs SQL, not PySpark.</td></tr>
@@ -1952,25 +2132,25 @@ databricks bundle run -t dev my_job</code></pre></div>
 <p>You change a job from 2 to 4 workers in the YAML file. The team reviews it in Git, you run <code>deploy -t dev</code>, test it, and then <code>deploy -t prod</code>. Nobody clicks in the production workspace.</p>
 <p>If somebody does change the job by hand there, the next deploy puts it back to what the file says.</p></div></details></div><!--/explain-->
 
-<h3 id="declarative-pipelines">Lakeflow Declarative Pipelines (formerly Delta Live Tables)</h3>
+<h3 id="declarative-pipelines">Lakeflow pipelines (formerly Delta Live Tables, or DLT)</h3>
 <p>Instead of writing streams, checkpoints, and MERGE yourself, declare each table as a function. The pipeline works out dependencies, manages incremental processing, and enforces data-quality <strong>expectations</strong>.</p>
-<div class="snippet"><div class="snippet-head"><span>Python · Pipeline source file (runs inside a pipeline, not a notebook)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import dlt
+<div class="snippet"><div class="snippet-head"><span>Python · Pipeline source file (runs inside a pipeline, not a notebook)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
-@dlt.table(comment="Raw orders, loaded incrementally")
+@dp.table(comment="Raw orders, loaded incrementally")
 def orders_bronze():
     return (spark.readStream.format("cloudFiles")
             .option("cloudFiles.format", "json")
             .load("/Volumes/my_catalog/my_schema/my_volume/landing/orders"))
 
-@dlt.table(comment="Clean orders")
-@dlt.expect_or_drop("valid_order_id", "order_id IS NOT NULL")
+@dp.table(comment="Clean orders")
+@dp.expect_or_drop("valid_order_id", "order_id IS NOT NULL")
 def orders_silver():
-    return dlt.read_stream("orders_bronze").withColumn("status", F.lower(F.trim("status")))</code></pre></div>
+    return spark.readStream.table("orders_bronze").withColumn("status", F.lower(F.trim("status")))</code></pre></div>
 <div class="explain" data-explain="c534868ade"><p class="explain-head">What this does</p><p>Describes two tables. Databricks works out how to build them and in which order.</p>
 <p><strong>When to use it:</strong> When you want a pipeline with quality checks, and don't want to manage streams and checkpoints yourself.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li><code>@dlt.table</code> turns a function into a table. The function's name becomes the table's name.</li><li><code>orders_bronze</code> loads new files as they are.</li><li><code>expect_or_drop</code> removes rows that have no order ID, and counts them.</li><li><code>read_stream("orders_bronze")</code> connects the second table to the first.</li></ol>
+<ol><li><code>@dp.table</code> turns a function into a table. The function's name becomes the table's name.</li><li><code>orders_bronze</code> loads new files as they are.</li><li><code>expect_or_drop</code> removes rows that have no order ID, and counts them.</li><li><code>readStream.table("orders_bronze")</code> connects the second table to the first.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
 <p>1,000 rows arrive and 3 have no <code>order_id</code>:</p>
 <table>
@@ -1980,8 +2160,8 @@ def orders_silver():
 <tr><td><code>expect_or_drop</code></td><td>997 are kept</td></tr>
 <tr><td><code>expect_or_fail</code></td><td>The update stops</td></tr>
 </tbody></table>
-<p>Run it as a pipeline. In a normal notebook, <code>import dlt</code> fails.</p></div></details></div><!--/explain-->
-<p class="tip">Newer runtimes also offer <code>from pyspark import pipelines as dp</code> (Spark Declarative Pipelines) with the same idea. For CDC into current-state tables, pipelines provide <code>AUTO CDC</code> (<code>apply_changes</code>), which handles ordering and deletes for you.</p>
+<p>Run it as a pipeline. It does not build the tables in a normal notebook.</p></div></details></div><!--/explain-->
+<p class="tip">Older code uses <code>import dlt</code> and <code>@dlt.table</code>. It still works, but Databricks recommends the new names. For changes from a database, pipelines provide <code>AUTO CDC</code> (formerly <code>apply_changes</code>), which handles ordering and deletes for you: see <a href="./databricks-101.html#db101-pipeline-code">the full example in Databricks 101</a>.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> three-part names for tables, <code>/Volumes</code> for files, secrets for credentials, widgets for parameters, serverless by default, and bundles plus CI to deploy.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/">Unity Catalog</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-utils">dbutils</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Serverless limitations</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Bundles</a> · <a href="https://docs.databricks.com/aws/en/dlt/">Declarative pipelines</a></p>
 </section>
@@ -2900,7 +3080,7 @@ print("Target:", target)</code></pre></div>
 </tbody></table>
 <p>After both deliveries the table has 7 orders. Load the second file again and there are still 7.</p>
 <p><strong>Careful:</strong> call it with the <em>small</em> second file and <code>"full"</code>, and the table has only 2 rows left. The checks can't see that mistake. For important tables, also stop if the new file has far fewer rows than the table.</p></div></details></div><!--/explain-->
-<p class="tip">Replaying the incremental file leaves the rows unchanged. Source deletes need an explicit delete rule, and history (SCD type 2) needs a separate design.</p>
+<p class="tip">Replaying the incremental file leaves the rows unchanged. Source deletes need an explicit delete rule, and history needs <a href="#delta-scd">SCD2</a>.</p>
 
 <h3 id="business-app">Business transformation app: monthly paid revenue <span class="tag">Local + Databricks</span></h3>
 <p>Reads orders, cleans status, joins regions, and writes a monthly report partitioned by month.</p>
@@ -3282,7 +3462,7 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
   ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
-  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
+  ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];
 const page = decodeURIComponent(location.pathname.split("/").pop()) || "index.html";
