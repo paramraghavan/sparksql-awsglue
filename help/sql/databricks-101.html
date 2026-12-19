@@ -164,6 +164,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -323,6 +335,32 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><span class="tag">Tested</span> This code was run on open-source Spark 4.0.1 and Delta Lake 4.0.0, with the catalog name (<code>shop.</code> or <code>workspace.</code>) removed. The results shown are real. Only <code>CREATE CATALOG</code> was left out, because it needs Databricks.</li>
   <li><span class="tag db">Databricks</span> This code needs a Databricks workspace. It follows the Databricks documentation but was not run for this page.</li>
 </ul></div>
+<h3 id="db101-tasks-index">Jump to a task</h3>
+<table class="task-index">
+<thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#db101-first-query" data-search="first query notebook sql editor start">Run my first query</a></th><td><code>SELECT … FROM catalog.schema.table</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc1" data-search="load csv json file create table upload">Turn a file into a table</a></th><td><code>read_files</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc2" data-search="incremental load new files cloudfiles">Load only the new files</a></th><td><code>Auto Loader, COPY INTO</code></td></tr>
+<tr><th scope="row"><a href="#db101-which-ingest" data-search="which ingestion tool salesforce kafka sharepoint api zerobus source choose">Choose a tool to bring data in</a></th><td><code>Table by source</code></td></tr>
+<tr><th scope="row"><a href="#db101-connect-or-loader" data-search="lakeflow connect vs auto loader managed connector difference when to use cloudfiles">Choose Lakeflow Connect or Auto Loader</a></th><td><code>Side by side</code></td></tr>
+<tr><th scope="row"><a href="#db101-copy-or-query" data-search="lakehouse federation vs ingest copy query in place delta sharing opensharing">Choose: copy the data, or query it there</a></th><td><code>Federation</code></td></tr>
+<tr><th scope="row"><a href="#db101-which-change" data-search="insert overwrite merge update replace where auto cdc snapshot which manipulate data">Choose how to change a table</a></th><td><code>INSERT, REPLACE WHERE, MERGE</code></td></tr>
+<tr><th scope="row"><a href="#db101-which-table" data-search="view vs materialized view vs streaming table difference">Choose a view, materialized view, or streaming table</a></th><td><code>Four kinds</code></td></tr>
+<tr><th scope="row"><a href="#db101-triggers" data-search="file arrival trigger schedule table update continuous">Choose when a job starts</a></th><td><code>Schedule, file, table</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc3" data-search="silver deduplicate upsert clean">Clean data and remove duplicates</a></th><td><code>MERGE INTO</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc7" data-search="overwrite full refresh reference city state">Replace a lookup table</a></th><td><code>INSERT OVERWRITE</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc8" data-search="slowly changing dimension history type 2">Keep history, or only the newest value</a></th><td><code>SCD1, SCD2</code></td></tr>
+<tr><th scope="row"><a href="#db101-history" data-search="time travel version rollback undo">See or undo a change</a></th><td><code>DESCRIBE HISTORY, RESTORE</code></td></tr>
+<tr><th scope="row"><a href="#db101-grants" data-search="permission denied access grant use catalog">Give a team access</a></th><td><code>GRANT SELECT</code></td></tr>
+<tr><th scope="row"><a href="#db101-mask" data-search="pii mask row filter private">Hide a private column</a></th><td><code>Column mask</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc5" data-search="schedule job task cron workflow">Run it every day</a></th><td><code>Lakeflow Jobs</code></td></tr>
+<tr><th scope="row"><a href="#db101-choose-silver" data-search="dlt declarative pipeline choose">Choose MERGE, AUTO CDC, or a materialized view</a></th><td><code>Decision table</code></td></tr>
+<tr><th scope="row"><a href="#db101-slow-dash" data-search="slow dashboard warehouse queue">Find out why a dashboard is slow</a></th><td><code>Query profile</code></td></tr>
+<tr><th scope="row"><a href="#db101-cost" data-search="cost dbu bill expensive">Find out what costs money</a></th><td><code>Compute table</code></td></tr>
+<tr><th scope="row"><a href="#db101-uc-errors" data-search="error failed fix problem">Fix an error in the project</a></th><td><code>Error table</code></td></tr>
+<tr><th scope="row"><a href="#db101-names" data-search="renamed delta live tables dlt workflows lakeflow">Find the new name of an old product</a></th><td><code>Old and new names</code></td></tr>
+</tbody></table>
 <h3 id="db101-free">Try it for free</h3>
 <p><strong>Databricks Free Edition</strong> costs nothing and is meant for learning. It is serverless only, with daily limits, one small SQL warehouse, and up to five job tasks at the same time. It doesn't include the database change connectors, R, or Scala, and you can't use it for commercial work. When you have an account, <a href="#db101-first-query">run your first query</a>, then <a href="#db101-usecases">build the small project</a>.</p>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/free-edition">Free Edition</a> · <a href="https://docs.databricks.com/aws/en/getting-started/free-edition-limitations">its limits</a></p>
@@ -375,6 +413,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><strong>What is the difference between a data lake and a lakehouse?</strong> A lake stores files. A lakehouse adds tables on top of those files, with ACID transactions, fixed types, history, and access rules.</li>
   <li><strong>Why not run reports on the checkout database?</strong> Large reports compete with customers for the same computer. They also often need data from several systems.</li>
   <li><strong>What does "separate storage and compute" give you?</strong> You can stop the computers without losing data, and give each team its own computers on the same tables.</li>
+<li><strong>Why not simply copy everything into a warehouse?</strong> Then you pay for two copies and keep them in step. And images, logs, and machine learning often need the files anyway.</li>
 </ul></div>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/lakehouse/">What is a lakehouse?</a> · <a href="https://docs.databricks.com/aws/en/sql/get-started/data-warehousing-concepts">Data warehousing architecture</a></p>
 
@@ -588,6 +627,8 @@ spark.sql(
   <li><strong>Your UPDATE with a FROM clause fails. What do you use?</strong> MERGE INTO. It updates one table from another.</li>
   <li><strong>A notebook works on your cluster but fails on serverless. What do you check first?</strong> RDD or sparkContext calls, Spark settings, /mnt or /dbfs paths, and packages that are installed on the cluster only.</li>
   <li><strong>How do you get a SQL result into Python?</strong> In a notebook, use _sqldf, or run the query with spark.sql(). Both give you a DataFrame.</li>
+<li><strong>You forgot the <code>WHERE</code> in an <code>UPDATE</code> on a Delta table. What now?</strong> Find the version before it with <code>DESCRIBE HISTORY</code>, then run <code>RESTORE TABLE … TO VERSION AS OF …</code>. Do it soon, and tell others who wrote to the table after you.</li>
+<li><strong>The result under your cell looks complete. Can you be sure?</strong> No. A notebook shows only the first rows of a large result. Count the rows, or save the result as a table.</li>
 </ul></div>
 <p class="sources">Go deeper: <a href="./sql.html">SQL guide</a> · <a href="./pyspark-dataframe-cheatsheet.html#sql-map">SQL and PySpark side by side</a>. Docs: <a href="https://docs.databricks.com/aws/en/notebooks/notebooks-code">Notebooks</a> · <a href="https://docs.databricks.com/aws/en/notebooks/widgets">Widgets</a> · <a href="https://docs.databricks.com/aws/en/spark/connect-vs-classic">Spark Connect compared with Spark Classic</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Serverless limits</a> · <a href="https://docs.databricks.com/aws/en/tables/temporary-tables">Temporary tables</a></p>
 
@@ -708,6 +749,8 @@ END;</code></pre></div>
   <li><strong>Is a Delta table a replacement for PostgreSQL?</strong> Not for checkout. Both have ACID transactions, but Delta is built for large loads and questions, not for thousands of tiny changes.</li>
   <li><strong>Does DELETE remove the data from storage?</strong> Not at once. It removes rows from the current version. The old files go later, with VACUUM. If the table uses deletion vectors, run REORG … APPLY (PURGE) before that.</li>
   <li><strong>What happens if a load fails halfway?</strong> Nothing is added to the log, so readers never see the unfinished files.</li>
+<li><strong>Why should nobody delete Parquet files of a Delta table by hand?</strong> The log still names them, so reading the table fails. Use <code>DELETE</code> and <code>VACUUM</code>.</li>
+<li><strong>Two jobs update the same rows at the same time. What does Delta do?</strong> One of them wins. The other gets a conflict error and must run again. No half result is saved.</li>
 </ul></div>
 <p class="sources">Go deeper: <a href="./pyspark-dataframe-cheatsheet.html#delta-merge">MERGE</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-history">History and restore</a> · <a href="./pyspark-dataframe-cheatsheet.html#delta-maintenance">OPTIMIZE and VACUUM</a> · <a href="./pyspark-dataframe-cheatsheet.html#liquid-clustering">Liquid clustering</a>. Docs: <a href="https://docs.databricks.com/aws/en/delta/">Delta Lake</a> · <a href="https://docs.databricks.com/aws/en/lakehouse/acid">ACID on Databricks</a> · <a href="https://docs.databricks.com/aws/en/transactions/">Transactions</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints">Constraints</a> · <a href="https://docs.databricks.com/aws/en/tables/operations/vacuum">VACUUM</a></p>
 
@@ -927,6 +970,7 @@ GROUP BY d.city;</code></pre></div>
   <li><strong>Does medallion replace star schema?</strong> No. Medallion describes quality steps. Star schema describes the shape of reporting tables, and it usually lives in Gold.</li>
   <li><strong>Do I always need three layers?</strong> No. If the source is already clean, or the project is small, fewer steps can be enough.</li>
   <li><strong>A dashboard number is wrong. Where do you look?</strong> Start at Gold and go back one layer at a time. The first layer with the wrong value shows you which step to fix.</li>
+<li><strong>An analyst asks for access to Bronze "to be faster". What do you answer?</strong> Bronze has duplicates, errors, and perhaps private data. Find out which column is missing, and add it to Silver or Gold.</li>
 </ul></div>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/lakehouse/medallion">Medallion architecture</a> · <a href="https://docs.databricks.com/aws/en/ldp/best-practices/dimensional-modeling">Dimensional modeling in pipelines</a></p>
 
@@ -1014,6 +1058,8 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
   <li><strong>What are the main gains from Unity Catalog?</strong> One place for permissions across workspaces, automatic lineage, and sharing without copies.</li>
   <li><strong>A user has SELECT but gets "permission denied". Why?</strong> They probably don't have USE CATALOG or USE SCHEMA on the parents.</li>
   <li><strong>What is the difference between a table and a volume?</strong> A table holds rows and columns. A volume holds files. Both have permissions.</li>
+<li><strong>You drop a managed table, and an external table. What happens to the files?</strong> Managed: Databricks removes the files later, and <code>UNDROP</code> can bring the table back for 7 days. External: the files stay, and only the name is gone.</li>
+<li><strong>Analysts need the customer table, but must not see phone numbers. Do you make a copy without them?</strong> Better not: a copy gets old. Use a column mask, or a view.</li>
 </ul></div>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/">Unity Catalog</a> · <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/upgrade/uc-only-migration">Workspaces without Hive metastore</a> · <a href="https://docs.databricks.com/aws/en/opensharing">Sharing</a></p>
 
@@ -1027,10 +1073,49 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <figure class="diagram"><img src="./databricks-101/ingest.svg" width="760" height="330" loading="lazy" alt="Files use Auto Loader, business applications and databases use Lakeflow Connect, and event streams use Structured Streaming. All of them write to Bronze tables."><figcaption>Choose the tool from where the data is.</figcaption></figure>
 <p><strong>Lakeflow</strong> is the Databricks name for moving and preparing data. It has three parts, and you find them under <em>Jobs &amp; Pipelines</em> in the workspace:</p>
 <table class="three"><thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">In the shop</th></tr></thead><tbody>
-<tr><th scope="row">Lakeflow Connect</th><td>Brings data in from applications and databases</td><td>Copies new orders from SQL Server</td></tr>
+<tr><th scope="row"><a href="#db101-connect-or-loader">Lakeflow Connect</a></th><td>Brings data in from applications, databases, files, and streams</td><td>Copies new orders from SQL Server</td></tr>
 <tr><th scope="row"><a href="#db101-pipelines">Lakeflow pipelines</a></th><td>Cleans and combines the data in tables you declare</td><td>Builds Silver and Gold</td></tr>
 <tr><th scope="row"><a href="#db101-jobs">Lakeflow Jobs</a></th><td>Runs the steps on a schedule, in order</td><td>Starts it all at 6:00</td></tr>
 </tbody></table>
+<h3 id="db101-which-ingest">Which tool for which source?</h3>
+<p>Ask one question first: <strong>where is the data now?</strong></p>
+<table class="three"><thead><tr><th scope="col">Where is the data?</th><th scope="col">Start with</th><th scope="col">In the shop</th></tr></thead><tbody>
+<tr><th scope="row">An application, such as Salesforce or Workday</th><td>Lakeflow Connect, managed connector</td><td>Customer contacts from Salesforce</td></tr>
+<tr><th scope="row">A company database, such as SQL Server or PostgreSQL</th><td>Lakeflow Connect, managed connector. <a href="#db101-cdc">Query or change log?</a></td><td>Orders from the checkout database</td></tr>
+<tr><th scope="row">Files that keep arriving in S3 or a volume</th><td>Auto Loader. <a href="#db101-auto-loader">Other file tools</a></td><td>The supplier puts price files in a folder</td></tr>
+<tr><th scope="row">Files in SharePoint or Google Drive</th><td>Lakeflow Connect, managed file connector</td><td>The budget that finance keeps in SharePoint</td></tr>
+<tr><th scope="row">A message system, such as Kafka or Kinesis</th><td>Structured Streaming, or a streaming table that reads it</td><td>Clicks on the website</td></tr>
+<tr><th scope="row">Your own program, and no message system</th><td>Zerobus Ingest: the program writes rows straight into a table</td><td>Temperature sensors in the store</td></tr>
+<tr><th scope="row">A web service with no connector</th><td>A small Python task that calls it. Save the answers as files first, then use Auto Loader</td><td>Exchange rates, once a day</td></tr>
+<tr><th scope="row">A small list that hardly changes</th><td>Replace it in full. See <a href="#db101-uc7">use case 7</a></td><td>Cities and states</td></tr>
+<tr><th scope="row">Another Databricks table</th><td>Nothing to load. Read it by its name</td><td>The customer table of another team</td></tr>
+</tbody></table>
+<p class="tip"><strong>The rule behind the table:</strong> start with the tool that does the most for you. Go one step down only when it doesn't support your source, or you need something it can't do. Databricks gives the same advice.</p>
+<h3 id="db101-connect-or-loader">Lakeflow Connect or Auto Loader?</h3>
+<p>The names can confuse you. <strong>Lakeflow Connect</strong> is the name of the whole family of ways to bring data in, and in the documentation Auto Loader now belongs to it. When people ask "Connect or Auto Loader?", they usually mean a <strong>managed connector</strong> or <strong>Auto Loader</strong>.</p>
+<table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Managed connector</th><th scope="col">Auto Loader</th></tr></thead><tbody>
+<tr><th scope="row">Where does it read?</th><td>Inside the application or database</td><td>Files in cloud storage, such as S3</td></tr>
+<tr><th scope="row">What do you do?</th><td>Fill in a form: connection, tables, target, schedule</td><td>Write a few lines of SQL or Python</td></tr>
+<tr><th scope="row">Who looks after it when the source changes?</th><td>Databricks looks after the sign-in, the source's API, and retries</td><td>You do. Auto Loader can add new columns, but you decide how</td></tr>
+<tr><th scope="row">What about changed and deleted rows?</th><td>It can apply them to your table. <a href="#db101-cdc">Deletes depend on the method</a></td><td>It only loads new files. You apply the changes in the next step, with <code>AUTO CDC</code> or <code>MERGE</code></td></tr>
+<tr><th scope="row">Can you change how it reads?</th><td>No. You choose tables, columns, and schedule</td><td>Yes. It is your code</td></tr>
+<tr><th scope="row">What runs?</th><td>A serverless pipeline. Log-based database connectors also need a gateway that is always on</td><td>A pipeline or a job that you choose</td></tr>
+</tbody></table>
+<p><strong>Three examples</strong></p>
+<ul>
+  <li><strong>You need customers from Salesforce.</strong> Use the managed connector. With Auto Loader, somebody must first export files, every day, for ever.</li>
+  <li><strong>Another tool already writes the changes of your database to S3.</strong> Use Auto Loader. The hard part is done, and the data is now files.</li>
+  <li><strong>Your database has no connector.</strong> Read it with Spark over JDBC in a job, or ask for an export to S3 and use Auto Loader.</li>
+</ul>
+<p>You can use both in one project: a connector for the orders and Auto Loader for the price files. Both write Bronze tables, and everything after that is the same.</p>
+<h3 id="db101-copy-or-query">Copy the data, or query it where it is?</h3>
+<p>You don't always need to load anything. <strong>Lakehouse Federation</strong> lets you query another database from Databricks. The data stays there, and you can only read it.</p>
+<table class="three"><thead><tr><th scope="col">Choose</th><th scope="col">Use it when</th><th scope="col">Be careful</th></tr></thead><tbody>
+<tr><th scope="row"><strong>Copy it</strong> (ingest)</th><td>Many people or reports read it, the tables are large, or you need its history</td><td>The copy is only as new as the last load</td></tr>
+<tr><th scope="row"><strong>Query it there</strong> (federation)</th><td>You try out an idea, or need a few rows now and then</td><td>Each query can put work on the other database. Ask its owner first</td></tr>
+<tr><th scope="row"><strong>Get it shared</strong> (OpenSharing, once Delta Sharing)</th><td>Another company or team already has it as a table</td><td>They decide what you see, and when it ends</td></tr>
+</tbody></table>
+<p><strong>Example:</strong> one analyst wants to look at yesterday's returns in PostgreSQL. Federation is enough. Next month 50 people open a returns dashboard every morning. Now copy the table, so that they don't slow down the checkout.</p>
 <h3 id="db101-batch-stream">Batch or streaming?</h3>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Batch</th><th scope="col">Streaming</th></tr></thead><tbody>
 <tr><th scope="row">When does it run?</th><td>At set times, such as every night</td><td>All the time, or whenever there is new data</td></tr>
@@ -1071,13 +1156,18 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row"><strong>Auto Loader</strong> (Python), or a streaming table (SQL)</th><td>Yes, in a checkpoint</td><td>Files that keep arriving, also millions. See <a href="#db101-uc6">use case 6</a>, or the <a href="./pyspark-dataframe-cheatsheet.html#auto-loader">Python code</a></td></tr>
 </tbody></table>
 <p><strong>Example:</strong> a supplier sends one file a day. <code>COPY INTO</code> in a daily job is enough. A website writes a new file every few seconds. Use Auto Loader, because looking through a folder with a million files each time would be slow.</p>
+<p class="tip">Starting something new in SQL? Databricks now recommends a <strong>streaming table</strong> over <code>COPY INTO</code>, because it handles more files. <code>COPY INTO</code> still works, and is easy to understand.</p>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>Why does a query on updated_at miss deletes?</strong> The row is gone, so no query can return it. You need the change log, a soft-delete column, or a separate comparison of keys.</li>
   <li><strong>Type 1 or Type 2?</strong> Type 1 keeps the latest value. Type 2 keeps old values too, with start and end points.</li>
   <li><strong>The connector was off for a month. What do you check?</strong> Whether the database still has the changes from that time. If not, load the table again in full.</li>
+<li><strong>A customer moves from Austin to Denver. Last year's sales must still show Austin. SCD1 or SCD2?</strong> SCD2. It keeps the old row with its dates. SCD1 would overwrite Austin.</li>
+<li><strong>A supplier sends a corrected file with the <em>same name</em>. Does Auto Loader read it again?</strong> Not by default: it has already seen this name. Ask for new names, or turn on <code>cloudFiles.allowOverwrites</code> and remove duplicates later.</li>
+<li><strong>A partner sends Salesforce data as CSV files to your S3 bucket. Managed connector or Auto Loader?</strong> Auto Loader. Look at where the data is now, not where it was born: you have files.</li>
+<li><strong>You query PostgreSQL through federation, and the checkout becomes slow. What do you change?</strong> Copy the table into Databricks, and let the reports read the copy.</li>
 </ul></div>
-<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/">Lakeflow Connect</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/query-based-overview">Query-based connectors</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/sql-server-source-setup">SQL Server setup</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/scd">History tracking</a></p>
+<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/ingestion/overview">What is Lakeflow Connect?</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/faq">Managed connector questions</a> · <a href="https://docs.databricks.com/aws/en/ldp/load">Choose a path for each source</a> · <a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Zerobus Ingest</a> · <a href="https://docs.databricks.com/aws/en/query-federation">Lakehouse Federation</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/">Lakeflow Connect</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/query-based-overview">Query-based connectors</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/sql-server-source-setup">SQL Server setup</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/scd">History tracking</a></p>
 
 </section>
 
@@ -1092,6 +1182,15 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row">Streaming table</th><td>Reads each new row once and adds or applies it</td><td>Bronze, and Silver with changes</td></tr>
 <tr><th scope="row">Materialized view</th><td>Stores the result of a query. A refresh brings it up to date</td><td>Joins and totals in Gold</td></tr>
 </tbody></table>
+<h3 id="db101-which-table">Table, view, materialized view, or streaming table?</h3>
+<p>All four answer to a <code>SELECT</code>. The difference is <strong>when the work is done</strong>.</p>
+<table class="three"><thead><tr><th scope="col">Kind</th><th scope="col">When is the work done?</th><th scope="col">Use it for</th></tr></thead><tbody>
+<tr><th scope="row">Table</th><td>When your job writes to it</td><td>Data that you change yourself, with <code>INSERT</code>, <code>UPDATE</code>, or <code>MERGE</code></td></tr>
+<tr><th scope="row">View</th><td>Each time somebody reads it. It stores no data</td><td>A short name for a query, or hiding columns. Best when the query is quick</td></tr>
+<tr><th scope="row">Materialized view</th><td>At each refresh. The result is stored</td><td>A slow join or total that many people read</td></tr>
+<tr><th scope="row">Streaming table</th><td>At each refresh, and only for new rows</td><td>Files and events that are only added</td></tr>
+</tbody></table>
+<p><strong>Example:</strong> the daily total takes 40 seconds to calculate, and 200 people open it each morning. With a view, that work can be repeated for every reader. With a materialized view, it is done once, at the refresh.</p>
 <h3 id="db101-flows">The flow types</h3>
 <p>A <strong>flow</strong> is the step that fills a table.</p>
 <table class="three"><thead><tr><th scope="col">Flow</th><th scope="col">What it does</th><th scope="col">Use it for</th></tr></thead><tbody>
@@ -1165,6 +1264,20 @@ def daily_revenue():
 <tr><th scope="row"><code>expect_or_drop</code></th><td>Leaves the row out and counts it</td><td>The row is useless without the value</td></tr>
 <tr><th scope="row"><code>expect_or_fail</code></th><td>Stops the update</td><td>Wrong data would be worse than late data</td></tr>
 </tbody></table>
+<h3 id="db101-which-change">Which way to change a table?</h3>
+<p>Ask: <strong>what did I receive, and what must happen to the old rows?</strong></p>
+<table class="three"><thead><tr><th scope="col">What you have</th><th scope="col">Use</th><th scope="col">In the shop</th></tr></thead><tbody>
+<tr><th scope="row">Only new rows, never corrected</th><td><code>INSERT INTO</code>, or an append flow</td><td>Clicks on the website</td></tr>
+<tr><th scope="row">The full list, and it is small</th><td><code>INSERT OVERWRITE</code></td><td>Cities and states</td></tr>
+<tr><th scope="row">One day or month again, complete</th><td><code>INSERT INTO … REPLACE WHERE</code></td><td>March was wrong, so you load March again</td></tr>
+<tr><th scope="row">A rule for rows that are already there</th><td><code>UPDATE</code> or <code>DELETE</code></td><td>Delete the data of one customer who asks for it</td></tr>
+<tr><th scope="row">New and changed rows, mixed</th><td><code>MERGE INTO</code></td><td>Today's orders, with some corrections</td></tr>
+<tr><th scope="row">A list of changes: insert, update, delete, with an order</th><td><code>AUTO CDC</code> in a pipeline</td><td>Changes from the checkout database</td></tr>
+<tr><th scope="row">A full copy each day, and you must find what changed</th><td><code>AUTO CDC FROM SNAPSHOT</code> in a pipeline</td><td>The supplier's complete price list, and you want its history</td></tr>
+<tr><th scope="row">A result that comes from other tables</th><td>Materialized view</td><td>Daily revenue</td></tr>
+</tbody></table>
+<p><strong>Example: the same file, run twice by mistake.</strong> With <code>INSERT INTO</code>, every row is there twice. With <code>INSERT OVERWRITE</code>, <code>REPLACE WHERE</code>, or <code>MERGE</code> on the key, the table is the same as after the first run. Choose one of these when a job may be started again.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> <code>REPLACE WHERE</code> deletes the rows that match your condition and then adds the new ones. If a new row doesn't match the condition, the command normally stops and changes nothing. If your file for March has only half of March, the other half is gone.</p></div>
 <h3 id="db101-choose-silver">MERGE, AUTO CDC, or materialized view?</h3>
 <table><thead><tr><th scope="col">Your situation</th><th scope="col">Start with</th></tr></thead><tbody>
 <tr><th scope="row">The table is simply the result of a query</th><td>Materialized view</td></tr>
@@ -1177,8 +1290,11 @@ def daily_revenue():
   <li><strong>What does "declarative" mean here?</strong> You describe the result. The pipeline decides the order, what is new, and what to retry.</li>
   <li><strong>Streaming table or materialized view?</strong> A streaming table handles each new row once. A materialized view keeps a query result correct, also when older rows change.</li>
   <li><strong>Why does AUTO CDC need a sequence column?</strong> Events can arrive late or in the wrong order. The sequence says which one is newest.</li>
+<li><strong>A row breaks a rule with plain <code>expect</code>. Is it removed?</strong> No. It is kept and counted. Use <code>expect_or_drop</code> to remove it, or <code>expect_or_fail</code> to stop.</li>
+<li><strong>You must load one wrong day again. Do you need <code>MERGE</code>?</strong> Not if you have the complete day. <code>INSERT INTO … REPLACE WHERE</code> is simpler, and also removes rows that should never have been there.</li>
+<li><strong>The source sends no changes, only a full file every night. Can you still keep history?</strong> Yes. <code>AUTO CDC FROM SNAPSHOT</code> compares each file with the one before it.</li>
 </ul></div>
-<p class="sources">Go deeper: <a href="./pyspark-dataframe-cheatsheet.html#declarative-pipelines">Pipelines in the PySpark guide</a> · <a href="./pyspark-dataframe-cheatsheet.html#foreach-batch">Do it yourself with foreachBatch</a>. Docs: <a href="https://docs.databricks.com/aws/en/ldp/concepts/flows">Flows</a> · <a href="https://docs.databricks.com/aws/en/ldp/cdc">AUTO CDC</a> · <a href="https://docs.databricks.com/aws/en/ldp/expectations">Expectations</a></p>
+<p class="sources">Go deeper: <a href="./pyspark-dataframe-cheatsheet.html#declarative-pipelines">Pipelines in the PySpark guide</a> · <a href="./pyspark-dataframe-cheatsheet.html#foreach-batch">Do it yourself with foreachBatch</a>. Docs: <a href="https://docs.databricks.com/aws/en/data-engineering/tables-views">Tables and views</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-dml-insert-into">INSERT and REPLACE WHERE</a> · <a href="https://docs.databricks.com/aws/en/ldp/concepts/flows">Flows</a> · <a href="https://docs.databricks.com/aws/en/ldp/cdc">AUTO CDC</a> · <a href="https://docs.databricks.com/aws/en/ldp/expectations">Expectations</a></p>
 
 </section>
 
@@ -1189,6 +1305,15 @@ def daily_revenue():
 <p>A notebook runs when you press a button. Real work has to run without you, in the right order, and tell somebody when it fails. <strong>Lakeflow Jobs</strong> does that. A <strong>job</strong> is made of <strong>tasks</strong>: a notebook, a SQL file, a pipeline, or a Python program.</p></div>
 <ol class="flow"><li>Trigger<span class="flow-note">6:00, or a new file</span></li><li>Run the pipeline<span class="flow-note">Bronze, Silver, Gold</span></li><li>Check the numbers<span class="flow-note">stop if they are wrong</span></li><li>Refresh the dashboard<span class="flow-note">only after the check</span></li></ol>
 <p><strong>Pipeline or job?</strong> A pipeline keeps tables up to date. A job decides when things run and what comes next. A job often has a pipeline as one of its tasks.</p>
+<h3 id="db101-triggers">When should the job start?</h3>
+<table class="three"><thead><tr><th scope="col">Start it</th><th scope="col">Use it when</th><th scope="col">In the shop</th></tr></thead><tbody>
+<tr><th scope="row">On a schedule</th><td>People expect the result at a fixed time</td><td>The sales report at 6:00</td></tr>
+<tr><th scope="row">When a file arrives</th><td>You don't know when the file comes</td><td>The supplier sends prices some time in the morning</td></tr>
+<tr><th scope="row">When a table changes</th><td>Another team's job fills the table first</td><td>Start when the customer table is ready</td></tr>
+<tr><th scope="row">Continuously</th><td>Data must be fresh all day</td><td>Spotting stolen cards</td></tr>
+<tr><th scope="row">By hand</th><td>You test, or repair something</td><td>Load March again</td></tr>
+</tbody></table>
+<p><strong>A file trigger and Auto Loader do different things.</strong> The trigger only <em>starts</em> the job, and looks for new files about once a minute. Auto Loader, inside the job, knows <em>which</em> files are new. They work well together: no file, no run, and no cost for compute.</p>
 <h3 id="db101-check">Check the numbers before people see them</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Stop the job if Gold and Silver disagree <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT assert_true(
   (SELECT sum(amount)  FROM shop.silver.orders WHERE status = 'paid')
@@ -1246,8 +1371,9 @@ def daily_revenue():
   <li><strong>What is the difference between a job and a pipeline?</strong> A job runs tasks at the right time and in the right order. A pipeline builds and updates tables.</li>
   <li><strong>What makes a task safe to retry?</strong> Running it twice gives the same result as running it once.</li>
   <li><strong>All tasks are green, but the dashboard is old. What happened?</strong> Probably no new data arrived. Check the newest date or event in each layer.</li>
+<li><strong>Task 4 of 6 failed. Must you run everything again?</strong> No. Use <strong>Repair run</strong>. It runs the failed task and those that depend on it.</li>
 </ul></div>
-<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/jobs/">Lakeflow Jobs</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Bundles</a></p>
+<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/jobs/">Lakeflow Jobs</a> · <a href="https://docs.databricks.com/aws/en/jobs/triggers">Schedules and triggers</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Bundles</a></p>
 
 </section>
 
@@ -1277,6 +1403,7 @@ def daily_revenue():
   <li><strong>Does a SQL warehouse hold my data?</strong> No. It only runs queries. The data is in cloud storage.</li>
   <li><strong>Bigger size, or more clusters?</strong> A bigger size helps one heavy query. More clusters help when many queries wait.</li>
   <li><strong>Must BI tools use a SQL warehouse?</strong> It is the recommended choice, because it is made for many readers at once. Some tools can also connect to a cluster.</li>
+<li><strong>The first query in the morning takes a minute, and the next ones two seconds. Why?</strong> The warehouse was stopped and had to start, and nothing was in the cache yet. A serverless warehouse starts faster.</li>
 </ul></div>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/">SQL warehouses</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior">Sizing and queues</a></p>
 
@@ -1874,6 +2001,7 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <ul>
   <li><strong>When do you overwrite a whole table?</strong> When it is small and the source always sends the full list. Check the new list first.</li>
   <li><strong>A total doubled after you joined to an SCD2 table. Why?</strong> The join used only the key, so each sale matched every version of the customer. Add the date, or use only current rows.</li>
+<li><strong>You replace a lookup table while others read it. What do they see?</strong> The old version until your change is complete, and then the new one. Never an empty table, if you use one <code>INSERT OVERWRITE</code> or <code>CREATE OR REPLACE TABLE</code>.</li>
 </ul></div>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/query-based-pipeline">Query-based ingestion</a> · <a href="https://docs.databricks.com/aws/en/ldp/cdc">AUTO CDC</a> · <a href="https://docs.databricks.com/aws/en/tables/history">Table history</a></p>
 
@@ -2321,6 +2449,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

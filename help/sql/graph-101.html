@@ -164,6 +164,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -297,6 +309,26 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <div><h3>I build data pipelines</h3><p>Python and PySpark.</p><ol><li><a href="#g101-model">Design the graph</a></li><li><a href="#g101-load">Load it: batch and streaming</a></li><li><a href="#g101-convert">From tables or big data to a graph</a></li><li><a href="#g101-fast">Make it fast</a></li><li><a href="#g101-work">Use it at work</a></li></ol></div>
   <div><h3>I work with ML or AI</h3><p>You want better features.</p><ol><li><a href="#g101-algos">Graph algorithms</a></li><li><a href="#g101-ml">A model with graph facts</a></li><li><a href="#g101-llm">Graphs and language models</a></li></ol></div>
 </div>
+<h3 id="g101-tasks-index">Jump to a task</h3>
+<table class="task-index">
+<thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#g101-docker" data-search="install docker setup browser">Start Neo4j on my Mac</a></th><td><code>docker run … neo4j</code></td></tr>
+<tr><th scope="row"><a href="#g101-where" data-search="run cypher browser shell where">Find out where to type Cypher</a></th><td><code>localhost:7474</code></td></tr>
+<tr><th scope="row"><a href="#g101-cheat" data-search="syntax match merge return where">Look up Cypher syntax</a></th><td><code>Cheat sheet</code></td></tr>
+<tr><th scope="row"><a href="#g101-sql-map" data-search="sql to cypher translation join group by">Translate SQL to Cypher</a></th><td><code>SQL and Cypher, side by side</code></td></tr>
+<tr><th scope="row"><a href="#g101-changed" data-search="deprecated removed syntax version upgrade">Fix old syntax that fails now</a></th><td><code>Old and new</code></td></tr>
+<tr><th scope="row"><a href="#g101-node-or" data-search="modeling design node property">Decide: node, relationship, or property</a></th><td><code>Table</code></td></tr>
+<tr><th scope="row"><a href="#g101-convert-tables" data-search="primary key foreign key composite convert rdbms">Turn tables and keys into a graph</a></th><td><code>Keys become constraints</code></td></tr>
+<tr><th scope="row"><a href="#g101-batches" data-search="batch load python idempotent">Load many rows safely</a></th><td><code>UNWIND … MERGE</code></td></tr>
+<tr><th scope="row"><a href="#g101-spark" data-search="spark pyspark connector write">Write with PySpark</a></th><td><code>Spark connector</code></td></tr>
+<tr><th scope="row"><a href="#g101-cs-paths" data-search="shortest path hops connected">Find the shortest way</a></th><td><code>SHORTEST 1</code></td></tr>
+<tr><th scope="row"><a href="#g101-fraud" data-search="fraud ring mule loop takeover">Find a fraud pattern</a></th><td><code>Seven patterns</code></td></tr>
+<tr><th scope="row"><a href="#g101-profile" data-search="slow query profile index db hits">Find out why a query is slow</a></th><td><code>PROFILE</code></td></tr>
+<tr><th scope="row"><a href="#g101-algos" data-search="community pagerank gds algorithm">Find groups or important nodes</a></th><td><code>WCC, PageRank</code></td></tr>
+<tr><th scope="row"><a href="#g101-lineage" data-search="lineage impact downstream upstream">Find what depends on a table</a></th><td><code>Lineage</code></td></tr>
+<tr><th scope="row"><a href="#g101-traps" data-search="gotchas duplicates merge null mistakes">Avoid small mistakes in Cypher</a></th><td><code>Small things that bite</code></td></tr>
+</tbody></table>
 <div class="background">
 <p class="background-head">Background · Seven words you need</p>
 <figure class="diagram"><img src="./graph-101/words.svg" width="760" height="270" loading="lazy" alt="Two customers, Ana and Ben, are connected to the same phone. Ben is also connected to a device."><figcaption>Read it like a sentence: Ana HAS_PHONE 555-0101. Ben has it too.</figcaption></figure>
@@ -2078,6 +2110,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

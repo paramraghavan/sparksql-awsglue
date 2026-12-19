@@ -164,6 +164,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -330,6 +342,26 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><td>Pipeline</td><td>All the steps, run in order, every time</td><td>Load, check, train, score, and watch, with one command</td></tr>
 </tbody></table>
 </div>
+<h3 id="ml101-tasks-index">Jump to a task</h3>
+<table class="task-index">
+<thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#ml101-where" data-search="run lesson terminal vscode pycharm">Run a lesson</a></th><td><code>python run_lesson.py 1</code></td></tr>
+<tr><th scope="row"><a href="#ml101-kinds" data-search="classification regression clustering choose">Find out which kind of problem I have</a></th><td><code>Yes or no, number, group</code></td></tr>
+<tr><th scope="row"><a href="#ml101-notes" data-search="numpy pandas api linear logistic regression random forest which model">Look up NumPy, pandas, or a model</a></th><td><code>Quick notes</code></td></tr>
+<tr><th scope="row"><a href="#ml101-asof" data-search="point in time feature leakage as of join">Build features without looking into the future</a></th><td><code>As-of date</code></td></tr>
+<tr><th scope="row"><a href="#ml101-leak" data-search="leakage too good auc data leak">Find out why my result is too good</a></th><td><code>Leak</code></td></tr>
+<tr><th scope="row"><a href="#ml101-split" data-search="train test split time gap">Split into train and test</a></th><td><code>Split by time</code></td></tr>
+<tr><th scope="row"><a href="#ml101-metrics" data-search="metric precision recall auc average precision">Choose the right measure</a></th><td><code>Precision, recall, AUC</code></td></tr>
+<tr><th scope="row"><a href="#ml101-threshold" data-search="threshold cutoff capacity">Decide where to draw the line</a></th><td><code>Threshold</code></td></tr>
+<tr><th scope="row"><a href="#ml101-batch" data-search="batch scoring inference predict">Score every row each night</a></th><td><code>mortgage_5_score.py</code></td></tr>
+<tr><th scope="row"><a href="#ml101-drift" data-search="drift monitoring psi input change">Check if the data has changed</a></th><td><code>PSI</code></td></tr>
+<tr><th scope="row"><a href="#ml101-retrain" data-search="retrain model version replace">Train again safely</a></th><td><code>Compare old and new</code></td></tr>
+<tr><th scope="row"><a href="#ml101-fair" data-search="fairness bias group age">Check each group for fairness</a></th><td><code>Groups table</code></td></tr>
+<tr><th scope="row"><a href="#ml101-uc7" data-search="rag embeddings llm documents">Answer questions from documents</a></th><td><code>Search, then a language model</code></td></tr>
+<tr><th scope="row"><a href="#ml101-adapt" data-search="adapt customize own data">Use the pipeline for my own question</a></th><td><code>Swap table</code></td></tr>
+<tr><th scope="row"><a href="#ml101-cheat" data-search="cheat sheet summary card">See the whole method on one card</a></th><td><code>One card</code></td></tr>
+</tbody></table>
 <h3 id="ml101-labs">The labs</h3>
 <p>Almost all the code on this page comes from files you can run. <a href="./ml-101/ml-101-labs.zip">Download all the labs (zip)</a>, then follow the <a href="#ml101-setup">setup</a>.</p>
 <details><summary>See the list of labs</summary>
@@ -3234,6 +3266,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

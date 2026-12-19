@@ -191,6 +191,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -392,6 +404,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <section id="concepts">
 <h2><span class="num">1 ·</span> Core concepts: the mental model</h2>
 <nav class="section-links" aria-label="In this section"><a href="#architecture">Driver &amp; executors</a> · <a href="#lazy">Lazy evaluation</a> · <a href="#shuffle">Partitions &amp; shuffles</a> · <a href="#optimizer">Optimizer</a> · <a href="#concepts-sql">For SQL developers</a></nav>
+<div class="glance"><p><strong>In short:</strong> you describe <strong>what</strong> you want, Spark makes a plan, and many machines do the work only when you ask for a <strong>result</strong>.</p><p><strong>Think of it as:</strong> a restaurant order. The waiter writes down everything first, and the kitchen starts when you hand in the order.</p></div>
 
 <h3 id="architecture">Driver, executors, and where your code runs</h3>
 <p>A Spark application has one <strong>driver</strong> and many <strong>executors</strong>. Your Python notebook or script is the driver: it builds a plan and asks executors to run it. Executors hold the data, split into <strong>partitions</strong>, and process one partition per <strong>task</strong>.</p>
@@ -436,12 +449,17 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 </tbody></table>
 <div class="callout ok remember"><p><strong>Remember:</strong> the driver plans, executors do the work, and nothing runs until an action. If a job is <em>slow</em>, look for shuffles. If it <em>crashes on the driver</em>, look for <code>collect()</code> or <code>toPandas()</code>. If the <em>numbers are wrong</em>, look at joins and NULLs.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/cluster-overview.html">Cluster mode overview</a> · <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark SQL performance tuning</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>This line returns at once, although the folder has 1 TB: <code>spark.read.parquet(path).where("amount &gt; 10").groupBy("status").count()</code>. Did Spark do the work?</summary><p>No. These are all transformations, so Spark only made a plan. The work starts with an action, such as <code>show()</code> or a write. Spark did look at the files for a moment, to learn the columns.</p></details>
+<details><summary>A job filters, selects columns, groups by customer, and writes. Where must data move between machines?</summary><p>Only at <code>groupBy</code>: all the rows of one customer must come together. That is the shuffle. The filter and the select work on each partition alone.</p></details>
+</div>
 </section>
 
 <!-- ============================== 2. SETUP ============================== -->
 <section id="environments">
 <h2><span class="num">2 ·</span> Setup &amp; environments</h2>
 <nav class="section-links" aria-label="In this section"><a href="#where-code-runs">Where code runs</a> · <a href="#setup">Lab setup</a> · <a href="#local-jupyter">Local Jupyter</a> · <a href="#context">SparkContext</a> · <a href="#emr">Amazon EMR</a> · <a href="#spark-config">Config you will touch</a></nav>
+<div class="glance"><p><strong>In short:</strong> the same code runs on your laptop, on Databricks, and on EMR. What changes is <strong>who starts Spark</strong>, and which settings you may touch.</p><p><strong>Think of it as:</strong> the same car in three countries. The driving is the same, but the rules at the border differ.</p></div>
 
 <h3 id="where-code-runs">Where your code runs</h3>
 <table class="three">
@@ -610,12 +628,17 @@ spark.conf.set("spark.sql.session.timeZone", "UTC")</code></pre></div>
 </aside>
 
 <div class="callout ok remember"><p><strong>Remember:</strong> in Databricks and <code>spark-submit</code>, <code>spark</code> already exists; never hard-code <code>master("local")</code> in production code. If <code>sparkContext</code> fails, you are on Spark Connect (serverless or Databricks Connect): use the DataFrame API instead.</p></div>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Your notebook uses <code>spark.sparkContext.parallelize(…)</code>. It works on your laptop and fails on Databricks serverless. What do you write instead?</summary><p><code>spark.createDataFrame(…)</code>. Serverless uses Spark Connect, which has no <code>sparkContext</code> and no RDDs.</p></details>
+<details><summary>You run <code>spark.conf.set("spark.executor.memory", "8g")</code> in a running session. What happens?</summary><p>An error: this setting is fixed when Spark starts. Give it to the builder, to <code>spark-submit</code>, or to the cluster. Settings such as <code>spark.sql.shuffle.partitions</code> can change while it runs.</p></details>
+</div>
 </section>
 
 <!-- ============================== 3. FILES ============================== -->
 <section id="files">
 <h2><span class="num">3 ·</span> Read &amp; write data</h2>
 <nav class="section-links" aria-label="In this section"><a href="#fixtures">File setup</a> · <a href="#read">Read</a> · <a href="#reader-options">Reader options</a> · <a href="#bad-records">Bad records</a> · <a href="#write">Write &amp; partition</a> · <a href="#save-modes">Save modes</a> · <a href="#jdbc">Databases (JDBC)</a></nav>
+<div class="glance"><p><strong>In short:</strong> Spark reads and writes <strong>folders</strong>. Give a schema when you read, and think twice before you <strong>overwrite</strong>.</p><p><strong>Think of it as:</strong> a filing cabinet. You hand over a drawer, not a sheet of paper.</p></div>
 <p class="lead">Spark reads a <em>folder</em>, not a file: every file in the path becomes part of one DataFrame, and every write produces a folder of part files. For tables in Databricks, prefer Delta tables in Unity Catalog (<a href="#delta-lake">section 9</a>); use raw files for landing zones and exchange.</p>
 
 <h3 id="fixtures">File setup: create CSV, JSON, and Parquet inputs <span class="tag">Local + Databricks</span></h3>
@@ -792,12 +815,17 @@ orders_by_month/order_month=2025-04/part-00001-….parquet</pre>
 <p class="tip">Bounds only decide how ranges are split; rows outside them are still read. Don't set <code>numPartitions</code> higher than the source database can handle. Databricks also offers Lakehouse Federation, which queries external databases as Unity Catalog tables without JDBC code.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> always pass a schema for CSV and JSON, never drop bad rows silently, partition folders only by low-cardinality filter columns, and treat <code>append</code> as "not retry-safe".</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-data-sources-csv.html">CSV options</a> · <a href="https://spark.apache.org/docs/latest/sql-data-sources-jdbc.html">JDBC</a> · <a href="https://docs.databricks.com/aws/en/volumes/">Unity Catalog volumes</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A folder is partitioned by month. You write only March to it with <code>mode("overwrite")</code>. What happens to January and February?</summary><p>They are deleted. By default, overwrite replaces the <strong>whole</strong> folder. Set <code>spark.sql.sources.partitionOverwriteMode</code> to <code>dynamic</code> to replace only the months that you write.</p></details>
+<details><summary>Customer numbers look like <code>00123</code> in the CSV, and like <code>123</code> in Spark. Why?</summary><p><code>inferSchema</code> decided that the column is a number. Give a schema with <code>STRING</code> for this column. It is also faster, because Spark doesn't need to read the file twice.</p></details>
+</div>
 </section>
 
 <!-- ============================== 4. TRANSFORM ============================== -->
 <section id="transform">
 <h2><span class="num">4 ·</span> Select, filter, and clean</h2>
 <nav class="section-links" aria-label="In this section"><a href="#select-filter">Select &amp; filter</a> · <a href="#clean">Clean &amp; CASE</a> · <a href="#dates">Safe casts &amp; dates</a> · <a href="#with-columns">Many columns</a> · <a href="#union">Union</a> · <a href="#nested">JSON &amp; arrays</a> · <a href="#functions">Function finder</a> · <a href="#transform-gotchas">Gotchas</a></nav>
+<div class="glance"><p><strong>In short:</strong> build columns with <code>pyspark.sql.functions</code>, keep only what you need, and decide early what <strong>NULL</strong> means.</p><p><strong>Think of it as:</strong> preparing vegetables. Wash and cut first, and cooking is easy.</p></div>
 
 <h3 id="select-filter">Select, filter, sort, and limit <span class="tag">Local + Databricks</span></h3>
 <p>Columns can be named with strings (<code>"amount"</code>) or as <code>Column</code> objects (<code>F.col("amount")</code>). Use <code>F.col</code> when you need an expression: comparisons, arithmetic, <code>.alias()</code>, <code>.desc()</code>.</p>
@@ -1029,12 +1057,17 @@ big.isEmpty()        # 0.06 s</code></pre></div>
 
 <div class="callout ok remember"><p><strong>Remember:</strong> build expressions with <code>F</code> functions, parenthesize every comparison, test NULL with <code>isNull()</code>, cast with <code>try_cast</code> on raw data, and replace <code>withColumn</code> loops with one <code>select</code>.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html">PySpark functions</a> · <a href="https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html">ANSI compliance</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary><code>orders.where(F.col("status") != "paid")</code> should give all unpaid orders. Which ones are missing?</summary><p>The orders with no status. Comparing with NULL gives NULL, and <code>where</code> drops the row. Write <code>~F.col("status").eqNullSafe("paid")</code>, or fill the empty values first.</p></details>
+<details><summary>Why does <code>df.where(F.col("a") &gt; 1 &amp; F.col("b") &lt; 5)</code> fail?</summary><p>In Python, <code>&amp;</code> is stronger than <code>&gt;</code>, so it tries <code>1 &amp; F.col("b")</code> first. Put each condition in brackets: <code>(F.col("a") &gt; 1) &amp; (F.col("b") &lt; 5)</code>.</p></details>
+</div>
 </section>
 
 <!-- ============================== 5. SQL ============================== -->
 <section id="sql">
 <h2><span class="num">5 ·</span> SQL ↔ PySpark</h2>
 <nav class="section-links" aria-label="In this section"><a href="#sql-map">Translation map</a> · <a href="#temp-view">SQL on DataFrames</a> · <a href="#sql-params">Parameters</a> · <a href="#sql-views">Views</a></nav>
+<div class="glance"><p><strong>In short:</strong> SQL and DataFrames are <strong>two ways to write the same plan</strong>. Mix them, and choose the one that is easier to read.</p><p><strong>Think of it as:</strong> two languages in one family. The story is the same.</p></div>
 <p class="lead">Spark SQL and the DataFrame API are two front ends to the same engine and produce the same plan. Use whichever is clearer for each step: SQL for set logic and reports, Python for reusable functions, loops over columns, and tests.</p>
 
 <h3 id="sql-map">Translation map</h3>
@@ -1133,12 +1166,17 @@ spark.sql("SELECT COUNT(*) FROM IDENTIFIER(:tbl)", args={"tbl": "guide_orders"})
 </tbody></table>
 <div class="callout ok remember"><p><strong>Remember:</strong> SQL and DataFrames compile to the same plan, so pick whichever reads best and mix them. A CTE becomes a Python variable, <code>EXISTS</code> becomes a semi join, and values go into SQL through <code>args=</code>, never f-strings.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-ref.html">Spark SQL reference</a> · <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.SparkSession.sql.html">SparkSession.sql</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Does <code>orders.createOrReplaceTempView("orders")</code> copy the data?</summary><p>No. It only gives the DataFrame a name that SQL can use. Each query on it runs the plan again.</p></details>
+<details><summary>You want the newest order of each customer in SQL. Why can't you write <code>WHERE row_number() OVER (…) = 1</code>?</summary><p><code>WHERE</code> runs before the window functions. Number the rows in a subquery or CTE, and filter outside. On Databricks, <code>QUALIFY</code> does it in one step.</p></details>
+</div>
 </section>
 
 <!-- ============================== 6. JOINS ============================== -->
 <section id="joins">
 <h2><span class="num">6 ·</span> Joins</h2>
 <nav class="section-links" aria-label="In this section"><a href="#join-types">Join types</a> · <a href="#join-keys">Aliases &amp; grain</a> · <a href="#join-strategies">How Spark joins</a></nav>
+<div class="glance"><p><strong>In short:</strong> know what <strong>one row</strong> means on both sides. A key that appears twice in the lookup table doubles your rows.</p><p><strong>Think of it as:</strong> matching name badges to a guest list. If one name is on the list twice, one guest gets two badges.</p></div>
 <p class="lead">Before every join, decide what one output row represents and roughly how many rows you expect. Most wrong numbers in Spark come from a join whose lookup side had duplicate keys.</p>
 
 <h3 id="join-types">Inner, left, semi, and anti joins <span class="tag">Local + Databricks</span></h3>
@@ -1206,12 +1244,17 @@ print("rows before:", orders.count(), "after:", joined.count())</code></pre></di
 </tbody></table>
 <p>See the <a href="#performance-broadcast">broadcast before-and-after lab</a> to see the difference in a plan and the Spark UI.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> know your expected row count, prove the lookup key is unique, use anti joins to find what's missing, and remember NULL keys never match.</p></div>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A left join of 1,000 orders with customers gives 1,040 rows. What is wrong?</summary><p>Some customer ids appear more than once in <code>customers</code>. Check with <code>groupBy("customer_id").count().where("count &gt; 1")</code>, and fix the lookup table. Don't hide it with <code>distinct()</code>.</p></details>
+<details><summary>How do you find orders whose customer doesn't exist? Are orders with no customer id among them?</summary><p>Use a <code>left_anti</code> join. Yes, they are included: a NULL key never matches anything.</p></details>
+</div>
 </section>
 
 <!-- ============================== 7. AGGREGATE ============================== -->
 <section id="aggregate">
 <h2><span class="num">7 ·</span> Aggregations &amp; windows</h2>
 <nav class="section-links" aria-label="In this section"><a href="#group">Group &amp; pivot</a> · <a href="#agg-functions">Aggregate functions</a> · <a href="#window">Windows</a> · <a href="#window-functions">Window functions</a> · <a href="#distinct">Duplicates</a></nav>
+<div class="glance"><p><strong>In short:</strong> <code>groupBy</code> makes <strong>fewer rows</strong>. A window adds a number and <strong>keeps every row</strong>.</p><p><strong>Think of it as:</strong> a class photo against a name tag. The photo shows the group once. The tag tells each person their place in it.</p></div>
 <p class="lead"><code>groupBy</code> collapses rows into one row per group. A <strong>window</strong> computes over related rows but keeps every row, which is how you get "latest per key", running totals, and previous-row comparisons.</p>
 
 <h3 id="group">Group, count, sum, and pivot <span class="tag">Local + Databricks</span></h3>
@@ -1319,12 +1362,17 @@ After: 6</pre>
 <p><code>countDistinct</code> on a very large table is slow. If about 5% error is fine, <code>F.approx_count_distinct</code> is much faster.</p></div></details></div><!--/explain-->
 <p class="tip">Use <code>distinct()</code> for fully identical rows, <code>dropDuplicates([cols])</code> when a subset defines identity and any survivor is fine, and an ordered window when a specific survivor must win.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> <code>groupBy</code> collapses rows, windows keep them. Deduplicate with <code>row_number</code> and a deterministic order, alias every aggregate, and write <code>rowsBetween</code> explicitly for running totals.</p></div>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>What is the difference between <code>F.count("*")</code> and <code>F.count("amount")</code>?</summary><p>The first counts rows. The second counts rows where <code>amount</code> is not NULL.</p></details>
+<details><summary>A running total is ordered by date. Two orders on the same day show the <em>same</em> total. Why?</summary><p>With only <code>orderBy</code>, a window takes all rows with the same date together. Add <code>.rowsBetween(Window.unboundedPreceding, Window.currentRow)</code>, and a second sort column so that the order is clear.</p></details>
+</div>
 </section>
 
 <!-- ============================== 8. UDFS ============================== -->
 <section id="udfs">
 <h2><span class="num">8 ·</span> UDFs &amp; pandas</h2>
 <nav class="section-links" aria-label="In this section"><a href="#udf-ladder">Which tool</a> · <a href="#python-udf">Python UDF</a> · <a href="#pandas-udf">pandas UDF</a> · <a href="#apply-in-pandas">Per-group pandas</a> · <a href="#to-pandas">toPandas</a></nav>
+<div class="glance"><p><strong>In short:</strong> use a built-in function if there is one. Your own Python function is the <strong>last</strong> choice, because Spark can't look inside it.</p><p><strong>Think of it as:</strong> a translator at a meeting. It works, but every sentence takes longer.</p></div>
 
 <h3 id="udf-ladder">Choose the lightest tool that works</h3>
 <p>A Python UDF moves every row from the JVM to a Python worker and back, and the optimizer cannot see inside it. Climb this ladder only as far as you need:</p>
@@ -1442,12 +1490,17 @@ print(psdf["amount"].sum())</code></pre></div>
 
 <div class="callout ok remember"><p><strong>Remember:</strong> built-in functions first, pandas UDFs second, Python UDFs last. Handle <code>None</code> inside UDFs, declare return types, and only bring small results into pandas.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/user_guide/sql/arrow_pandas.html">Arrow and pandas UDFs</a> · <a href="https://docs.databricks.com/aws/en/udf/">Databricks UDFs</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A UDF is declared as <code>"int"</code> and returns text. What do you get?</summary><p>NULL in every row, and no error. If a UDF column is all NULL, check the declared type first.</p></details>
+<details><summary>You need a Python library for each group of rows. What do you use?</summary><p><code>groupBy(…).applyInPandas(…)</code>. Each group arrives as one pandas table. It must fit in the memory of one executor.</p></details>
+</div>
 </section>
 
 <!-- ============================== 9. DELTA ============================== -->
 <section id="delta-lake">
 <h2><span class="num">9 ·</span> Delta Lake <span class="tag db">Databricks</span></h2>
 <nav class="section-links" aria-label="In this section"><a href="#delta">Create</a> · <a href="#delta-writes">Append / overwrite</a> · <a href="#delta-merge">MERGE</a> · <a href="#delta-scd">SCD1 / SCD2</a> · <a href="#delta-update-delete">Update / delete</a> · <a href="#delta-replace-where">replaceWhere</a> · <a href="#delta-history">Time travel</a> · <a href="#delta-schema">Schema evolution</a> · <a href="#delta-cdf">Change Data Feed</a> · <a href="#delta-maintenance">OPTIMIZE &amp; VACUUM</a> · <a href="#liquid-clustering">Clustering</a></nav>
+<div class="glance"><p><strong>In short:</strong> Parquet files plus a <strong>log</strong> of changes. The log gives you safe updates, history, and an undo.</p><p><strong>Think of it as:</strong> a bank statement. Nothing is erased. Each change is a new line.</p></div>
 <p class="lead"><strong>Mental model:</strong> a Delta table is a folder of Parquet files plus a <code>_delta_log</code> transaction log. Every write commits a new <strong>version</strong> to the log. That gives you ACID transactions, <code>MERGE</code>/<code>UPDATE</code>/<code>DELETE</code>, schema enforcement, and time travel on plain object storage. On Databricks it is the default table format.</p>
 <div class="callout warn"><p><strong>Run order:</strong> <a href="#delta">create the scratch table</a> first, then run the write examples in order (or recreate the table for a clean start). Replace <code>my_catalog.my_schema</code> with a schema you can write to.</p></div>
 
@@ -1922,12 +1975,18 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <p>With <a href="#write">folder partitions</a>, a million customers would mean a million folders. On a small table, under about 1 GB, you won't notice a difference.</p></div></details></div><!--/explain-->
 <div class="callout ok remember"><p><strong>Remember:</strong> Delta = Parquet + a transaction log. <code>MERGE</code> with a sequence guard makes loads replay-safe, <a href="#delta-scd">SCD2</a> keeps old values, <code>replaceWhere</code> replaces a slice atomically, history lets you undo, and <code>VACUUM</code> limits how far back you can go.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/delta/merge">MERGE</a> · <a href="https://docs.databricks.com/aws/en/delta/selective-overwrite">Selective overwrite</a> · <a href="https://docs.databricks.com/aws/en/delta/history">History</a> · <a href="https://docs.databricks.com/aws/en/delta/update-schema">Schema updates</a> · <a href="https://docs.databricks.com/aws/en/delta/delta-change-data-feed">Change Data Feed</a> · <a href="https://docs.databricks.com/aws/en/delta/clustering">Liquid clustering</a> · <a href="https://docs.databricks.com/aws/en/delta/vacuum">VACUUM</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A nightly job <strong>appends</strong> a file. It failed at the end, and someone ran it again. What may happen, and how do you prevent it?</summary><p>The rows may be there twice. Use <code>MERGE</code> on the key, or replace exactly that day with <code>replaceWhere</code>. Then a second run does no harm.</p></details>
+<details><summary><code>MERGE</code> stops and says that several source rows matched the same target row. What do you do?</summary><p>The new data has the same key more than once. Keep one row for each key, the newest, before the <code>MERGE</code>.</p></details>
+<details><summary>You ran <code>VACUUM</code>. Can you still go back to last month's version?</summary><p>Usually not. <code>VACUUM</code> deletes files that are no longer used and older than the limit, 7 days by default. Time travel needs these files.</p></details>
+</div>
 </section>
 
 <!-- ============================== 10. STREAMING ============================== -->
 <section id="streaming">
 <h2><span class="num">10 ·</span> Streaming &amp; incremental processing</h2>
 <nav class="section-links" aria-label="In this section"><a href="#stream-concepts">Concepts</a> · <a href="#stream-lab">Local lab</a> · <a href="#auto-loader">Auto Loader</a> · <a href="#foreach-batch">Stream + MERGE</a> · <a href="#stream-pitfalls">Pitfalls</a></nav>
+<div class="glance"><p><strong>In short:</strong> a stream is a <strong>table that keeps growing</strong>. Spark reads only what is new, and the <strong>checkpoint</strong> remembers where it stopped.</p><p><strong>Think of it as:</strong> a bookmark. Lose it, and you start the book again.</p></div>
 <p class="lead"><strong>Mental model:</strong> Structured Streaming treats a stream as a table that keeps growing. You write the same DataFrame code as for batch; Spark runs it repeatedly on new data in <em>micro-batches</em> and records progress in a <strong>checkpoint</strong>. With <code>trigger(availableNow=True)</code>, a stream becomes an incremental batch job: process what's new, then stop.</p>
 
 <h3 id="stream-concepts">The five things every stream needs</h3>
@@ -2063,12 +2122,17 @@ def upsert_batch(batch_df, batch_id):
 </ul>
 <div class="callout ok remember"><p><strong>Remember:</strong> a stream is batch code plus a checkpoint. Use <code>availableNow</code> for scheduled incremental jobs, Auto Loader for files, <code>foreachBatch</code> for MERGE, a watermark for any stateful operation, and a unique checkpoint per query.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/streaming/index.html">Structured Streaming guide</a> · <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/">Auto Loader</a> · <a href="https://docs.databricks.com/aws/en/structured-streaming/foreach">foreachBatch</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Someone deletes the checkpoint folder of a stream that appends to a table. What happens at the next start?</summary><p>Spark has forgotten what it read. It starts again from the beginning of the source, and the old rows arrive a second time. A <code>MERGE</code> on a key protects you.</p></details>
+<details><summary>What does <code>withWatermark("event_time", "10 minutes")</code> promise?</summary><p>Spark waits for events that are up to 10 minutes late. After that it may close the window, and later events can be dropped. A longer time means fewer lost events, and more memory.</p></details>
+</div>
 </section>
 
 <!-- ============================== 11. DATABRICKS ============================== -->
 <section id="databricks">
 <h2><span class="num">11 ·</span> Databricks essentials <span class="tag db">Databricks</span></h2>
 <nav class="section-links" aria-label="In this section"><a href="#unity-catalog">Unity Catalog</a> · <a href="#dbutils">dbutils, widgets, secrets</a> · <a href="#compute-choice">Choose compute</a> · <a href="#jobs">Jobs &amp; deployment</a> · <a href="#declarative-pipelines">Declarative pipelines</a></nav>
+<div class="glance"><p><strong>In short:</strong> the same Spark, with <strong>names and permissions</strong> (Unity Catalog), compute that starts for you, and jobs.</p><p><strong>Think of it as:</strong> a furnished flat. You can start to live there, but the house rules apply.</p></div>
 
 <div class="callout"><p><strong>New to Databricks, or need a refresher?</strong> <a href="./databricks-101.html">Databricks 101</a> explains the ideas in pictures: the lakehouse, compute, medallion layers, Unity Catalog, and Lakeflow. This section is the short version for writing code.</p></div>
 
@@ -2164,12 +2228,17 @@ def orders_silver():
 <p class="tip">Older code uses <code>import dlt</code> and <code>@dlt.table</code>. It still works, but Databricks recommends the new names. For changes from a database, pipelines provide <code>AUTO CDC</code> (formerly <code>apply_changes</code>), which handles ordering and deletes for you: see <a href="./databricks-101.html#db101-pipeline-code">the full example in Databricks 101</a>.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> three-part names for tables, <code>/Volumes</code> for files, secrets for credentials, widgets for parameters, serverless by default, and bundles plus CI to deploy.</p></div>
 <p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/">Unity Catalog</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/databricks-utils">dbutils</a> · <a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Serverless limitations</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Bundles</a> · <a href="https://docs.databricks.com/aws/en/dlt/">Declarative pipelines</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>An analyst has <code>SELECT</code> on a table and still gets "permission denied". What is missing?</summary><p><code>USE CATALOG</code> on the catalog, or <code>USE SCHEMA</code> on the schema. You need all three.</p></details>
+<details><summary>A notebook needs a database password. Where does it go?</summary><p>In a secret scope. Read it with <code>dbutils.secrets.get</code>. Never put it in the code, a widget, or a table.</p></details>
+</div>
 </section>
 
 <!-- ============================== 12. PERFORMANCE ============================== -->
 <section id="performance">
 <h2><span class="num">12 ·</span> Performance</h2>
 <nav class="section-links" aria-label="In this section"><a href="#slow-job">Triage order</a> · <a href="#plans">Read EXPLAIN</a> · <a href="#performance-pruning">Pruning</a> · <a href="#performance-broadcast">Broadcast lab</a> · <a href="#performance-small-files">Small files</a> · <a href="#cache">Cache</a> · <a href="#performance-more">More fixes</a></nav>
+<div class="glance"><p><strong>In short:</strong> <strong>measure first</strong>. Then read less, move less, and change one thing at a time.</p><p><strong>Think of it as:</strong> a doctor. First the examination, then the medicine.</p></div>
 <p class="lead">Measure first. Find the most expensive stage, change one thing, then compare the same query's files read, shuffle bytes, spill, and runtime.</p>
 
 <h3 id="slow-job">Why is my job slow? Check in this order</h3>
@@ -2385,12 +2454,17 @@ finally:
 </ul>
 <div class="callout ok remember"><p><strong>Remember:</strong> read less (prune and push down), shuffle less (broadcast), shuffle evenly (fix skew), write sensible file sizes, and keep work off the driver. Always confirm with the plan and the Spark UI.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark performance tuning</a> · <a href="https://spark.apache.org/docs/latest/web-ui.html">Spark UI guide</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/">Databricks Spark UI guide</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>In one stage, 199 tasks take 10 seconds and one takes 40 minutes. What is it, and what do you check?</summary><p>Skew: one key has most of the rows. Count the rows for each key. It is often NULL or a default value, and you can handle those rows apart. For a join, check that adaptive execution is on.</p></details>
+<details><summary>A Parquet table is partitioned by <code>order_month</code>. You filter only by <code>order_date</code>. Does Spark skip the other months?</summary><p>No. It doesn't know that the two columns belong together. Filter by <code>order_month</code> as well, and check <code>PartitionFilters</code> in the plan.</p></details>
+</div>
 </section>
 
 <!-- ============================== 13. DEBUG ============================== -->
 <section id="misc">
 <h2><span class="num">13 ·</span> Debug &amp; troubleshoot</h2>
 <nav class="section-links" aria-label="In this section"><a href="#common-errors">Common errors</a> · <a href="#read-traceback">Read a traceback</a> · <a href="#spark-ui-tour">Spark UI tour</a> · <a href="#inspect">Inspect data</a> · <a href="#source-files">Find source file</a> · <a href="#quick-quality-checks">Quality checks</a> · <a href="#partitions">Partitions</a> · <a href="#partition-size">File sizes</a> · <a href="#skew">Skew</a></nav>
+<div class="glance"><p><strong>In short:</strong> read the <strong>last cause</strong> in the error, make the problem small, and look at real rows.</p><p><strong>Think of it as:</strong> a detective at work. Start with the evidence, not with the suspects.</p></div>
 
 <h3 id="common-errors">Common errors and fixes</h3>
 <p class="tip">Quick lookup. For causes in order, checks and reproduced messages, see <a href="#errors">14 · Error decoder</a>.</p>
@@ -2631,12 +2705,17 @@ biggest(sk.withColumn(&quot;salt&quot;, (F.rand(7) * 8).cast(&quot;int&quot;)).r
 
 <div class="callout ok remember"><p><strong>Remember:</strong> read the first bracketed error class, not the whole stack. The failing line is the action, not necessarily the bug. Bisect with <code>printSchema()</code> and <code>limit().show()</code>, and use the Spark UI's stage task percentiles to spot skew.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-error-conditions.html">Spark error conditions</a> · <a href="https://docs.databricks.com/aws/en/ingestion/file-metadata-column">File metadata column</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page">Skew and spill</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A <code>Py4JJavaError</code> fills three screens. Where do you look first?</summary><p>At the last <code>Caused by:</code>, and at any Python traceback inside it. Then find the line of <em>your</em> code near the top.</p></details>
+<details><summary>One bad row came from one of 400 files. How do you find the file?</summary><p>Add a column with <code>F.input_file_name()</code>, or <code>_metadata.file_path</code>, and filter for the bad row.</p></details>
+</div>
 </section>
 
 <!-- ============================== 14. TESTING ============================== -->
 <section id="errors">
 <h2><span class="num">14 ·</span> Error decoder</h2>
 <nav class="section-links" aria-label="In this section"><a href="#err-py4j-stage-failure">Error messages</a> · <a href="#slow-no-error">Slow, but no error</a> · <a href="#errors-how">How these were checked</a></nav>
+<div class="glance"><p><strong>In short:</strong> find your message, check the causes <strong>in order</strong>, and stop at the first one that fits.</p><p><strong>Think of it as:</strong> the table at the back of a car manual: this light means that.</p></div>
 <p class="lead">Paste the error you got. Each card gives the causes to check <strong>in order</strong>, how to tell which one you have, and the fix. Most messages were reproduced on Spark 3.5 and 4.1, so the text matches what you see, and the cards say where the wording changed between versions.</p>
 <div class="err-filter" role="search">
 <input type="search" id="err-q" placeholder="Paste part of the error, e.g. memoryOverhead, CANNOT_MERGE, Py4JJavaError" aria-label="Filter error cards">
@@ -2904,6 +2983,7 @@ pdf[pdf.effective.dt.tz_localize(&quot;UTC&quot;) &lt;= today]                 #
 <section id="testing">
 <h2><span class="num">15 ·</span> Testing &amp; project layout</h2>
 <nav class="section-links" aria-label="In this section"><a href="#code-structure">Structure code</a> · <a href="#unit-tests">Unit tests</a> · <a href="#data-checks">Data checks</a></nav>
+<div class="glance"><p><strong>In short:</strong> put the <strong>rules</strong> in small functions that take a DataFrame and return one. Then a test needs five rows and no cluster.</p><p><strong>Think of it as:</strong> tasting the sauce before you serve 200 guests.</p></div>
 
 <h3 id="code-structure">Structure jobs as small DataFrame functions</h3>
 <p>Separate <strong>I/O</strong> (read, write) from <strong>logic</strong> (DataFrame in, DataFrame out). Logic functions are then trivial to test with tiny in-memory DataFrames, and the same functions run in notebooks, jobs, and pipelines.</p>
@@ -3001,11 +3081,16 @@ PYTHONPATH=src python -m pytest -q   # or set pythonpath = ["src"] under [tool.p
 </ul>
 <div class="callout ok remember"><p><strong>Remember:</strong> pure DataFrame-in, DataFrame-out functions plus a local SparkSession fixture make Spark code as testable as any Python. Test NULLs, duplicates, and empty inputs, and guard production data with checks and constraints.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/getting_started/testing_pyspark.html">Testing PySpark</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints">Delta constraints</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Why should a function with a business rule not read the table itself?</summary><p>Then you can test it with a few rows that you make in the test. If it reads a table, you need that table, its permissions, and its data in each test.</p></details>
+<details><summary>Does <code>assertDataFrameEqual</code> fail if the rows are the same but in another order?</summary><p>No, the order doesn't matter by default. Use <code>checkRowOrder=True</code> if it does. It is in <code>pyspark.testing</code>, from Spark 3.5.</p></details>
+</div>
 </section>
 
 <!-- ============================== 15. APPS ============================== -->
 <section id="pipeline-apps">
 <h2><span class="num">16 ·</span> End-to-end apps</h2>
+<div class="glance"><p><strong>In short:</strong> two small but <strong>complete</strong> jobs. Read them to see how the pieces fit together, then copy one.</p><p><strong>Think of it as:</strong> a model house. You can walk through it before you build your own.</p></div>
 <p class="lead">Two small jobs that tie the guide together: a file delivery becomes a current-state Delta table, and a cleaned dataset becomes a monthly report. Run <a href="#setup">lab setup</a> and <a href="#fixtures">file setup</a> first.</p>
 
 <h3 id="ingestion-app">Ingestion app: full load or incremental MERGE <span class="tag db">Databricks</span></h3>
@@ -3125,6 +3210,9 @@ build_monthly_revenue(bookings, customers, monthly_path)
 <p>The total is 205.50, the same as all paid orders in the source. Check this each time. With an <code>inner</code> join, the 10.00 in <code>Unknown</code> would be lost, and the report would be too low with no error.</p></div></details></div><!--/explain-->
 <p class="tip">Expected: March East 120.00 and West 75.50; April Unknown 10.00 (order 106 has no customer). To make this production-ready, split the logic from the write and <a href="#unit-tests">unit-test it</a>.</p>
 <div class="callout ok remember"><p><strong>Remember:</strong> validate before you write, make incremental loads replay-safe, and keep business logic in functions you can test.</p></div>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>The first app stops after the <code>MERGE</code>, and you run it again with the same file. Is the table still right?</summary><p>Yes. <code>MERGE</code> finds the rows by key and writes the same values again. With an append, you would have them twice.</p></details>
+</div>
 </section>
 
 <!-- ============================== 16. REFERENCE ============================== -->
@@ -3611,6 +3699,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

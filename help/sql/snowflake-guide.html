@@ -156,6 +156,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -264,6 +276,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><strong>Copy and run:</strong> every code block has a <strong>Copy</strong> button. Run <a href="#lab-setup">the lab setup</a> once and most examples work as-is.</li>
   <li><strong>Placeholders</strong> are in <code>YOUR_UPPER_CASE</code> (e.g. <code>YOUR_ETL_WH</code>, <code>your-bucket</code>). Replace them before running.</li>
   <li><strong>Badges:</strong> <span class="tag ed">Enterprise+</span> or <span class="tag ed">Business Critical</span> mark features that need that edition. <span class="tag">Admin</span> marks steps that need an administrator role.</li>
+  <li><strong>Check yourself:</strong> each topic ends with questions. Say your answer, then open it.</li>
   <li><strong>Collapsed blocks</strong> (▸) hold deeper or optional material. Skip them on a first read.</li>
   <li><strong>Sources:</strong> the grey links at the end of a topic go to the official Snowflake docs for full syntax.</li>
 </ul>
@@ -397,7 +410,7 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <section id="concepts">
 <h2><span class="num">1 ·</span> Core concepts</h2>
 <nav class="section-links" aria-label="In this section"><a href="#architecture">Architecture</a> · <a href="#objects">Object hierarchy</a> · <a href="#micro-partitions">Micro-partitions</a> · <a href="#caching">Caching</a> · <a href="#editions">Editions</a> · <a href="#when-snowflake">When to choose Snowflake</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Storage is shared, compute is rented by the second, and cloud services is the brain. If a query is <em>slow</em>, think compute. If it is <em>wrong</em>, think SQL. If it is <em>denied</em>, think roles.</p></div>
+<div class="glance"><p><strong>In short:</strong> Storage is shared, compute is rented by the second, and cloud services is the brain. If a query is <em>slow</em>, think compute. If it is <em>wrong</em>, think SQL. If it is <em>denied</em>, think roles.</p><p><strong>Think of it as:</strong> a library. The books stand on shared shelves (storage), each team brings its own readers (warehouses), and the librarian knows where everything is (cloud services).</p></div>
 
 <h3 id="architecture">Three layers, scaled independently</h3>
 <figure class="architecture-picture">
@@ -508,13 +521,17 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
 </ul>
 <p><strong>Adopting it:</strong> pilot one dashboard or pipeline. Compare freshness, latency, and total cost (compute + storage + data movement), then expand.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/intro-key-concepts">Key concepts</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions">Micro-partitions</a> · <a href="https://docs.snowflake.com/en/user-guide/querying-persisted-results">Result cache</a> · <a href="https://docs.snowflake.com/en/user-guide/intro-editions">Editions</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Reports are slow each night while the load runs. Must you copy the data for the report team?</summary><p>No. Give the reports their own warehouse. Both warehouses read the same tables, and don't compete for compute.</p></details>
+<details><summary>You run the same query again and change only a table alias. Is the answer free this time?</summary><p>No. The result cache needs exactly the same text. But the warehouse still has the files on its local disk, if it wasn't suspended, so the query is usually faster.</p></details>
+</div>
 </section>
 
 <!-- ============================== 2. SQL ============================== -->
 <section id="sql">
 <h2><span class="num">2 ·</span> SQL essentials &amp; gotchas</h2>
 <nav class="section-links" aria-label="In this section"><a href="#qualify">QUALIFY</a> · <a href="#iff">IFF</a> · <a href="#ilike">ILIKE</a> · <a href="#try-functions">TRY_ casts</a> · <a href="#variables">Variables</a> · <a href="#generator">Date spine</a> · <a href="#result-scan">RESULT_SCAN</a> · <a href="#query-json">Semi-structured data</a> · <a href="#clone">Cloning &amp; its storage</a> · <a href="#gotchas">Gotchas</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Snowflake is ANSI SQL plus shortcuts. <code>QUALIFY</code> filters window results, <code>IFF</code> is a two-way CASE, <code>TRY_</code> means "NULL instead of error", and <code>:</code> / <code>::</code> walk and cast JSON.</p></div>
+<div class="glance"><p><strong>In short:</strong> Snowflake is ANSI SQL plus shortcuts. <code>QUALIFY</code> filters window results, <code>IFF</code> is a two-way CASE, <code>TRY_</code> means "NULL instead of error", and <code>:</code> / <code>::</code> walk and cast JSON.</p><p><strong>Think of it as:</strong> a kitchen knife with extra blades. Everything you know still works, and the new blades save time.</p></div>
 <p>Snowflake speaks ANSI SQL, plus a few extensions that save a lot of code.</p>
 
 <h3 id="snowflake-sql">Snowflake-specific SQL you will use daily</h3>
@@ -875,13 +892,18 @@ ALTER TABLE orders SWAP WITH orders_new;
 <tr><th scope="row"><code>VARCHAR</code> length</th><td>A shorter max length gives no storage or speed benefit. Use plain <code>VARCHAR</code> unless you want the length as a validation rule.</td></tr>
 </tbody></table>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/constructs/qualify">QUALIFY</a> · <a href="https://docs.snowflake.com/en/user-guide/querying-semistructured">Querying semi-structured data</a> · <a href="https://docs.snowflake.com/en/sql-reference/identifiers-syntax">Identifier rules</a> · <a href="https://docs.snowflake.com/en/sql-reference/constraints-overview">Constraints</a> · <a href="https://docs.snowflake.com/en/user-guide/object-clone">Cloning</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary><code>IFF(amount &gt;= 100, 'large', 'small')</code> calls an order with no amount "small". Why?</summary><p>Comparing with NULL gives NULL, and <code>IFF</code> then takes the second value. Test <code>amount IS NULL</code> first, in a <code>CASE</code>.</p></details>
+<details><summary>You clone a table of 1 TB and update one row in the clone. How much more storage do you pay for?</summary><p>About one micro-partition, not one row and not 1 TB. The clone shares all the other files with the source.</p></details>
+<details><summary>You load a new version into a second table and then use <code>SWAP WITH</code>. What must you check afterwards?</summary><p>Grants and streams. They stay with the table object and don't follow the name. Grant again if needed, and create the stream again.</p></details>
+</div>
 </section>
 
 <!-- ============================== 3. TABLES ============================== -->
 <section id="tables">
 <h2><span class="num">3 ·</span> Tables &amp; objects</h2>
 <nav class="section-links" aria-label="In this section"><a href="#table-types">Permanent, transient, temporary</a> · <a href="#views">Views</a> · <a href="#special-tables">Iceberg, hybrid, external</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Ask: if this table vanished, would I need Snowflake to bring it back? Yes → <strong>permanent</strong>. I can rebuild it → <strong>transient</strong>. Only this session needs it → <strong>temporary</strong>.</p></div>
+<div class="glance"><p><strong>In short:</strong> Ask: if this table vanished, would I need Snowflake to bring it back? Yes → <strong>permanent</strong>. I can rebuild it → <strong>transient</strong>. Only this session needs it → <strong>temporary</strong>.</p><p><strong>Think of it as:</strong> writing in ink, in pencil, or on a whiteboard that is cleaned when you leave the room.</p></div>
 
 <h3 id="table-types">Permanent, transient, or temporary?</h3>
 <table>
@@ -944,13 +966,17 @@ GROUP BY order_date;</code></pre></div>
 <tr><th scope="row">External</th><td>Read-only SQL over files in a stage without loading them. Best for infrequent queries; load the data, or use Iceberg, for heavy use.</td></tr>
 </tbody></table>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/tables-temp-transient">Table types</a> · <a href="https://docs.snowflake.com/en/user-guide/views-introduction">Views</a> · <a href="https://docs.snowflake.com/en/user-guide/views-materialized">Materialized views</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-iceberg">Iceberg tables</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-hybrid">Hybrid tables</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A staging table is built again every night from files in S3. Permanent or transient?</summary><p>Transient. You can rebuild it, so you don't need to pay for 7 days of Fail-safe on each night's old version.</p></details>
+<details><summary>A table has a <code>PRIMARY KEY</code>, and still holds the same id twice. Is this a bug?</summary><p>No. On a standard table, Snowflake doesn't enforce the key. Remove duplicates in your pipeline. Only hybrid tables enforce it.</p></details>
+</div>
 </section>
 
 <!-- ============================== 4. STAGES ============================== -->
 <section id="stages">
 <h2><span class="num">4 ·</span> Load &amp; unload</h2>
 <nav class="section-links" aria-label="In this section"><a href="#stage-types">Stages</a> · <a href="#internal-stage">Local file</a> · <a href="#external-stage">S3</a> · <a href="#s3-load">COPY options</a> · <a href="#infer-schema">Schema inference</a> · <a href="#snowpipe">Snowpipe</a> · <a href="#check-file-load">Troubleshoot</a> · <a href="#s3-export">Unload</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> <strong>Stage</strong> = a folder. <strong>File format</strong> = how to read the files. <strong>COPY</strong> = the loader, which remembers what it already loaded. <strong>Pipe</strong> = COPY that runs itself when files arrive.</p></div>
+<div class="glance"><p><strong>In short:</strong> <strong>Stage</strong> = a folder. <strong>File format</strong> = how to read the files. <strong>COPY</strong> = the loader, which remembers what it already loaded. <strong>Pipe</strong> = COPY that runs itself when files arrive.</p><p><strong>Think of it as:</strong> a delivery door. Boxes arrive at the stage, and <code>COPY</code> carries them in and ticks them off on a list.</p></div>
 <figure>
 <ol class="flow"><li>Files (local or S3)</li><li>Stage <code>@orders_in</code></li><li>Load table <code>orders_load</code></li><li>Target <code>orders</code></li></ol>
 <figcaption><code>COPY INTO</code> reads staged files into rows. Validate, then <a href="#batch-recipe">overwrite or merge</a> into the target.</figcaption>
@@ -1232,13 +1258,18 @@ LIST @orders_out/paid_orders/;</code></pre></div>
 </tbody></table><p>A large export becomes many files, such as <code>data_01b2…_0_0_0.snappy.parquet</code>, because the warehouse writes them in parallel. If a partner insists on one small file, add <code>SINGLE = TRUE</code>. Each run adds new files next to the old ones, so use a new folder per run or the reader will count rows twice.</p></div></details></div><!--/explain-->
 <p>Add <code>SINGLE = TRUE</code> and <code>MAX_FILE_SIZE</code> for one output file, or <code>PARTITION BY (TO_VARCHAR(order_date))</code> for Hive-style folders. Use <code>GET</code> to download from an internal stage.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/copy-into-table">COPY INTO table</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/copy-into-location">COPY INTO location</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/infer_schema">INFER_SCHEMA</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-snowpipe-auto-s3">Snowpipe auto-ingest</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-snowpipe-streaming-overview">Snowpipe Streaming</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare">File sizing</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary><code>COPY</code> reports "0 files processed", but the file is there. What is the most likely reason?</summary><p>It was loaded before. <code>COPY</code> remembers files for 64 days. Look at <code>COPY_HISTORY</code> before you think of <code>FORCE = TRUE</code>, which can load the rows twice.</p></details>
+<details><summary>A source sends 20,000 tiny files each night, and the load is slow. What do you ask for?</summary><p>Fewer, larger files: about 100 to 250 MB each, compressed.</p></details>
+<details><summary>Why is <code>ON_ERROR = CONTINUE</code> dangerous in a daily job?</summary><p>Bad rows are skipped and the job looks successful. Stop on errors, or skip the whole file, and check what was skipped.</p></details>
+</div>
 </section>
 
 <!-- ============================== 5. PIPELINES ============================== -->
 <section id="pipelines">
 <h2><span class="num">5 ·</span> Transform &amp; automate</h2>
 <nav class="section-links" aria-label="In this section"><a href="#pipeline-automation">Pick a pattern</a> · <a href="#batch-recipe">Batch recipe</a> · <a href="#merge">MERGE</a> · <a href="#streams-tasks">Streams &amp; Tasks</a> · <a href="#dynamic-tables">Dynamic Tables</a> · <a href="#transactions">Transactions &amp; locking</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> <strong>Dynamic table</strong> = keep this result fresh. <strong>Stream</strong> = what changed since I last looked. <strong>Task</strong> = run this on a timer. <strong>MERGE</strong> = apply the changes.</p></div>
+<div class="glance"><p><strong>In short:</strong> <strong>Dynamic table</strong> = keep this result fresh. <strong>Stream</strong> = what changed since I last looked. <strong>Task</strong> = run this on a timer. <strong>MERGE</strong> = apply the changes.</p><p><strong>Think of it as:</strong> a dishwasher that starts by itself, against washing by hand with a timer. Dynamic tables do it for you. Streams and tasks let you decide each step.</p></div>
 
 <h3 id="pipeline-automation">Pick a pattern</h3>
 <table>
@@ -1449,13 +1480,18 @@ WHERE order_id = 101 AND row_version = 1;   -- use the version your app read ear
 <p>If zero rows were updated, someone else changed the row. Reload it and decide whether to retry. Every writer must increment the version.</p>
 </details>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/merge">MERGE</a> · <a href="https://docs.snowflake.com/en/user-guide/streams-intro">Streams</a> · <a href="https://docs.snowflake.com/en/user-guide/tasks-intro">Tasks</a> · <a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a> · <a href="https://docs.snowflake.com/en/sql-reference/transactions">Transactions</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You look at a stream with <code>SELECT</code>. Are the changes used up now?</summary><p>No. A stream moves forward only when a statement that <em>writes</em>, such as <code>INSERT</code> or <code>MERGE</code>, reads it and commits.</p></details>
+<details><summary>You created a task yesterday, and it has no runs. What did you forget?</summary><p><code>ALTER TASK … RESUME</code>. A new task is suspended. The same is true after <code>CREATE OR REPLACE</code>.</p></details>
+<details><summary><code>MERGE</code> fails with "Duplicate row detected". What do you do?</summary><p>The source has more than one row for a key. Keep the newest one with <code>QUALIFY ROW_NUMBER() OVER (…) = 1</code>.</p></details>
+</div>
 </section>
 
 <!-- ============================== 6. DEVELOP ============================== -->
 <section id="develop">
 <h2><span class="num">6 ·</span> Code: UDFs, procedures, Python, dbt</h2>
 <nav class="section-links" aria-label="In this section"><a href="#udfs">UDFs &amp; procedures</a> · <a href="#clients">Choose a client</a> · <a href="#cli">Snowflake CLI</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> A <strong>UDF</strong> returns a value inside a query. A <strong>procedure</strong> is a script you <code>CALL</code>. <strong>Snowpark</strong> is DataFrame code that runs <em>inside</em> Snowflake. <strong>Connectors</strong> move SQL and results in and out.</p></div>
+<div class="glance"><p><strong>In short:</strong> A <strong>UDF</strong> returns a value inside a query. A <strong>procedure</strong> is a script you <code>CALL</code>. <strong>Snowpark</strong> is DataFrame code that runs <em>inside</em> Snowflake. <strong>Connectors</strong> move SQL and results in and out.</p><p><strong>Think of it as:</strong> a formula in a cell, a recipe with many steps, and a phone line to the kitchen.</p></div>
 
 <h3 id="udfs">User-defined functions and stored procedures</h3>
 <table>
@@ -1609,13 +1645,17 @@ snow stage copy ./orders.csv @orders_local</code></pre></div>
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>A typical release: your pipeline runs <code>snow sql -f deploy.sql</code> after each merge, so every change to tables and views goes through Git. For several accounts, name the connection: <code>snow sql -c prod -f deploy.sql</code>.</p><p>Run <code>snow connection test</code> first when something fails. It tells you whether the problem is the sign-in or your SQL.</p></div></details></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/developer-guide/udf/udf-overview">UDFs</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index">Snowflake Scripting</a> · <a href="https://docs.snowflake.com/en/developer-guide/python-connector/python-connector">Python Connector</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowpark/python/index">Snowpark Python</a> · <a href="https://docs.snowflake.com/en/user-guide/spark-connector-use">Spark Connector</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-cli/index">Snowflake CLI</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A script loads 50 million rows into pandas, only to add them up by month. What is better?</summary><p>Let Snowflake do the work, in SQL or Snowpark, and fetch only the few rows of the result.</p></details>
+<details><summary>An analyst can run a procedure that deletes old rows, but can't delete rows directly. How is that possible?</summary><p>Procedures run with the rights of their <em>owner</em> by default. Use <code>EXECUTE AS CALLER</code> if the caller's own rights should count.</p></details>
+</div>
 </section>
 
 <!-- ============================== 7. PERFORMANCE ============================== -->
 <section id="performance">
 <h2><span class="num">7 ·</span> Query performance</h2>
 <nav class="section-links" aria-label="In this section"><a href="#slow-query">Where did the time go?</a> · <a href="#query-operators">Read the profile</a> · <a href="#query-filter-test">Test a rewrite</a> · <a href="#storage-tuning">Clustering &amp; search optimization</a> · <a href="#perf-checklist">Checklist</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> First ask whether the query is <strong>waiting</strong> (queued or blocked) or <strong>working</strong> (execution). Waiting → fix concurrency. Working → the profile will show it is scanning too much, joining wrong, or spilling.</p></div>
+<div class="glance"><p><strong>In short:</strong> First ask whether the query is <strong>waiting</strong> (queued or blocked) or <strong>working</strong> (execution). Waiting → fix concurrency. Working → the profile will show it is scanning too much, joining wrong, or spilling.</p><p><strong>Think of it as:</strong> a slow lunch. Did you wait in the line, or did the cook need long? More counters help with the first, and a better cook with the second.</p></div>
 
 <h3 id="slow-query">Find why a query ran slowly</h3>
 <p>Get the run window from your scheduler. In Snowsight <strong>Monitoring → Query History</strong>, filter by time, warehouse, and query tag, then open the slowest statement. (<a href="#slow-job-history">SQL version</a>.) Its time breaks down into four parts:</p>
@@ -1820,13 +1860,17 @@ SHOW TABLES LIKE 'BIG_EVENTS';   -- columns search_optimization_progress and sea
   <li>Enable <a href="#query-acceleration">Query Acceleration Service</a> (extra serverless compute for the scan part of a query) on warehouses with occasional, outlier scan-heavy queries.</li>
 </ul>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-activity">Query History &amp; Profile</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats">GET_QUERY_OPERATOR_STATS</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-clustering-keys">Clustering keys</a> · <a href="https://docs.snowflake.com/en/user-guide/search-optimization-service">Search optimization</a> · <a href="https://docs.snowflake.com/en/user-guide/query-acceleration-service">Query acceleration</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A query took 52 seconds: 50 in the queue and 2 running. Do you choose a larger warehouse?</summary><p>No. The query is fast. Let the warehouse add clusters, move some work to another warehouse, or start the jobs at different times.</p></details>
+<details><summary>A large table is loaded by date, and <code>WHERE TO_VARCHAR(order_date, 'YYYY-MM') = '2026-03'</code> reads every partition. How do you write it?</summary><p><code>WHERE order_date &gt;= '2026-03-01' AND order_date &lt; '2026-04-01'</code>. Now Snowflake can compare your dates with the smallest and largest value of each partition.</p></details>
+</div>
 </section>
 
 <!-- ============================== 8. DEBUG & TROUBLESHOOT ============================== -->
 <section id="history">
 <h2><span class="num">8 ·</span> Debug &amp; troubleshoot</h2>
 <nav class="section-links" aria-label="In this section"><a href="#common-errors">Common errors</a> · <a href="#where-to-look">Where to look</a> · <a href="#slow-job-history">Slow statements</a> · <a href="#task-troubleshooting">Task runs</a> · <a href="#alerts">Alerts</a> · <a href="#query-lineage">Lineage</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> <code>INFORMATION_SCHEMA</code> = now, one database, short memory. <code>ACCOUNT_USAGE</code> = the whole account, one year back, up to about 45 minutes late.</p></div>
+<div class="glance"><p><strong>In short:</strong> <code>INFORMATION_SCHEMA</code> = now, one database, short memory. <code>ACCOUNT_USAGE</code> = the whole account, one year back, up to about 45 minutes late.</p><p><strong>Think of it as:</strong> a doctor's notes and the hospital archive. The notes are from today, and the archive goes back a year but arrives later.</p></div>
 
 <h3 id="common-errors">Common errors and how to fix them</h3>
 <table>
@@ -2140,13 +2184,17 @@ if __name__ == "__main__":
 <p>The job runs <code>INSERT INTO silver.orders SELECT * FROM raw.orders</code> in database <code>APP</code>. The script reports:</p><p><code>Read: APP.RAW.ORDERS</code><br><code>Write: APP.SILVER.ORDERS</code></p><p>It works from the text of the SQL, so it can't see inside a procedure call or a table name built at run time. Those lines say so in the report. Check them by hand.</p></div></details></div><!--/explain-->
 </details>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_history">QUERY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/task_history">TASK_HISTORY</a> · <a href="https://docs.snowflake.com/en/user-guide/alerts">Alerts</a> · <a href="https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview">Logging &amp; tracing</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/access_history">Access History</a> · <a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage">Lineage</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A job failed five minutes ago, and <code>ACCOUNT_USAGE.QUERY_HISTORY</code> doesn't show it. Why?</summary><p>That view can be 45 minutes late. Use the <code>INFORMATION_SCHEMA</code> functions, or Query History in Snowsight.</p></details>
+<details><summary>"Object does not exist or not authorized", but you can see the table in another window. What do you check?</summary><p>The role, database, and schema of <em>this</em> session, <code>USAGE</code> on the parents, and whether the name was created in quotes.</p></details>
+</div>
 </section>
 
 <!-- ============================== 9. MONITORING ============================== -->
 <section id="monitoring">
 <h2><span class="num">9 ·</span> Snowflake monitoring</h2>
 <nav class="section-links" aria-label="In this section"><a href="#monitoring-setup">Setup</a> · <a href="#monitoring-routine">What to check</a> · <a href="#health-check">Daily health check</a> · <a href="#repeat-queries">Costly repeat queries</a> · <a href="#credit-trend">Credit trend</a> · <a href="#storage-unused">Storage &amp; unused tables</a> · <a href="#login-monitoring">Logins</a> · <a href="#monitoring-mistakes">Common mistakes</a> · <a href="#monitoring-snapshot">Keep history</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Debugging starts from one broken query. Monitoring asks the same few questions about the whole account on a schedule, so you find the problem before a user does.</p></div>
+<div class="glance"><p><strong>In short:</strong> Debugging starts from one broken query. Monitoring asks the same few questions about the whole account on a schedule, so you find the problem before a user does.</p><p><strong>Think of it as:</strong> a yearly health check. You go before something hurts.</p></div>
 <p>For one slow or failed job, use <a href="#history">Debug &amp; troubleshoot</a>. Before you build anything, look at what Snowsight already shows under <strong>Monitoring</strong> (queries, tasks, copies) and <strong>Admin → Cost Management</strong>. Use the queries below for what those pages don't answer, or to feed your own dashboard.</p>
 
 <h3 id="monitoring-setup"><span class="tag">Admin</span> Set up a read-only monitoring role</h3>
@@ -2439,13 +2487,17 @@ ALTER TASK daily_warehouse_health_task RESUME;</code></pre></div>
 </ul>
 <p>To be told instead of looking, put any of these queries inside an <a href="#alerts">alert</a>.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/account-usage">Account Usage views and latency</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_history">QUERY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history">QUERY_ATTRIBUTION_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history">METERING_DAILY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/table_storage_metrics">TABLE_STORAGE_METRICS</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/access_history">ACCESS_HISTORY</a> · <a href="https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring">Warehouse load</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>One query takes 10 minutes once a day. Another takes 4 seconds and runs 20,000 times a day. Which one do you look at first?</summary><p>Probably the short one: together its runs take about 22 hours. Let the credits decide, and group the runs by <code>query_parameterized_hash</code>.</p></details>
+<details><summary>A warehouse has a low <code>avg_running</code>. Is it too large?</summary><p>You can't tell from that. The number shows how <em>busy</em> it was. Test one size smaller, and compare time and spill.</p></details>
+</div>
 </section>
 
 <!-- ============================== 10. WAREHOUSES ============================== -->
 <section id="warehouses">
 <h2><span class="num">10 ·</span> Warehouses &amp; cost</h2>
 <nav class="section-links" aria-label="In this section"><a href="#credits">Credits &amp; cost math</a> · <a href="#warehouse-sizing">Size &amp; scale</a> · <a href="#scale-up-out">Scale up vs. out</a> · <a href="#query-acceleration">Query acceleration</a> · <a href="#resource-monitor">Guardrails</a> · <a href="#warehouse-load">Find the spend</a> · <a href="#suspend-billing">Suspend billing</a> · <a href="#cost-tips">Reduce cost</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Credits = warehouse size × running time. Suspend when idle, size for the work, use one warehouse per workload, and tag every job.</p></div>
+<div class="glance"><p><strong>In short:</strong> Credits = warehouse size × running time. Suspend when idle, size for the work, use one warehouse per workload, and tag every job.</p><p><strong>Think of it as:</strong> a taxi with the meter on. A bigger taxi costs more per minute, and the meter also runs while you wait.</p></div>
 
 <h3 id="credits">What a credit is, and how to work out compute cost</h3>
 <p>A <strong>credit</strong> is Snowflake's unit of compute. Running warehouses and serverless features use credits, and you pay a dollar price per credit. Storage and data transfer are billed separately, not in credits.</p>
@@ -2795,13 +2847,17 @@ ALTER WAREHOUSE YOUR_WH SET WAREHOUSE_SIZE = 'XSMALL';</code></pre></div>
 <tr><td>ETL_WH</td><td>310.0</td><td>18.0</td></tr>
 </tbody></table><p>168 credits in 7 days on an XSMALL warehouse means it never stopped: 7 × 24 hours × 1 credit. 120 of them paid for waiting. Set <code>AUTO_SUSPEND = 60</code> and most of that disappears. <code>ETL_WH</code> costs more, but nearly all of it is real work. Some idle time is normal.</p></div></details></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/warehouses-considerations">Warehouse considerations</a> · <a href="https://docs.snowflake.com/en/user-guide/warehouses-multicluster">Multi-cluster</a> · <a href="https://docs.snowflake.com/en/user-guide/resource-monitors">Resource monitors</a> · <a href="https://docs.snowflake.com/en/user-guide/budgets">Budgets</a> · <a href="https://docs.snowflake.com/en/user-guide/cost-exploring-compute">Exploring compute cost</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A job takes 40 minutes on Medium and 25 minutes on Large. Which costs less?</summary><p>Medium: 4 × 40 / 60 = 2.67 credits. Large: 8 × 25 / 60 = 3.33 credits. A larger size costs the same only if it needs half the time.</p></details>
+<details><summary>You set a resource monitor, and the bill still grows. What does the monitor not see?</summary><p>Serverless features, such as Snowpipe, automatic clustering, and Cortex. Use a budget for them.</p></details>
+</div>
 </section>
 
 <!-- ============================== 11. SECURITY ============================== -->
 <section id="security">
 <h2><span class="num">11 ·</span> Access &amp; governance</h2>
 <nav class="section-links" aria-label="In this section"><a href="#rbac">Roles &amp; grants</a> · <a href="#check-access">Permission errors</a> · <a href="#masking">Masking &amp; row access</a> · <a href="#auth">Authentication</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Users get roles, and roles get privileges. To touch an object you need <code>USAGE</code> on every container above it (warehouse, database, schema) plus the privilege on the object itself.</p></div>
+<div class="glance"><p><strong>In short:</strong> Users get roles, and roles get privileges. To touch an object you need <code>USAGE</code> on every container above it (warehouse, database, schema) plus the privilege on the object itself.</p><p><strong>Think of it as:</strong> keys on key rings. A person gets a ring (a role), and you need the key to the building and to the room.</p></div>
 
 <h3 id="rbac">Roles and grants (RBAC)</h3>
 <p>Privileges are granted to <strong>roles</strong>, roles are granted to users and to other roles, and every session runs as one primary role (plus any secondary roles). Use the system roles only for their intended jobs:</p>
@@ -2913,13 +2969,17 @@ GRANT ROLE ETL TO USER svc_orders_etl;</code></pre></div>
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>Create the key pair on your computer:</p><p><code>openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8</code><br><code>openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub</code></p><p>Paste the text from <code>rsa_key.pub</code> into <code>RSA_PUBLIC_KEY</code>, without the BEGIN and END lines. To change keys later without downtime, set the new one as <code>RSA_PUBLIC_KEY_2</code>, switch the job to it, then remove the first.</p></div></details></div><!--/explain-->
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/security-access-control-overview">Access control</a> · <a href="https://docs.snowflake.com/en/user-guide/security-access-control-considerations">RBAC best practices</a> · <a href="https://docs.snowflake.com/en/user-guide/security-column-ddm-intro">Masking policies</a> · <a href="https://docs.snowflake.com/en/user-guide/security-row-intro">Row access policies</a> · <a href="https://docs.snowflake.com/en/user-guide/key-pair-auth">Key-pair auth</a> · <a href="https://docs.snowflake.com/en/user-guide/network-policies">Network policies</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You granted <code>SELECT</code> on a table, and the user still can't read it. What is missing?</summary><p><code>USAGE</code> on the database and on the schema, and on a warehouse to run the query. Check also that the session uses the right role.</p></details>
+<details><summary>A nightly job signs in with a person's name and password. What do you change?</summary><p>Create a service user with <code>TYPE = SERVICE</code> and key-pair sign-in, and give it a role with only the rights it needs.</p></details>
+</div>
 </section>
 
 <!-- ============================== 12. SHARING ============================== -->
 <section id="sharing">
 <h2><span class="num">12 ·</span> Data sharing</h2>
 <nav class="section-links" aria-label="In this section"><a href="#database-sharing">Same region</a> · <a href="#cross-region-sharing">Cross region</a> · <a href="#marketplace">Marketplace &amp; clean rooms</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Sharing grants <em>access</em>, not copies. The provider pays for storage, and the consumer pays for the compute it uses to query.</p></div>
+<div class="glance"><p><strong>In short:</strong> Sharing grants <em>access</em>, not copies. The provider pays for storage, and the consumer pays for the compute it uses to query.</p><p><strong>Think of it as:</strong> a shop window. Others can look at everything in it, but you still own it and decide what stands there.</p></div>
 <p>Sharing gives another account <strong>live, read-only access</strong> to your data. Nothing is copied or exported, and the consumer pays only for the compute it uses to query.</p>
 
 <h3 id="database-sharing">Share with an account in the same region</h3>
@@ -2971,13 +3031,17 @@ SELECT * FROM SHARED_ORDERS.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY LIMIT 10;</code></
 <h3 id="marketplace">Marketplace and clean rooms</h3>
 <p><strong>Snowflake Marketplace</strong> lets you discover third-party datasets (weather, finance, demographics) and use them as if they were your own databases, or publish your own listings. <strong>Data Clean Rooms</strong> let two parties join overlapping data (for example, audience matching) without either seeing the other's raw rows.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a> · <a href="https://docs.snowflake.com/en/user-guide/data-share-consumers">Consumer setup</a> · <a href="https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment">Auto-Fulfillment</a> · <a href="https://docs.snowflake.com/en/user-guide/data-sharing-reader-create">Reader accounts</a> · <a href="https://docs.snowflake.com/en/user-guide/cleanrooms/introduction">Clean rooms</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You correct a row in a shared table. When does the partner in the same region see it?</summary><p>At the next query. There is only one copy, so there is nothing to send.</p></details>
+<details><summary>A partner has no Snowflake account. Can you share with them, and who pays?</summary><p>Yes, with a reader account. Then you also pay for the compute that they use.</p></details>
+</div>
 </section>
 
 <!-- ============================== 13. SYNC DATABASES ============================== -->
 <section id="sync">
 <h2><span class="num">13 ·</span> Sync databases</h2>
 <nav class="section-links" aria-label="In this section"><a href="#sync-choose">Pick a method</a> · <a href="#sync-one-table">One table</a> · <a href="#sync-many-tables">Many tables on a schedule</a> · <a href="#sync-accounts">Another account</a> · <a href="#sync-check">Check the copy</a> · <a href="#sync-mistakes">Common mistakes</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> Let Snowflake move the data. One SQL statement copies a table inside Snowflake. A script that reads rows out and inserts them back is slower, costs more, and has more ways to go wrong.</p></div>
+<div class="glance"><p><strong>In short:</strong> Let Snowflake move the data. One SQL statement copies a table inside Snowflake. A script that reads rows out and inserts them back is slower, costs more, and has more ways to go wrong.</p><p><strong>Think of it as:</strong> moving house. One truck takes everything at once. Carrying each cup by hand takes longer, and some get lost.</p></div>
 
 <h3 id="sync-choose">Pick a method</h3>
 <p>First ask whether you need a copy at all. A view or a share is always up to date and has nothing to sync.</p>
@@ -3185,13 +3249,18 @@ WHERE s.column_name IS DISTINCT FROM t.column_name
 </tbody></table>
 <p><strong>When a script is still right:</strong> the other side isn't Snowflake, or sharing and replication are not allowed between the two accounts. Then <a href="#s3-export">unload to files</a> and load with <a href="#s3-load"><code>COPY INTO</code></a>. Don't insert row by row.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/insert">INSERT (OVERWRITE)</a> · <a href="https://docs.snowflake.com/en/sql-reference/constructs/limit">LIMIT without ORDER BY</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/hash_agg">HASH_AGG</a> · <a href="https://docs.snowflake.com/en/user-guide/data-share-consumers">Imported database limits</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/create-replication-group">Replication groups</a> · <a href="https://docs.snowflake.com/en/user-guide/account-replication-intro">Replication by edition</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/create-task">CREATE TASK</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-scripting/exceptions">Scripting exceptions</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Both tables have 1,000,000 rows. Is the copy right?</summary><p>You don't know yet. Rows can be missing while others are there twice. Compare the content too, for example with <code>HASH_AGG</code>.</p></details>
+<details><summary>Why is <code>INSERT OVERWRITE</code> better than <code>TRUNCATE</code> and then <code>INSERT</code>?</summary><p>Readers never see an empty table, and if it fails, the old rows are still there.</p></details>
+<details><summary>The team wants a copy in another database, only to read it. What do you ask first?</summary><p>Do you need a copy at all? A view reads the other database directly, and is never out of date.</p></details>
+</div>
 </section>
 
 <!-- ============================== 14. RECOVERY ============================== -->
 <section id="recovery">
 <h2><span class="num">14 ·</span> Recovery &amp; disaster recovery</h2>
 <nav class="section-links" aria-label="In this section"><a href="#recover-table">Undo a bad write or drop</a> · <a href="#fail-safe">Fail-safe</a> · <a href="#cross-region-dr">Regional failover</a> · <a href="#dr-replication">How replication works</a> · <a href="#dr-failover">Failover runbook</a> · <a href="#dr-failback">Failback</a></nav>
-<div class="callout ok remember"><p><strong>Remember:</strong> <strong>Time Travel</strong> is your undo button. <strong>Clone</strong> is your instant safety copy. <strong>Fail-safe</strong> is Snowflake's emergency kit. <strong>Replication and failover</strong> protect you from losing a whole region, and you press that button yourself.</p></div>
+<div class="glance"><p><strong>In short:</strong> <strong>Time Travel</strong> is your undo button. <strong>Clone</strong> is your instant safety copy. <strong>Fail-safe</strong> is Snowflake's emergency kit. <strong>Replication and failover</strong> protect you from losing a whole region, and you press that button yourself.</p><p><strong>Think of it as:</strong> the undo button, a photo taken before the work, the fire brigade, and a second house in another town.</p></div>
 <figure>
 <ol class="flow region-flow">
   <li><strong>Live data</strong><span class="region-note">Current version</span></li>
@@ -3451,12 +3520,17 @@ ALTER CONNECTION prod_conn PRIMARY;       -- the app URL now routes to us-west-2
   <li><strong>Standard or Enterprise edition?</strong> You can still replicate databases (read-only copies) and recreate objects by hand during an outage, but you cannot <em>promote</em> them. Failover and client redirect need Business Critical.</li>
 </ul>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/data-time-travel">Time Travel</a> · <a href="https://docs.snowflake.com/en/user-guide/data-failsafe">Fail-safe</a> · <a href="https://docs.snowflake.com/en/user-guide/replication-intro">Replication &amp; failover</a> · <a href="https://docs.snowflake.com/en/user-guide/client-redirect">Client redirect</a> · <a href="https://docs.snowflake.com/en/user-guide/account-replication-failover-failback">Failover &amp; failback</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/replication_group_refresh_history">Refresh history</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Someone deleted the wrong rows, and you have a standby account in another region. Does it help?</summary><p>No. The mistake is copied to the standby at the next refresh. Use Time Travel or a clone.</p></details>
+<details><summary>A table was dropped, and a new empty one has the same name. <code>UNDROP</code> fails. What do you do?</summary><p>Rename the new table first, then run <code>UNDROP</code>.</p></details>
+<details><summary>The standby is refreshed every 10 minutes, and a refresh takes 3 minutes. How much can you lose?</summary><p>About 13 minutes of writes. Keep the source data long enough to load them again.</p></details>
+</div>
 </section>
 
 <!-- ============================== 15. AI ============================== -->
 <section id="ai">
 <h2><span class="num">15 ·</span> Cortex AI</h2>
-<div class="callout ok remember"><p><strong>Remember:</strong> AI functions are just SQL functions that run a model on each row. They are billed per token, so sample first.</p></div>
+<div class="glance"><p><strong>In short:</strong> AI functions are just SQL functions that run a model on each row. They are billed per token, so sample first.</p><p><strong>Think of it as:</strong> an assistant who reads every row for you, and is paid by the word.</p></div>
 <p>Snowflake Cortex runs large language models and ML <em>inside</em> Snowflake, so data stays governed and you call them from SQL. Model availability varies by region; check the docs or enable cross-region inference.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · AI functions on your own text</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE TEMP TABLE reviews AS
 SELECT column1 AS review FROM VALUES
@@ -3494,6 +3568,10 @@ FROM reviews;</code></pre></div>
 </tbody></table>
 <div class="callout warn"><p>AI functions are billed per token or per call. Test on a <code>LIMIT 100</code> sample before running them over millions of rows, and track the spend in <code>METERING_DAILY_HISTORY</code> (<a href="#warehouse-load">cost queries</a>).</p></div>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql">Cortex AI SQL</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview">Cortex Search</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a> · <a href="https://docs.snowflake.com/en/user-guide/ml-functions/forecasting">ML forecasting</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You want to label 5 million reviews. What do you run first?</summary><p>The same query on about 100 rows. Read the answers, look at the cost, and only then decide about the rest.</p></details>
+<details><summary>Users ask "What were sales in March?", and others ask "What does the travel policy say?" Which service fits which question?</summary><p>Cortex Analyst for the first, because it writes SQL on your tables. Cortex Search for the second, because it finds text in documents.</p></details>
+</div>
 </section>
 
 <!-- ============================== 16. REFERENCE ============================== -->
@@ -3859,6 +3937,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

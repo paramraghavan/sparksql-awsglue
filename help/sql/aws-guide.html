@@ -196,6 +196,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -597,6 +609,10 @@ arn:aws:iam::123456789012:role/app-reader        # IAM: global, no region</code>
 <tr><th scope="row">Store secrets and config</th><td><a href="#secrets">Secrets Manager / Parameter Store</a></td><td>AppConfig for feature flags</td></tr>
 <tr><th scope="row">Define infrastructure as code</th><td><a href="#iac-choose">See the IaC comparison</a></td><td></td></tr>
 </tbody></table>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You created a Lambda function yesterday. Today the console shows no function. What do you check first?</summary><p>The Region at the top right, and then the account. Most resources live in one Region, and the console shows one Region at a time.</p></details>
+<details><summary>Who installs security updates for the operating system: on EC2, and on Lambda?</summary><p>On EC2, you do. On Lambda, AWS does. You still look after your own code and its libraries on both.</p></details>
+</div>
 </section>
 
 
@@ -873,6 +889,10 @@ arn:aws:iam::123456789012:role/app-reader        # IAM: global, no region</code>
 </ul>
 
 <div class="callout ok"><p><strong>Turn a fact into a habit.</strong> Before you design with a service, ask four questions: <em>What is its scope</em> (global, regional, zonal)? <em>What are its size and rate limits?</em> <em>Is delivery or reading at-least-once or eventually consistent?</em> <em>What can't be changed after creation?</em> The answers above cover the services you'll use most.</p></div>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You "rename" an S3 folder with 10,000 files. What really happens?</summary><p>10,000 copies and 10,000 deletes. S3 has no folders and no rename. If it stops in the middle, you have half of each.</p></details>
+<details><summary>Your Lambda function writes a file to <code>/tmp</code>. Is it there at the next call?</summary><p>Perhaps. A warm environment keeps it, and a new one doesn't have it. Use it as a cache, and never as storage.</p></details>
+</div>
 </section>
 
 <!-- ============================== SETUP ============================== -->
@@ -1227,6 +1247,10 @@ s3 = boto3.client("s3", endpoint_url="http://localhost:4566", region_name="us-ea
 <ol><li><code>endpoint_url</code> sends every call to LocalStack on port 4566. Everything else in your code stays the same.</li></ol>
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>Don't write the address into your program. Set the variable <code>AWS_ENDPOINT_URL=http://localhost:4566</code> on your laptop only. Recent boto3 versions read it, so the same code goes to LocalStack on your machine and to AWS in production.</p></div></details></div><!--/explain-->
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A script works on your laptop. On an EC2 instance it says <code>Unable to locate credentials</code>. Should you copy your keys to the server?</summary><p>No. Give the instance an IAM role. The AWS SDK finds its temporary credentials by itself.</p></details>
+<details><summary>Which command tells you who you are, and in which account?</summary><p><code>aws sts get-caller-identity</code>. Run it before you change or delete anything.</p></details>
+</div>
 </section>
 
 <!-- ============================== BOTO3 ============================== -->
@@ -1529,6 +1553,10 @@ terminate(ec2, targets, apply=args.apply)</code></pre></div>
 INFO dry run: re-run with --apply to terminate 1 instance(s)</pre>
 <p>Nothing was deleted. Read the list, check that it is what you expected, and only then run it with <code>--apply</code>.</p></div></details></div><!--/explain-->
 
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A bucket has 25,000 objects, and your script finds 1,000. Why?</summary><p><code>list_objects_v2</code> returns at most 1,000 at a time. Use a paginator.</p></details>
+<details><summary>How do you react only to "this object doesn't exist", and not hide other errors?</summary><p>Catch <code>ClientError</code>, look at <code>e.response["Error"]["Code"]</code>, and raise it again if it is another code.</p></details>
+</div>
 </section>
 
 <!-- ============================== IAM ============================== -->
@@ -1873,6 +1901,10 @@ aws cloudtrail lookup-events --max-results 20 \
 <tr><td><code>explicitDeny</code></td><td>A policy forbids it. Adding more permissions won't help; find the Deny.</td></tr>
 </tbody></table>
 <p>The last command searches account activity, such as role changes. It can't show reads of single S3 files: AWS records those only if you <a href="#r-cloudtrail">turn it on</a>.</p></div></details></div><!--/explain-->
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A role may call <code>s3:GetObject</code>, and still gets AccessDenied for one encrypted file. What is missing?</summary><p>Probably <code>kms:Decrypt</code> on the key. Check both the role's policy and the key policy.</p></details>
+<details><summary>One policy allows an action, and another one denies it. Who wins?</summary><p>The deny, always.</p></details>
+</div>
 </section>
 
 <!-- ============================== COMPUTE ============================== -->
@@ -2410,6 +2442,10 @@ i-20f2fb0bf0038717d Success</pre>
   <img src="https://user-images.githubusercontent.com/52529498/147717782-b6838f4e-ba32-4199-97de-6f62dbf2d082.png" width="974" height="352" loading="lazy" alt="AWS Batch: a job definition is submitted as a job to a job queue, which runs it on a compute environment; finished jobs move to completed.">
   <figcaption>AWS Batch: job definition → job queue → compute environment. From 123ofaws: <a href="https://github.com/paramraghavan/123ofaws/blob/main/aws-batch/README.md">AWS Batch</a>.</figcaption>
 </figure>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A job runs for 40 minutes. Can it be a Lambda function?</summary><p>No, the limit is 15 minutes. Use ECS on Fargate, AWS Batch, or Glue, or cut the job into small parts.</p></details>
+<details><summary>The same event reached your function twice. Is that a bug in AWS?</summary><p>No. Many event sources deliver <em>at least</em> once. Make the function safe to repeat: save the event id, and skip it if you have seen it.</p></details>
+</div>
 </section>
 
 <!-- ============================== S3 ============================== -->
@@ -2962,6 +2998,10 @@ aws s3api get-bucket-policy --bucket my-bucket --query Policy --output text
   <li><strong>EFS</strong>: a shared NFS file system across instances, containers, and Lambda functions in a VPC. Pay for what you store.</li>
   <li><strong>FSx</strong>: managed Windows File Server, Lustre (HPC), NetApp ONTAP, or OpenZFS when you need those specific file systems.</li>
 </ul>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>How do you add one line to a file in S3?</summary><p>You can't change a normal S3 object. Read it, add the line, and write the whole object again. For logs, write many small objects and combine them later.</p></details>
+<details><summary>Versioning is on, and someone deleted a file. How do you get it back?</summary><p>The delete only added a <em>delete marker</em>. Remove the marker, and the last version is visible again.</p></details>
+</div>
 </section>
 
 <!-- ============================== DATABASES ============================== -->
@@ -3171,6 +3211,10 @@ lab-ae69b8-orders-restored db.t4g.micro available</pre>
 <h3 id="caching">Caching</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> In-memory caches (ElastiCache for Valkey, Redis OSS, or Memcached) and DynamoDB Accelerator (DAX).</p><p><strong>Use it for:</strong> Hot reads that hit the database again and again, session stores, rate limiting, leaderboards.</p><p><strong>Not for:</strong> The only copy of data you can't rebuild.</p></div>
 <p>Add a cache only when you have measured a problem. Options in order of simplicity: cache in the Lambda or container process (globals that survive warm starts), DynamoDB Accelerator (DAX) for DynamoDB reads, CloudFront for HTTP responses, then ElastiCache for a shared cache.</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Your DynamoDB table has the key <code>order_id</code>. Now you need all open orders of a customer. What do you do?</summary><p>Add a global secondary index with <code>customer_id</code> as its key, and use <code>Query</code>. A <code>Scan</code> reads the whole table each time, and you pay for it.</p></details>
+<details><summary>You turned on Multi-AZ for an RDS instance. Are reads faster now?</summary><p>No. The standby is there for failures, and takes no reads. Add a read replica for that. (A Multi-AZ DB <em>cluster</em> is different: its standbys can be read.)</p></details>
+</div>
 </section>
 
 <!-- ============================== NETWORKING ============================== -->
@@ -3525,6 +3569,10 @@ dig +short sqs.us-east-1.amazonaws.com</code></pre></div>
 why: ENI_SG_RULES_MISMATCH</pre>
 <p>No rule in the security group allows the connection. Add one for port 5432 from the app's group. If it says <code>reachable: true</code> and you still can't connect, the AWS side is right, so look at the server: is the program running, and does its own firewall allow it? Each analysis costs a small fee.</p></div></details></div><!--/explain-->
 <p class="tip">Turn on <strong>VPC Flow Logs</strong> and look for <code>REJECT</code> records to see exactly which traffic is being dropped.</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>What is the difference between "connection timed out" and "connection refused"?</summary><p>Timed out: nothing answered. Check security groups, routes, and network ACLs. Refused: you reached the machine, but nothing listens on this port.</p></details>
+<details><summary>Servers in a private subnet read terabytes from S3 through a NAT gateway. How do you save money?</summary><p>Add a gateway endpoint for S3. It costs nothing, and this traffic no longer goes through the NAT gateway.</p></details>
+</div>
 </section>
 
 <!-- ============================== INTEGRATION ============================== -->
@@ -3753,6 +3801,10 @@ print([json.loads(r["Data"])["user"] for r in kinesis.get_records(ShardIterator=
 <p>Reading doesn't remove anything. Run the last line again and you get the same three records until they expire, after 24 hours by default. In SQS, a processed message is gone.</p>
 <p><strong>Careful:</strong> if most events have the same partition key, they all go to one shard, and that shard becomes the limit.</p></div></details></div><!--/explain-->
 <p class="tip">In production, read with Lambda (event source mapping) or the KCL (Kinesis Client Library, which tracks shard positions and balances shards across workers), not raw <code>get_records</code>. Use <strong>Firehose</strong> when you just need to land a stream in S3, Redshift, or OpenSearch with batching and format conversion.</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A worker needs 5 minutes for each SQS message. The visibility timeout is 30 seconds. What happens?</summary><p>After 30 seconds, the message is visible again, and a second worker starts the same job. Make the timeout longer than the work.</p></details>
+<details><summary>One order must reach billing, shipping, and email. One of them is down. How do you avoid losing it?</summary><p>Send the event to SNS or EventBridge, and give each service its <strong>own</strong> SQS queue. The message waits until the service is back.</p></details>
+</div>
 </section>
 
 <!-- ============================== DATA ============================== -->
@@ -3867,6 +3919,10 @@ aws emr-serverless get-job-run --application-id 00abc123 --job-run-id 00xyz --qu
 <h3 id="redshift">Redshift</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> A columnar data warehouse, provisioned or serverless.</p><p><strong>Use it for:</strong> BI dashboards and reporting on large structured data, star schemas, high-concurrency SQL.</p><p><strong>Not for:</strong> Transactional apps (use RDS), or occasional queries over raw files (use Athena).</p></div>
 <p>A columnar data warehouse for large joins and aggregates and many concurrent BI users. <strong>Redshift Serverless</strong> removes cluster sizing. Load with <code>COPY</code> from S3, query the lake directly with Spectrum, and run SQL from Python without drivers using the <strong>Redshift Data API</strong> (<code>redshift-data</code> client).</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>An Athena query on CSV files is slow and expensive. Name three improvements.</summary><p>Store the data as Parquet, partition it by a column that you filter on, such as the date, and select only the columns you need. Athena charges for the data that it reads.</p></details>
+<details><summary>New files are in <code>dt=2026-03-02/</code>, but the query finds nothing. Why?</summary><p>The catalog doesn't know the new partition. Add it, run the crawler, or use partition projection.</p></details>
+</div>
 </section>
 
 <!-- ============================== SECURITY ============================== -->
@@ -3956,6 +4012,10 @@ print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextB
 <tr><th scope="row">WAF and Shield</th><td>Filter web attacks at CloudFront, ALB, and API Gateway; DDoS protection</td></tr>
 <tr><th scope="row">Cognito</th><td>User sign-up and sign-in for your app; issues JWTs that API Gateway can verify</td></tr>
 </tbody></table>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Is a password safe in an environment variable of a Lambda function?</summary><p>Not really. Everybody who may read the function's settings can see it. Store it in Secrets Manager, and let the function's role read it.</p></details>
+<details><summary>What happens to your data if a KMS key is deleted?</summary><p>Everything encrypted with it is lost for good. That is why AWS waits 7 to 30 days first. Disable a key before you think about deleting it.</p></details>
+</div>
 </section>
 
 <!-- ============================== IAC ============================== -->
@@ -4449,6 +4509,10 @@ cdk deploy orders-dev</code></pre></div>
   <li>Tag everything (<code>app</code>, <code>env</code>, <code>owner</code>, <code>cost-center</code>) through default tags, so costs and ownership are visible.</li>
   <li>Fix drift in code, not in the console. Console "hotfixes" are overwritten by the next deploy.</li>
 </ul>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Someone changed a security group in the console. The template doesn't know it. What is this called, and what can happen?</summary><p><strong>Drift</strong>. A later deployment may undo the change, or fail. Find it with drift detection or <code>terraform plan</code>, and put the change in the code.</p></details>
+<details><summary>What is the most important word to look for before you deploy a change to a database?</summary><p>"Replacement" in a CloudFormation change set, or "must be replaced" in a Terraform plan. It means: delete, and create again.</p></details>
+</div>
 </section>
 
 <!-- ============================== SERVERLESS APP ============================== -->
@@ -4673,6 +4737,10 @@ sam logs -n CreateOrderFunction --stack-name orders-api-dev --tail</code></pre><
 </tbody></table>
 <p>Anyone who knows this address can call it. Add a login before real use.</p></div></details></div><!--/explain-->
 <p class="tip">Next steps for production: an authorizer (Cognito or JWT) on the API, a consumer function on <code>OrdersQueue</code> with partial batch failures, alarms on the DLQ depth, and a <a href="#github-oidc">CI/CD pipeline</a>.</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Why does the API put an order on a queue, and not do all the work at once?</summary><p>The customer gets an answer quickly. If the slow part fails, the message stays in the queue and is tried again.</p></details>
+<details><summary>API Gateway answers <code>502</code>. Where do you look?</summary><p>In the logs of the Lambda function. It crashed, or it returned something that isn't in the form API Gateway expects.</p></details>
+</div>
 </section>
 
 <!-- ============================== CICD ============================== -->
@@ -4779,6 +4847,10 @@ phases:
   <li><strong>Database changes</strong>: make them backward compatible (add, then migrate, then remove) so old and new code can run together.</li>
   <li>Keep a fast rollback: redeploy the previous artifact, or <code>git revert</code> and let the pipeline run.</li>
 </ul>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Why is OIDC better than an access key stored in GitHub?</summary><p>There is no key to steal. GitHub gets temporary credentials for each run, and the role can accept only one repository and branch.</p></details>
+<details><summary>How do you limit the damage of a bad release?</summary><p>Send a small part of the traffic to the new version first, watch an alarm, and go back automatically when it fires.</p></details>
+</div>
 </section>
 
 <!-- ============================== OBSERVABILITY ============================== -->
@@ -5023,6 +5095,10 @@ DLQ    lab-ae69b8-orders-dlq: 1 message(s) waiting</pre>
 <p>Two facts at once: the API returns errors, and one order was never processed. They may have the same cause. If everything is fine, it prints <code>All clear</code>. It finds only queues whose name ends in <code>-dlq</code> or <code>-dead-letter</code>, so use that rule for names.</p></div></details></div><!--/explain-->
 <p class="tip">Extend it the same way: ECS services where <code>runningCount &lt; desiredCount</code>, Step Functions executions with status <code>FAILED</code> in the last day, and certificates expiring within 30 days (<code>acm list-certificates</code>). For many accounts, run it through the role from <a href="#cross-account">cross-account access</a>.</p>
 
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A bucket policy was changed last night. Which service tells you who did it?</summary><p>CloudTrail. CloudWatch tells you how your system behaves, and CloudTrail who called which API.</p></details>
+<details><summary>A nightly function has failed for a week, and nobody noticed. What was missing?</summary><p>An alarm that sends a message: on the <code>Errors</code> metric, and also when the function did <em>not run</em> at all.</p></details>
+</div>
 </section>
 
 <!-- ============================== DEBUG ============================== -->
@@ -5103,6 +5179,9 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=app,Values=orders \
 <tr><td>It worked yesterday and nobody changed anything</td><td><code>get-resource-config-history</code></td></tr>
 </tbody></table>
 <p>The last one often shows that somebody did change something.</p></div></details></div><!--/explain-->
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Which three facts do you collect before you try anything?</summary><p>Who am I (<code>sts get-caller-identity</code>), which Region, and the exact error with its time and request id.</p></details>
+</div>
 </section>
 
 <!-- ============================== COST ============================== -->
@@ -5549,6 +5628,10 @@ ana
   <li><strong>Serverless and on-demand</strong> for spiky or low traffic: pay nothing when idle.</li>
   <li><strong>S3 Intelligent-Tiering</strong> and lifecycle rules for data you rarely read.</li>
 </ul>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Does an AWS budget stop your spending at the limit?</summary><p>No, by default it only sends a message. And cost data arrives with a delay of hours. You can add budget actions, but the habit of deleting test resources helps more.</p></details>
+<details><summary>You stopped an EC2 instance. What do you still pay for?</summary><p>Its EBS volumes, snapshots, and a public IPv4 address if you keep an Elastic IP.</p></details>
+</div>
 </section>
 
 <!-- ============================== ARCHITECTURE ============================== -->
@@ -5722,6 +5805,10 @@ ana
 <tr><th scope="row">A job fails halfway</th><td>Make every step re-runnable: write to a staging location and commit at the end, or overwrite whole partitions.</td></tr>
 <tr><th scope="row">A quota is hit</th><td>Back off longer, spread the load over time, and request a quota increase before launch.</td></tr>
 </tbody></table>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Two servers behind a load balancer are in the same Availability Zone. Is this highly available?</summary><p>No. If this zone fails, both are gone. Spread them over at least two zones, and the database too.</p></details>
+<details><summary>"RTO 1 hour, RPO 5 minutes." What does it mean?</summary><p>The system must be back within one hour, and you may lose the last five minutes of data at most.</p></details>
+</div>
 </section>
 
 
@@ -6121,6 +6208,10 @@ aws logs tail /aws/lambda/etl-ingest --since 5m --region $NEW --follow</code></p
 </ul>
 
 <p class="sources">Longer notes in 123ofaws: <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/manual_failover_plan.md">manual failover plan</a>, <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/s3_replication_during_failover.md">S3 replication during failover</a>, <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/s3_replication_verification.md">replication verification</a>, <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/safe_failover_testing.md">safe failover testing</a>. A fill-in version of this runbook is in <a href="#tpl-failover">Templates</a>.</p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You turn on S3 replication today. Are yesterday's files copied?</summary><p>No, only new ones. Use S3 Batch Replication for the files that are there already.</p></details>
+<details><summary>Why should a failover plan be tested with a clock?</summary><p>You find missing permissions, names written into the code, and steps that only one person knows. And you learn if your RTO is real.</p></details>
+</div>
 </section>
 
 <!-- ============================== PATTERNS PLAYBOOK ============================== -->
@@ -6417,6 +6508,10 @@ def get_secret(secret_id):
   <li>Query everything with Athena (or CloudTrail Lake). Alarm on the dangerous events: root login, <code>StopLogging</code>, <code>DeleteTrail</code>, <code>ScheduleKeyDeletion</code>, SCP changes.</li>
 </ul>
 
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>Why write to a temporary place first, check, and then publish?</summary><p>Readers never see half a result. If the check fails, yesterday's good data is still there.</p></details>
+<details><summary>A service was down for a minute. A thousand clients try again after exactly one second. What is the problem?</summary><p>They all arrive together and bring it down again. Wait longer after each try, and add a random time (<em>jitter</em>).</p></details>
+</div>
 </section>
 
 <!-- ============================== RECIPES ============================== -->
@@ -8496,6 +8591,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

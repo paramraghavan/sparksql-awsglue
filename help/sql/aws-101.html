@@ -164,6 +164,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -314,6 +326,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <!-- 1. GLOBAL INFRASTRUCTURE -->
 <section id="aws101-global">
 <h2><span class="num">1 ·</span> Global infrastructure</h2>
+<div class="glance"><p><strong>In short:</strong> AWS is many data centers, grouped into <strong>zones</strong>, and zones into <strong>Regions</strong>. You choose the Region. Use at least two zones.</p><p><strong>Think of it as:</strong> a country with several cities. If the power fails in one city, the others go on.</p></div>
 <div class="background">
 <p class="background-head">Background · Where does the cloud actually run?</p>
 <p>A cloud provider owns very large data centres and rents you a share of them. Two goals shape where your system runs. To survive a power cut, flood, or broken fibre cable, you keep copies in more than one building. To be fast for users far away, you serve them from somewhere near them. Laws about where data may be stored (data residency) matter too.</p>
@@ -354,6 +367,7 @@ for z in zones:
 <!-- 2. IDENTITY AND ACCESS (IAM) -->
 <section id="aws101-iam">
 <h2><span class="num">2 ·</span> Identity and access (IAM)</h2>
+<div class="glance"><p><strong>In short:</strong> every request is checked: <strong>who</strong> asks, for <strong>what</strong>, on <strong>which thing</strong>. Without an "allow", the answer is no.</p><p><strong>Think of it as:</strong> a hotel key card. It opens your room for a few days, and nothing else.</p></div>
 <div class="background">
 <p class="background-head">Background · Who are you, and what may you do?</p>
 <p>Every secure system answers two questions. <strong>Authentication</strong>: who are you? (a password, a key, or a token proves it). <strong>Authorization</strong>: what are you allowed to do? (rules decide).</p>
@@ -403,6 +417,7 @@ for z in zones:
 <!-- 3. NETWORKING (VPC) -->
 <section id="aws101-vpc">
 <h2><span class="num">3 ·</span> Networking (VPC)</h2>
+<div class="glance"><p><strong>In short:</strong> your own <strong>private network</strong>. Route tables decide where traffic can go, and security groups decide who may come in.</p><p><strong>Think of it as:</strong> a house. The streets are the routes, and the doors are the security groups.</p></div>
 <div class="background">
 <p class="background-head">Background · How computers talk on a network</p>
 <p>Every machine on a network has an <strong>IP (Internet Protocol) address</strong>. A block of addresses is written in CIDR (Classless Inter-Domain Routing) notation, such as <code>10.0.0.0/16</code>: the <code>/16</code> means the first 16 bits are fixed, which leaves about 65,000 addresses. A network is divided into smaller ranges called <strong>subnets</strong>.</p>
@@ -466,6 +481,7 @@ print("VPC", vpc, "public", public, "private", private)</code></pre></div>
 <!-- 4. COMPUTE -->
 <section id="aws101-compute">
 <h2><span class="num">4 ·</span> Compute</h2>
+<div class="glance"><p><strong>In short:</strong> from most to least work for you: servers (<strong>EC2</strong>), containers (<strong>ECS, EKS</strong>), functions (<strong>Lambda</strong>).</p><p><strong>Think of it as:</strong> owning a car, renting one, or taking a taxi.</p></div>
 <div class="background">
 <p class="background-head">Background · Ways to run your code</p>
 <p>Code always runs on some computer, but how much of that computer you manage has changed. A <strong>virtual machine</strong> splits one physical server into several, each with its own OS (Operating System) that you install, patch, and size. A <strong>container</strong> packages your app with its libraries into an <em>image</em> that runs the same way anywhere and starts in seconds. A <strong>function</strong> is just your code: the platform runs it each time an event arrives and you pay per run.</p>
@@ -526,6 +542,7 @@ print(handler(event, None))</code></pre></div>
 <!-- 5. STORAGE -->
 <section id="aws101-storage">
 <h2><span class="num">5 ·</span> Storage</h2>
+<div class="glance"><p><strong>In short:</strong> <strong>S3</strong> for files of any size, <strong>EBS</strong> as the disk of one server, <strong>EFS</strong> as a folder that many servers share.</p><p><strong>Think of it as:</strong> a warehouse, the drawer of your desk, and the shared cupboard.</p></div>
 <div class="background">
 <p class="background-head">Background · Three kinds of storage</p>
 <p><strong>Block storage</strong> is a raw disk attached to one machine; the OS (Operating System) formats it with a file system. It is fast and suits boot disks and databases. <strong>File storage</strong> is a shared folder that many machines use over the network at once. <strong>Object storage</strong> keeps whole files (objects) under a name (the key), reached over HTTP (Hypertext Transfer Protocol); it is almost unlimited and cheap, but you replace an object whole rather than edit bytes inside it.</p>
@@ -581,6 +598,7 @@ s3.put_bucket_lifecycle_configuration(Bucket=bucket, LifecycleConfiguration={"Ru
 <!-- 6. DATABASES -->
 <section id="aws101-databases">
 <h2><span class="num">6 ·</span> Databases</h2>
+<div class="glance"><p><strong>In short:</strong> questions that change, and joins: <strong>RDS or Aurora</strong>. Very many quick lookups by a known key: <strong>DynamoDB</strong>.</p><p><strong>Think of it as:</strong> a library where you can search for anything, and a cloakroom where you need the ticket.</p></div>
 <div class="background">
 <p class="background-head">Background · Relational and NoSQL databases</p>
 <p>A <strong>relational database</strong> keeps data in tables of rows and columns, linked by keys, and you query it with SQL (Structured Query Language). Transactions keep the data correct even when many changes run at once : the ACID (Atomicity, Consistency, Isolation, Durability) guarantees. It is the right default when you need flexible queries and joins.</p>
@@ -639,6 +657,7 @@ print([(i["order_date"], str(i["total"])) for i in resp["Items"]])</code></pre><
 <!-- 7. MESSAGING AND EVENTS -->
 <section id="aws101-messaging">
 <h2><span class="num">7 ·</span> Messaging and events</h2>
+<div class="glance"><p><strong>In short:</strong> put a <strong>queue</strong> or an <strong>event</strong> between two services. Then one can be slow or down, and the other goes on.</p><p><strong>Think of it as:</strong> a letter box. You don't have to be at home when the letter arrives.</p></div>
 <div class="background">
 <p class="background-head">Background · Why not call the other service directly?</p>
 <p>If service A calls service B directly and B is slow or down, A is stuck too: they are <strong>tightly coupled</strong>. A <strong>message queue</strong> sits between them. A drops a message and carries on; B picks it up when it is ready. Bursts are absorbed, and B can be stopped for maintenance without losing work.</p>
@@ -694,6 +713,7 @@ for consumer, url in queues.items():
 <!-- 8. SERVERLESS APPLICATIONS -->
 <section id="aws101-serverless">
 <h2><span class="num">8 ·</span> Serverless applications</h2>
+<div class="glance"><p><strong>In short:</strong> you bring the <strong>code</strong>, and AWS runs it when something happens. You pay for use, not for waiting.</p><p><strong>Think of it as:</strong> light with a motion sensor. It is on only when somebody is there.</p></div>
 <div class="background">
 <p class="background-head">Background · What does serverless really mean?</p>
 <p>There are still servers, but you never see, patch, or size them. You write small pieces of code and some configuration; the platform runs them when requests or events arrive, scales from zero to thousands of copies on its own, and bills per request and per millisecond. The trade-offs: a short delay when a new copy starts (a <strong>cold start</strong>), time and size limits, and less control.</p>
@@ -753,6 +773,7 @@ Resources:
 <!-- 9. DATA AND ANALYTICS -->
 <section id="aws101-data">
 <h2><span class="num">9 ·</span> Data and analytics</h2>
+<div class="glance"><p><strong>In short:</strong> files in <strong>S3</strong>, a catalog that names them (<strong>Glue</strong>), and tools that ask questions (<strong>Athena, EMR, Redshift</strong>).</p><p><strong>Think of it as:</strong> a kitchen. One storeroom, one list of what is in it, and several cooks.</p></div>
 <div class="background">
 <p class="background-head">Background · From raw data to answers</p>
 <p>Analytics pipelines follow <strong>ETL (Extract, Transform, Load)</strong>: pull data from its sources, clean and reshape it, and load it where analysts can query it. A <strong>data warehouse</strong> is a database built for big analytic queries. A <strong>data lake</strong> keeps files of any type in cheap object storage, where many tools can read them.</p>
@@ -815,6 +836,7 @@ print(run_query("SELECT status, count(*) FROM orders WHERE dt = '2026-07-17' GRO
 <!-- 10. ENCRYPTION AND SECRETS -->
 <section id="aws101-security">
 <h2><span class="num">10 ·</span> Encryption and secrets</h2>
+<div class="glance"><p><strong>In short:</strong> <strong>encrypt</strong> everything with KMS, keep passwords in <strong>Secrets Manager</strong>, and never in code.</p><p><strong>Think of it as:</strong> a safe, and a list of who may open it.</p></div>
 <div class="background">
 <p class="background-head">Background · Keeping data secret</p>
 <p><strong>Encryption</strong> turns data into unreadable bytes that only someone holding the key can turn back. Data <strong>at rest</strong> is stored on disk; data <strong>in transit</strong> is moving over a network and is protected by <abbr title="Transport Layer Security">TLS</abbr> (the S in <abbr title="HTTP Secure">HTTPS</abbr>). The hard part is not the maths but the keys: who may use them, rotating them, and logging every use.</p>
@@ -867,6 +889,7 @@ print("db user:", secret["username"])</code></pre></div>
 <!-- 11. MONITORING AND AUDIT -->
 <section id="aws101-observability">
 <h2><span class="num">11 ·</span> Monitoring and audit</h2>
+<div class="glance"><p><strong>In short:</strong> <strong>CloudWatch</strong> tells you how your system is doing. <strong>CloudTrail</strong> tells you who did what.</p><p><strong>Think of it as:</strong> the dashboard of a car, and the camera at the garage door.</p></div>
 <div class="background">
 <p class="background-head">Background · How do you know what your system is doing?</p>
 <p>Running systems give off three kinds of signal: <strong>metrics</strong> (numbers over time, such as <abbr title="Central Processing Unit">CPU</abbr> use or errors per minute), <strong>logs</strong> (text records of events), and <strong>traces</strong> (the path of one request through many services, with the time spent in each). <strong>Alarms</strong> watch metrics and notify a person or start an action.</p>
@@ -915,6 +938,7 @@ print(cw.describe_alarms(AlarmNames=[f"{PREFIX}-failed-payments"])["MetricAlarms
 <!-- 12. RELIABILITY: HA AND DR -->
 <section id="aws101-reliability">
 <h2><span class="num">12 ·</span> Reliability: HA and DR</h2>
+<div class="glance"><p><strong>In short:</strong> everything fails at some time. Have <strong>two of each</strong>, in two zones, and practice the recovery.</p><p><strong>Think of it as:</strong> a spare tire. It helps only if it has air and you know how to change it.</p></div>
 <div class="background">
 <p class="background-head">Background · Things will fail: plan for it</p>
 <p><strong>HA (High Availability)</strong> means staying up through small failures (a server, a disk, one building) by having no single point of failure: two or more of everything, in different places, with automatic switch-over (<strong>failover</strong>).</p>
@@ -974,6 +998,7 @@ print(process_once("msg-1", lambda: None), process_once("msg-1", lambda: None))<
 <!-- 13. COST -->
 <section id="aws101-cost">
 <h2><span class="num">13 ·</span> Cost</h2>
+<div class="glance"><p><strong>In short:</strong> you pay for what <strong>runs</strong>, what you <strong>store</strong>, and what you <strong>move</strong>. Set a budget on the first day.</p><p><strong>Think of it as:</strong> a taxi meter. It runs while you are drinking coffee, too.</p></div>
 <div class="background">
 <p class="background-head">Background · How cloud billing works</p>
 <p>There is no upfront purchase. You pay for what runs (per second or hour), what is stored (per GB per month), each request, and data that moves out of AWS or between places (<strong>data transfer</strong>). That makes it cheap to start and easy to forget things that keep running.</p>
@@ -1024,6 +1049,7 @@ aws ce get-cost-and-usage --region us-east-1 \
 <!-- 14. PYTHON AND BOTO3 -->
 <section id="aws101-boto3">
 <h2><span class="num">14 ·</span> Python and boto3</h2>
+<div class="glance"><p><strong>In short:</strong> five patterns are enough: session, client, paginator, waiter, and error handling. Then every service works the same way.</p><p><strong>Think of it as:</strong> one remote control for all the machines in the house.</p></div>
 <div class="background">
 <p class="background-head">Background · Talking to AWS from code</p>
 <p>Everything in AWS (the web console, the command line, Terraform) is a call to a web API (Application Programming Interface). An SDK (Software Development Kit) is a library that makes those calls for you: it signs each request with your credentials, sends it over HTTPS (HTTP Secure), retries when AWS asks you to slow down (<strong>throttling</strong>), and turns the reply into ordinary data structures.</p>
@@ -1078,6 +1104,7 @@ except ClientError as e:                                            # branch on 
 <!-- 15. SYSTEM DESIGN INTERVIEWS -->
 <section id="aws101-design">
 <h2><span class="num">15 ·</span> System design interviews</h2>
+<div class="glance"><p><strong>In short:</strong> ask questions first, draw the simple solution, then say <strong>what fails and what it costs</strong>.</p><p><strong>Think of it as:</strong> planning a trip with a friend. First where and when, and then which train.</p></div>
 <div class="background">
 <p class="background-head">Background · What a system design interview tests</p>
 <p>The interviewer gives a vague product ("design a <abbr title="Uniform Resource Locator">URL</abbr> shortener") and watches how you work: clarify the requirements, estimate the scale, sketch the parts, and reason about trade-offs such as consistency against availability, cost against speed, or build against buy.</p>
@@ -1566,6 +1593,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser

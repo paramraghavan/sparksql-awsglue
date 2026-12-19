@@ -24,6 +24,32 @@
         a:focus-visible { outline: 3px solid #4056a3; outline-offset: 3px; }
         .name { display: block; color: #2e448e; font-size: 1.25rem; font-weight: 700; }
         .description { display: block; margin-top: 6px; line-height: 1.55; }
+        .home-search { position: relative; margin-bottom: 22px; }
+        .home-search label { display: block; margin-bottom: 6px; font-weight: 700; }
+        .home-search input { width: 100%; padding: 12px 14px; border: 1px solid #8496b8; border-radius: 8px; font: inherit; }
+        .home-search input:focus-visible { outline: 3px solid #4056a3; outline-offset: 1px; }
+        #guide-search-matches { position: absolute; z-index: 5; inset-inline: 0; top: calc(100% + 6px); max-height: 70vh; overflow-y: auto; padding: 10px 16px 14px; background: #fff; border: 1px solid #c7d0e2; border-radius: 8px; box-shadow: 0 8px 24px #19243e33; }
+        #guide-search-matches[hidden] { display: none; }
+        #guide-search-results { margin: 0; padding: 0; list-style: none; }
+        #guide-search-results li { padding: 5px 0; }
+        #guide-search-status { margin: 0 0 4px; color: #4e596f; font-size: .88rem; }
+        .home-part { margin-top: 34px; line-height: 1.55; }
+        .home-part h2 { margin: 30px 0 8px; font-size: 1.35rem; }
+        .home-part a, #guide-search-results a { color: #2e448e; }
+        .home-part table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
+        .home-part th, .home-part td { padding: 9px 11px; border: 1px solid #d5dcea; text-align: left; vertical-align: top; }
+        .home-part thead th { background: #edf3ff; }
+        .home-part li { margin: 5px 0; }
+        .home-part details { margin-top: 18px; padding: 12px 16px; border: 1px solid #c7d0e2; border-radius: 8px; background: #fff; }
+        .home-part summary { cursor: pointer; }
+        @media (max-width: 640px) {
+            .home-part table, .home-part tbody, .home-part tr, .home-part td, .home-part tbody th { display: block; width: 100%; }
+            .home-part thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+            .home-part tr { border: 1px solid #d5dcea; margin-bottom: 10px; }
+            .home-part th, .home-part td { border: 0; }
+            .home-part tbody th { background: #edf3ff; }
+            .home-part td[data-label]::before { content: attr(data-label) ": "; font-weight: 650; }
+        }
         .hint { margin: 16px 0 0; color: #4e596f; font-size: .9rem; }
         @media (max-width: 760px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 540px) { nav { grid-template-columns: 1fr; } }
@@ -73,6 +99,18 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 .glance p { margin: 0; }
 .glance strong { color: #1f5f3d; }
 
+/* Check yourself, at the end of a topic */
+.check { margin: 1.6rem 0 1rem; padding: .8rem 1rem .9rem; border: 1px solid #cfe3d6; border-left: 4px solid #3a9a63; border-radius: 0 8px 8px 0; background: #f7fcf9; }
+.check .check-head { margin: 0; font-weight: 750; color: #1f5f3d; }
+.check .check-how { margin: .1rem 0 .55rem; font-size: .88rem; color: var(--muted, #4b5973); }
+.check details { margin: .4rem 0; background: #fff; }
+.check details p { margin: .45rem 0 .2rem; }
+.asked .quiz-toggle, .asked .quiz-show { font: 650 .84rem/1.3 inherit; font-family: inherit; border: 1px solid #cdd7e8; border-radius: 7px; background: #fff; color: #284586; padding: .25rem .6rem; cursor: pointer; }
+.asked .quiz-toggle { margin: .1rem 0 .5rem; }
+.asked .quiz-show { margin-left: .4rem; padding: .1rem .5rem; }
+.asked:not(.quiz) .quiz-show, .asked.quiz li:not(.open) .quiz-answer { display: none; }
+@media print { .quiz-toggle, .quiz-show { display: none !important; } }
+
 /* Smart search results */
 .smart-head { list-style: none; margin-top: .55rem; padding: .45rem 0 .2rem !important; border-top: 1px solid var(--line, #cdd7e8);
   font-size: .78rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #4b5973); }
@@ -98,6 +136,14 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
 <body>
     <header><h1>SQL and PySpark Workbooks</h1></header>
     <main>
+        <div class="home-search guide-search" role="search">
+            <label for="guide-search-input">Search all the guides</label>
+            <input id="guide-search-input" type="search" placeholder="A task, a command, or an error message" autocomplete="off">
+            <div id="guide-search-matches" hidden>
+                <p id="guide-search-status" role="status" hidden></p>
+                <ol id="guide-search-results" aria-label="Search results" hidden></ol>
+            </div>
+        </div>
         <nav aria-label="Workbooks" aria-describedby="tab-hint">
             <a href="./sql.html" target="_blank" rel="noopener">
                 <span class="name">SQL Workbook</span>
@@ -141,7 +187,105 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             </section>
         </nav>
         <p class="hint" id="tab-hint">Each workbook opens in a new tab.</p>
+        <div class="home-part">
+            <h2 id="start-here">Where do I start?</h2>
+            <p>Find the line that fits you, and go from left to right.</p>
+            <table>
+                <thead><tr><th scope="col">You are</th><th scope="col">Go in this order</th><th scope="col">At the end you can</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">A student, new to data</th><td data-label="Go in this order"><a href="./sql.html">SQL</a> → <a href="./pyspark-101.html">PySpark 101</a> → <a href="./ml-101.html#ml101-first">ML 101, 22 lessons</a> → <a href="./ml-101.html#ml101-prepay">portfolio project</a></td><td data-label="At the end you can">Show a project of your own, and explain every line</td></tr>
+                    <tr><th scope="row">A SQL developer</th><td data-label="Go in this order"><a href="./pyspark-101.html">PySpark 101</a> → <a href="./databricks-101.html">Databricks 101</a> → <a href="./pyspark-dataframe-cheatsheet.html#delta-merge">Delta and MERGE</a> → <a href="./aws-101.html">AWS 101</a></td><td data-label="At the end you can">Build a daily pipeline that can run twice without harm</td></tr>
+                    <tr><th scope="row">A Python developer, new to the cloud</th><td data-label="Go in this order"><a href="./aws-101.html">AWS 101</a> → <a href="./aws-guide.html#setup">AWS lab setup</a> → <a href="./aws-guide.html#serverless-app">a serverless app</a> → <a href="./aws-guide.html#debug">debugging</a></td><td data-label="At the end you can">Build, deploy, and repair a small app</td></tr>
+                    <tr><th scope="row">A data engineer, new to ML or graphs</th><td data-label="Go in this order"><a href="./ml-101.html#ml101-first">ML lessons 1 to 5</a> → <a href="./ml-101.html#ml101-data">training table</a> → <a href="./graph-101.html#g101-first">first graph</a> → <a href="./graph-101.html#g101-fraud">fraud patterns</a></td><td data-label="At the end you can">Give a model honest data, and add facts from a graph</td></tr>
+                    <tr><th scope="row">Experienced, back after a break</th><td data-label="Go in this order">The table below: <a href="#find-it-fast">find it fast</a></td><td data-label="At the end you can">Work again today</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="find-it-fast">Find it fast</h2>
+            <table>
+                <thead><tr><th scope="col">Guide</th><th scope="col">Find a task</th><th scope="col">Cheat sheet</th><th scope="col">When it fails</th><th scope="col">Refresh or practice</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">PySpark</th><td data-label="Find a task"><a href="./pyspark-dataframe-cheatsheet.html#quick-reference">Tasks</a></td><td data-label="Cheat sheet"><a href="./pyspark-dataframe-cheatsheet.html#cheat-sheet">Commands</a> · <a href="./pyspark-dataframe-cheatsheet.html#sql-map">from SQL</a></td><td data-label="When it fails"><a href="./pyspark-dataframe-cheatsheet.html#errors">Errors</a> · <a href="./pyspark-dataframe-cheatsheet.html#slow-job">slow jobs</a></td><td data-label="Refresh or practice"><a href="./pyspark-101.html#practice">Practice tasks</a></td></tr>
+                    <tr><th scope="row">Databricks</th><td data-label="Find a task"><a href="./databricks-101.html#db101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./databricks-101.html#db101-summary">Six lines</a></td><td data-label="When it fails"><a href="./databricks-101.html#db101-uc-errors">Errors</a></td><td data-label="Refresh or practice"><a href="./databricks-101.html#db101-refresher">What changed</a> · <a href="./databricks-101.html#db101-tasks">practice</a></td></tr>
+                    <tr><th scope="row">AWS</th><td data-label="Find a task"><a href="./aws-guide.html#quick-reference">Tasks</a> · <a href="./aws-guide.html#recipes">recipes</a></td><td data-label="Cheat sheet"><a href="./aws-guide.html#cli-cheat-sheet">CLI</a> · <a href="./aws-guide.html#boto3-cheat-sheet">boto3</a></td><td data-label="When it fails"><a href="./aws-guide.html#errors">Errors</a> · <a href="./aws-guide.html#debug">debugging</a></td><td data-label="Refresh or practice"><a href="./aws-101.html#iv-outdated">Outdated answers</a> · <a href="./aws-101.html#aws101-iam">questions by topic</a></td></tr>
+                    <tr><th scope="row">Machine learning</th><td data-label="Find a task"><a href="./ml-101.html#ml101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./ml-101.html#ml101-notes">Quick notes</a> · <a href="./ml-101.html#ml101-cheat">one card</a></td><td data-label="When it fails"><a href="./ml-101.html#ml101-mistakes">Common mistakes</a></td><td data-label="Refresh or practice"><a href="./ml-101.html#ml101-quiz">Test yourself</a> · <a href="./ml-101.html#ml101-tasks">practice</a></td></tr>
+                    <tr><th scope="row">Graphs</th><td data-label="Find a task"><a href="./graph-101.html#g101-tasks-index">Tasks</a></td><td data-label="Cheat sheet"><a href="./graph-101.html#g101-cheat">Cypher</a> · <a href="./graph-101.html#g101-sql-map">from SQL</a></td><td data-label="When it fails"><a href="./graph-101.html#g101-traps">Small traps</a> · <a href="./graph-101.html#g101-profile">slow queries</a></td><td data-label="Refresh or practice"><a href="./graph-101.html#g101-changed">What changed</a> · <a href="./graph-101.html#g101-quiz">test yourself</a></td></tr>
+                    <tr><th scope="row">Snowflake</th><td data-label="Find a task"><a href="./snowflake-guide.html#how-to-use">Tasks</a></td><td data-label="Cheat sheet"><a href="./snowflake-guide.html#reference">Cheat sheet</a></td><td data-label="When it fails"><a href="./snowflake-guide.html#history">Debugging</a></td><td data-label="Refresh or practice"><a href="./snowflake-guide.html#concepts">Core concepts</a></td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="how-to-learn">How to learn from these guides</h2>
+            <p>Reading feels like learning, but you remember what you <strong>do</strong> and what you <strong>recall</strong>. For each topic:</p>
+            <ol>
+                <li><strong>Read "In short"</strong>, and say it in your own words.</li>
+                <li><strong>Guess the result</strong> before you run the code. A wrong guess teaches you most.</li>
+                <li><strong>Run it, then change one thing</strong>: another column, a missing value, a second run.</li>
+                <li><strong>Check yourself</strong> at the end of the topic. Answer aloud, and only then open the answer.</li>
+                <li><strong>Come back</strong> tomorrow and next week, and answer the same questions again.</li>
+            </ol>
+            <p>In a hurry? Press <strong>Short explanations</strong> at the top of a guide. It closes the long explanations and leaves the code.</p>
+
+            <details>
+                <summary><strong>For teachers:</strong> a twelve-week course with these guides</summary>
+                <p>Each week: one short talk, one lab in class, and one thing to hand in. Start each class with two questions from last week's "Check yourself".</p>
+                <table>
+                    <thead><tr><th scope="col">Week</th><th scope="col">Topic</th><th scope="col">Students hand in</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">1</th><td data-label="Topic"><a href="./sql.html">SQL</a>: select, filter, group</td><td data-label="Students hand in">Five queries, each with one sentence about the result</td></tr>
+                        <tr><th scope="row">2</th><td data-label="Topic"><a href="./sql.html">SQL</a>: joins and window functions</td><td data-label="Students hand in">A query that had too many rows, and why</td></tr>
+                        <tr><th scope="row">3</th><td data-label="Topic"><a href="./pyspark-101.html#mental-model">PySpark 101</a>, parts 1 to 7</td><td data-label="Students hand in">Last week's queries in PySpark, with the same results</td></tr>
+                        <tr><th scope="row">4</th><td data-label="Topic"><a href="./pyspark-101.html#joins">PySpark 101</a>, parts 8 to 14</td><td data-label="Students hand in">A small report job that checks its data</td></tr>
+                        <tr><th scope="row">5</th><td data-label="Topic"><a href="./databricks-101.html#db101-delta">Delta Lake</a> and <a href="./databricks-101.html#db101-medallion">medallion layers</a></td><td data-label="Students hand in">A drawing of one order on its way through the three layers</td></tr>
+                        <tr><th scope="row">6</th><td data-label="Topic"><a href="./databricks-101.html#db101-usecases">A small project</a>, use cases 1 to 6</td><td data-label="Students hand in">The project, run twice with the same result</td></tr>
+                        <tr><th scope="row">7</th><td data-label="Topic"><a href="./aws-101.html#aws101-global">AWS 101</a>: Regions, access, networks, compute, storage</td><td data-label="Students hand in">A drawing of a small web app, with its permissions</td></tr>
+                        <tr><th scope="row">8</th><td data-label="Topic"><a href="./aws-101.html#aws101-messaging">AWS 101</a>: events, data, reliability, cost</td><td data-label="Students hand in">The same drawing: what fails, and what does it cost?</td></tr>
+                        <tr><th scope="row">9</th><td data-label="Topic"><a href="./ml-101.html#ml101-first">ML 101</a>, lessons 1 to 14</td><td data-label="Students hand in">A rule and a model, compared in one table</td></tr>
+                        <tr><th scope="row">10</th><td data-label="Topic"><a href="./ml-101.html#ml101-trust">ML 101</a>, lessons 15 to 22, and <a href="./ml-101.html#ml101-data">the training table</a></td><td data-label="Students hand in">A leak that they built on purpose, and how they found it</td></tr>
+                        <tr><th scope="row">11</th><td data-label="Topic"><a href="./graph-101.html#g101-first">Graph 101</a>: first graph, fraud patterns</td><td data-label="Students hand in">One pattern, drawn and as a query, with a false alarm that it gives</td></tr>
+                        <tr><th scope="row">12</th><td data-label="Topic">A project of their own</td><td data-label="Students hand in">Ten minutes: the question, the data, the result, and what is still wrong</td></tr>
+                    </tbody>
+                </table>
+                <p>Only ML? ML 101 has its own <a href="./ml-101.html#ml101-course">ten-week course</a>.</p>
+            </details>
+        </div>
     </main>
+<script>
+// Home page: word search over every guide. It works at once; the meaning search (below) joins when it is ready.
+(() => {
+  const input = document.getElementById("guide-search-input"), box = document.getElementById("guide-search-matches");
+  const list = document.getElementById("guide-search-results"), status = document.getElementById("guide-search-status");
+  let docs;
+  const load = () => docs ??= fetch("./search-index.json").then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => j.docs);
+  const close = () => { box.hidden = true; };
+  input.addEventListener("focus", () => { load().catch(() => {}); if (list.children.length) box.hidden = false; });
+  input.addEventListener("input", async () => {
+    const query = input.value.trim(), words = query.toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter(w => w.length > 1);
+    list.querySelectorAll("li:not(.smart)").forEach(n => n.remove());
+    if (query.length < 2 || !words.length) { close(); return; }
+    let all;
+    try { all = await load(); } catch { docs = undefined; status.textContent = "Search needs a web server. Open a guide and search there."; status.hidden = box.hidden = false; return; }
+    if (input.value.trim() !== query) return;
+    const hits = all.map(d => {
+      const title = d.t.toLowerCase(), rest = `${d.p} ${d.s || ""} ${d.x || ""}`.toLowerCase();
+      if (!words.every(w => title.includes(w) || rest.includes(w))) return null;
+      return { d, score: words.filter(w => title.includes(w)).length * 3 + (title.startsWith(words[0]) ? 1 : 0) };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+    for (const { d } of hits.slice(0, 8)) {
+      const li = document.createElement("li"), a = document.createElement("a"), meta = document.createElement("span");
+      a.href = "./" + d.u; a.textContent = d.t;
+      meta.className = "meta"; meta.textContent = " · " + d.p + (d.s ? " · " + d.s : "");
+      li.append(a, meta); list.append(li);
+    }
+    status.textContent = hits.length ? `${hits.length} exact word matches` + (hits.length > 8 ? ", the best 8 shown" : "") : "No exact word matches yet.";
+    status.hidden = list.hidden = box.hidden = false;
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Escape") { input.value = ""; list.replaceChildren(); close(); }
+    if (e.key === "Enter") list.querySelector("a")?.click();
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".home-search")) close(); });
+})();
+</script>
 <script type="module" id="ux-js">
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
@@ -295,6 +439,34 @@ for (const panel of document.querySelectorAll(".track")) {
     }
     section.append(nav);
   });
+}
+
+// 3b. "Asked" lists: hide the answers, to test yourself
+{
+  const KEY = "guide-quiz", lists = [...document.querySelectorAll(".asked")].filter(b => b.querySelector("li > strong:first-child"));
+  const set = on => lists.forEach(b => {
+    b.classList.toggle("quiz", on);
+    b.querySelectorAll("li.open").forEach(l => l.classList.remove("open"));
+    b.querySelectorAll(".quiz-show").forEach(s => { s.textContent = "Show answer"; s.setAttribute("aria-expanded", "false"); });
+    b.querySelector(".quiz-toggle").textContent = on ? "Show all answers" : "Quiz me: hide the answers";
+  });
+  for (const b of lists) {
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "quiz-toggle";
+    toggle.addEventListener("click", () => { const on = !b.classList.contains("quiz"); localStorage.setItem(KEY, on ? "on" : "off"); set(on); });
+    b.querySelector("ul").before(toggle);
+    for (const li of b.querySelectorAll("ul > li")) {
+      const question = li.querySelector(":scope > strong:first-child");
+      if (!question) continue;
+      const answer = document.createElement("span"), show = document.createElement("button");
+      answer.className = "quiz-answer";
+      while (question.nextSibling) answer.append(question.nextSibling);
+      show.type = "button"; show.className = "quiz-show";
+      show.addEventListener("click", () => { const open = li.classList.toggle("open"); show.textContent = open ? "Hide answer" : "Show answer"; show.setAttribute("aria-expanded", open); });
+      li.append(show, answer);
+    }
+  }
+  if (lists.length) set(localStorage.getItem(KEY) === "on");
 }
 
 // 4. Smart search: match questions by meaning with a small language model running in the browser
