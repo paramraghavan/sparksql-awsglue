@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Underfitting, a good fit, and overfitting</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="270" fill="#ffffff"/>
+<rect x="15" y="36" width="230" height="180" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="130.0" y="130.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a"></text>
+<text x="130" y="24" font-size="13" text-anchor="middle" font-weight="700" fill="#b7791f">Too simple</text>
+<text x="130" y="236" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">misses the pattern</text>
+<circle cx="29.0" cy="151.1" r="4" fill="#8496b8"/>
+<circle cx="44.5" cy="150.5" r="4" fill="#8496b8"/>
+<circle cx="60.1" cy="132.7" r="4" fill="#8496b8"/>
+<circle cx="75.6" cy="128.5" r="4" fill="#8496b8"/>
+<circle cx="91.2" cy="117.4" r="4" fill="#8496b8"/>
+<circle cx="106.7" cy="87.4" r="4" fill="#8496b8"/>
+<circle cx="122.2" cy="76.4" r="4" fill="#8496b8"/>
+<circle cx="137.8" cy="97.3" r="4" fill="#8496b8"/>
+<circle cx="153.3" cy="73.3" r="4" fill="#8496b8"/>
+<circle cx="168.8" cy="71.3" r="4" fill="#8496b8"/>
+<circle cx="184.4" cy="99.4" r="4" fill="#8496b8"/>
+<circle cx="199.9" cy="87.5" r="4" fill="#8496b8"/>
+<circle cx="215.5" cy="109.5" r="4" fill="#8496b8"/>
+<circle cx="231.0" cy="110.2" r="4" fill="#8496b8"/>
+<polyline points="29.0,150.0 231.0,95.0" fill="none" stroke="#b7791f" stroke-width="2.6"/>
+<rect x="265" y="36" width="230" height="180" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="380.0" y="130.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a"></text>
+<text x="380" y="24" font-size="13" text-anchor="middle" font-weight="700" fill="#2f7d4f">About right</text>
+<text x="380" y="236" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">follows the pattern</text>
+<circle cx="279.0" cy="151.1" r="4" fill="#8496b8"/>
+<circle cx="294.5" cy="150.5" r="4" fill="#8496b8"/>
+<circle cx="310.1" cy="132.7" r="4" fill="#8496b8"/>
+<circle cx="325.6" cy="128.5" r="4" fill="#8496b8"/>
+<circle cx="341.2" cy="117.4" r="4" fill="#8496b8"/>
+<circle cx="356.7" cy="87.4" r="4" fill="#8496b8"/>
+<circle cx="372.2" cy="76.4" r="4" fill="#8496b8"/>
+<circle cx="387.8" cy="97.3" r="4" fill="#8496b8"/>
+<circle cx="403.3" cy="73.3" r="4" fill="#8496b8"/>
+<circle cx="418.8" cy="71.3" r="4" fill="#8496b8"/>
+<circle cx="434.4" cy="99.4" r="4" fill="#8496b8"/>
+<circle cx="449.9" cy="87.5" r="4" fill="#8496b8"/>
+<circle cx="465.5" cy="109.5" r="4" fill="#8496b8"/>
+<circle cx="481.0" cy="110.2" r="4" fill="#8496b8"/>
+<polyline points="279.0,160.0 282.4,157.7 285.7,155.4 289.1,152.9 292.5,150.5 295.8,148.0 299.2,145.5 302.6,142.9 305.9,140.3 309.3,137.7 312.7,135.1 316.0,132.4 319.4,129.8 322.8,127.2 326.1,124.5 329.5,121.9 332.9,119.3 336.2,116.8 339.6,114.2 343.0,111.8 346.3,109.3 349.7,106.9 353.1,104.6 356.4,102.4 359.8,100.2 363.2,98.1 366.5,96.1 369.9,94.2 373.3,92.4 376.6,90.7 380.0,89.1 383.4,87.6 386.7,86.2 390.1,85.0 393.5,83.9 396.8,82.9 400.2,82.1 403.6,81.4 406.9,80.9 410.3,80.5 413.7,80.3 417.0,80.3 420.4,80.4 423.8,80.6 427.1,81.1 430.5,81.7 433.9,82.5 437.2,83.4 440.6,84.5 444.0,85.8 447.3,87.3 450.7,88.9 454.1,90.7 457.4,92.7 460.8,94.8 464.2,97.1 467.5,99.6 470.9,102.2 474.3,105.0 477.6,107.9 481.0,111.0" fill="none" stroke="#2f7d4f" stroke-width="2.6"/>
+<rect x="515" y="36" width="230" height="180" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="630.0" y="130.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a"></text>
+<text x="630" y="24" font-size="13" text-anchor="middle" font-weight="700" fill="#b3471f">Too complex</text>
+<text x="630" y="236" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">learns the noise by heart</text>
+<circle cx="529.0" cy="151.1" r="4" fill="#8496b8"/>
+<circle cx="544.5" cy="150.5" r="4" fill="#8496b8"/>
+<circle cx="560.1" cy="132.7" r="4" fill="#8496b8"/>
+<circle cx="575.6" cy="128.5" r="4" fill="#8496b8"/>
+<circle cx="591.2" cy="117.4" r="4" fill="#8496b8"/>
+<circle cx="606.7" cy="87.4" r="4" fill="#8496b8"/>
+<circle cx="622.2" cy="76.4" r="4" fill="#8496b8"/>
+<circle cx="637.8" cy="97.3" r="4" fill="#8496b8"/>
+<circle cx="653.3" cy="73.3" r="4" fill="#8496b8"/>
+<circle cx="668.8" cy="71.3" r="4" fill="#8496b8"/>
+<circle cx="684.4" cy="99.4" r="4" fill="#8496b8"/>
+<circle cx="699.9" cy="87.5" r="4" fill="#8496b8"/>
+<circle cx="715.5" cy="109.5" r="4" fill="#8496b8"/>
+<circle cx="731.0" cy="110.2" r="4" fill="#8496b8"/>
+<polyline points="529.0,151.1 544.5,150.5 560.1,132.7 575.6,128.5 591.2,117.4 606.7,87.4 622.2,76.4 637.8,97.3 653.3,73.3 668.8,71.3 684.4,99.4 699.9,87.5 715.5,109.5 731.0,110.2" fill="none" stroke="#b3471f" stroke-width="2.6"/>
+<text x="380" y="260" font-size="12" text-anchor="middle" font-weight="600" fill="#20283a">Dots are the training rows. Only new rows can tell you which line is best.</text>
+</svg>

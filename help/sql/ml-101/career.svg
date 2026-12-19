@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>From copying a lab to having something to show</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="220" fill="#ffffff"/>
+<rect x="15" y="44" width="130" height="84" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="80.0" y="83.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">1 Run it</text>
+<text x="80.0" y="98.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">the lab, as it is</text>
+<polyline points="145,86 163,86" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="165" y="44" width="130" height="84" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="230.0" y="75.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">2 Change it</text>
+<text x="230.0" y="91.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">one new feature</text>
+<text x="230.0" y="106.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">or question</text>
+<polyline points="295,86 313,86" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="315" y="44" width="130" height="84" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="380.0" y="75.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">3 Make it yours</text>
+<text x="380.0" y="91.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">your field,</text>
+<text x="380.0" y="106.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">public data</text>
+<polyline points="445,86 463,86" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="465" y="44" width="130" height="84" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="530.0" y="75.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">4 Publish it</text>
+<text x="530.0" y="91.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">code, README,</text>
+<text x="530.0" y="106.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">one picture</text>
+<polyline points="595,86 613,86" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="615" y="44" width="130" height="84" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="680.0" y="75.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">5 Explain it</text>
+<text x="680.0" y="91.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">in five minutes,</text>
+<text x="680.0" y="106.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">without notes</text>
+<text x="380" y="24" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">Five steps from a lab to a project you can show</text>
+<rect x="15" y="154" width="730" height="46" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="380.0" y="181.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Keep a diary of what failed, too. "I tried this, it was worse, and here is why" is a strong answer.</text>
+</svg>

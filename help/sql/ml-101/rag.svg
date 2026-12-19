@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Answer questions from your own documents</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="320" fill="#ffffff"/>
+<text x="15" y="24" font-size="12.5" text-anchor="start" font-weight="700" fill="#20283a">Once, and again when a document changes</text>
+<rect x="15" y="38" width="224" height="56" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="127.0" y="63.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Documents</text>
+<text x="127.0" y="78.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">policies, guides</text>
+<rect x="268" y="38" width="224" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="380.0" y="63.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Short passages</text>
+<text x="380.0" y="78.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">with an id and a title</text>
+<rect x="521" y="38" width="224" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="633.0" y="63.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Search index</text>
+<text x="633.0" y="78.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">words, or meaning</text>
+<polyline points="239,66 266,66" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="492,66 519,66" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="15" y="140" font-size="12.5" text-anchor="start" font-weight="700" fill="#20283a">For each question</text>
+<rect x="15" y="154" width="157" height="76" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="93.5" y="181.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Question</text>
+<text x="93.5" y="197.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">When do we phone</text>
+<text x="93.5" y="212.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">the patient?</text>
+<rect x="206" y="154" width="157" height="76" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="284.5" y="181.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Find 3 passages</text>
+<text x="284.5" y="197.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">visit-1, refill-2,</text>
+<text x="284.5" y="212.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">visit-2</text>
+<rect x="397" y="154" width="157" height="76" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="475.5" y="181.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Language model</text>
+<text x="475.5" y="197.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">may use only</text>
+<text x="475.5" y="212.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">these passages</text>
+<rect x="588" y="154" width="157" height="76" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="666.5" y="181.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Answer + source</text>
+<text x="666.5" y="197.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">within 48 hours</text>
+<text x="666.5" y="212.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">[visit-1]</text>
+<polyline points="172,192 204,192" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="363,192 395,192" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="554,192 586,192" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="633,94 633,120 284,120 284,152" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="15" y="254" width="730" height="48" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="380.0" y="282.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Test the search by itself first. If the right passage is missing, the answer can't be right.</text>
+</svg>

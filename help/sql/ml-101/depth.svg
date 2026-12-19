@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Bigger trees get better on seen loans and worse on new loans</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="290" fill="#ffffff"/>
+<polyline points="80.0,235.0 590.0,235.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="239.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">0.5</text>
+<polyline points="80.0,196.0 590.0,196.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="200.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">0.6</text>
+<polyline points="80.0,157.0 590.0,157.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="161.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">0.7</text>
+<polyline points="80.0,118.0 590.0,118.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="121.99999999999999" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">0.8</text>
+<polyline points="80.0,79.0 590.0,79.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="83.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">0.9</text>
+<polyline points="80.0,40.0 590.0,40.0" fill="none" stroke="#e1e7f2" stroke-width="1"/>
+<text x="70" y="44.0" font-size="11.5" text-anchor="end" font-weight="400" fill="#4b5973">1.0</text>
+<polyline points="100.0,192.1 195.0,184.3 290.0,121.9 385.0,106.3 480.0,71.2 575.0,40.0" fill="none" stroke="#284586" stroke-width="2.6"/>
+<circle cx="100.0" cy="192.1" r="4" fill="#284586" fill-opacity="1"/>
+<circle cx="195.0" cy="184.3" r="4" fill="#284586" fill-opacity="1"/>
+<circle cx="290.0" cy="121.9" r="4" fill="#284586" fill-opacity="1"/>
+<circle cx="385.0" cy="106.3" r="4" fill="#284586" fill-opacity="1"/>
+<circle cx="480.0" cy="71.2" r="4" fill="#284586" fill-opacity="1"/>
+<circle cx="575.0" cy="40.0" r="4" fill="#284586" fill-opacity="1"/>
+<text x="589" y="44.0" font-size="12" text-anchor="start" font-weight="700" fill="#284586">loans it has seen</text>
+<polyline points="100.0,196.0 195.0,196.0 290.0,145.3 385.0,149.2 480.0,192.1 575.0,211.6" fill="none" stroke="#b3471f" stroke-width="2.6"/>
+<circle cx="100.0" cy="196.0" r="4" fill="#b3471f" fill-opacity="1"/>
+<circle cx="195.0" cy="196.0" r="4" fill="#b3471f" fill-opacity="1"/>
+<circle cx="290.0" cy="145.3" r="4" fill="#b3471f" fill-opacity="1"/>
+<circle cx="385.0" cy="149.2" r="4" fill="#b3471f" fill-opacity="1"/>
+<circle cx="480.0" cy="192.1" r="4" fill="#b3471f" fill-opacity="1"/>
+<circle cx="575.0" cy="211.6" r="4" fill="#b3471f" fill-opacity="1"/>
+<text x="589" y="215.59999999999997" font-size="12" text-anchor="start" font-weight="700" fill="#b3471f">new loans</text>
+<text x="100" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">1</text>
+<text x="195" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">2</text>
+<text x="290" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">4</text>
+<text x="385" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">6</text>
+<text x="480" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">10</text>
+<text x="575" y="255" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">no limit</text>
+<text x="15" y="22" font-size="12.5" text-anchor="start" font-weight="700" fill="#20283a">How well the tree puts loans in order (AUC), by size of the tree</text>
+<text x="337" y="277" font-size="12" text-anchor="middle" font-weight="600" fill="#20283a">Questions in a row</text>
+</svg>

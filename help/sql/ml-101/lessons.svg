@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>The path of the 22 lessons, then the project, then the use cases</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="250" fill="#ffffff"/>
+<text x="380" y="22" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">One example, one new idea in each lesson</text>
+<rect x="15" y="38" width="130" height="78" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="80.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">1 to 5</text>
+<text x="80.0" y="82.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Know the data</text>
+<text x="80.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">and the question</text>
+<polyline points="145,77 163,77" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="165" y="38" width="130" height="78" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="230.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">6 to 10</text>
+<text x="230.0" y="82.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">How a model</text>
+<text x="230.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">learns</text>
+<polyline points="295,77 313,77" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="315" y="38" width="130" height="78" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="380.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">11 to 14</text>
+<text x="380.0" y="82.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Choose a</text>
+<text x="380.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">good model</text>
+<polyline points="445,77 463,77" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="465" y="38" width="130" height="78" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="530.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">15 to 19</text>
+<text x="530.0" y="82.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Can you</text>
+<text x="530.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">trust it?</text>
+<polyline points="595,77 613,77" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="615" y="38" width="130" height="78" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="680.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">20 to 22</text>
+<text x="680.0" y="82.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Numbers, groups,</text>
+<text x="680.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">and use</text>
+<polyline points="680,116 680,158" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="400" y="160" width="345" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="572.5" y="185.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">The same loans as a real project</text>
+<text x="572.5" y="200.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">tables, dates, checks, a schedule, monitoring</text>
+<polyline points="400,188 362,188" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="15" y="160" width="345" height="56" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="187.5" y="185.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Seven use cases</text>
+<text x="187.5" y="200.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">pharmacy, hospital, cards, documents</text>
+</svg>

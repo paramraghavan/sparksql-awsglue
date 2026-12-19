@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Train on old months, leave a gap, test on newer months</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="250" fill="#ffffff"/>
+<text x="15" y="24" font-size="12.5" text-anchor="start" font-weight="700" fill="#20283a">Split by time, with a gap as long as the label</text>
+<rect x="15" y="40" width="360" height="62" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="195.0" y="68.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Train</text>
+<text x="195.0" y="83.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">as-of dates Jan 2023 to June 2024</text>
+<rect x="375" y="40" width="180" height="62" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="465.0" y="68.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Gap: 6 months</text>
+<text x="465.0" y="83.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">labels finish here</text>
+<rect x="555" y="40" width="190" height="62" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="650.0" y="68.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Test</text>
+<text x="650.0" y="83.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Jan to March 2025</text>
+<polyline points="15,120 745,120" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="745" y="138" font-size="11.5" text-anchor="end" font-weight="600" fill="#4b5973">time</text>
+<text x="15" y="172" font-size="12.5" text-anchor="start" font-weight="700" fill="#20283a">Split at random: the same loan and the same months land on both sides</text>
+<rect x="15.0" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="45.4" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="75.8" y="186" width="27" height="34" rx="4" fill="#e9f7ef" stroke="#2f7d4f"/>
+<rect x="106.2" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="136.6" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="167.0" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="197.4" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="227.8" y="186" width="27" height="34" rx="4" fill="#e9f7ef" stroke="#2f7d4f"/>
+<rect x="258.2" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="288.6" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="319.0" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="349.4" y="186" width="27" height="34" rx="4" fill="#e9f7ef" stroke="#2f7d4f"/>
+<rect x="379.8" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="410.2" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="440.6" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="471.0" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="501.4" y="186" width="27" height="34" rx="4" fill="#e9f7ef" stroke="#2f7d4f"/>
+<rect x="531.8" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="562.2" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="592.6" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="623.0" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="653.4" y="186" width="27" height="34" rx="4" fill="#e9f7ef" stroke="#2f7d4f"/>
+<rect x="683.8" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<rect x="714.2" y="186" width="27" height="34" rx="4" fill="#edf3ff" stroke="#284586"/>
+<text x="380" y="240" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">In this lab, a random split scored 0.34 instead of 0.29. The extra is not real.</text>
+</svg>

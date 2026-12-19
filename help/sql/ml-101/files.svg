@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>The files in the mortgage lab and what each one writes</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="290" fill="#ffffff"/>
+<rect x="15" y="36" width="160" height="80" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="95.0" y="65.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">1 make data</text>
+<text x="95.0" y="81.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">loans.csv</text>
+<text x="95.0" y="96.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">payments.csv</text>
+<rect x="205" y="36" width="160" height="80" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="285.0" y="65.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">2 load and check</text>
+<text x="285.0" y="81.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">loans, payments,</text>
+<text x="285.0" y="96.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">checks</text>
+<rect x="395" y="36" width="160" height="80" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="475.0" y="65.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">3 features</text>
+<text x="475.0" y="81.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">loan_features,</text>
+<text x="475.0" y="96.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">training_rows</text>
+<rect x="585" y="36" width="160" height="80" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="665.0" y="65.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">4 train</text>
+<text x="665.0" y="81.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">model file +</text>
+<text x="665.0" y="96.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">its description</text>
+<rect x="585" y="172" width="160" height="80" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="665.0" y="209.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">5 score</text>
+<text x="665.0" y="224.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">loan_scores</text>
+<rect x="395" y="172" width="160" height="80" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="475.0" y="201.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">6 monitor</text>
+<text x="475.0" y="217.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">drift, expected</text>
+<text x="475.0" y="232.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">and actual</text>
+<rect x="205" y="172" width="160" height="80" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="285.0" y="209.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">7 API (optional)</text>
+<text x="285.0" y="224.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">POST /score</text>
+<polyline points="175,76 203,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="365,76 393,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="555,76 583,76" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="665,116 665,170" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="585,212 557,212" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="705,116 705,144 285,144 285,170" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="380" y="22" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">One command runs steps 1 to 6: python mortgage_run_all.py</text>
+<text x="380" y="278" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">All tables live in one file on your computer: mortgage.duckdb</text>
+</svg>

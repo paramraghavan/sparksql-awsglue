@@ -1,0 +1,7 @@
+# PySpark version of the features (also needs Java 17 or newer)
+pyspark>=4.0
+# The API
+fastapi>=0.110
+uvicorn>=0.30
+# A record of every training run
+mlflow>=3.0

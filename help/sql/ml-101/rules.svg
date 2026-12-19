@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>A rule is written by a person; a model is learned from examples</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="250" fill="#ffffff"/>
+<rect x="15" y="20" width="150" height="84" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="90.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Rules</text>
+<rect x="200" y="24" width="130" height="48" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="265.0" y="45.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Data</text>
+<text x="265.0" y="60.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">this loan</text>
+<text x="345" y="53" font-size="20" text-anchor="middle" font-weight="700" fill="#284586">+</text>
+<rect x="360" y="24" width="160" height="48" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="440.0" y="45.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">A rule you write</text>
+<text x="440.0" y="60.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">late twice → call</text>
+<polyline points="522,48 583,48" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="585" y="24" width="160" height="48" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="665.0" y="45.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Answer</text>
+<text x="665.0" y="60.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">call</text>
+<text x="472" y="94" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">You must know the pattern first.</text>
+<rect x="15" y="138" width="150" height="84" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="90.0" y="184.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Machine learning</text>
+<rect x="200" y="142" width="130" height="48" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="265.0" y="163.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Data</text>
+<text x="265.0" y="178.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">past loans</text>
+<text x="345" y="171" font-size="20" text-anchor="middle" font-weight="700" fill="#284586">+</text>
+<rect x="360" y="142" width="160" height="48" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="440.0" y="163.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Answers</text>
+<text x="440.0" y="178.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">which ones went late</text>
+<polyline points="522,166 583,166" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="585" y="142" width="160" height="48" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="665.0" y="163.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">A model</text>
+<text x="665.0" y="178.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">a learned rule</text>
+<text x="472" y="212" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">The computer finds the pattern in the examples.</text>
+</svg>

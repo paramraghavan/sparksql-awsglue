@@ -6,3 +6,5 @@
 /aws-glue/.ipynb_checkpoints/
 /tools/spark-3.1.2-bin-hadoop2.7.tgz
 /.claude/
+# Built by the publishing workflow; a local copy only makes the link work in a local preview
+help/sql/ml-101/ml-101-labs.zip
