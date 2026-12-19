@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Choose Databricks compute from the work you are doing</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="320" fill="#ffffff"/>
+<rect x="270" y="14" width="220" height="44" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="380.0" y="40.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">What are you running?</text>
+<polyline points="380,58 380,74 102.5,74 102.5,104" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="102.5" y="120" font-size="12" text-anchor="middle" font-weight="650" fill="#20283a">Exploring in a notebook</text>
+<rect x="15" y="130" width="175" height="72" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="102.5" y="155.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">All-purpose</text>
+<text x="102.5" y="171.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">stays up for people</text>
+<text x="102.5" y="186.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">to share</text>
+<polyline points="380,58 380,74 287.5,74 287.5,104" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="287.5" y="120" font-size="12" text-anchor="middle" font-weight="650" fill="#20283a">A scheduled job</text>
+<rect x="200" y="130" width="175" height="72" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="287.5" y="155.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Job compute</text>
+<text x="287.5" y="171.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">starts for a run,</text>
+<text x="287.5" y="186.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">stops when it ends</text>
+<polyline points="380,58 380,74 472.5,74 472.5,104" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="472.5" y="120" font-size="12" text-anchor="middle" font-weight="650" fill="#20283a">Declared tables</text>
+<rect x="385" y="130" width="175" height="72" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="472.5" y="155.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Pipeline compute</text>
+<text x="472.5" y="171.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">run by a</text>
+<text x="472.5" y="186.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Lakeflow pipeline</text>
+<polyline points="380,58 380,74 657.5,74 657.5,104" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="657.5" y="120" font-size="12" text-anchor="middle" font-weight="650" fill="#20283a">SQL, BI, dashboards</text>
+<rect x="570" y="130" width="175" height="72" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="657.5" y="155.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">SQL warehouse</text>
+<text x="657.5" y="171.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">SQL only, built for</text>
+<text x="657.5" y="186.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">many readers</text>
+<rect x="15" y="224" width="730" height="36" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="380.0" y="246.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Serverless: Databricks runs the machines. Start here when it supports your work.</text>
+<rect x="15" y="270" width="730" height="36" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="380.0" y="292.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Classic: machines run in your cloud account. Use it for special settings, R, or RDDs.</text>
+</svg>

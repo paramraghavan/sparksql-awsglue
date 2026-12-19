@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>How a change to a Delta table becomes a transaction</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="300" fill="#ffffff"/>
+<rect x="15" y="44" width="160" height="76" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="95.0" y="71.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">1. Read</text>
+<text x="95.0" y="87.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Which files hold</text>
+<text x="95.0" y="102.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">order 101? File A.</text>
+<rect x="205" y="44" width="160" height="76" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="285.0" y="71.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">2. Write</text>
+<text x="285.0" y="87.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Put the new rows in</text>
+<text x="285.0" y="102.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">file B, next to file A.</text>
+<rect x="395" y="44" width="160" height="76" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="475.0" y="71.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">3. Check</text>
+<text x="475.0" y="87.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Has someone else</text>
+<text x="475.0" y="102.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">changed the same data?</text>
+<rect x="585" y="44" width="160" height="76" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="665.0" y="71.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">4. Commit</text>
+<text x="665.0" y="87.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Add one log entry:</text>
+<text x="665.0" y="102.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">drop A, use B.</text>
+<polyline points="175,82 203,82" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="365,82 393,82" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="555,82 583,82" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="380" y="26" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">UPDATE order 101 from $100 to $120</text>
+<polyline points="475,120 475,164" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="665,120 665,164" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="483" y="146" font-size="11.5" text-anchor="start" font-weight="650" fill="#284586">conflict</text>
+<text x="673" y="146" font-size="11.5" text-anchor="start" font-weight="650" fill="#284586">saved</text>
+<rect x="15" y="166" width="350" height="56" rx="8" fill="#fde7df" stroke="#b3471f" stroke-width="1.4"/>
+<text x="190.0" y="191.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Job stops before step 4</text>
+<text x="190.0" y="206.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">No log entry, so every reader still sees file A.</text>
+<polyline points="285,120 285,164" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="395" y="166" width="160" height="56" rx="8" fill="#fde7df" stroke="#b3471f" stroke-width="1.4"/>
+<text x="475.0" y="191.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Error</text>
+<text x="475.0" y="206.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Nothing changes. Retry.</text>
+<rect x="585" y="166" width="160" height="56" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="665.0" y="191.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">New version</text>
+<text x="665.0" y="206.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Readers see $120.</text>
+<text x="380" y="258" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">Readers see $100 before the commit and $120 after it. They never see something in between.</text>
+<text x="380" y="278" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">File B may be on disk earlier, but it only counts once the log names it.</text>
+</svg>

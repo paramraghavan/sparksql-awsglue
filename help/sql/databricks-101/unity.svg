@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Unity Catalog: one metastore, then catalog, schema, and objects</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="340" fill="#ffffff"/>
+<rect x="230" y="12" width="300" height="46" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="380.0" y="32.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Metastore</text>
+<text x="380.0" y="47.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">one per region, shared by many workspaces</text>
+<rect x="60" y="92" width="200" height="46" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="160.0" y="112.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Catalog: shop</text>
+<text x="160.0" y="127.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">often one per team or environment</text>
+<rect x="500" y="92" width="200" height="46" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="600.0" y="112.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Catalog: shop_dev</text>
+<text x="600.0" y="127.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">same shape, other permissions</text>
+<polyline points="380,58 380,74 160,74 160,90" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="380,58 380,74 600,74 600,90" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="160,138 160,154 75,154 75,170" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="15" y="172" width="120" height="38" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="75.0" y="195.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Schema: bronze</text>
+<polyline points="160,138 160,154 215,154 215,170" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="155" y="172" width="120" height="38" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="215.0" y="195.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Schema: silver</text>
+<polyline points="160,138 160,154 355,154 355,170" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="295" y="172" width="120" height="38" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="355.0" y="195.5" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Schema: gold</text>
+<rect x="15" y="246" width="120" height="46" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="75.0" y="266.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Tables, views</text>
+<text x="75.0" y="281.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">rows and columns</text>
+<rect x="155" y="246" width="120" height="46" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="215.0" y="266.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Volumes</text>
+<text x="215.0" y="281.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">files</text>
+<rect x="295" y="246" width="120" height="46" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="355.0" y="266.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Functions</text>
+<text x="355.0" y="281.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">and ML models</text>
+<polyline points="215,210 215,228 75,228 75,244" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="215,210 215,244" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="215,210 215,228 355,228 355,244" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="460" y="172" width="285" height="120" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="602.5" y="192" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">What you get in one place</text>
+<text x="602.5" y="207.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">GRANT and REVOKE for every workspace</text>
+<text x="602.5" y="223.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Row filters and column masks</text>
+<text x="602.5" y="238.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Lineage: what feeds what</text>
+<text x="602.5" y="254.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Audit: who read what</text>
+<text x="602.5" y="269.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Sharing with other organizations</text>
+<text x="380" y="322" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">Full name of a table: shop.silver.orders</text>
+</svg>

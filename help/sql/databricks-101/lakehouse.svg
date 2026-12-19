@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Data lake plus data warehouse equals lakehouse</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="290" fill="#ffffff"/>
+<rect x="15" y="40" width="200" height="150" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="115.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Data lake</text>
+<text x="115.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Cheap cloud storage</text>
+<text x="115.0" y="113.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Any kind of file</text>
+<text x="115.0" y="128.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Raw data, machine learning</text>
+<text x="115.0" y="144.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973"></text>
+<text x="115.0" y="159.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Missing: safe changes</text>
+<text x="240" y="122" font-size="26" text-anchor="middle" font-weight="700" fill="#284586">+</text>
+<rect x="265" y="40" width="200" height="150" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="365.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Data warehouse</text>
+<text x="365.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Tables you can trust</text>
+<text x="365.0" y="113.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">ACID transactions</text>
+<text x="365.0" y="128.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Fast SQL, access rules</text>
+<text x="365.0" y="144.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973"></text>
+<text x="365.0" y="159.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Missing: cheap raw files</text>
+<text x="490" y="122" font-size="26" text-anchor="middle" font-weight="700" fill="#284586">=</text>
+<rect x="515" y="40" width="230" height="150" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="630.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">Lakehouse</text>
+<text x="630.0" y="97.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Tables stored as files in S3</text>
+<text x="630.0" y="113.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Any kind of data, one copy</text>
+<text x="630.0" y="128.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">ACID transactions</text>
+<text x="630.0" y="144.0" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Fast SQL, access rules</text>
+<text x="630.0" y="159.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Reports and machine learning</text>
+<text x="380" y="24" font-size="12.5" text-anchor="middle" font-weight="700" fill="#20283a">One platform instead of two</text>
+<rect x="15" y="216" width="730" height="56" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="380.0" y="241.0" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">What makes it work on Databricks</text>
+<text x="380.0" y="256.5" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">S3 holds the files  ·  Delta Lake adds transactions  ·  Unity Catalog adds access rules  ·  SQL warehouses add speed</text>
+</svg>
