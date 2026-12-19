@@ -322,7 +322,9 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-node-or" data-search="modeling design node property">Decide: node, relationship, or property</a></th><td><code>Table</code></td></tr>
 <tr><th scope="row"><a href="#g101-convert-tables" data-search="primary key foreign key composite convert rdbms">Turn tables and keys into a graph</a></th><td><code>Keys become constraints</code></td></tr>
 <tr><th scope="row"><a href="#g101-batches" data-search="batch load python idempotent">Load many rows safely</a></th><td><code>UNWIND … MERGE</code></td></tr>
+<tr><th scope="row"><a href="#g101-csv" data-search="load csv file import folder loans">Load a small CSV file</a></th><td><code>LOAD CSV</code></td></tr>
 <tr><th scope="row"><a href="#g101-spark" data-search="spark pyspark connector write">Write with PySpark</a></th><td><code>Spark connector</code></td></tr>
+<tr><th scope="row"><a href="#g101-c10" data-search="friends of friends variable length relationship length hops steps orphan">Find friends of friends</a></th><td><code>-[:KNOWS*2..3]-></code></td></tr>
 <tr><th scope="row"><a href="#g101-cs-paths" data-search="shortest path hops connected">Find the shortest way</a></th><td><code>SHORTEST 1</code></td></tr>
 <tr><th scope="row"><a href="#g101-fraud" data-search="fraud ring mule loop takeover">Find a fraud pattern</a></th><td><code>Seven patterns</code></td></tr>
 <tr><th scope="row"><a href="#g101-profile" data-search="slow query profile index db hits">Find out why a query is slow</a></th><td><code>PROFILE</code></td></tr>
@@ -428,6 +430,14 @@ SQL, recursive query            55.0 ms</pre>
 <tr><th scope="row">Transactions</th><td>ACID</td><td>ACID too, in Neo4j</td></tr>
 <tr><th scope="row">Slow when</th><td>Many joins, or an unknown number of them</td><td>You scan everything, or cross a node with millions of links</td></tr>
 </tbody></table>
+<h3 id="g101-storage">Three ways to store a graph</h3>
+<p>You meet these words in books and talks. Take 12,000 customers, and ask: "who is linked to Ana?"</p>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">What it is</th><th scope="col">Find the links of Ana</th></tr></thead><tbody>
+<tr><th scope="row">Edge list</th><td>One row for each link: <code>Ana, Ben</code>. This is a link table in SQL</td><td>Search the list, or an index on it, at <strong>every</strong> step</td></tr>
+<tr><th scope="row">Adjacency matrix</th><td>A grid with a row and a column for each customer, and a 1 for each link</td><td>Read one row of 12,000 cells. The grid has 144 million cells, and nearly all are 0</td></tr>
+<tr><th scope="row">Adjacency list</th><td>Each customer has a list of its own links</td><td>Read only Ana's list</td></tr>
+</tbody></table>
+<p>Neo4j works like the third way. That is index-free adjacency. A matrix is good for calculations, and an edge list for files: the CSV files that you load are edge lists.</p>
 <h3 id="g101-not">When not to use a graph</h3>
 <ul>
   <li><strong>Reports over all rows:</strong> "sales by month" belongs in a warehouse.</li>
@@ -630,6 +640,47 @@ DETACH DELETE c;</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the steps before it.</p>
 <p>A node with links can't be deleted alone: <code>DELETE</code> gives an error. <code>DETACH DELETE</code> removes its relationships first.</p>
 <div class="callout warn"><p><strong>Watch out:</strong> <code>MATCH (n) DETACH DELETE n</code> deletes <strong>everything</strong>, without asking. Check which database you are connected to.</p></div>
+<h3 id="g101-c10">10. Friends of friends: count the steps</h3>
+<p>A new small graph: who knows whom? Gus knows nobody. It also works without the steps before it.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Six people <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND [['Ana', 'Ben'], ['Ana', 'Eve'], ['Ben', 'Cara'], ['Eve', 'Cara'], ['Cara', 'Dan'], ['Cara', 'Ana']] AS pair
+MERGE (a:Person {name: pair[0]})
+MERGE (b:Person {name: pair[1]})
+MERGE (a)-[:KNOWS]-&gt;(b);
+MERGE (:Person {name: 'Gus'});</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>. Or run all of step 10 in the labs folder: <code>python run_cypher.py friends.cypher</code></p>
+<p><code>*2</code> means exactly two steps, and <code>*2..3</code> means two or three. Without a number, it is one step. First look at <strong>every way</strong>:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Every way with two or three steps <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH way = (:Person {name: 'Ana'})-[:KNOWS*2..3]-&gt;(p:Person)
+RETURN [n IN nodes(way) | n.name] AS way
+ORDER BY size(way), way;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">                  way
+     [Ana, Ben, Cara]
+     [Ana, Eve, Cara]
+[Ana, Ben, Cara, Ana]
+[Ana, Ben, Cara, Dan]
+[Ana, Eve, Cara, Ana]
+[Ana, Eve, Cara, Dan]</pre>
+<p>Two surprises: Cara comes twice, because there are two ways to her. And Ana finds <strong>herself</strong>, because Cara knows Ana. So ask for what you really want:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · New people, each one once <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH way = (ana:Person {name: 'Ana'})-[:KNOWS*2..3]-&gt;(p:Person)
+WHERE p &lt;&gt; ana
+  AND NOT EXISTS { (ana)-[:KNOWS]-&gt;(p) }
+RETURN p.name AS maybe_you_know, min(length(way)) AS steps
+ORDER BY steps;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">maybe_you_know  steps
+          Cara      2
+           Dan      3</pre>
+<p>Finally, who is not connected at all? After a load, such nodes often show a mistake:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Nodes without any link <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)
+WHERE NOT (p)--()
+RETURN p.name AS knows_nobody;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">knows_nobody
+         Gus</pre>
+<p>Remove this small graph with <code>MATCH (p:Person) DETACH DELETE p</code>.</p>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>Must I give a direction?</strong> When you <strong>create</strong> a relationship, yes. When you <strong>search</strong>, you can leave the arrow out: <code>-[:KNOWS]-</code> finds both.</li>
@@ -651,6 +702,15 @@ DETACH DELETE c;</code></pre></div>
 <tr><th scope="row">Property</th><td>You only read or filter it</td><td>Name, amount, date</td></tr>
 <tr><th scope="row">Second label</th><td>You want to treat several kinds in the same way</td><td>Phone, address, and device are all <code>Identifier</code></td></tr>
 </tbody></table>
+<h3 id="g101-sentence">Find the model in a sentence</h3>
+<p>Say one fact aloud, and look at the kinds of words: "The <strong>new</strong> customer Ana <strong>quickly</strong> sent money to Ben."</p>
+<table class="three"><thead><tr><th scope="col">Word</th><th scope="col">Becomes</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Noun: a thing</th><td>Node</td><td><code>(:Customer)</code></td></tr>
+<tr><th scope="row">Adjective: what the thing is like</th><td>Property of the node, or a second label</td><td><code>joined: date('2025-03-01')</code></td></tr>
+<tr><th scope="row">Verb: what happens between things</th><td>Relationship</td><td><code>-[:SENT]-></code></td></tr>
+<tr><th scope="row">Adverb: how or when it happens</th><td>Property of the relationship</td><td><code>-[:SENT {at: …, amount: 500}]-></code></td></tr>
+</tbody></table>
+<p>Then read your arrow aloud. <code>(bank)-[:HOLDS]->(loan)</code> is a correct sentence. <code>(loan)-[:HOLDS]->(bank)</code> isn't, so turn it around. One direction is enough: a search can ignore it.</p>
 <h3 id="g101-payment">Is a payment a relationship or a node?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose a relationship.</strong> It is simpler, and good for following money. Change to a node when a payment must connect to a third thing, such as a device.</p></div>
 <p>We store a transfer as a relationship: <code>(a)-[:SENT {amount, at}]->(b)</code>. This makes "follow the money" short. But a relationship has only two ends. If a payment must also connect to a device, a place, and a case, make it a <strong>node</strong>: <code>(a)-[:MADE]->(:Payment)-[:TO]->(b)</code>, <code>(:Payment)-[:FROM_DEVICE]->(d)</code>. It costs one more step in each query, and gives you more questions to ask.</p>
@@ -684,6 +744,12 @@ python fraud_3_load.py</code></pre></div>
 run("CREATE INDEX sent_at IF NOT EXISTS FOR ()-[t:SENT]-() ON (t.at)")</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> first <code>python fraud_2_make_data.py</code>, then <code>python fraud_3_load.py</code>.</p>
 <p>A <strong>unique constraint</strong> also creates an index. Without it, each <code>MERGE</code> reads all nodes of that label to see if the key exists. The load then gets slower with every row, and two loads at the same time can create the same customer twice.</p>
+<ul>
+  <li><strong>Create it before the data.</strong> If two nodes already have the same key, the command stops with an error, and names them.</li>
+  <li><strong>Is there already a normal index on the same property?</strong> Drop the index first. The constraint brings its own.</li>
+  <li><strong>If you drop the constraint, its index is gone too.</strong> Do you still need fast searches? Create an index yourself.</li>
+  <li><strong>Give it a name, and write <code>IF NOT EXISTS</code>.</strong> Then a second run does no harm.</li>
+</ul>
 <h3 id="g101-batches">2. Send lists, not single rows</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · 5,000 rows in each call <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def load(cypher, table, size=5000):
     """Send a pandas table to Cypher in batches. Each batch arrives as $rows."""
@@ -771,6 +837,49 @@ stream.awaitTermination()</code></pre></div>
 900002      12        13
 900003      13        11</pre></div></details></div><!--/explain-->
 <p class="tip">There is also a ready-made <a href="https://neo4j.com/docs/kafka/current/">Neo4j Connector for Kafka</a>, if you don't need Spark in between.</p>
+<h3 id="g101-csv">5. A small CSV file, by hand</h3>
+<p>No Python: Neo4j reads the file itself. Our question: <strong>which loans belong to more than one bank?</strong> Neo4j reads only from its own <code>import</code> folder, so first put the file there:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Write the file into the container <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">docker exec -i graph101 sh -c 'cat &gt; /var/lib/neo4j/import/loans.csv' &lt;&lt;'EOF'
+loan,lender,type
+123,First Bank,Bank
+124,City Bank,Bank
+124,Loan Pool One,Aggregator
+125,City Bank,Bank
+126,First Bank,Bank
+126,Loan Pool One,Aggregator
+127,City Bank,Bank
+127,First Bank,Bank
+127,Loan Pool One,Aggregator
+128,Lake Bank,Bank
+EOF</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in the terminal, not in the Browser. It needs no other lab.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Constraints first, then look at two rows <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE CONSTRAINT loan_number IF NOT EXISTS FOR (l:Loan) REQUIRE l.number IS UNIQUE;
+CREATE CONSTRAINT lender_name IF NOT EXISTS FOR (l:Lender) REQUIRE l.name IS UNIQUE;
+
+LOAD CSV WITH HEADERS FROM 'file:///loans.csv' AS row
+RETURN row LIMIT 2;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>. Or run all the Cypher of this step in the labs folder: <code>python run_cypher.py load_csv.cypher</code></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Load it <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">LOAD CSV WITH HEADERS FROM 'file:///loans.csv' AS row
+MERGE (loan:Loan {number: toInteger(row.loan)})
+MERGE (lender:Lender {name: row.lender})
+  ON CREATE SET lender.type = row.type
+MERGE (lender)-[:HOLDS]-&gt;(loan);</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
+<p>Each value in a CSV file is text, so <code>toInteger()</code> makes a number. Without it, <code>'123'</code> and <code>123</code> are two different loans.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Loans with more than one bank <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (loan:Loan)&lt;-[:HOLDS]-(bank:Lender {type: 'Bank'})
+WITH loan, count(bank) AS banks, collect(bank.name) AS names
+WHERE banks &gt; 1
+RETURN loan.number AS loan, banks, names;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> loan  banks                   names
+  127      2 [First Bank, City Bank]</pre>
+<p>Loans 124 and 126 also have two lenders, but one of them isn't a bank. In SQL, this is <code>GROUP BY</code> with <code>HAVING count(*) > 1</code>.</p>
+<p class="tip">On Neo4j Aura, there is no import folder. Use a web address: <code>LOAD CSV WITH HEADERS FROM 'https://…'</code>. More in the <a href="https://neo4j.com/docs/cypher-manual/current/clauses/load-csv/">Cypher manual</a>.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Remove it again <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Loan|Lender) DETACH DELETE n;
+DROP CONSTRAINT loan_number IF EXISTS;
+DROP CONSTRAINT lender_name IF EXISTS;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in <a href="#g101-where">Neo4j Browser</a>, after the step before it.</p>
 <h3 id="g101-which-load">Which way should I use?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose the Python driver with <code>UNWIND</code>.</strong> It works for small and for fairly large data, and with <code>MERGE</code> you can run it again every day. Use <code>LOAD CSV</code> to try something by hand.</p></div>
 <table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Use it for</th><th scope="col">Remember</th></tr></thead><tbody>
@@ -1039,6 +1148,8 @@ No direct flight from AUS to PHX. Fewest flights: 3</pre>
 <ul>
   <li><strong>Each table becomes a label, also the link tables.</strong> You get the old database again, with two steps where one is enough.</li>
   <li><strong>The foreign key stays as a property.</strong> Then people compare values, and nobody follows the link. It also gets out of date.</li>
+  <li><strong><code>phone1</code>, <code>phone2</code>, <code>phone3</code> stay as three properties.</strong> Make one <code>Phone</code> node for each number. Then other customers can share it.</li>
+  <li><strong>Default values are copied.</strong> <code>'N/A'</code>, <code>0</code>, or <code>'unknown'</code> say nothing. Leave the property out.</li>
   <li><strong>Everything is moved.</strong> Long texts, audit columns, and ten years of history make the graph large, and answer nothing.</li>
   <li><strong>Deleted rows stay in the graph.</strong> <code>MERGE</code> adds and updates, and never deletes. Set <code>last_seen</code> on each load, and remove what is older.</li>
   <li><strong>Nobody asked a question first.</strong> Then no model is right.</li>
@@ -1561,6 +1672,7 @@ ORDER BY stops_working;</code></pre></div>
 <tr><th scope="row"><code>-[:A|B]-></code></th><td>Type A or B</td><td>One colon is enough</td></tr>
 <tr><th scope="row"><code>(n:Phone|Device)</code></th><td>Label Phone or Device</td><td><code>:A&amp;B</code> means both, <code>:!A</code> means not A</td></tr>
 <tr><th scope="row"><code>-[:KNOWS*1..3]-></code></th><td>One to three steps</td><td>Newer form: <code>-[:KNOWS]->{1,3}</code></td></tr>
+<tr><th scope="row"><code>-[:KNOWS*2]-></code></th><td>Exactly two steps. <code>*..5</code> means one to five</td><td><code>*</code> alone has no limit: avoid it. <a href="#g101-c10">Try it</a></td></tr>
 <tr><th scope="row"><code>SHORTEST 1 (a)-[:KNOWS]-+(b)</code></th><td>One shortest way. <code>+</code> means one or more steps</td><td><code>ALL SHORTEST</code> gives all of the same length</td></tr>
 </tbody></table>
 <h3 id="g101-cs-read">Read and filter</h3>
@@ -1678,6 +1790,9 @@ DROP CONSTRAINT note_id IF EXISTS;</code></pre></div>
 CALL db.schema.visualization();
 MATCH (n) RETURN labels(n) AS labels, count(*) AS nodes ORDER BY nodes DESC;
 MATCH ()-[r]-&gt;() RETURN type(r) AS type, count(*) AS how_many ORDER BY how_many DESC;
+// nodes without any link, and the nodes with the most links
+MATCH (n) WHERE NOT (n)--() RETURN labels(n) AS labels, count(*) AS alone;
+MATCH (n) RETURN labels(n) AS labels, coalesce(n.id, n.value) AS node, COUNT { (n)--() } AS links ORDER BY links DESC LIMIT 5;
 // what is running now? stop one with:  TERMINATE TRANSACTION 'its-id'
 SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher look around</code></p>
@@ -1693,6 +1808,8 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 <tr><td><code>MERGE</code>, or <code>INSERT … ON CONFLICT</code></td><td><code>MERGE … ON CREATE SET … ON MATCH SET</code></td></tr>
 <tr><td><code>row_number() … = 1</code></td><td>Sort, then <code>collect(x)[0]</code>, or <code>CALL (c) { … LIMIT 1 }</code></td></tr>
 <tr><td><code>UNION ALL</code></td><td><code>UNION ALL</code></td></tr>
+<tr><td>A list of values: <code>IN (…)</code> as rows</td><td><code>UNWIND [1, 2, 3] AS id</code></td></tr>
+<tr><td><code>count(*)</code>, <code>string_agg(name, …)</code></td><td><code>count(*)</code>, <code>collect(name)</code></td></tr>
 <tr><td><code>EXPLAIN ANALYZE</code></td><td><code>PROFILE</code></td></tr>
 </tbody></table>
 
@@ -1706,6 +1823,11 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 <tr><th scope="row"><code>CREATE INDEX ON :Person(name)</code></th><td><code>CREATE INDEX person_name FOR (p:Person) ON (p.name)</code></td><td>Error</td></tr>
 <tr><th scope="row"><code>CREATE CONSTRAINT ON (o:Order) ASSERT o.id IS UNIQUE</code></th><td><code>CREATE CONSTRAINT order_id FOR (o:Order) REQUIRE o.id IS UNIQUE</code></td><td>Error</td></tr>
 <tr><th scope="row"><code>exists(n.name)</code></th><td><code>n.name IS NOT NULL</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>START n=node(*)</code></th><td><code>MATCH (n)</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>has(n.name)</code></th><td><code>n.name IS NOT NULL</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>(n)-[r?]-()</code></th><td><code>OPTIONAL MATCH (n)-[r]-()</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>CREATE UNIQUE</code></th><td><code>MERGE</code></td><td>Error</td></tr>
+<tr><th scope="row"><code>CALL db.schema()</code></th><td><code>CALL db.schema.visualization()</code></td><td>Error</td></tr>
 <tr><th scope="row"><code>size((n)-->())</code></th><td><code>COUNT { (n)-->() }</code></td><td>Error</td></tr>
 <tr><th scope="row"><code>USING PERIODIC COMMIT</code></th><td><code>CALL (row) { … } IN TRANSACTIONS OF 1000 ROWS</code></td><td>Error</td></tr>
 <tr><th scope="row"><code>{name}</code> as a parameter, <code>toInt()</code></th><td><code>$name</code>, <code>toInteger()</code></td><td>Error</td></tr>
@@ -1731,6 +1853,7 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 <tr><th scope="row"><code>WHERE o.status &lt;> 'closed'</code></th><td>Rows without a status disappear, because NULL is neither true nor false</td><td><code>coalesce(o.status, '') &lt;> 'closed'</code></td></tr>
 <tr><th scope="row">A <code>WHERE</code> after <code>OPTIONAL MATCH</code></th><td>It belongs to the optional part. It doesn't remove the row</td><td>To remove rows, add <code>WITH *</code> and then <code>WHERE</code></td></tr>
 <tr><th scope="row">Two <code>OPTIONAL MATCH</code>, then <code>count()</code></th><td>3 phones × 4 devices = 12 rows. Both counts are 12</td><td><code>COUNT { }</code> for each, or <code>count(DISTINCT …)</code></td></tr>
+<tr><th scope="row">Two <code>MATCH</code> lines, or one with a longer pattern</th><td>"Who else knows Cara?" In <strong>one</strong> pattern, a relationship is used only once: you get Eve. With <strong>two</strong> <code>MATCH</code> lines, Ben also finds himself</td><td>Use one pattern, or add <code>WHERE a &lt;> b</code></td></tr>
 <tr><th scope="row"><code>WITH c</code></th><td>All other names are gone after this line</td><td>List what you still need: <code>WITH c, total</code></td></tr>
 <tr><th scope="row"><code>SET c = {name: 'Ana'}</code></th><td>Deletes all other properties</td><td><code>SET c += {name: 'Ana'}</code></td></tr>
 <tr><th scope="row"><code>:customer</code>, <code>:has_phone</code></th><td>Names are case-sensitive. You get no rows, and only a warning</td><td><code>:Customer</code>, <code>:HAS_PHONE</code></td></tr>
@@ -1785,6 +1908,7 @@ RETURN a.id, b.id</pre><p><code>a.id &lt; b.id</code> gives each pair once.</p><
 <details><summary>How do you know that the graph is worth its cost?</summary><p>Compare on the same cases and the same days: the rules you have today, the model without the graph, and the model with it. Count the frauds found for the number of cases the team can check.</p></details>
 <details><summary>How do you explain an alert?</summary><p>Show the path: "this customer uses the same device as three confirmed frauds, and joined in the same week". A picture of five nodes is often clearer than a score.</p></details>
 <h3 id="g101-tasks">Practice tasks</h3>
+<p class="tip"><strong>More data to play with:</strong> type <code>:guide movies</code> in Neo4j Browser for a small graph of films and actors. Neo4j has <a href="https://neo4j.com/docs/getting-started/appendix/example-data/">more examples</a>, such as a shop and a recommendation graph. Load them into an empty database.</p>
 <details><summary>1. In the stadium, count the fans with a Colts cap within three steps of you.</summary><pre class="explain-out" tabindex="0">MATCH (me:Seat {id: 31020})-[:NEXT_TO*1..3]-(s:Seat)
 WITH DISTINCT s
 MATCH (s)&lt;-[:SITS_IN]-(f:Fan)-[:WEARS_CAP_OF]->(:Team {name: 'Colts'})

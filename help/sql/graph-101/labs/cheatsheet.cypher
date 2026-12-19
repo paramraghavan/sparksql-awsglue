@@ -118,5 +118,8 @@ DROP CONSTRAINT note_id IF EXISTS;
 CALL db.schema.visualization();
 MATCH (n) RETURN labels(n) AS labels, count(*) AS nodes ORDER BY nodes DESC;
 MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS how_many ORDER BY how_many DESC;
+// nodes without any link, and the nodes with the most links
+MATCH (n) WHERE NOT (n)--() RETURN labels(n) AS labels, count(*) AS alone;
+MATCH (n) RETURN labels(n) AS labels, coalesce(n.id, n.value) AS node, COUNT { (n)--() } AS links ORDER BY links DESC LIMIT 5;
 // what is running now? stop one with:  TERMINATE TRANSACTION 'its-id'
 SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;
