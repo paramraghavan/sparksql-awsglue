@@ -19,11 +19,13 @@ Run them in this order. Use an empty database: the labs create and delete nodes.
 |---|---|
 | `python run_cypher.py fraud_1_first_graph.cypher` | **Start here.** Six customers, and the first Cypher |
 | `python run_cypher.py friends.cypher` | Friends of friends: how to count steps. Needs no other lab |
+| `python sql_to_cypher.py` | Eight questions in SQL and in Cypher, with the same answers. Needs no other lab |
 | `python run_cypher.py load_csv.cypher` | A small CSV file. First put the file into the container, as the guide shows |
 | `python stadium_1_make.py` | 63,000 seats and fans |
 | `python stadium_2_find.py` | Who sits 5 or 10 seats away? Cypher and SQL, with times |
 | `python fraud_2_make_data.py` | Invents a small bank, with fraud hidden in it |
 | `python fraud_3_load.py` | Loads it. Safe to run twice |
+| `python run_cypher.py fraud_small.cypher` | The seven fraud patterns in a tiny town. Needs no other lab |
 | `python run_cypher.py fraud_4_patterns.cypher` | Seven fraud patterns |
 | `python run_cypher.py fraud_4_patterns.cypher 5` | Only pattern 5. Works with every `.cypher` file |
 | `python convert_1_tables.py` | Tables with every kind of key become a graph. Needs no other lab |

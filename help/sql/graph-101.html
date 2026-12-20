@@ -56,6 +56,8 @@
   .callout.warn { border-color: var(--warn-line); background: var(--warn); }
   .callout.ok { border-color: #3a9a63; background: var(--ok); }
   .callout > :first-child { margin-top: 0; }
+  .vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 0 .9rem; align-items: start; }
+  .vs > .snippet { min-width: 0; }
   .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .8rem; margin-top: .85rem; }
   .paths div { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
   .paths h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
@@ -277,21 +279,21 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#g101-setup">3 · Set up your Mac</a>
     <p>Learn by example</p>
     <a href="#g101-first">4 · Your first graph</a>
+    <a href="#g101-sql">5 · Cypher for SQL developers</a>
     <p>Build it</p>
-    <a href="#g101-model">5 · Design the graph</a>
-    <a href="#g101-load">6 · Load it: batch and streaming</a>
-    <a href="#g101-convert">7 · From tables or big data to a graph</a>
-    <a href="#g101-fraud">8 · Seven fraud patterns</a>
-    <a href="#g101-fast">9 · Make it fast</a>
+    <a href="#g101-model">6 · Design the graph</a>
+    <a href="#g101-load">7 · Load it: batch and streaming</a>
+    <a href="#g101-convert">8 · From tables or big data to a graph</a>
+    <a href="#g101-fraud">9 · Seven fraud patterns</a>
+    <a href="#g101-fast">10 · Make it fast</a>
     <p>Algorithms and AI</p>
-    <a href="#g101-algos">10 · Graph algorithms</a>
-    <a href="#g101-ml">11 · Graphs for machine learning and AI</a>
+    <a href="#g101-algos">11 · Graph algorithms</a>
+    <a href="#g101-ml">12 · Graphs for machine learning and AI</a>
     <p>In real life</p>
-    <a href="#g101-work">12 · Use it at work</a>
-    <a href="#g101-uses">13 · Other uses: lineage and more</a>
+    <a href="#g101-work">13 · Use it at work</a>
+    <a href="#g101-uses">14 · Other uses: lineage and more</a>
     <p>Look it up</p>
-    <a href="#g101-cheat">14 · Cypher cheat sheet</a>
-    <a href="#g101-changed">15 · Back after a break: what changed</a>
+    <a href="#g101-cheat">15 · Cypher cheat sheet</a>
     <a href="#g101-quiz">16 · Refresher: test yourself</a>
     <a href="#g101-aloud">17 · Explain it aloud</a>
     <p>More</p>
@@ -305,8 +307,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <p class="lead">A graph database stores <strong>things and the connections between them</strong>. This guide teaches it with Neo4j and its language, Cypher, on your own laptop. We start in a stadium, and then catch fraud in a small invented bank, from one shared phone to whole groups.</p>
 <h3 id="g101-paths">Choose your path</h3>
 <div class="paths" style="grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));">
-  <div><h3>I am new to graphs</h3><p>You know some SQL.</p><ol><li><a href="#g101-stadium">The stadium</a></li><li><a href="#g101-setup">Set up your Mac</a></li><li><a href="#g101-first">Your first graph</a></li><li><a href="#g101-fraud">Fraud patterns</a></li></ol></div>
-  <div><h3>I used it years ago</h3><p>You forgot the syntax.</p><ol><li><a href="#g101-changed">What changed</a></li><li><a href="#g101-cheat">Cypher cheat sheet</a></li><li><a href="#g101-traps">Small things that bite</a></li><li><a href="#g101-quiz">Test yourself</a></li><li><a href="#g101-aloud">Explain it aloud</a></li></ol></div>
+  <div><h3>I am new to graphs</h3><p>You know some SQL.</p><ol><li><a href="#g101-stadium">The stadium</a></li><li><a href="#g101-setup">Set up your Mac</a></li><li><a href="#g101-first">Your first graph</a></li><li><a href="#g101-sql">Cypher for SQL developers</a></li><li><a href="#g101-fraud">Fraud patterns</a></li></ol></div>
+  <div><h3>I know the basics</h3><p>You want to look something up.</p><ol><li><a href="#g101-cheat">Cypher cheat sheet</a></li><li><a href="#g101-traps">Small things that bite</a></li><li><a href="#g101-quiz">Test yourself</a></li><li><a href="#g101-aloud">Explain it aloud</a></li></ol></div>
   <div><h3>I build data pipelines</h3><p>Python and PySpark.</p><ol><li><a href="#g101-model">Design the graph</a></li><li><a href="#g101-load">Load it: batch and streaming</a></li><li><a href="#g101-convert">From tables or big data to a graph</a></li><li><a href="#g101-fast">Make it fast</a></li><li><a href="#g101-work">Use it at work</a></li></ol></div>
   <div><h3>I work with ML or AI</h3><p>You want better features.</p><ol><li><a href="#g101-algos">Graph algorithms</a></li><li><a href="#g101-ml">A model with graph facts</a></li><li><a href="#g101-llm">Graphs and language models</a></li></ol></div>
 </div>
@@ -317,8 +319,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-docker" data-search="install docker setup browser">Start Neo4j on my Mac</a></th><td><code>docker run … neo4j</code></td></tr>
 <tr><th scope="row"><a href="#g101-where" data-search="run cypher browser shell where">Find out where to type Cypher</a></th><td><code>localhost:7474</code></td></tr>
 <tr><th scope="row"><a href="#g101-cheat" data-search="syntax match merge return where">Look up Cypher syntax</a></th><td><code>Cheat sheet</code></td></tr>
-<tr><th scope="row"><a href="#g101-sql-map" data-search="sql to cypher translation join group by">Translate SQL to Cypher</a></th><td><code>SQL and Cypher, side by side</code></td></tr>
-<tr><th scope="row"><a href="#g101-changed" data-search="deprecated removed syntax version upgrade">Fix old syntax that fails now</a></th><td><code>Old and new</code></td></tr>
+<tr><th scope="row"><a href="#g101-sql-questions" data-search="sql to cypher translation join group by">Translate SQL to Cypher</a></th><td><code>SQL and Cypher, side by side</code></td></tr>
+<tr><th scope="row"><a href="#g101-fraud-why" data-search="fraud theory concept ring mule beginner why graph">Understand why a graph finds fraud</a></th><td><code>(Gus)--phone--(Hana)</code></td></tr>
 <tr><th scope="row"><a href="#g101-node-or" data-search="modeling design node property">Decide: node, relationship, or property</a></th><td><code>Table</code></td></tr>
 <tr><th scope="row"><a href="#g101-convert-tables" data-search="primary key foreign key composite convert rdbms">Turn tables and keys into a graph</a></th><td><code>Keys become constraints</code></td></tr>
 <tr><th scope="row"><a href="#g101-batches" data-search="batch load python idempotent">Load many rows safely</a></th><td><code>UNWIND … MERGE</code></td></tr>
@@ -592,7 +594,7 @@ ORDER BY phone;</code></pre></div>
 <pre class="explain-out" tabindex="0">   phone  customers       names
 555-0101          2  [Ana, Ben]
 555-0505          2 [Eve, Finn]</pre>
-<p><code>WITH</code> ends one step and passes its result to the next, like a CTE. Only the names you list go on. There is no GROUP BY: every column without a total is a group.</p>
+<p><code>WITH</code> ends one step and passes its result to the next, like a CTE. Only the names you list go on. You don't need GROUP BY: every column without a total is a group.</p>
 <h3 id="g101-c6">6. OPTIONAL MATCH: keep rows without a partner</h3>
 <div class="snippet"><div class="snippet-head"><span>Cypher · All customers, with or without a device <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
 OPTIONAL MATCH (c)-[:USES_DEVICE]-&gt;(d:Device)
@@ -690,8 +692,209 @@ RETURN p.name AS knows_nobody;</code></pre></div>
 
 </section>
 
+<section id="g101-sql">
+<h2><span class="num">5 ·</span> Cypher for SQL developers</h2>
+<div class="glance"><p><strong>In short:</strong> you already know most of it. The big change is one thing: instead of writing joins, you <strong>draw the path</strong>.</p><p><strong>Think of it as:</strong> SQL lists the streets and where they cross. Cypher draws the route on the map.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-sql-map">The example</a> · <a href="#g101-sql-questions">Eight questions</a> · <a href="#g101-sql-surprises">Surprises</a> · <a href="#g101-sql-list">The list</a></nav>
+<h3 id="g101-sql-map">The example: people, cards, and shops</h3>
+<p>Ana has two cards, Ben has one, and Cara has none. They pay in two shops. In SQL this needs <strong>four</strong> tables. In the graph it is <strong>three</strong> kinds of nodes, because a payment only connects a card and a shop.</p>
+<table class="three"><thead><tr><th scope="col">In SQL</th><th scope="col">In the graph</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">A row in <code>person</code>, <code>card</code>, or <code>shop</code></th><td>A node</td><td><code>(:Person {name: 'Ana'})</code></td></tr>
+<tr><th scope="row">The foreign key <code>card.person_id</code></th><td>A relationship. The column is gone</td><td><code>(ana)-[:HAS]->(card)</code></td></tr>
+<tr><th scope="row">A row in <code>payment</code>, with two foreign keys</th><td>A relationship with a property</td><td><code>(card)-[:PAID {amount: 40}]->(shop)</code></td></tr>
+</tbody></table>
+<p><strong>Read the path aloud:</strong> <code>(:Person)-[:HAS]->(:Card)-[:PAID]->(:Shop)</code>, "a person has a card that paid a shop".</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Four tables <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE person  (id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE card    (id INTEGER PRIMARY KEY, person_id INTEGER REFERENCES person(id));
+CREATE TABLE shop    (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE payment (card_id INTEGER REFERENCES card(id),
+                      shop_id INTEGER REFERENCES shop(id), amount INTEGER);
+
+INSERT INTO person  VALUES (1, 'Ana', 'Austin'), (2, 'Ben', 'Boston'), (3, 'Cara', 'Austin');
+INSERT INTO card    VALUES (11, 1), (12, 1), (21, 2);
+INSERT INTO shop    VALUES (7, 'Grocery'), (8, 'Cafe');
+INSERT INTO payment VALUES (11, 7, 40), (11, 8, 5), (12, 7, 60), (21, 8, 7), (21, 8, 8);</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The same data <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE (ana:Person  {id: 1, name: 'Ana',  city: 'Austin'}),
+       (ben:Person  {id: 2, name: 'Ben',  city: 'Boston'}),
+       (cara:Person {id: 3, name: 'Cara', city: 'Austin'}),
+       (grocery:Shop {id: 7, name: 'Grocery'}),
+       (cafe:Shop    {id: 8, name: 'Cafe'}),
+       (ana)-[:HAS]-&gt;(c11:Card {id: 11}),
+       (ana)-[:HAS]-&gt;(c12:Card {id: 12}),
+       (ben)-[:HAS]-&gt;(c21:Card {id: 21}),
+       (c11)-[:PAID {amount: 40}]-&gt;(grocery),
+       (c11)-[:PAID {amount: 5}]-&gt;(cafe),
+       (c12)-[:PAID {amount: 60}]-&gt;(grocery),
+       (c21)-[:PAID {amount: 7}]-&gt;(cafe),
+       (c21)-[:PAID {amount: 8}]-&gt;(cafe)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in the labs folder, <code>python sql_to_cypher.py</code>. It asks all eight questions in SQL and in Cypher, and compares the answers. Or paste the Cypher into <a href="#g101-where">Neo4j Browser</a>. Both ways, use a practice database: the lab deletes all <code>Person</code>, <code>Card</code>, and <code>Shop</code> nodes before and after. In the Browser, first run <code>MATCH (n:Person|Card|Shop) DETACH DELETE n</code>.</p>
+<h3 id="g101-sql-questions">Eight questions, in both languages</h3>
+<p><strong>1. Who lives in Austin?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT p.name
+FROM person p
+WHERE p.city = 'Austin'
+ORDER BY p.name</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)
+WHERE p.city = 'Austin'
+RETURN p.name
+ORDER BY p.name</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Ana, Cara. <code>FROM person</code> becomes <code>MATCH (p:Person)</code>. The table name is now the label. <code>WHERE</code> and <code>ORDER BY</code> stay the same, and <code>RETURN</code> comes last.</p>
+<p><strong>2. Which cards does Ana have?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT c.id
+FROM person p
+JOIN card c ON c.person_id = p.id
+WHERE p.name = 'Ana'
+ORDER BY c.id</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[:HAS]-&gt;(c:Card)
+WHERE p.name = 'Ana'
+RETURN c.id
+ORDER BY c.id</code></pre></div>
+</div>
+<p><strong>Answer:</strong> 11, 12. No <code>ON</code>. The link <code>HAS</code> already says which card belongs to whom, so you only draw it.</p>
+<p><strong>3. Where did Ana pay, and how much?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT s.name, pay.amount
+FROM person p
+JOIN card c      ON c.person_id = p.id
+JOIN payment pay ON pay.card_id = c.id
+JOIN shop s      ON s.id = pay.shop_id
+WHERE p.name = 'Ana'
+ORDER BY pay.amount</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[:HAS]-&gt;(:Card)
+      -[pay:PAID]-&gt;(s:Shop)
+WHERE p.name = 'Ana'
+RETURN s.name, pay.amount
+ORDER BY pay.amount</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Cafe 5, Grocery 40, Grocery 60. Three joins become one line. The table <code>payment</code> is now the arrow <code>PAID</code>, and its column <code>amount</code> is a property of the arrow.</p>
+<p><strong>4. Who paid more than 50 in total?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT p.name, sum(pay.amount) AS total
+FROM person p
+JOIN card c      ON c.person_id = p.id
+JOIN payment pay ON pay.card_id = c.id
+GROUP BY p.id, p.name
+HAVING sum(pay.amount) &gt; 50</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[:HAS]-&gt;(:Card)
+      -[pay:PAID]-&gt;(:Shop)
+WITH p, sum(pay.amount) AS total
+WHERE total &gt; 50
+RETURN p.name, total</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Ana 105. You don't need <code>GROUP BY</code>. Cypher groups by everything in <code>WITH</code> that isn't a sum or a count: here <code>p</code>. There is no <code>HAVING</code>. The <code>WHERE</code> after <code>WITH</code> does the work of <code>HAVING</code>.</p>
+<p><strong>5. How many cards does each person have? Show 0 too.</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT p.name, count(c.id) AS cards
+FROM person p
+LEFT JOIN card c ON c.person_id = p.id
+GROUP BY p.id, p.name
+ORDER BY p.name</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)
+OPTIONAL MATCH (p)-[:HAS]-&gt;(c:Card)
+RETURN p.name, count(c) AS cards
+ORDER BY p.name</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Ana 2, Ben 1, Cara 0. <code>OPTIONAL MATCH</code> is the <code>LEFT JOIN</code>: Cara stays, with NULL for the card. In both languages, count the card, not <code>*</code>, or Cara gets 1.</p>
+<p><strong>6. Who has never paid at the Grocery?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT p.name
+FROM person p
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM card c
+  JOIN payment pay ON pay.card_id = c.id
+  JOIN shop s      ON s.id = pay.shop_id
+  WHERE c.person_id = p.id
+    AND s.name = 'Grocery')
+ORDER BY p.name</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)
+WHERE NOT EXISTS {
+  (p)-[:HAS]-&gt;(:Card)
+     -[:PAID]-&gt;(:Shop {name: 'Grocery'})
+}
+RETURN p.name
+ORDER BY p.name</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Ben, Cara. The same idea in both. In Cypher, you put the whole path into <code>EXISTS { }</code>.</p>
+<p><strong>7. Who else pays in the same shops as Ana?</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT DISTINCT p2.name, s.name
+FROM person p1
+JOIN card c1      ON c1.person_id = p1.id
+JOIN payment pay1 ON pay1.card_id = c1.id
+JOIN shop s       ON s.id = pay1.shop_id
+JOIN payment pay2 ON pay2.shop_id = s.id
+JOIN card c2      ON c2.id = pay2.card_id
+JOIN person p2    ON p2.id = c2.person_id
+WHERE p1.name = 'Ana'
+  AND p2.id &lt;&gt; p1.id</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p1:Person {name: 'Ana'})
+      -[:HAS]-&gt;(:Card)-[:PAID]-&gt;(s:Shop)
+      &lt;-[:PAID]-(:Card)&lt;-[:HAS]-(p2:Person)
+WHERE p2 &lt;&gt; p1
+RETURN DISTINCT p2.name, s.name</code></pre></div>
+</div>
+<p><strong>Answer:</strong> Ben, Cafe. This is where a graph is easier to read: six joins, or one path from Ana through a shop to another person. Keep <code>p2 &lt;> p1</code>. Ana used two cards at the Grocery, so without this line she finds herself.</p>
+<p><strong>8. Add Dan. If he is there already, change his city.</strong></p>
+<div class="vs">
+<div class="snippet"><div class="snippet-head"><span>SQL <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">INSERT INTO person (id, name, city)
+VALUES (4, 'Dan', 'Dallas')
+ON CONFLICT (id)
+DO UPDATE SET city = excluded.city</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MERGE (p:Person {id: 4})
+  ON CREATE SET p.name = 'Dan'
+SET p.city = 'Dallas'</code></pre></div>
+</div>
+<p><strong>Answer:</strong> One Dan, also after two runs. <code>MERGE</code> looks for id 4, and adds it only if it is missing. Put <strong>only the key</strong> in the braces. Two programs at the same time? Then you also need a <a href="#g101-constraints">unique constraint</a>.</p>
+<div class="callout" role="note"><p><strong>How to translate any query:</strong> find the thing you start from and the thing you want. Draw the path between them. Put the filters in <code>WHERE</code>, and the columns in <code>RETURN</code>.</p></div>
+<h3 id="g101-sql-surprises">What surprises SQL developers</h3>
+<table class="three"><thead><tr><th scope="col">In SQL you expect</th><th scope="col">In Cypher</th><th scope="col">So</th></tr></thead><tbody>
+<tr><th scope="row">A wrong column or table name is an error</th><td><code>p.nmae</code> gives NULL, and <code>:Persn</code> gives no rows. You get only a warning</td><td>No rows? Check the spelling first</td></tr>
+<tr><th scope="row">The order is SELECT, FROM, WHERE</th><td><code>MATCH</code>, <code>WHERE</code>, <code>RETURN</code>: in the order it works</td><td>Read it from top to bottom</td></tr>
+<tr><th scope="row">A join works from both sides</th><td>An arrow has a direction. <code>(p)&lt;-[:HAS]-(c)</code> finds nothing</td><td>Check the arrow, or leave the direction out: <code>(p)-[:HAS]-(c)</code></td></tr>
+<tr><th scope="row"><code>INSERT</code> fails for a second id 1</th><td><code>CREATE</code> makes a second Ana, unless you have a constraint</td><td>Add the <a href="#g101-constraints">constraint</a> before the data</td></tr>
+<tr><th scope="row"><code>sum()</code> of no rows is NULL</th><td>It is 0. But <code>avg()</code> is NULL, as in SQL</td><td>Check comparisons with old reports</td></tr>
+<tr><th scope="row">A result is always flat rows</th><td><code>collect(c.id)</code> gives a list in one row: <code>[11, 12]</code></td><td>Use it for "one row for each person"</td></tr>
+<tr><th scope="row">You must write <code>GROUP BY</code></th><td>Not needed. Cypher 25 accepts it, and Cypher 5 doesn't</td><td>Leave it out: it then works in both</td></tr>
+</tbody></table>
+<p><strong>What stays the same:</strong> <code>WHERE</code>, <code>AND</code>, <code>OR</code>, <code>ORDER BY</code>, <code>LIMIT</code>, <code>DISTINCT</code>, <code>CASE</code>, <code>coalesce</code>, <code>count</code>, <code>sum</code>, <code>avg</code>. NULL works the same way too: write <code>IS NULL</code>, never <code>= NULL</code>.</p>
+<h3 id="g101-sql-list">SQL to Cypher: the list</h3>
+<table><thead><tr><th scope="col">SQL</th><th scope="col">Cypher</th></tr></thead><tbody>
+<tr><td><code>SELECT name FROM customer WHERE id = 5</code></td><td><code>MATCH (c:Customer {id: 5}) RETURN c.name</code></td></tr>
+<tr><td><code>JOIN</code></td><td>Draw the relationship: <code>(c)-[:OWNS]->(a)</code></td></tr>
+<tr><td><code>LEFT JOIN</code></td><td><code>OPTIONAL MATCH</code></td></tr>
+<tr><td><code>GROUP BY … HAVING</code></td><td><code>WITH x, count(*) AS n WHERE n > 1</code></td></tr>
+<tr><td><code>WITH name AS (SELECT …)</code></td><td><code>WITH</code> between two steps</td></tr>
+<tr><td><code>WHERE EXISTS (SELECT …)</code></td><td><code>WHERE EXISTS { (c)-[:PAID]->() }</code></td></tr>
+<tr><td><code>coalesce(a, b)</code>, <code>CASE</code>, <code>IS NULL</code></td><td>The same</td></tr>
+<tr><td><code>MERGE</code>, or <code>INSERT … ON CONFLICT</code></td><td><code>MERGE … ON CREATE SET … ON MATCH SET</code></td></tr>
+<tr><td><code>row_number() … = 1</code></td><td>Sort, then <code>collect(x)[0]</code>, or <code>CALL (c) { … LIMIT 1 }</code></td></tr>
+<tr><td><code>UNION ALL</code></td><td><code>UNION ALL</code></td></tr>
+<tr><td>A list of values: <code>IN (…)</code> as rows</td><td><code>UNWIND [1, 2, 3] AS id</code></td></tr>
+<tr><td><code>count(*)</code>, <code>string_agg(name, …)</code></td><td><code>count(*)</code>, <code>collect(name)</code></td></tr>
+<tr><td><code>LIKE 'A%'</code>, <code>LIKE '%ar%'</code></td><td><code>STARTS WITH 'A'</code>, <code>CONTAINS 'ar'</code></td></tr>
+<tr><td><code>amount BETWEEN 7 AND 40</code></td><td><code>7 &lt;= p.amount &lt;= 40</code></td></tr>
+<tr><td><code>LIMIT 10 OFFSET 20</code></td><td><code>SKIP 20 LIMIT 10</code></td></tr>
+<tr><td><code>INSERT</code></td><td><code>CREATE</code>, or <code>MERGE</code> to avoid duplicates</td></tr>
+<tr><td><code>UPDATE person SET city = 'Dallas' WHERE id = 1</code></td><td><code>MATCH (p:Person {id: 1}) SET p.city = 'Dallas'</code></td></tr>
+<tr><td><code>DELETE FROM person WHERE id = 2</code></td><td><code>MATCH (p:Person {id: 2}) DETACH DELETE p</code></td></tr>
+<tr><td><code>CREATE TABLE</code>, <code>PRIMARY KEY</code></td><td>No table. Add a <a href="#g101-constraints">constraint</a> for the key</td></tr>
+<tr><td><code>EXPLAIN ANALYZE</code></td><td><code>PROFILE</code></td></tr>
+</tbody></table>
+<div class="asked" role="note"><p class="asked-head">Check yourself</p>
+<ul>
+  <li><strong>Where did the join table go?</strong> It became a relationship, and its other columns became properties of that relationship.</li>
+  <li><strong>Where is <code>HAVING</code>?</strong> Use <code>WITH</code> for the total, and then <code>WHERE</code>.</li>
+  <li><strong>Is Cypher always shorter?</strong> No. For question 1 it is the same. It gets shorter with every join. For reports over all rows, <a href="#g101-not">stay with SQL</a>.</li>
+</ul></div>
+
+</section>
+
 <section id="g101-model">
-<h2><span class="num">5 ·</span> Design the graph</h2>
+<h2><span class="num">6 ·</span> Design the graph</h2>
 <div class="glance"><p><strong>In short:</strong> start from the <strong>questions</strong>, and make a node of everything that two things can share.</p><p><strong>Think of it as:</strong> a detective's wall. The photos matter, but the strings between them solve the case.</p></div>
 <figure class="diagram"><img src="./graph-101/model.svg" width="760" height="340" loading="lazy" alt="Customers have phones, addresses, and devices, own accounts, and pay merchants. Accounts send money to accounts."><figcaption>The graph for the rest of this guide: 12,000 customers, 61,968 transfers, and 130,318 card payments.</figcaption></figure>
 <h3 id="g101-node-or">Node, relationship, or property?</h3>
@@ -714,12 +917,77 @@ RETURN p.name AS knows_nobody;</code></pre></div>
 <h3 id="g101-payment">Is a payment a relationship or a node?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose a relationship.</strong> It is simpler, and good for following money. Change to a node when a payment must connect to a third thing, such as a device.</p></div>
 <p>We store a transfer as a relationship: <code>(a)-[:SENT {amount, at}]->(b)</code>. This makes "follow the money" short. But a relationship has only two ends. If a payment must also connect to a device, a place, and a case, make it a <strong>node</strong>: <code>(a)-[:MADE]->(:Payment)-[:TO]->(b)</code>, <code>(:Payment)-[:FROM_DEVICE]->(d)</code>. It costs one more step in each query, and gives you more questions to ask.</p>
-<h3 id="g101-supernode">Popular nodes</h3>
-<p>One shop in our data has 37,615 payments, and one student building has 150 customers. Such a node is called a <strong>supernode</strong>. It has two effects:</p>
+<h3 id="g101-supernode">Popular nodes (supernodes)</h3>
+<p>A <strong>supernode</strong> is a normal node with <strong>far more links than other nodes of its kind</strong>. It isn't a special type, and you don't create it on purpose: it grows as the data grows. Think of a person with 12 friends, and a star with 10 million followers. Both are one node.</p>
+<table class="three"><thead><tr><th scope="col">In our data</th><th scope="col">A normal node</th><th scope="col">A supernode</th></tr></thead><tbody>
+<tr><th scope="row">Payments to a shop</th><td>An average shop: about 217 payments</td><td>The biggest shop: 37,615 payments</td></tr>
+<tr><th scope="row">People at an address</th><td>A family home: a few customers</td><td>A student building: 150 customers</td></tr>
+</tbody></table>
+<p>There is no fixed limit. A node is a supernode when its many links cause one of these two problems:</p>
 <ul>
   <li><strong>Wrong answers:</strong> everybody in the building looks "connected". So leave out things that many people share: <code>COUNT { (i)&lt;--() } &lt;= 10</code>.</li>
   <li><strong>Slow queries:</strong> a path through it fans out to thousands. Filter before you cross it, or start on the other side.</li>
 </ul>
+<h3 id="g101-supernode-plan">What should I do with a supernode?</h3>
+<p>Ask one question first: <strong>does this node mean something for my question?</strong></p>
+<table class="three"><thead><tr><th scope="col">The supernode is…</th><th scope="col">Example</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><th scope="row">Not real data</th><td>Phone <code>000-0000</code>, "unknown"</td><td><a href="#g101-clean-ids">Remove it before the load</a></td></tr>
+<tr><th scope="row">Real, but it says little</th><td>A student building with 150 people</td><td>Leave it out of the query, as below</td></tr>
+<tr><th scope="row">Real, and you need it</th><td>The shop where stolen cards were used</td><td>Keep it, but <a href="#g101-supernode-fast">read fewer links</a></td></tr>
+</tbody></table>
+<p><strong>Find them after each load:</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The ten nodes with the most links <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n)
+RETURN labels(n)[0] AS kind, coalesce(n.value, n.id) AS key,
+       COUNT { (n)--() } AS links
+ORDER BY links DESC LIMIT 10</code></pre></div>
+<p>In our bank, all ten are shops. Look at each kind alone too, for example <code>MATCH (n:Address)</code>. Then you see the student building, <code>A-DORM</code>: 150 links, when no other address has more than 4.</p>
+<p><strong>Leave out what too many people share:</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Customers at the same address, without the big building <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Customer)-[:LIVES_AT]-&gt;(x:Address)&lt;-[:LIVES_AT]-(b:Customer)
+WHERE a.id &lt; b.id
+  AND COUNT { (x)&lt;-[:LIVES_AT]-() } &lt;= 10
+RETURN a.name, b.name, x.value</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> both in Neo4j Browser, after you <a href="#g101-load">load the bank</a>.</p>
+<p>This one line cuts the result from 15,987 pairs to 4,812. All 94 pairs from the same fraud ring are still there. One building had made 11,175 pairs of neighbors.</p>
+<div class="callout warn" role="note"><p><strong>Watch out: a stricter rule can hide the fraud.</strong> "Show only pairs that share two things" sounds safer. In our bank it gives 1,864 pairs, and <strong>none</strong> of them is from a fraud ring. The people in a ring share one thing with one person, and another thing with the next. So test each rule on cases you already know.</p></div>
+<p>Do the same before you run <a href="#g101-algos">graph algorithms</a>. One popular address can join many strangers into one big group.</p>
+<h3 id="g101-fan-out">Why one more step costs so much</h3>
+<p>Each link is cheap to follow. But Neo4j must still read every link in the list, and the next step runs <strong>once for each row</strong> of the step before. So the cost is <strong>rows × links per node</strong>, and it multiplies again with every step.</p>
+<p>Take three payments to a shop, from Ana, Ben, and Cara, who each made 10 payments. Step 1 reads 3 links. Step 2 reads 10 + 10 + 10 = 30.</p>
+<p>Now the big shop, number 2: "Where else do its customers pay?"</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The second step runs once for each payment <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (shop:Merchant {id: 2})&lt;-[:PAID]-(c)-[:PAID]-&gt;(other)
+RETURN count(DISTINCT other) AS shops</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The second step runs once for each customer <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (shop:Merchant {id: 2})&lt;-[:PAID]-(c)
+WITH DISTINCT c     // remove repeats
+MATCH (c)-[:PAID]-&gt;(other)
+RETURN count(DISTINCT other) AS shops</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in Neo4j Browser, after you <a href="#g101-load">load the bank</a>. Put <code>PROFILE</code> in front to see the rows of each step.</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">First query</th><th scope="col">With <code>DISTINCT</code></th></tr></thead><tbody>
+<tr><th scope="row">1. Links into the shop</th><td>37,615 payments</td><td>37,615 payments</td></tr>
+<tr><th scope="row">Rows that go on</th><td>37,615</td><td>11,490 different customers</td></tr>
+<tr><th scope="row">2. Links read from those customers</th><td>445,888</td><td>126,381</td></tr>
+</tbody></table>
+<p>Both give the same answer, 600 shops. If a customer paid this shop three times, the first query opens the same list three times.</p>
+<div class="callout" role="note"><p><strong>Is the customer's list a part of the shop's list?</strong> No, they only overlap. Customer 42 made 10 payments: 2 to this shop, and 8 to other shops. A payment is one link with two ends, so those 2 are in both lists. The other 8 aren't in this shop's list. That is how step 2 can read more links than the shop has.</p></div>
+<h3 id="g101-supernode-fast">Keep a popular node fast</h3>
+<table class="three"><thead><tr><th scope="col">Do this</th><th scope="col">Example</th><th scope="col">Why it helps</th></tr></thead><tbody>
+<tr><th scope="row">Write the type and direction</th><td><code>&lt;-[:REFUNDED]-</code>, not <code>--</code></td><td>The links of a popular node are grouped by type and direction. Neo4j skips the other groups</td></tr>
+<tr><th scope="row">Remove repeats before the next step</th><td><code>WITH DISTINCT c</code></td><td>Each list is opened once</td></tr>
+<tr><th scope="row">Start from the small side, or give both ends</th><td><code>(:Customer {id: 42})-[:PAID]->(:Merchant {id: 2})</code></td><td>Neo4j can use the short list</td></tr>
+<tr><th scope="row">Only count? Count the links directly</th><td><code>COUNT { (shop)&lt;-[:PAID]-() }</code></td><td>The number is stored. We measured 3 lookups, not 37,615</td></tr>
+<tr><th scope="row">A short time? Index the relationship</th><td><code>FOR ()-[p:PAID]-() ON (p.at)</code></td><td>Neo4j can start from the few payments of that day</td></tr>
+<tr><th scope="row">The same big question, often? Store a summary</th><td><code>(c)-[:PAYS_AT {payments: 3}]->(shop)</code></td><td>One link for each customer and shop: 11,490 links, not 37,615. Update it when new payments arrive</td></tr>
+<tr><th scope="row">Still too big? Split the node</th><td><code>(:ShopMonth {shop: 2, month: '2025-12'})</code></td><td>Each list is shorter. Do this last: every query gets more complex</td></tr>
+</tbody></table>
+<p><strong>Does <code>LIMIT 10</code> help?</strong> Only if Neo4j can stop early: 24 lookups. With <code>ORDER BY</code> it must first read all the payments of the shop: 75,243 lookups.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the index on a relationship, measured</summary>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Who paid the big shop on the last day? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE INDEX paid_at IF NOT EXISTS FOR ()-[p:PAID]-() ON (p.at);
+
+MATCH (shop:Merchant {id: 2})&lt;-[p:PAID]-(c)
+USING INDEX p:PAID(at)
+WHERE p.at &gt; localdatetime('2025-12-31T00:00:00')
+RETURN count(DISTINCT c) AS customers;</code></pre></div>
+<p>With <code>USING INDEX</code> this took 906 lookups. Without that line, Neo4j didn't choose the index: it read all 37,615 payments, with 75,234 lookups. So check with <code>PROFILE</code>, and add the line only if it helps.</p>
+</details>
 <h3 id="g101-time">Keep the time</h3>
 <ul>
   <li>Put a date on relationships: <code>first_seen</code>, <code>at</code>. Fraud is often about <em>when</em>, not only <em>what</em>.</li>
@@ -732,7 +1000,7 @@ RETURN p.name AS knows_nobody;</code></pre></div>
 </section>
 
 <section id="g101-load">
-<h2><span class="num">6 ·</span> Load it: batch and streaming</h2>
+<h2><span class="num">7 ·</span> Load it: batch and streaming</h2>
 <div class="glance"><p><strong>In short:</strong> constraints first, then nodes, then relationships. In batches, and <strong>safe to run twice</strong>.</p><p><strong>Think of it as:</strong> building with bricks. First the corners, then the walls between them.</p></div>
 <p>Run this once, in the labs folder, with the <a href="#g101-python">Python environment</a> on. Most labs after this topic need this bank:</p>
 <div class="snippet"><div class="snippet-head"><span>Terminal · Make the data, and load it </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">python fraud_2_make_data.py
@@ -899,7 +1167,7 @@ CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
 </section>
 
 <section id="g101-convert">
-<h2><span class="num">7 ·</span> From tables or big data to a graph</h2>
+<h2><span class="num">8 ·</span> From tables or big data to a graph</h2>
 <div class="glance"><p><strong>In short:</strong> keys become <strong>constraints</strong>, foreign keys become <strong>relationships</strong>, and large files are <strong>made smaller first</strong>. The old database usually stays.</p><p><strong>Think of it as:</strong> drawing a train map from a timetable. The timetable is still right. The map answers other questions.</p></div>
 <h3 id="g101-when-move">When do teams take this journey?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Stay with your tables.</strong> Move when your questions follow links over three or more steps, or an unknown number of steps. Keep the old database, and copy only what the graph needs.</p></div>
@@ -1159,11 +1427,92 @@ No direct flight from AUS to PHX. Fewest flights: 3</pre>
 </section>
 
 <section id="g101-fraud">
-<h2><span class="num">8 ·</span> Seven fraud patterns</h2>
+<h2><span class="num">9 ·</span> Seven fraud patterns</h2>
 <div class="glance"><p><strong>In short:</strong> one payment rarely looks wrong. <strong>The connections do.</strong> These patterns go from simple to harder.</p><p><strong>Think of it as:</strong> footprints. One says little, but the trail tells the story.</p></div>
 <figure class="diagram"><img src="./graph-101/patterns.svg" width="760" height="430" loading="lazy" alt="Six patterns: one device with many customers, a chain of made-up people, a money mule, a money loop, copied cards at one shop, and an account takeover."><figcaption>Six of the seven shapes. Pattern 2 starts from a known fraud and looks at its neighbors.</figcaption></figure>
-<p>First <a href="#g101-load">load the bank</a>. Then run them all with <code>python run_cypher.py fraud_4_patterns.cypher</code>, or one at a time.</p>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-fraud-why">Why a graph?</a> · <a href="#g101-fraud-shapes">Four shapes</a> · <a href="#g101-fraud-town">A tiny town</a> · <a href="#g101-f1">1 Device</a> · <a href="#g101-f2">2 Known fraud</a> · <a href="#g101-f3">3 Group</a> · <a href="#g101-f4">4 Mule</a> · <a href="#g101-f5">5 Loop</a> · <a href="#g101-f6">6 Shop</a> · <a href="#g101-f7">7 Takeover</a> · <a href="#g101-score">How good?</a></nav>
+<h3 id="g101-fraud-why">Why does a graph help to find fraud?</h3>
+<p>Here are three new customers, as a bank sees them in a table:</p>
+<table class="three"><thead><tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Address</th></tr></thead><tbody>
+<tr><th scope="row">Gus</th><td>phone 2</td><td>address 1</td></tr>
+<tr><th scope="row">Hana</th><td>phone 2</td><td>address 3</td></tr>
+<tr><th scope="row">Ivan</th><td>phone 8</td><td>address 3</td></tr>
+</tbody></table>
+<p>Read one row at a time, and each customer looks normal. Now draw the same facts:</p>
+<pre class="explain-out" tabindex="0">(Gus) --- phone 2 --- (Hana) --- address 3 --- (Ivan)</pre>
+<p>Gus and Ivan share nothing. But through Hana, all three belong together. <strong>The sign of fraud isn't in a row. It is between the rows.</strong></p>
+<p><strong>Why do criminals leave connections?</strong> A false name costs nothing. But a phone that works, a device, an address for the card, and an account to receive the money all cost money or effort. So criminals use them again, and each reuse is a link.</p>
+<p><strong>What does the graph do?</strong> It asks "who is connected to this person, and how?" as one drawing, also when you don't know how many steps it takes. It doesn't know what fraud is. It shows a shape, and a person decides.</p>
+<h3 id="g101-fraud-shapes">Four shapes, and the rule that protects innocent people</h3>
+<p>Nearly every pattern here is one of four shapes:</p>
+<table class="three"><thead><tr><th scope="col">Shape</th><th scope="col">What it looks like</th><th scope="col">Patterns</th></tr></thead><tbody>
+<tr><th scope="row">Star</th><td>Many people around one thing</td><td>1 device, 6 shop, 7 takeover</td></tr>
+<tr><th scope="row">Chain</th><td>Each person shares something with the next</td><td>2 known fraud, 3 made-up people</td></tr>
+<tr><th scope="row">Funnel</th><td>Much comes in, and one large payment goes out</td><td>4 mule</td></tr>
+<tr><th scope="row">Loop</th><td>The money comes back to the start</td><td>5 loop</td></tr>
+</tbody></table>
+<p>But innocent people make the same shapes. A family is a star around one tablet. So each pattern has <strong>two halves</strong>:</p>
+<ol><li><strong>The shape:</strong> who is connected to whom? This is the <code>MATCH</code>.</li><li><strong>The rule:</strong> what do innocent people <em>not</em> do? It is often a time, an amount, or a count. This is the <code>WHERE</code>.</li></ol>
+<div class="callout" role="note"><p><strong>Do you always need a graph?</strong> No. Pattern 1 is one <code>GROUP BY</code> in SQL. The graph helps most when the number of steps is unknown (3 and 5), and when you want to follow people, devices, <em>and</em> money in the same question.</p></div>
+<h3 id="g101-fraud-town">A tiny town to practice in</h3>
+<p>The real patterns below search a bank with 12,000 customers. First, see each idea in a town with a few people and three kinds of nodes: <code>Person</code>, <code>Shop</code>, and <code>Thing</code>. A thing is a phone, an address, or a device.</p>
+<p class="run-it"><strong>Run it:</strong> <code>python run_cypher.py fraud_small.cypher</code> builds the town, asks all seven questions, and cleans up. To try them one at a time, build the town with <code>python run_cypher.py fraud_small.cypher 0</code>, and then paste each small example into <a href="#g101-where">Neo4j Browser</a>. It deletes all <code>Person</code>, <code>Thing</code>, and <code>Shop</code> nodes first, but not the bank.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the data of the tiny town</summary>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Build the town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Person|Thing|Shop) DETACH DELETE n;
+// A Thing is a phone, an address, or a device. Days are numbers: day 1, day 2, ...
+UNWIND [
+  ['Ana',  'tablet'],    ['Ben',  'tablet'],   ['Cara', 'tablet'],  ['Dan', 'tablet'],
+  ['Eve',  'phone 1'],   ['Finn', 'phone 1'],
+  ['Gus',  'phone 2'],   ['Hana', 'phone 2'],
+  ['Hana', 'address 3'], ['Ivan', 'address 3'],
+  ['Ivan', 'laptop 4'],  ['Jon',  'laptop 4']
+] AS row
+MERGE (p:Person {name: row[0]})
+MERGE (t:Thing {name: row[1]})
+CREATE (p)-[:USES {since: 1}]-&gt;(t);
+MATCH (eve:Person {name: 'Eve'}) SET eve.known_fraud = true;
+UNWIND [
+  ['Kim', 'Noa', 500, 5],   ['Leo', 'Noa', 400, 5],   ['Mia', 'Noa', 600, 6],   ['Noa', 'Olga', 1450, 6],
+  ['Ana', 'Lena', 500, 1],  ['Ben', 'Lena', 500, 1],  ['Cara', 'Lena', 500, 1], ['Lena', 'Dan', 200, 9],
+  ['Pia', 'Quin', 1000, 1], ['Quin', 'Rob', 970, 2],  ['Rob', 'Pia', 940, 3],
+  ['Wes', 'Yan', 2000, 30], ['Xia', 'Yan', 1800, 30]
+] AS row
+MERGE (a:Person {name: row[0]})
+MERGE (b:Person {name: row[1]})
+CREATE (a)-[:SENT {amount: row[2], day: row[3]}]-&gt;(b);
+UNWIND [
+  ['Sam', 'Cafe', 3, false],   ['Tess', 'Cafe', 4, false],   ['Uma', 'Cafe', 5, false],
+  ['Sam', 'Market', 2, false], ['Tess', 'Market', 2, false], ['Uma', 'Market', 2, false],
+  ['Ana', 'Market', 2, false], ['Ben', 'Market', 2, false],  ['Cara', 'Market', 2, false],
+  ['Sam', 'Web A', 20, true],  ['Tess', 'Web B', 21, true],  ['Uma', 'Web C', 22, true]
+] AS row
+MERGE (p:Person {name: row[0]})
+MERGE (s:Shop {name: row[1]})
+CREATE (p)-[:BOUGHT_AT {day: row[2], disputed: row[3]}]-&gt;(s);
+UNWIND [['Wes', 'phone 5', 1], ['Xia', 'phone 6', 1], ['Wes', 'laptop 9', 30], ['Xia', 'laptop 9', 30]] AS row
+MATCH (p:Person {name: row[0]})
+SET p.joined = 1
+MERGE (t:Thing {name: row[1]})
+CREATE (p)-[:USES {since: row[2]}]-&gt;(t);</code></pre></div>
+</details>
+<p><strong>Then the bank:</strong> first <a href="#g101-load">load it</a>. Run all seven with <code>python run_cypher.py fraud_4_patterns.cypher</code>, or one at a time.</p>
 <h3 id="g101-f1">1. Many customers, one device</h3>
+<p>A criminal opens accounts under many names, but sits at one tablet.</p>
+<pre class="explain-out" tabindex="0">(Ana) ---+
+(Ben) ---+--- tablet
+(Cara)---+
+(Dan) ---+</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[:USES]-&gt;(t:Thing)
+WITH t, collect(p.name) AS people
+WHERE size(people) &gt;= 3
+RETURN t.name AS thing, people;</code></pre></div>
+<pre class="explain-out" tabindex="0">thing   people
+tablet  [Ana, Ben, Cara, Dan]</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> A family shares a tablet too. So choose a number that is high for a family, and look at the list before you act.</li>
+  <li><strong>Why a graph?</strong> You could do this one in SQL. But here it is the first step: from the tablet you can walk on to the people, and to their money.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Devices used by four or more customers <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (d:Device)&lt;-[:USES_DEVICE]-(c:Customer)
 WITH d, count(c) AS customers
 WHERE customers &gt;= 4
@@ -1180,6 +1529,17 @@ D-THIEF-10          6
     D10540          5</pre>
 <p>The simplest check, and a good first day. Expect false alarms: families share a tablet, and a library computer has hundreds of users.</p>
 <h3 id="g101-f2">2. Close to a known fraud</h3>
+<p>The bank has proved that Eve is a fraud. Who used her phone?</p>
+<pre class="explain-out" tabindex="0">(Eve, known fraud) --- phone 1 --- (Finn)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (bad:Person {known_fraud: true})-[:USES]-&gt;(t:Thing)&lt;-[:USES]-(p:Person)
+RETURN p.name AS check_this_person, t.name AS shared, bad.name AS known_fraud;</code></pre></div>
+<pre class="explain-out" tabindex="0">check_this_person  shared   known_fraud
+Finn               phone 1  Eve</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> Finn may be a victim, or an old flatmate. The result is a reason to look, not a proof.</li>
+  <li><strong>Why a graph?</strong> One confirmed case becomes a list of people to check, with the reason for each one.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Who shares something with confirmed frauds? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (bad:Customer)-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-&gt;(i:Identifier)
       &lt;-[:HAS_PHONE|LIVES_AT|USES_DEVICE]-(c:Customer)
 WHERE bad.fraud_confirmed_on IS NOT NULL
@@ -1205,6 +1565,28 @@ LIMIT 5;</code></pre></div>
 <p>Leo Khan shares the phone P1163 and the device D3261 with three confirmed frauds. That is a reason to <strong>look</strong>, not a proof.</p></div></details></div><!--/explain-->
 <h3 id="g101-f3">3. A group of made-up people</h3>
 <p>Criminals invent people from real and false details. This is called <strong>synthetic identity fraud</strong>. To save effort, they reuse phones and addresses. No single thing is shared by all, but each person shares something with the next.</p>
+<pre class="explain-out" tabindex="0">(Gus) --- phone 2 --- (Hana) --- address 3 --- (Ivan) --- laptop 4 --- (Jon)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (gus:Person {name: 'Gus'})-[:USES*2..6]-(other:Person)
+RETURN collect(DISTINCT other.name) AS same_group_as_gus;</code></pre></div>
+<pre class="explain-out" tabindex="0">same_group_as_gus
+[Jon, Ivan, Hana]</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> Each thing has only two users, as in many families. The real query below adds a rule: they all joined within a few days.</li>
+  <li><strong>Why a graph?</strong> You don't know how long the chain is. <code>*2..6</code> says "two to six steps". Pattern 1 can't see this group, because no thing has many users.</li>
+</ul>
+<details class="deep"><summary><strong>Go deeper</strong> · the same group in SQL</summary>
+<p>SQL can do it too, with a query that calls itself. Here <code>uses</code> is a table with one row for each person and thing:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Everybody connected to Gus <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH RECURSIVE gang(person) AS (
+  SELECT 'Gus'
+  UNION
+  SELECT other.person
+  FROM gang
+  JOIN uses mine  ON mine.person = gang.person
+  JOIN uses other ON other.thing = mine.thing
+)
+SELECT person FROM gang WHERE person &lt;&gt; 'Gus'</code></pre></div>
+<p>It finds the same three people. It gets hard when you also want to check each step on the way, for example "skip addresses with more than ten people", or to show the path as the reason for an alert.</p></details>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · New customers in one chain, who joined within days <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)
 WHERE c.joined &gt;= date('2025-01-01')
 MATCH path = (c)-[:HAS_PHONE|LIVES_AT|USES_DEVICE*2..6]-(other:Customer)
@@ -1226,6 +1608,23 @@ RETURN count(c) AS customers_in_new_groups, max(people) AS largest_group;</code>
 <p>In a chain of eight people, each phone or device may have only two users. Pattern 1 looks for four, and finds nothing.</p></div></details></div><!--/explain-->
 <h3 id="g101-f4">4. Money mule</h3>
 <p>A <strong>mule</strong> lends their account to criminals. Many people pay in, and almost everything leaves again at once.</p>
+<pre class="explain-out" tabindex="0">(Kim) --500--+
+(Leo) --400--+--&gt; (Noa) --1450--&gt; (Olga)
+(Mia) --600--+</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (from:Person)-[in:SENT]-&gt;(p:Person)-[out:SENT]-&gt;(to:Person)
+WHERE in.day &lt;= out.day
+WITH p, out, to, count(from) AS senders, sum(in.amount) AS came_in
+WHERE senders &gt;= 3
+  AND out.amount &gt;= 0.9 * came_in
+RETURN p.name AS mule, senders, came_in,
+       out.amount AS went_out, to.name AS paid_to;</code></pre></div>
+<pre class="explain-out" tabindex="0">mule  senders  came_in  went_out  paid_to
+Noa         3     1500      1450  Olga</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> Lena is a landlord in our town. Three people pay her 500 each, but she pays only 200 to somebody else. The rule "at least 90% leaves again" keeps her out.</li>
+  <li><strong>Why a graph?</strong> Money in and money out are in different rows of a table. In the graph, both arrows touch the same person.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Many senders, then one large payment out <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Account)-[out:SENT]-&gt;(:Account)
 WHERE out.amount &gt; 1000
 MATCH (from:Account)-[in:SENT]-&gt;(a)
@@ -1246,6 +1645,21 @@ LIMIT 5;</code></pre></div>
     8283       17   9999.0    9701.0 2025-01-17</pre>
 <p>Landlords also receive many payments, and they are in our data. They aren't found, because their money stays. <strong>A good pattern describes what the innocent people don't do.</strong></p>
 <h3 id="g101-f5">5. Money that comes back</h3>
+<p>A criminal sends money through friends, so that it looks like real business. In the end it is back home.</p>
+<pre class="explain-out" tabindex="0">(Pia) --1000--&gt; (Quin) --970--&gt; (Rob)
+  ^                               |
+  +--------------940--------------+</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Person)-[s1:SENT]-&gt;(b:Person)-[s2:SENT]-&gt;(c:Person)-[s3:SENT]-&gt;(a)
+WHERE s1.day &lt; s2.day &lt; s3.day
+RETURN [a.name, b.name, c.name, a.name] AS loop,
+       [s1.amount, s2.amount, s3.amount] AS amounts;</code></pre></div>
+<pre class="explain-out" tabindex="0">loop                   amounts
+[Pia, Quin, Rob, Pia]  [1000, 970, 940]</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> Friends pay each other back too. So the real query asks for large amounts, each a little smaller than the last, and all within days.</li>
+  <li><strong>Why a graph?</strong> "Ends where it started" is simply the same name, <code>a</code>, at both ends. In SQL, each extra step is one more join.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · A loop: later each time, and a little smaller <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH path = (a:Account)-[first:SENT]-&gt;(b:Account)-[rest:SENT*2..4]-&gt;(a)
 WHERE first.amount &gt; 3000
   AND all(r IN rest WHERE r.amount &gt; 3000)
@@ -1274,6 +1688,23 @@ LIMIT 5;</code></pre></div>
 <p>You would join the transfer table three, four, and five times, and combine the results.</p></div></details></div><!--/explain-->
 <h3 id="g101-f6">6. The shop where cards were copied</h3>
 <p>Many customers report false payments, each in another shop. Where were they all <strong>before</strong>? Banks call this the <strong>common point of purchase</strong>.</p>
+<pre class="explain-out" tabindex="0">(Sam) ---+             (Sam)  --&gt; false payment at Web A
+(Tess)---+--- Cafe     (Tess) --&gt; false payment at Web B
+(Uma) ---+             (Uma)  --&gt; false payment at Web C</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[bad:BOUGHT_AT {disputed: true}]-&gt;(:Shop)
+MATCH (p)-[before:BOUGHT_AT {disputed: false}]-&gt;(shop:Shop)
+WHERE before.day &lt; bad.day
+WITH shop, count(DISTINCT p) AS victims
+RETURN shop.name AS shop, victims, COUNT { (shop)&lt;-[:BOUGHT_AT]-() } AS customers
+ORDER BY customers;</code></pre></div>
+<pre class="explain-out" tabindex="0">shop    victims  customers
+Cafe          3          3
+Market        3          6</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> All three victims also went to the Market, but so did others who had no problem. At the Cafe, <strong>every</strong> customer became a victim. So compare the victims with all customers.</li>
+  <li><strong>Why a graph?</strong> You start at the false payments, and walk <em>back</em> to what the victims had in common.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Which shop do the victims have in common? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)-[bad:PAID {disputed: true}]-&gt;(:Merchant)
 MATCH (c)-[before:PAID]-&gt;(shop:Merchant)
 WHERE bad.at - duration('P60D') &lt;= before.at &lt; bad.at AND NOT before.disputed
@@ -1293,6 +1724,23 @@ LIMIT 4;</code></pre></div>
    11        7           1538      0.5</pre>
 <p>Shop 2 also has 84 victims. But it is the largest shop, and nearly everybody goes there. <strong>Compare with all customers:</strong> 34% of the customers of shop 137 became victims, and less than 1% of the others.</p>
 <h3 id="g101-f7">7. Account takeover</h3>
+<p>A thief signs in to other people's accounts from one strange laptop, and sends their money away.</p>
+<pre class="explain-out" tabindex="0">(Wes) --- laptop 9, new on day 30 --- (Xia)
+  |                                     |
+  +--2000--&gt; (Yan) &lt;--1800--------------+      also on day 30</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · In the tiny town <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[u:USES]-&gt;(t:Thing)
+WHERE u.since &gt; p.joined
+MATCH (p)-[s:SENT]-&gt;(payee:Person)
+WHERE s.day = u.since
+RETURN t.name AS new_device, collect(p.name) AS people,
+       sum(s.amount) AS money, payee.name AS paid_to;</code></pre></div>
+<pre class="explain-out" tabindex="0">new_device  people      money  paid_to
+laptop 9    [Wes, Xia]   3800  Yan</pre>
+<ul>
+  <li><strong>Could it be innocent?</strong> People do buy new laptops. But two people with the same new laptop, who pay the same person on the same day, is different.</li>
+  <li><strong>Why a graph?</strong> The question joins three things: a device, a time, and money. In the graph they are one drawing around the person.</li>
+</ul>
+<p><strong>Now in the bank:</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · A new device, and large money within an hour <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Customer)-[u:USES_DEVICE]-&gt;(d:Device)
 WHERE date(u.first_seen) &gt; c.joined
 MATCH (c)-[:OWNS]-&gt;(:Account)-[t:SENT]-&gt;(payee:Account)
@@ -1331,7 +1779,7 @@ takeover                     found   45   right 100%   of all real cases  92%</p
 </section>
 
 <section id="g101-fast">
-<h2><span class="num">9 ·</span> Make it fast</h2>
+<h2><span class="num">10 ·</span> Make it fast</h2>
 <div class="glance"><p><strong>In short:</strong> start from <strong>few nodes</strong>, limit the steps, and look at the plan.</p><p><strong>Think of it as:</strong> a city map. First find the right house. Then walk. Don't visit every street.</p></div>
 <h3 id="g101-profile">Look at the plan</h3>
 <p>Put <code>PROFILE</code> before a query to run it and see the work of each step. <code>EXPLAIN</code> shows the plan without running it. Count the <strong>db hits</strong>: the lookups in the database.</p>
@@ -1364,7 +1812,7 @@ name, now with an index            53 lookups   starts with NodeIndexSeek</pre>
 <h3 id="g101-rules">Eight rules</h3>
 <ol>
   <li><strong>Always write the label</strong> at the start: <code>(c:Customer {id: 5})</code>.</li>
-  <li><strong>An index for each starting point.</strong> Indexes are for the first node. The steps after it don't use them.</li>
+  <li><strong>An index for each starting point.</strong> Indexes are for the first node. The steps after it don't use them. <a href="#g101-supernode-fast">Popular nodes</a> can need an index on the relationship.</li>
   <li><strong>Write the relationship type.</strong> <code>-[:SENT]-></code> is better than <code>--></code>.</li>
   <li><strong>Limit the steps.</strong> <code>*1..4</code>, never only <code>*</code>.</li>
   <li><strong>Filter early.</strong> Put the strongest condition in the first <code>MATCH</code>.</li>
@@ -1395,7 +1843,7 @@ RETURN seat, length(path) AS away</code></pre></div>
 </section>
 
 <section id="g101-algos">
-<h2><span class="num">10 ·</span> Graph algorithms</h2>
+<h2><span class="num">11 ·</span> Graph algorithms</h2>
 <div class="glance"><p><strong>In short:</strong> a Cypher pattern finds a shape <em>you</em> describe. An algorithm looks at the <strong>whole graph</strong> and gives each node a group or a number.</p><p><strong>Think of it as:</strong> a photo from a plane. You see the towns, not the houses.</p></div>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Algorithm</th><th scope="col">In fraud work</th></tr></thead><tbody>
 <tr><th scope="row">Who is connected at all?</th><td><strong>Weakly connected components</strong> (<code>gds.wcc</code>)</td><td>Groups that share details, of any length. Start with this one</td></tr>
@@ -1446,7 +1894,7 @@ RETURN gds.graph.project('money', a, b, {relationshipProperties: {total: total}}
 </section>
 
 <section id="g101-ml">
-<h2><span class="num">11 ·</span> Graphs for machine learning and AI</h2>
+<h2><span class="num">12 ·</span> Graphs for machine learning and AI</h2>
 <div class="glance"><p><strong>In short:</strong> yes, and it is one of the best uses. The graph adds facts about a customer's <strong>neighbors</strong>, which a normal table doesn't have.</p><p><strong>Think of it as:</strong> a reference. You learn something about a person from the people around them.</p></div>
 <p>New to machine learning? Read <a href="./ml-101.html">ML 101</a> first. This topic uses its words: feature, label, baseline, and leak.</p>
 <h3 id="g101-features">1. Facts from the graph</h3>
@@ -1543,7 +1991,7 @@ Customer 3262's phone P1163 is shared with two other customers, both of whom hav
 </section>
 
 <section id="g101-work">
-<h2><span class="num">12 ·</span> Use it at work</h2>
+<h2><span class="num">13 ·</span> Use it at work</h2>
 <div class="glance"><p><strong>In short:</strong> the graph stands <strong>next to</strong> your warehouse. It gets data all day, gives features each night, and answers live checks in milliseconds.</p><p><strong>Think of it as:</strong> the investigator in the team. Others keep the books.</p></div>
 <figure class="diagram"><img src="./graph-101/pipeline.svg" width="760" height="330" loading="lazy" alt="Files, payments, and outside data go through PySpark into Neo4j. It feeds a feature table, a live check, and the investigators. Their confirmed cases go back into the graph."><figcaption>The most valuable arrow is the dashed one: each confirmed case makes the graph smarter.</figcaption></figure>
 <h3 id="g101-check">Check one payment while the customer waits</h3>
@@ -1592,7 +2040,7 @@ RETURN p.value LIMIT 500</code></pre></div>
 </section>
 
 <section id="g101-uses">
-<h2><span class="num">13 ·</span> Other uses: lineage and more</h2>
+<h2><span class="num">14 ·</span> Other uses: lineage and more</h2>
 <div class="glance"><p><strong>In short:</strong> if you often ask <strong>"what depends on this?"</strong> or <strong>"how did we get here?"</strong>, you have a graph.</p><p><strong>Think of it as:</strong> dominoes. Which ones fall if I push this one?</p></div>
 <h3 id="g101-lineage">Data lineage</h3>
 <p>You want to change a file. Which reports will break? And if a dashboard is wrong, where did its data come from?</p>
@@ -1661,7 +2109,7 @@ ORDER BY stops_working;</code></pre></div>
 </section>
 
 <section id="g101-cheat">
-<h2><span class="num">14 ·</span> Cypher cheat sheet</h2>
+<h2><span class="num">15 ·</span> Cypher cheat sheet</h2>
 <div class="glance"><p><strong>In short:</strong> copy, change the names, run. Every statement here runs on the fraud graph.</p><p><strong>Think of it as:</strong> a phrase book for a trip. Ten sentences carry you a long way.</p></div>
 <h3 id="g101-shapes">Read the drawing</h3>
 <table class="three"><thead><tr><th scope="col">Write</th><th scope="col">It means</th><th scope="col">Remember</th></tr></thead><tbody>
@@ -1796,56 +2244,7 @@ MATCH (n) RETURN labels(n) AS labels, coalesce(n.id, n.value) AS node, COUNT { (
 // what is running now? stop one with:  TERMINATE TRANSACTION 'its-id'
 SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> first <a href="#g101-load">load the bank</a>. Then paste this into <a href="#g101-where">Neo4j Browser</a>, or use <code>python run_cypher.py cheatsheet.cypher look around</code></p>
-<h3 id="g101-sql-map">From SQL to Cypher</h3>
-<table><thead><tr><th scope="col">SQL</th><th scope="col">Cypher</th></tr></thead><tbody>
-<tr><td><code>SELECT name FROM customer WHERE id = 5</code></td><td><code>MATCH (c:Customer {id: 5}) RETURN c.name</code></td></tr>
-<tr><td><code>JOIN</code></td><td>Draw the relationship: <code>(c)-[:OWNS]->(a)</code></td></tr>
-<tr><td><code>LEFT JOIN</code></td><td><code>OPTIONAL MATCH</code></td></tr>
-<tr><td><code>GROUP BY … HAVING</code></td><td><code>WITH x, count(*) AS n WHERE n > 1</code></td></tr>
-<tr><td><code>WITH name AS (SELECT …)</code></td><td><code>WITH</code> between two steps</td></tr>
-<tr><td><code>WHERE EXISTS (SELECT …)</code></td><td><code>WHERE EXISTS { (c)-[:PAID]->() }</code></td></tr>
-<tr><td><code>coalesce(a, b)</code>, <code>CASE</code>, <code>IS NULL</code></td><td>The same</td></tr>
-<tr><td><code>MERGE</code>, or <code>INSERT … ON CONFLICT</code></td><td><code>MERGE … ON CREATE SET … ON MATCH SET</code></td></tr>
-<tr><td><code>row_number() … = 1</code></td><td>Sort, then <code>collect(x)[0]</code>, or <code>CALL (c) { … LIMIT 1 }</code></td></tr>
-<tr><td><code>UNION ALL</code></td><td><code>UNION ALL</code></td></tr>
-<tr><td>A list of values: <code>IN (…)</code> as rows</td><td><code>UNWIND [1, 2, 3] AS id</code></td></tr>
-<tr><td><code>count(*)</code>, <code>string_agg(name, …)</code></td><td><code>count(*)</code>, <code>collect(name)</code></td></tr>
-<tr><td><code>EXPLAIN ANALYZE</code></td><td><code>PROFILE</code></td></tr>
-</tbody></table>
-
-</section>
-
-<section id="g101-changed">
-<h2><span class="num">15 ·</span> Back after a break: what changed</h2>
-<div class="glance"><p><strong>In short:</strong> the ideas are the same. Some <strong>syntax was removed</strong>, so old notes and old answers on the web give errors.</p><p><strong>Think of it as:</strong> your old street with new signs.</p></div>
-<p>We ran each old form on Neo4j 2026.11. These are the ones that hurt:</p>
-<table class="three"><thead><tr><th scope="col">Old</th><th scope="col">Today</th><th scope="col">If you run the old one</th></tr></thead><tbody>
-<tr><th scope="row"><code>CREATE INDEX ON :Person(name)</code></th><td><code>CREATE INDEX person_name FOR (p:Person) ON (p.name)</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>CREATE CONSTRAINT ON (o:Order) ASSERT o.id IS UNIQUE</code></th><td><code>CREATE CONSTRAINT order_id FOR (o:Order) REQUIRE o.id IS UNIQUE</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>exists(n.name)</code></th><td><code>n.name IS NOT NULL</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>START n=node(*)</code></th><td><code>MATCH (n)</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>has(n.name)</code></th><td><code>n.name IS NOT NULL</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>(n)-[r?]-()</code></th><td><code>OPTIONAL MATCH (n)-[r]-()</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>CREATE UNIQUE</code></th><td><code>MERGE</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>CALL db.schema()</code></th><td><code>CALL db.schema.visualization()</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>size((n)-->())</code></th><td><code>COUNT { (n)-->() }</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>USING PERIODIC COMMIT</code></th><td><code>CALL (row) { … } IN TRANSACTIONS OF 1000 ROWS</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>{name}</code> as a parameter, <code>toInt()</code></th><td><code>$name</code>, <code>toInteger()</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>CALL db.indexes()</code></th><td><code>SHOW INDEXES</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>CALL dbms.listQueries()</code></th><td><code>SHOW TRANSACTIONS</code></td><td>Error</td></tr>
-<tr><th scope="row"><code>id(n)</code></th><td>Your own key, or <code>elementId(n)</code></td><td>Still runs. Don't save it: the number can be used again after a delete</td></tr>
-<tr><th scope="row"><code>CALL { WITH a … }</code></th><td><code>CALL (a) { … }</code></td><td>Still runs</td></tr>
-<tr><th scope="row"><code>shortestPath((a)-[*..6]-(b))</code></th><td><code>SHORTEST 1 (a)--{1,6}(b)</code></td><td>Still runs</td></tr>
-</tbody></table>
-<h3 id="g101-new">What is new and useful</h3>
-<ul>
-  <li><strong>Relationships can have indexes.</strong> Older notes say they can't. We use one for the time of a transfer.</li>
-  <li><strong>Version numbers are dates</strong> now: 2026.11 is November 2026. The last one with the old numbers is 5.26, which gets long support.</li>
-  <li><strong>Two Cypher versions.</strong> Cypher 25 gets the new features. Cypher 5 stays as it is. Put <code>CYPHER 5</code> before a query to run it the old way.</li>
-  <li><strong>New words in Cypher 25:</strong> <code>FILTER</code>, <code>LET</code>, and <code>NEXT</code> can replace some uses of <code>WITH</code>.</li>
-  <li><strong>GQL</strong> is an ISO standard for graph queries since 2024. Cypher is close to it, so your knowledge is useful elsewhere.</li>
-  <li><strong>Vector indexes</strong> for <a href="#g101-llm">search by meaning</a>, also in the free edition.</li>
-</ul>
+<p><strong>Coming from SQL?</strong> See <a href="#g101-sql-list">SQL to Cypher: the list</a>.</p>
 <h3 id="g101-traps">Small things that bite</h3>
 <table class="three"><thead><tr><th scope="col">You write</th><th scope="col">What happens</th><th scope="col">Better</th></tr></thead><tbody>
 <tr><th scope="row"><code>MERGE (a:Customer {id: 1})-[:OWNS]->(b:Account {id: 9})</code></th><td>If the <em>whole</em> pattern isn't there, it creates all of it, also nodes that exist</td><td><code>MERGE</code> each node, then the relationship</td></tr>
@@ -1856,6 +2255,7 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 <tr><th scope="row">Two <code>MATCH</code> lines, or one with a longer pattern</th><td>"Who else knows Cara?" In <strong>one</strong> pattern, a relationship is used only once: you get Eve. With <strong>two</strong> <code>MATCH</code> lines, Ben also finds himself</td><td>Use one pattern, or add <code>WHERE a &lt;> b</code></td></tr>
 <tr><th scope="row"><code>WITH c</code></th><td>All other names are gone after this line</td><td>List what you still need: <code>WITH c, total</code></td></tr>
 <tr><th scope="row"><code>SET c = {name: 'Ana'}</code></th><td>Deletes all other properties</td><td><code>SET c += {name: 'Ana'}</code></td></tr>
+<tr><th scope="row">Saving <code>id(n)</code> in your program</th><td>Neo4j can give the same number to another node after a delete</td><td>Use your own key, such as <code>c.id</code></td></tr>
 <tr><th scope="row"><code>:customer</code>, <code>:has_phone</code></th><td>Names are case-sensitive. You get no rows, and only a warning</td><td><code>:Customer</code>, <code>:HAS_PHONE</code></td></tr>
 </tbody></table>
 <h3 id="g101-gremlin">If you know Gremlin</h3>
@@ -1868,7 +2268,7 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 <tr><td><code>.groupCount().by('country')</code></td><td><code>RETURN a.country, count(*)</code></td></tr>
 <tr><td><code>vertex</code>, <code>edge</code></td><td>Node, relationship</td></tr>
 </tbody></table>
-<p class="sources">Docs: <a href="https://neo4j.com/docs/cypher-cheat-sheet/current/">Cypher cheat sheet</a> · <a href="https://neo4j.com/docs/cypher-manual/current/deprecations-additions-removals-compatibility/">what was added and removed</a> · <a href="https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-opencypher.html">openCypher in Neptune</a></p>
+<p class="sources">Docs: <a href="https://neo4j.com/docs/cypher-cheat-sheet/current/">Cypher cheat sheet</a> · <a href="https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-opencypher.html">openCypher in Neptune</a></p>
 
 </section>
 
@@ -1889,7 +2289,7 @@ LEARN      confirmed cases go back into the graph, with their date</code></pre><
 <details><summary>Why can a graph be faster than joins?</summary><p>Each node holds its own links, so a step doesn't search an index again. The cost depends on the links you follow, not on the size of the database. For one or two joins with a good index, you won't notice a difference.</p></details>
 <details><summary>When would you <em>not</em> use Neo4j?</summary><p>For totals over all rows, for fixed and short joins, and for large raw files. Keep the warehouse, and build the graph from it.</p></details>
 <details><summary>How do you decide between a node and a property?</summary><p>Ask if two things can share it, or if you want to start from it. A phone number is a node in fraud work, because the sharing is the signal. An amount is a property.</p></details>
-<details><summary>What is a supernode, and what do you do about it?</summary><p>A node with very many links, such as a large shop. Leave it out when it carries no meaning, filter by type and time before you cross it, or store a summary relationship for each pair.</p></details>
+<details><summary>What is a supernode, and what do you do about it?</summary><p>A normal node with far more links than the others, such as a large shop. Leave it out when it carries no meaning, filter by type and time before you cross it, or store a summary relationship for each pair.</p></details>
 <h3 id="g101-q-cypher">Cypher and speed</h3>
 <details><summary>Write it: pairs of customers who share both a phone and an address.</summary><pre class="explain-out" tabindex="0">MATCH (a:Customer)-[:HAS_PHONE]->(:Phone)&lt;-[:HAS_PHONE]-(b:Customer)
 WHERE a.id &lt; b.id
@@ -1926,8 +2326,9 @@ RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean
 <section id="g101-aloud">
 <h2><span class="num">17 ·</span> Explain it aloud</h2>
 <div class="glance"><p><strong>In short:</strong> answer first, then the reason, an example, the limit, and how you checked. In about one minute, in your own words.</p><p><strong>Think of it as:</strong> showing a friend the way. You say where to go first, and the details when they ask.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-aloud-q">Eleven questions</a> · <a href="#g101-aloud-sql">If you come from SQL</a> · <a href="#g101-aloud-code">Say code in words</a> · <a href="#g101-aloud-project">Talk about a project</a> · <a href="#g101-aloud-score">Points</a></nav>
 <p>Knowing something and saying it clearly are two different skills. You need the second one in a design review, in a presentation, and in a spoken test with a person or with an AI. This topic trains it.</p>
-<h3 id="g101-aloud-q">Ten questions, and what may come next</h3>
+<h3 id="g101-aloud-q">Eleven questions, and what may come next</h3>
 <details><summary>1. When would you use a graph database, and when not?</summary><p><strong>Say these points:</strong> Name the kind of question · a case where a table is better · one measured example.</p>
 <p><strong>It can sound like this:</strong> I use a graph when the question is about connections, and I don't know how many steps it takes. For example: is this new customer linked to a known fraud through shared phones or devices? I stay with a warehouse for totals, and for one or two joins on a good key. In a practice project with invented data, I measured both. For a few steps, SQL was just as fast. For the shortest chain between two people, the graph took about 2 milliseconds and the recursive SQL about 55. So I choose by the question, not by the tool.</p>
 <p><strong>What may come next:</strong></p>
@@ -1948,10 +2349,10 @@ RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean
 <p><strong>It can sound like this:</strong> I run it with PROFILE and read two things: how it starts, and where the number of rows jumps. If it starts with AllNodesScan or NodeByLabelScan, I check the label and the index. In a practice project, the same lookup needed about 363,000 lookups without a label, and 3 with a unique key. If it starts well but the rows explode, it follows too many links. Then I name the relationship type, limit the steps, filter earlier, or ask for distinct nodes. I change one thing, and measure again.</p>
 <p><strong>What may come next:</strong></p>
 <ul><li><strong>EXPLAIN or PROFILE?</strong> EXPLAIN shows the plan and doesn't run the query. I use it first if the query writes, or may never end.</li><li><strong>Why can a path query never end?</strong> There are many more paths than nodes. In a small grid I had about 220 seats within ten steps, but more than 92,000 ways to reach them. If I need only the seats, I say so with DISTINCT.</li></ul></details>
-<details><summary>6. What is a supernode, and how do you handle it?</summary><p><strong>Say these points:</strong> What it is · wrong answers and slow queries · two or three ways to deal with it.</p>
-<p><strong>It can sound like this:</strong> A supernode has very many links, such as a large shop or a student building. It causes two problems. Queries get slow, because one step fans out to thousands. And answers get wrong, because everybody in the building looks connected. First I ask if it carries meaning. If not, I leave it out, for example by using only phones and addresses with ten links or fewer. If it matters, I filter by type and time before I cross it, or I store one summary link for each pair.</p>
+<details><summary>6. What is a supernode, and how do you handle it?</summary><p><strong>Say these points:</strong> What it is, with an example · slow queries and wrong answers · two or three ways to deal with it.</p>
+<p><strong>It can sound like this:</strong> A supernode is a normal node with far more links than others of its kind. For example, an average shop in my data has about 217 payments, but the biggest one has 37,615. It causes two problems. Queries get slow, because a step through the shop must read thousands of links. And answers get wrong: 150 people in one student building look connected, but most don't know each other. First I ask if it carries meaning. If not, I leave it out, for example by using only phones and addresses with ten links or fewer. If it matters, I filter by type and time before I cross it, or I store one summary link for each pair.</p>
 <p><strong>What may come next:</strong></p>
-<ul><li><strong>How do you choose the limit of ten?</strong> I look at the data: how many people share a normal address? Then I test a few limits, and count how many alerts were right.</li><li><strong>How do you notice a new supernode?</strong> After each load I list the nodes with the most links. Often it is a fake value, such as phone 000-0000.</li></ul></details>
+<ul><li><strong>Each step is cheap in a graph. So why is a supernode slow?</strong> Each link is cheap to follow, but there are many. And the next step runs once for each row. If 37,615 payments lead to customers with 10 payments each, that is about 376,000 links to read.</li><li><strong>How do you make such a query faster?</strong> I write the type and direction, and remove repeated customers with <code>DISTINCT</code> before the next step. In one test, that cut the second step from 445,888 links to 126,381. For a short time range, I index the date on the relationship, and check with <code>PROFILE</code> that it is used.</li><li><strong>How do you choose the limit of ten?</strong> I look at the data: how many people share a normal address? Then I test a few limits, and count how many alerts were right.</li><li><strong>How do you notice a new supernode?</strong> After each load I list the nodes with the most links. Often it is a fake value, such as phone 000-0000.</li></ul></details>
 <details><summary>7. How would you move relational tables into a graph?</summary><p><strong>Say these points:</strong> One question first · rows, foreign keys, link tables · composite keys · check · keep the source.</p>
 <p><strong>It can sound like this:</strong> I start with one question that is hard today, and copy only the tables that it needs. Most rows become nodes. A foreign key becomes a relationship. A link table with two foreign keys becomes a relationship too, and its other columns become properties. Primary and unique keys become constraints. Before I load large data, I make it smaller in Spark, for example one link for each pair with a count and a total. Then I compare the answer with the old query on the same data.</p>
 <p><strong>What may come next:</strong></p>
@@ -1968,6 +2369,28 @@ RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean
 <p><strong>It can sound like this:</strong> I know three ways. In the first, my own query collects the facts, and the model only writes the text. I would start there, because each fact can be checked. The second is GraphRAG: search finds the right documents, and the graph adds what is connected to them. In the third, the model writes Cypher from a question. That is useful, but often almost right. So I give it a user who can only read, set a time limit, and show the query. In all three, I check access rights before the search, not after.</p>
 <p><strong>What may come next:</strong></p>
 <ul><li><strong>How do you test it?</strong> I collect real questions with known answers, and check the facts in each answer, not only the style. I run them again after each change.</li><li><strong>What went wrong in your own test?</strong> A small model added a sentence that we had not asked for. So a person reads the text before it is used.</li></ul></details>
+<details><summary>11. How does a graph help to find fraud? Explain it to somebody who has never used one.</summary><p><strong>Say these points:</strong> Between the rows, not in a row · why criminals share things · one small example · shape and rule · a person decides.</p>
+<p><strong>It can sound like this:</strong> Each customer alone can look normal. The sign is in the connections. A false name is free, but a phone, a device, or an account to receive money isn't, so criminals use them again. For example, Gus and Hana share a phone, and Hana and Ivan share an address. Gus and Ivan share nothing, but they belong to one group. A graph follows such links, also when I don't know how many steps there are. Then I add a rule that innocent people don't meet, for example: they all joined within ten days. The result is a list to check, not a proof.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Can't SQL do that?</strong> Often, yes. Many customers on one device is one GROUP BY. SQL gets hard when the number of steps is unknown, or when I must check each step on the way.</li><li><strong>How do you tell a money mule from a landlord?</strong> Both receive money from many people. The landlord's money mostly stays. The mule's money leaves almost completely, within days. So I compare what came in with what went out.</li><li><strong>How do you find the shop where cards were copied?</strong> I start at the false payments, and look at where the victims paid before. Then I compare the victims with all customers of each shop. A very large shop has many victims only because everybody goes there.</li></ul></details>
+<h3 id="g101-aloud-sql">If you come from SQL: four questions</h3>
+<p>Prepare with <a href="#g101-sql">Cypher for SQL developers</a>.</p>
+<details><summary>1. You know SQL. What is different in Cypher?</summary><p><strong>Say these points:</strong> Draw the path, don't write joins · what stays the same · one example · when SQL is enough.</p>
+<p><strong>It can sound like this:</strong> The main change is that I draw the connection, and don't write a join. In SQL, I connect person, card, and payment by their keys. In Cypher, I write a path: person has card, card paid shop. The link is stored, so there is no ON. Much stays the same: WHERE, ORDER BY, LIMIT, count, and sum. For one table, both are about equally long. For "who else pays in the same shops as Ana", my SQL needs six joins, and the Cypher is one path.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Where did the foreign key go?</strong> It became a relationship. The column isn't needed any more.</li><li><strong>Where did the join table go?</strong> Its rows became relationships, and its other columns, such as the amount, became properties of them.</li><li><strong>So is Cypher always better?</strong> No. For reports over all rows I stay with SQL.</li></ul></details>
+<details><summary>2. How do you write LEFT JOIN, GROUP BY, and HAVING in Cypher?</summary><p><strong>Say these points:</strong> OPTIONAL MATCH · grouping happens by itself · WITH, then WHERE · count the right thing.</p>
+<p><strong>It can sound like this:</strong> LEFT JOIN is OPTIONAL MATCH: the person stays, and the card is NULL. I don't need GROUP BY, because Cypher groups by every column that isn't a total. For HAVING, I calculate the total in WITH, and filter with WHERE after it. For example: match the payments, WITH person and the sum of the amounts as total, WHERE total is more than 50. One thing to watch: to show people with zero cards, I count the card, not the rows.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What else does WITH do?</strong> It ends one step and passes its result on, like a CTE. Only the names that I list go on.</li><li><strong>And NOT EXISTS?</strong> It has the same name. I put the path inside: WHERE NOT EXISTS, then person has card, card paid the Grocery.</li></ul></details>
+<details><summary>3. What can go wrong when a SQL developer writes the first Cypher?</summary><p><strong>Say these points:</strong> No error for a wrong name · direction · duplicates · how to notice.</p>
+<p><strong>It can sound like this:</strong> Three things. First, a wrong property name isn't an error. It gives NULL, and a wrong label gives no rows, with only a warning. So with no rows, I check the spelling first. Second, an arrow has a direction. If I draw it the wrong way, I find nothing. Third, CREATE always adds a new node. Without a unique constraint, I can have two customers with the same id. So I add constraints before the data, and use MERGE on the key.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>What is the difference between CREATE and MERGE?</strong> CREATE always adds. MERGE looks first, and adds only what is missing. It is close to an upsert.</li><li><strong>Is there a difference in the totals?</strong> Yes, one. The sum of no rows is NULL in SQL, and 0 in Cypher.</li></ul></details>
+<details><summary>4. You translate a report from SQL to Cypher. How do you know that it is right?</summary><p><strong>Say these points:</strong> Small data with known answers · run both · special cases · then real data.</p>
+<p><strong>It can sound like this:</strong> I make a small set of data where I know the answer, and run both queries on it. I include the special cases: a person without a card, two payments in the same shop, and a missing value. Then I compare the rows, not only the number of rows. In a practice project, I did this for eight questions, and all answers were the same. After that, I compare totals on a copy of the real data.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>The Cypher returns more rows. Why?</strong> Often one person is reached by two paths, for example with two cards. I use DISTINCT, or count distinct people.</li><li><strong>Ana appears in her own result. Why?</strong> She paid with two cards in the same shop, so the path can end at Ana again. I add: the other person is not Ana.</li></ul></details>
 <h3 id="g101-aloud-code">Say code in words</h3>
 <p>On a call, nobody sees your screen. Say what the query does, not each bracket:</p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Two customers with the same device </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Customer)-[:USES_DEVICE]->(d:Device)&lt;-[:USES_DEVICE]-(b:Customer)
