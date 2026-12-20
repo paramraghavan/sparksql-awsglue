@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>From the lake through PySpark to Neo4j, and back to a table</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="210" fill="#ffffff"/>
+<rect x="15" y="25" width="130" height="76" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/>
+<text x="80.0" y="49" font-size="14" font-weight="700" text-anchor="middle" fill="#20283a">Lake</text>
+<text x="80.0" y="67" font-size="12" text-anchor="middle" fill="#4b5973">new files,</text>
+<text x="80.0" y="83" font-size="12" text-anchor="middle" fill="#4b5973">each night</text>
+<rect x="195" y="25" width="150" height="76" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/>
+<text x="270.0" y="49" font-size="14" font-weight="700" text-anchor="middle" fill="#20283a">PySpark</text>
+<text x="270.0" y="67" font-size="12" text-anchor="middle" fill="#4b5973">clean, count,</text>
+<text x="270.0" y="83" font-size="12" text-anchor="middle" fill="#4b5973">nodes and links</text>
+<rect x="395" y="25" width="150" height="76" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/>
+<text x="470.0" y="49" font-size="14" font-weight="700" text-anchor="middle" fill="#20283a">Neo4j</text>
+<text x="470.0" y="67" font-size="12" text-anchor="middle" fill="#4b5973">follow the links,</text>
+<text x="470.0" y="83" font-size="12" text-anchor="middle" fill="#4b5973">find connections</text>
+<rect x="595" y="25" width="150" height="76" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/>
+<text x="670.0" y="49" font-size="14" font-weight="700" text-anchor="middle" fill="#20283a">Table in the lake</text>
+<text x="670.0" y="67" font-size="12" text-anchor="middle" fill="#4b5973">reports, models,</text>
+<text x="670.0" y="83" font-size="12" text-anchor="middle" fill="#4b5973">the next job</text>
+<rect x="195" y="145" width="150" height="50" rx="8" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/>
+<text x="270.0" y="169" font-size="14" font-weight="700" text-anchor="middle" fill="#20283a">Rejected rows</text>
+<text x="270.0" y="187" font-size="12" text-anchor="middle" fill="#4b5973">look at them later</text>
+<line x1="145" y1="63" x2="193" y2="63" stroke="#284586" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="345" y1="63" x2="393" y2="63" stroke="#284586" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="545" y1="63" x2="593" y2="63" stroke="#284586" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="270" y1="101" x2="270" y2="143" stroke="#284586" stroke-width="1.8" marker-end="url(#a)"/>
+</svg>

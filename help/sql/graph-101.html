@@ -120,6 +120,7 @@
   .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .figs .diagram { margin-block: .9rem 0; }
   @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+.shapes svg.shape{display:block;width:100%;max-width:100px;height:auto;margin:0 0 6px}
 </style>
 <style id="ux-css">
 /* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
@@ -284,18 +285,19 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#g101-model">6 · Design the graph</a>
     <a href="#g101-load">7 · Load it: batch and streaming</a>
     <a href="#g101-convert">8 · From tables or big data to a graph</a>
-    <a href="#g101-fraud">9 · Seven fraud patterns</a>
-    <a href="#g101-fast">10 · Make it fast</a>
+    <a href="#g101-etl">9 · PySpark, ETL, and graphs</a>
+    <a href="#g101-fraud">10 · Seven fraud patterns</a>
+    <a href="#g101-fast">11 · Make it fast</a>
     <p>Algorithms and AI</p>
-    <a href="#g101-algos">11 · Graph algorithms</a>
-    <a href="#g101-ml">12 · Graphs for machine learning and AI</a>
+    <a href="#g101-algos">12 · Graph algorithms</a>
+    <a href="#g101-ml">13 · Graphs for machine learning and AI</a>
     <p>In real life</p>
-    <a href="#g101-work">13 · Use it at work</a>
-    <a href="#g101-uses">14 · Other uses: lineage and more</a>
+    <a href="#g101-work">14 · Use it at work</a>
+    <a href="#g101-uses">15 · Other uses: lineage and more</a>
     <p>Look it up</p>
-    <a href="#g101-cheat">15 · Cypher cheat sheet</a>
-    <a href="#g101-quiz">16 · Refresher: test yourself</a>
-    <a href="#g101-aloud">17 · Explain it aloud</a>
+    <a href="#g101-cheat">16 · Cypher cheat sheet</a>
+    <a href="#g101-quiz">17 · Refresher: test yourself</a>
+    <a href="#g101-aloud">18 · Explain it aloud</a>
     <p>More</p>
     <a href="./ml-101.html">ML 101 →</a>
     <a href="./pyspark-101.html">PySpark 101 →</a>
@@ -330,6 +332,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <table class="three"><thead><tr><th scope="col">When you want to…</th><th scope="col">Read</th><th scope="col">What you get</th></tr></thead><tbody>
 <tr><th scope="row">Convince your team</th><td><a href="#g101-compare">Tables or graph?</a></td><td>When a graph helps, and when it doesn't</td></tr>
 <tr><th scope="row">Load real data</th><td><a href="#g101-load">Load it</a>, <a href="#g101-convert">From tables or big data</a>, <a href="#g101-fast">Make it fast</a></td><td>Python, PySpark, CSV, streams, and slow queries</td></tr>
+<tr><th scope="row">Add a graph to your ETL</th><td><a href="#g101-etl">PySpark, ETL, and graphs</a></td><td>A nightly job that you can copy: load, check, and send the answer back</td></tr>
 <tr><th scope="row">Find fraud</th><td><a href="#g101-fraud">Seven fraud patterns</a>, <a href="#g101-mortgage">mortgage alerts</a></td><td>Queries that you can change for your data</td></tr>
 <tr><th scope="row">Use ML or AI</th><td><a href="#g101-algos">Graph algorithms</a>, <a href="#g101-ml">ML and AI</a></td><td>Groups, better features, and facts for a language model</td></tr>
 <tr><th scope="row">Look something up</th><td><a href="#g101-cheat">Cheat sheet</a>, <a href="#g101-traps">Small things that bite</a></td><td>Short code to copy</td></tr>
@@ -341,6 +344,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#g101-why" data-search="why graph versus sql compare performance speed when to use">Decide: tables or a graph</a></th><td><code>Ana - Ben - Cara - Zoe</code></td></tr>
+<tr><th scope="row"><a href="#g101-shape" data-search="shape grid star schema tree chain loop web hub sql or graph choose recursive">See which shape suits SQL or a graph</a></th><td><code>Chain, loop, web</code></td></tr>
 <tr><th scope="row"><a href="#g101-docker" data-search="install docker setup browser">Start Neo4j on my Mac</a></th><td><code>docker run … neo4j</code></td></tr>
 <tr><th scope="row"><a href="#g101-where" data-search="run cypher browser shell where">Find out where to type Cypher</a></th><td><code>localhost:7474</code></td></tr>
 <tr><th scope="row"><a href="#g101-cheat" data-search="syntax match merge return where">Look up Cypher syntax</a></th><td><code>Cheat sheet</code></td></tr>
@@ -352,6 +356,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-batches" data-search="batch load python idempotent">Load many rows safely</a></th><td><code>UNWIND … MERGE</code></td></tr>
 <tr><th scope="row"><a href="#g101-csv" data-search="load csv file import folder loans">Load a small CSV file</a></th><td><code>LOAD CSV</code></td></tr>
 <tr><th scope="row"><a href="#g101-spark" data-search="spark pyspark connector write">Write with PySpark</a></th><td><code>Spark connector</code></td></tr>
+<tr><th scope="row"><a href="#g101-etl" data-search="etl pipeline nightly incremental job pyspark lake airflow glue emr databricks reject reconcile">Put a graph into an ETL pipeline</a></th><td><code>etl_nightly.py</code></td></tr>
 <tr><th scope="row"><a href="#g101-c10" data-search="friends of friends variable length relationship length hops steps orphan">Find friends of friends</a></th><td><code>-[:KNOWS*2..3]-></code></td></tr>
 <tr><th scope="row"><a href="#g101-cs-paths" data-search="shortest path hops connected">Find the shortest way</a></th><td><code>SHORTEST 1</code></td></tr>
 <tr><th scope="row"><a href="#g101-fraud" data-search="fraud ring mule loop takeover">Find a fraud pattern</a></th><td><code>Seven patterns</code></td></tr>
@@ -360,7 +365,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-algos" data-search="community pagerank gds algorithm">Find groups or important nodes</a></th><td><code>WCC, PageRank</code></td></tr>
 <tr><th scope="row"><a href="#g101-lineage" data-search="lineage impact downstream upstream">Find what depends on a table</a></th><td><code>Lineage</code></td></tr>
 <tr><th scope="row"><a href="#g101-traps" data-search="gotchas duplicates merge null mistakes">Avoid small mistakes in Cypher</a></th><td><code>Small things that bite</code></td></tr>
-<tr><th scope="row"><a href="#g101-aloud" data-search="speak spoken answer practice questions follow-up explain presentation mock">Practice explaining it aloud</a></th><td><code>Fifteen questions</code></td></tr>
+<tr><th scope="row"><a href="#g101-aloud" data-search="speak spoken answer practice questions follow-up explain presentation mock">Practice explaining it aloud</a></th><td><code>Sixteen questions</code></td></tr>
 </tbody></table>
 <div class="callout warn"><p><strong>All the data is invented, and this is teaching code.</strong> The results are real output from the labs, but the fraud was hidden there by us. Don't use it to decide about real people.</p></div>
 <p><a href="./graph-101/graph-101-labs.zip">Download all the labs (zip)</a>, then follow the <a href="#g101-setup">setup</a>.</p>
@@ -480,7 +485,7 @@ FROM from_me m JOIN from_other o ON o.person = m.person</code></pre></div>
 <tr><th scope="row">Who belongs together?</th><td>People who share phones, addresses, and devices, over many steps</td><td>Graph</td></tr>
 <tr><th scope="row">What is hit if this breaks?</th><td>All reports that use this table, directly or not</td><td>Graph</td></tr>
 </tbody></table>
-<p>Many teams use both: tables for the records and reports, and a graph for the connections.</p>
+<p>Many teams use both: tables for the records and reports, and a graph for the connections. With drawings: <a href="#g101-shape">which shape is your question?</a></p>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>"Which ten products sold best?" Tables or graph?</strong> Tables. You count rows. No connection is needed.</li>
@@ -555,7 +560,7 @@ SQL, recursive query            55.0 ms</pre>
 <section id="g101-compare">
 <h2><span class="num">2 ·</span> Tables or graph?</h2>
 <div class="glance"><p><strong>In short:</strong> with tables, the database must <strong>search</strong> for the rows that belong together, each time you ask. In a graph, the connection is <strong>already saved</strong>, so the database just follows it.</p><p><strong>Think of it as:</strong> finding a friend's house. With tables, you look up the address in a book first. With a graph, a path already leads from your door to theirs.</p></div>
-<nav class="section-links" aria-label="In this topic"><a href="#g101-compare-link">One phone, two people</a> · <a href="#g101-compare-new">A new kind of link</a> · <a href="#g101-compare-diff">The differences</a> · <a href="#g101-not">When not to use a graph</a> · <a href="#g101-translate">From tables to a graph</a></nav>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-compare-link">One phone, two people</a> · <a href="#g101-compare-new">A new kind of link</a> · <a href="#g101-compare-diff">The differences</a> · <a href="#g101-shape">Which shape?</a> · <a href="#g101-not">When not to use a graph</a> · <a href="#g101-translate">From tables to a graph</a></nav>
 <h3 id="g101-compare-link">One phone, two people</h3>
 <p>Ana and Ben use the same phone number. Here is that fact, stored in two ways:</p>
 <figure class="diagram"><img src="./graph-101/tables.svg" width="760" height="300" loading="lazy" alt="Left: customers and phones are joined through a link table. Right: Ana and Ben are both linked to one phone."><figcaption>The same facts, stored in two ways.</figcaption></figure>
@@ -642,6 +647,32 @@ RETURN DISTINCT p.name</code></pre></div>
 <p>Neo4j works like the third way. That is index-free adjacency. A matrix is good for calculations, and an edge list for files: the CSV files that you load are edge lists.</p>
 </div>
 </details>
+<h3 id="g101-shape">Which shape is your question?</h3>
+<p>Draw your question on paper: a dot for each thing, and a line for each link. The drawing often tells you what to use.</p>
+<table class="three shapes"><thead><tr><th scope="col">Shape</th><th scope="col">A question like this</th><th scope="col">Better</th></tr></thead><tbody>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><rect x="18" y="8" width="14" height="10" fill="#284586"/><rect x="34" y="8" width="14" height="10" fill="#284586"/><rect x="50" y="8" width="14" height="10" fill="#284586"/><rect x="66" y="8" width="14" height="10" fill="#284586"/><rect x="18" y="20" width="14" height="10" fill="#c9d6f2"/><rect x="34" y="20" width="14" height="10" fill="#c9d6f2"/><rect x="50" y="20" width="14" height="10" fill="#c9d6f2"/><rect x="66" y="20" width="14" height="10" fill="#c9d6f2"/><rect x="18" y="32" width="14" height="10" fill="#c9d6f2"/><rect x="34" y="32" width="14" height="10" fill="#c9d6f2"/><rect x="50" y="32" width="14" height="10" fill="#c9d6f2"/><rect x="66" y="32" width="14" height="10" fill="#c9d6f2"/><rect x="18" y="44" width="14" height="10" fill="#c9d6f2"/><rect x="34" y="44" width="14" height="10" fill="#c9d6f2"/><rect x="50" y="44" width="14" height="10" fill="#c9d6f2"/><rect x="66" y="44" width="14" height="10" fill="#c9d6f2"/></svg>Grid</th><td>Total sales by month<br><small>Many similar rows</small></td><td><strong>SQL.</strong> It reads and adds up many rows. There are no links to follow</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M50 30L16 12" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L84 12" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L16 48" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L84 48" stroke="#7b88a1" stroke-width="2" fill="none"/><rect x="37.0" y="21.0" width="26" height="18" rx="2" fill="#284586"/><rect x="6.0" y="6.0" width="20" height="12" rx="2" fill="#b7791f"/><rect x="74.0" y="6.0" width="20" height="12" rx="2" fill="#b7791f"/><rect x="6.0" y="42.0" width="20" height="12" rx="2" fill="#b7791f"/><rect x="74.0" y="42.0" width="20" height="12" rx="2" fill="#b7791f"/></svg>Star schema</th><td>Sales by shop and product<br><small>One fact table, with dimension tables around it</small></td><td><strong>SQL.</strong> One join for each table, and you know them all before you start</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M25 30L75 30" stroke="#7b88a1" stroke-width="2" fill="none"/><circle cx="25" cy="30" r="6" fill="#284586"/><circle cx="75" cy="30" r="6" fill="#b7791f"/></svg>One link</th><td>Which orders belong to Ana?<br><small>One thing belongs to another</small></td><td><strong>SQL.</strong> One join on an indexed key is fast</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M26.0 30.0L35.0 30.0" stroke="#4b5973" stroke-width="2"/><path d="M42.0 30.0L35.0 34.0L35.0 26.0z" fill="#4b5973"/><path d="M74.0 30.0L65.0 30.0" stroke="#4b5973" stroke-width="2"/><path d="M58.0 30.0L65.0 26.0L65.0 34.0z" fill="#4b5973"/><circle cx="18" cy="30" r="6" fill="#284586"/><circle cx="82" cy="30" r="6" fill="#284586"/><circle cx="50" cy="30" r="6" fill="#b7791f"/></svg>Shared thing</th><td>Who uses the same phone as Ana?<br><small>Two people use the same thing</small></td><td><strong>Either.</strong> One self-join is enough. A graph gets easier when you add email, device, and address</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M50 10L28 30" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 10L72 30" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M28 30L16 50" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M28 30L40 50" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M72 30L60 50" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M72 30L84 50" stroke="#7b88a1" stroke-width="2" fill="none"/><circle cx="50" cy="10" r="5" fill="#284586"/><circle cx="28" cy="30" r="5" fill="#284586"/><circle cx="72" cy="30" r="5" fill="#284586"/><circle cx="16" cy="50" r="5" fill="#284586"/><circle cx="40" cy="50" r="5" fill="#284586"/><circle cx="60" cy="50" r="5" fill="#284586"/><circle cx="84" cy="50" r="5" fill="#284586"/></svg>Tree</th><td>Who works under this manager, on every level?<br><small>Each child has one parent</small></td><td><strong>Either.</strong> A recursive SQL query does this well. In Cypher, it is shorter</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M18.0 30.0L21.0 30.0" stroke="#4b5973" stroke-width="2"/><path d="M28.0 30.0L21.0 34.0L21.0 26.0z" fill="#4b5973"/><path d="M44.0 30.0L47.0 30.0" stroke="#4b5973" stroke-width="2"/><path d="M54.0 30.0L47.0 34.0L47.0 26.0z" fill="#4b5973"/><path d="M70.0 30.0L75.0 30.0" stroke="#4b5973" stroke-width="2"/><path d="M82.0 30.0L75.0 34.0L75.0 26.0z" fill="#4b5973"/><circle cx="10" cy="30" r="6" fill="#284586"/><circle cx="36" cy="30" r="6" fill="#284586"/><circle cx="62" cy="30" r="6" fill="#284586"/><circle cx="90" cy="30" r="6" fill="#fff" stroke="#284586" stroke-width="2" stroke-dasharray="3 2"/></svg>Long chain</th><td>Where did this money go next, and after that?<br><small>Nobody knows how long it is</small></td><td><strong>Graph.</strong> In SQL, each step is one more join, or you need recursion</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M56.6 13.6L67.7 21.4" stroke="#4b5973" stroke-width="2"/><path d="M73.4 25.4L65.4 24.7L70.0 18.1z" fill="#4b5973"/><path d="M73.4 34.6L62.3 42.4" stroke="#4b5973" stroke-width="2"/><path d="M56.6 46.4L60.0 39.1L64.6 45.7z" fill="#4b5973"/><path d="M43.4 46.4L32.3 38.6" stroke="#4b5973" stroke-width="2"/><path d="M26.6 34.6L34.6 35.3L30.0 41.9z" fill="#4b5973"/><path d="M26.6 25.4L37.7 17.6" stroke="#4b5973" stroke-width="2"/><path d="M43.4 13.6L40.0 20.9L35.4 14.3z" fill="#4b5973"/><circle cx="50" cy="9" r="6" fill="#b7791f"/><circle cx="80" cy="30" r="6" fill="#284586"/><circle cx="50" cy="51" r="6" fill="#284586"/><circle cx="20" cy="30" r="6" fill="#284586"/></svg>Loop</th><td>Does the money come back to the sender?<br><small>The way ends where it began</small></td><td><strong>Graph.</strong> In SQL, you must also remember the way, or the query may never end</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M12 30L36 10" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M12 30L38 48" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M36 10L38 48" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M36 10L64 28" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M38 48L64 28" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M38 48L68 52" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M64 28L68 52" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M64 28L90 12" stroke="#7b88a1" stroke-width="2" fill="none"/><circle cx="12" cy="30" r="6" fill="#284586"/><circle cx="36" cy="10" r="6" fill="#b7791f"/><circle cx="38" cy="48" r="6" fill="#6a4bb0"/><circle cx="64" cy="28" r="6" fill="#284586"/><circle cx="68" cy="52" r="6" fill="#b7791f"/><circle cx="90" cy="12" r="6" fill="#b3471f"/></svg>Web</th><td>How is Ana connected to a known fraud?<br><small>Many kinds of things and links</small></td><td><strong>Graph.</strong> You know neither the way nor the kind of link before you start</td></tr>
+<tr><th scope="row"><svg class="shape" viewBox="0 0 100 60" width="100" height="60" aria-hidden="true" focusable="false"><path d="M50 30L75.0 30.0" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L73.1 39.6" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L67.7 47.7" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L59.6 53.1" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L50.0 55.0" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L40.4 53.1" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L32.3 47.7" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L26.9 39.6" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L25.0 30.0" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L26.9 20.4" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L32.3 12.3" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L40.4 6.9" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L50.0 5.0" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L59.6 6.9" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L67.7 12.3" stroke="#7b88a1" stroke-width="2" fill="none"/><path d="M50 30L73.1 20.4" stroke="#7b88a1" stroke-width="2" fill="none"/><circle cx="75.0" cy="30.0" r="3" fill="#284586"/><circle cx="73.1" cy="39.6" r="3" fill="#284586"/><circle cx="67.7" cy="47.7" r="3" fill="#284586"/><circle cx="59.6" cy="53.1" r="3" fill="#284586"/><circle cx="50.0" cy="55.0" r="3" fill="#284586"/><circle cx="40.4" cy="53.1" r="3" fill="#284586"/><circle cx="32.3" cy="47.7" r="3" fill="#284586"/><circle cx="26.9" cy="39.6" r="3" fill="#284586"/><circle cx="25.0" cy="30.0" r="3" fill="#284586"/><circle cx="26.9" cy="20.4" r="3" fill="#284586"/><circle cx="32.3" cy="12.3" r="3" fill="#284586"/><circle cx="40.4" cy="6.9" r="3" fill="#284586"/><circle cx="50.0" cy="5.0" r="3" fill="#284586"/><circle cx="59.6" cy="6.9" r="3" fill="#284586"/><circle cx="67.7" cy="12.3" r="3" fill="#284586"/><circle cx="73.1" cy="20.4" r="3" fill="#284586"/><circle cx="50" cy="30" r="8" fill="#b7791f"/></svg>Hub</th><td>How many payments did this shop get?<br><small>One thing with very many links</small></td><td><strong>SQL.</strong> It is a count. In a graph, walking <em>through</em> a <a href="#g101-supernode">popular node</a> is slow, and tells you little</td></tr>
+</tbody></table>
+<p><strong>The question matters more than the data.</strong> Take one table of payments:</p>
+<ul>
+  <li>"How much did each account send in March?" is a <strong>grid</strong>. Use SQL.</li>
+  <li>"Did any money come back to the sender in 3 to 6 steps?" is a <strong>loop</strong>. Use a graph.</li>
+</ul>
+<p><strong>Still not sure? Ask three things:</strong></p>
+<ol>
+  <li><strong>Do I know the number of steps?</strong> One or two: SQL. "As many as needed": a graph.</li>
+  <li><strong>Do I start from one thing, or read everything?</strong> Start from Ana and walk: a graph. Read all customers and count: SQL.</li>
+  <li><strong>Is the answer a number, or a way?</strong> A total: SQL. "How are these two connected?": a graph.</li>
+</ol>
+<div class="callout" role="note"><p><strong>A simple rule: start with SQL.</strong> Add a graph when your important questions are long chains, loops, or webs. If you ask one of them only now and then, and the data is small, recursive SQL is often enough.</p></div>
+<p class="tip">In fraud, the same shapes come back with a rule for each one: <a href="#g101-fraud-shapes">four shapes</a>.</p>
 <h3 id="g101-not">When not to use a graph</h3>
 <ul>
   <li><strong>Reports over all rows:</strong> "sales by month" belongs in a warehouse.</li>
@@ -660,6 +691,7 @@ RETURN DISTINCT p.name</code></pre></div>
 <ul>
   <li><strong>Does a graph make each single step much faster?</strong> Not with a good index in SQL and few steps. The gain is in many steps, and in questions that are easy to change.</li>
   <li><strong>The bank adds email addresses. What changes in the Cypher question?</strong> One word, on both sides of the pattern: the type of the new link, for example <code>|HAS_EMAIL</code>.</li>
+  <li><strong>"Which parts are inside this machine, and inside those parts?" Which shape is it?</strong> A tree. Recursive SQL and a graph both work. If one part is used in many machines, and you also ask about suppliers, it becomes a web. Then a graph is easier.</li>
 </ul></div>
 
 </section>
@@ -1367,6 +1399,7 @@ pairs = (transfers.groupBy("from_id", "to_id")
 <ol><li><code>event</code> is one row of the DataFrame. The connector sends the rows in batches.</li><li><code>coalesce(1)</code> writes with one task. Two tasks that touch the same node at the same time wait for each other, and can end in a <strong>deadlock</strong> error. Nodes can be written in parallel, because each row touches its own node.</li><li>For the connector, use the package that fits your Spark: <code>org.neo4j.connectors:spark:6.1.2-s_2.13</code> for Spark 4.0 and 4.1.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (the effect)</p>
 <p>61,968 transfers became 50,956 pairs. With real payments, where people pay the same shop each week, the difference is much larger.</p></div></details></div><!--/explain-->
+<p class="tip">For a whole nightly job, with changes, deletes, and checks, see <a href="#g101-etl">PySpark, ETL, and graphs</a>.</p>
 <h3 id="g101-stream">5. Events that keep arriving</h3>
 <p>For data that must be visible within seconds or minutes. The idea is the same as a nightly load, only with <strong>many small batches</strong>. Each event has an id, so one that arrives twice does no harm.</p>
 <details class="deep"><summary><strong>Go deeper</strong> · small batches with PySpark streaming</summary>
@@ -1684,8 +1717,191 @@ No direct flight from AUS to PHX. Fewest flights: 3</pre>
 
 </section>
 
+<section id="g101-etl">
+<h2><span class="num">9 ·</span> PySpark, ETL, and graphs</h2>
+<div class="glance"><p><strong>In short:</strong> PySpark <strong>prepares</strong> the data, and the graph <strong>answers questions about connections</strong>. The answer goes back to your tables, so everybody can use it.</p><p><strong>Think of it as:</strong> a kitchen. PySpark washes and cuts the vegetables. The graph is the pan for one special dish. The plate goes back to the same table as everything else.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-etl-where">Where does the graph fit?</a> · <a href="#g101-etl-who">Spark or graph?</a> · <a href="#g101-etl-job">A nightly job</a> · <a href="#g101-etl-go">In production</a> · <a href="#g101-etl-traps">Watch out</a></nav>
+<h3 id="g101-etl-where">Where does the graph fit in a pipeline?</h3>
+<figure class="diagram"><img src="./graph-101/etl.svg" width="760" height="210" loading="lazy" alt="Files in the lake go to PySpark, which cleans them and finds nodes and links. They go to Neo4j. The answer goes back to a table in the lake, for reports and models. Bad rows go to a separate table."><figcaption>The graph is one more target, and one more source. The lake stays the place where all the data is kept.</figcaption></figure>
+<p>If you know ETL, you know most of this already:</p>
+<table class="three"><thead><tr><th scope="col">In your ETL job</th><th scope="col">With a graph</th><th scope="col">The same idea</th></tr></thead><tbody>
+<tr><th scope="row">Load the dimension tables</th><td>Write the <strong>nodes</strong></td><td>Customers, devices, shops</td></tr>
+<tr><th scope="row">Load the fact table</th><td>Write the <strong>links</strong>, after the nodes</td><td>Who used what, and how often</td></tr>
+<tr><th scope="row"><code>MERGE INTO</code> on a key</th><td><code>mode("overwrite")</code> with <code>node.keys</code>, or <code>MERGE</code> in Cypher</td><td>A second run doesn't add rows</td></tr>
+<tr><th scope="row">A fact without its dimension row</th><td>A link without its node. <strong>It disappears without an error</strong></td><td>Find these rows before you load</td></tr>
+<tr><th scope="row">Compare row counts</th><td>Compare the number of links, and their totals</td><td>Nothing was lost</td></tr>
+</tbody></table>
+<h3 id="g101-etl-who">What should Spark do, and what should the graph do?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Let Spark do it.</strong> Use the graph for questions that follow links over several steps, or an unknown number of steps.</p></div>
+<table class="three"><thead><tr><th scope="col">Work</th><th scope="col">Best place</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row">Read files, clean, remove duplicates</th><td>Spark</td><td>It reads and works in parallel</td></tr>
+<tr><th scope="row">Count and add up millions of events</th><td>Spark</td><td>Send the totals to the graph, not each event</td></tr>
+<tr><th scope="row">Who shares a device with this customer?</th><td>Spark or graph</td><td>One step is one join. Both are fine</td></tr>
+<tr><th scope="row">How is this customer connected to a known fraud, over 2 to 6 steps?</th><td>Graph</td><td>Each step is one more join in Spark</td></tr>
+<tr><th scope="row">An answer while a customer waits</th><td>Graph</td><td>A Spark job needs seconds or minutes</td></tr>
+<tr><th scope="row">All groups of linked customers, once each night</th><td><a href="https://graphframes.io/">GraphFrames</a> in Spark</td><td>You need no second database</td></tr>
+<tr><th scope="row">Reports by month</th><td>Warehouse</td><td>The graph isn't made for this</td></tr>
+</tbody></table>
+<h3 id="g101-etl-job">Example: a nightly job, from the lake to the graph and back</h3>
+<p>A web shop saves two kinds of files each night: changes to <strong>shoppers</strong>, and <strong>logins</strong> with the device. The question is: <strong>which shoppers use the same device?</strong> The second night has the problems that real files have: a shopper who changed twice, a deleted one, a login that was sent twice, and logins that can't be used.</p>
+<p class="run-it"><strong>Run it:</strong> <a href="#g101-docker">start Neo4j</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python etl_nightly.py</code>. It makes its own files, and needs no other lab.</p>
+<p>This starts Spark with the Neo4j connector. The first time, it downloads the connector:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Start Spark with the connector <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">spark = (SparkSession.builder.master("local[4]").appName("nightly-graph-load")
+    .config("spark.jars.packages", "org.neo4j.connectors:spark:6.1.2-s_2.13")
+    .config("neo4j.url", os.environ.get("NEO4J_URI", "bolt://localhost:7687"))
+    .config("neo4j.authentication.basic.username", "neo4j")
+    .config("neo4j.authentication.basic.password", os.environ.get("NEO4J_PASSWORD", "graph101-local"))
+    .config("spark.sql.shuffle.partitions", "4").config("spark.ui.enabled", "false").getOrCreate())</code></pre></div>
+<h4>Step 1: read only the new files</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Extract <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def extract(night):
+    """Read only the files of one night."""
+    shoppers = spark.read.parquet("data/etl/shoppers").where(F.col("night") == night)
+    logins = spark.read.parquet("data/etl/logins").where(F.col("night") == night)
+    return shoppers, logins</code></pre></div>
+<p>The files are in one folder for each night. So the filter opens one folder, not the whole history.</p>
+<h4>Step 2: clean, and find the nodes and links</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Transform <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def clean_logins(df):
+    return (df.withColumn("shopper_id", F.upper(F.trim("shopper_id")))     # ' c2' and 'C2' are one shopper
+              .withColumn("device", F.upper(F.trim("device")))
+              .dropDuplicates(["login_id"]))                               # the same login, sent twice
+
+def latest(shoppers):
+    """Several changes in one night: keep only the last one."""
+    last = Window.partitionBy("shopper_id").orderBy(F.desc("changed_at"))
+    return shoppers.withColumn("rn", F.row_number().over(last)).where("rn = 1").drop("rn")
+
+def links_for(new_logins, night):
+    """One row for each shopper and device that we saw tonight, with the totals of all nights so far."""
+    pairs = new_logins.select("shopper_id", "device").distinct()
+    history = clean_logins(spark.read.parquet("data/etl/logins").where(F.col("night") &lt;= night))
+    return (history.join(pairs, ["shopper_id", "device"], "left_semi")
+            .groupBy("shopper_id", "device")
+            .agg(F.count("*").alias("logins"), F.max("day").alias("last_day")))</code></pre></div>
+<p><code>links_for</code> is the important part. It takes only the pairs that were seen <strong>tonight</strong>, but counts their logins over <strong>all nights</strong>. So the job writes little, and the totals are still complete.</p>
+<h4>Step 3: write nodes, then links</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Load <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">NEO4J = "org.neo4j.spark.DataSource"
+
+def save_nodes(df, label, key):
+    """Add what is new, and update what is there. Safe to run twice."""
+    (df.write.format(NEO4J).mode("overwrite")
+        .option("labels", f":{label}").option("node.keys", key).save())
+
+def save_links(links):
+    """SET the totals, never add to them. So a second run gives the same numbers."""
+    (links.coalesce(1).write.format(NEO4J).mode("append")        # one task: no deadlocks
+        .option("query", """
+            MATCH (s:Shopper {shopper_id: event.shopper_id})
+            MATCH (g:Gadget {device: event.device})
+            MERGE (s)-[u:USES]-&gt;(g)
+            SET u.logins = event.logins, u.last_day = event.last_day
+        """).save())
+
+def remove(deleted):
+    (deleted.coalesce(1).write.format(NEO4J).mode("append")
+        .option("query", "MATCH (s:Shopper {shopper_id: event.shopper_id}) DETACH DELETE s").save())
+
+def known_shoppers():
+    return spark.read.format(NEO4J).option("labels", ":Shopper").load().select("shopper_id")</code></pre></div>
+<ul>
+  <li><strong>Nodes</strong> need no Cypher. <code>labels</code> is the kind of node, and <code>node.keys</code> is the key.</li>
+  <li><strong>Links</strong> use Cypher. <code>event</code> is one row of the DataFrame.</li>
+  <li><strong>Deletes</strong> need their own step. <code>MERGE</code> never removes anything.</li>
+</ul>
+<h4>Step 4: put it together, and keep the bad rows</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · The whole job for one night <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def nightly(night):
+    shoppers, logins = extract(night)
+
+    # Nodes first: the links need them
+    changes = latest(shoppers)
+    save_nodes(changes.where("op &lt;&gt; 'D'").select("shopper_id", "name"), "Shopper", "shopper_id")
+    remove(changes.where("op = 'D'").select("shopper_id"))
+
+    # A login without a device, or from a shopper that nobody knows, goes to a table. Don't lose it
+    logins = clean_logins(logins)
+    good = logins.where("device IS NOT NULL").join(known_shoppers(), "shopper_id", "left_semi")
+    bad = logins.join(good, "login_id", "left_anti")
+    bad.write.mode("overwrite").parquet(f"data/etl/rejected/night={night}")
+
+    save_nodes(good.select("device").distinct(), "Gadget", "device")
+    save_links(links_for(good, night))
+    check(night, bad.count())</code></pre></div>
+<p>Create the constraints <a href="#g101-constraints">once, before the first night</a>. The program does it for you.</p>
+<h4>Step 5: compare the lake and the graph</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · Check <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def check(night, rejected):
+    """The lake and the graph must give the same numbers."""
+    want = (clean_logins(spark.read.parquet("data/etl/logins").where(F.col("night") &lt;= night))
+            .where("device IS NOT NULL").join(known_shoppers(), "shopper_id", "left_semi")
+            .agg(F.countDistinct("shopper_id", "device").alias("links"), F.count("*").alias("logins")).first())
+    have = run("MATCH (:Shopper)-[u:USES]-&gt;(:Gadget) RETURN count(u) AS links, sum(u.logins) AS logins").iloc[0]
+    print(f"{night}  links {want.links} / {have.links}  logins {want.logins} / {have.logins}  rejected {rejected}")
+    if (want.links, want.logins) != (have.links, have.logins):
+        raise ValueError("The lake and the graph don't match")</code></pre></div>
+<h4>Step 6: send the answer back</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · From the graph to a table <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def answer_to_lake():
+    """Ask the graph, and save the answer as a normal table."""
+    shared = (spark.read.format(NEO4J).option("query", """
+        MATCH (s:Shopper)-[:USES]-&gt;(g:Gadget)&lt;-[:USES]-(other:Shopper)
+        RETURN s.shopper_id AS shopper_id, s.name AS name, count(DISTINCT other) AS shares_device_with
+    """).load())
+    shared.write.mode("overwrite").parquet("data/etl/shared_devices")</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">night       lake / graph
+2026-03-01  links 4 / 4  logins 5 / 5  rejected 0
+2026-03-02  links 5 / 5  logins 7 / 7  rejected 2
+2026-03-02  links 5 / 5  logins 7 / 7  rejected 2
+
+Rejected rows:
+|login_id|shopper_id|device|
+|       9|        C9|   D-7|      nobody knows shopper C9
+|      10|        C3|  NULL|      no device
+
+The answer, as a table in the lake:
+|shopper_id|    name|shares_device_with|
+|        C1|     Ana|                 2|
+|        C2|Benjamin|                 2|
+|        C5|     Eve|                 2|</pre>
+<p><strong>What does this tell you?</strong></p>
+<ul>
+  <li><strong>The second night ran twice, and the numbers stayed the same.</strong> You can start the job again after a failure, without fear.</li>
+  <li><strong>Ana, Benjamin, and Eve share device D-1.</strong> That may be a family, or a fraud. The graph shows the connection, and <a href="#g101-fraud-shapes">a person decides</a>.</li>
+  <li><strong>Two logins weren't loaded, and you know which.</strong> If shopper C9 arrives on the third night, the check stops that job: the lake now has one more good login than the graph. Run night 2 again, and then night 3. Then the numbers match.</li>
+</ul>
+<p>The answer is a normal table. A report, a model, or the next job can read it, and needs to know nothing about graphs.</p>
+<h3 id="g101-etl-go">Take it to production</h3>
+<table class="three"><thead><tr><th scope="col">On your laptop</th><th scope="col">At work</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><th scope="row"><code>spark.jars.packages</code> in the code</th><td>The package in the settings of your cluster, or with <code>--packages</code></td><td>It must fit your Spark. See below</td></tr>
+<tr><th scope="row">The password in an environment variable</th><td>A secret store</td><td>Never in the code</td></tr>
+<tr><th scope="row">A loop over two nights</th><td>A scheduler, such as Airflow. One run for each night</td><td>You can repeat one night</td></tr>
+<tr><th scope="row">All links with one task</th><td>Still one task. If that is too slow, send fewer links: totals, not events</td><td>Two tasks that write to the same node can block each other</td></tr>
+<tr><th scope="row"><code>raise ValueError</code></th><td>The run fails, and the team gets a message</td><td>A wrong graph is worse than an old one</td></tr>
+</tbody></table>
+<p><strong>Which package?</strong> It depends on the Spark version, on EMR, Glue, and Databricks too. Print it with <code>spark.version</code>:</p>
+<table class="three"><thead><tr><th scope="col">Your Spark</th><th scope="col">Package</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><th scope="row">4.0 or 4.1</th><td><code>org.neo4j.connectors:spark:6.1.2-s_2.13</code></td><td>Used here, with Spark 4.0.1</td></tr>
+<tr><th scope="row">3.5</th><td><code>org.neo4j:neo4j-connector-apache-spark_2.12:5.4.3_for_spark_3</code></td><td>Use <code>_2.13</code> if your Spark has Scala 2.13. Not tested here</td></tr>
+</tbody></table>
+<p class="tip">The cluster must also reach Neo4j over the network, normally on port 7687. Ask for this first. It often takes longer than the code.</p>
+<h3 id="g101-etl-traps">Watch out</h3>
+<ul>
+  <li><strong>Don't add to a total in the graph.</strong> With <code>SET u.logins = u.logins + event.logins</code>, a second run counts the same logins twice. Calculate the total in Spark, and <code>SET</code> it.</li>
+  <li><strong>Did you repeat an old night? Then repeat every night after it, in order.</strong> Night 1 brings back the old name <code>Ben</code>, the deleted shopper, and smaller totals. The check stops the job, but the graph has already changed.</li>
+  <li><strong>A load isn't all or nothing.</strong> The connector saves every 5,000 rows. If the job stops in the middle, the first part is already there. This is fine if the job is safe to run again.</li>
+  <li><strong><code>mode("append")</code> for nodes always creates.</strong> A second run makes every node twice, or stops at the constraint. Use <code>overwrite</code> with <code>node.keys</code>. It doesn't delete the old graph, although the name sounds like it.</li>
+  <li><strong>Very popular devices slow everything down.</strong> Leave out values such as <code>UNKNOWN</code>, and look at <a href="#g101-supernode">popular nodes</a>.</li>
+  <li><strong>Is your data large?</strong> Check the keys and the size of each join <a href="./pyspark-dataframe-cheatsheet.html#before-submit">before you submit the job</a>.</li>
+</ul>
+<p>Your ETL jobs are a graph, too: tables are nodes, and jobs are the links between them. See <a href="#g101-lineage">Data lineage</a>.</p>
+<div class="asked" role="note"><p class="asked-head">Check yourself</p>
+<ul>
+  <li><strong>Why are nodes written before links?</strong> A link connects two nodes. If one is missing, <code>MATCH</code> finds nothing, and the row is lost without an error.</li>
+  <li><strong>Why does Spark count the logins, and not the graph?</strong> Spark is good at counting many rows. And a total that is <code>SET</code> stays right when the job runs twice.</li>
+  <li><strong>Why send the answer back to the lake?</strong> Other teams can join it with their tables. They need no access to Neo4j.</li>
+</ul></div>
+<p class="sources">Sources: <a href="https://neo4j.com/docs/spark/current/">Neo4j Connector for Apache Spark</a> · <a href="https://neo4j.com/docs/spark/current/compatibility/">Which version fits which Spark</a> · <a href="https://graphframes.io/">GraphFrames</a></p>
+</section>
+
 <section id="g101-fraud">
-<h2><span class="num">9 ·</span> Seven fraud patterns</h2>
+<h2><span class="num">10 ·</span> Seven fraud patterns</h2>
 <div class="glance"><p><strong>In short:</strong> one payment rarely looks wrong. <strong>The connections do.</strong> These patterns go from simple to harder.</p><p><strong>Think of it as:</strong> footprints. One says little, but the trail tells the story.</p></div>
 <figure class="diagram"><img src="./graph-101/patterns.svg" width="760" height="430" loading="lazy" alt="Six patterns: one device with many customers, a chain of made-up people, a money mule, a money loop, three victims who all paid at the same cafe before false payments at three web shops, and an account takeover."><figcaption>Six of the seven patterns, with the same numbers as below. Pattern 2 isn't here: it starts from a known fraud and looks at its neighbors.</figcaption></figure>
 <nav class="section-links" aria-label="In this topic"><a href="#g101-fraud-why">Why a graph?</a> · <a href="#g101-fraud-shapes">Four shapes</a> · <a href="#g101-fraud-town">A tiny town</a> · <a href="#g101-f1">1 Device</a> · <a href="#g101-f2">2 Known fraud</a> · <a href="#g101-f3">3 Group</a> · <a href="#g101-f4">4 Mule</a> · <a href="#g101-f5">5 Loop</a> · <a href="#g101-f6">6 Shop</a> · <a href="#g101-f7">7 Takeover</a> · <a href="#g101-score">How good?</a></nav>
@@ -2045,7 +2261,7 @@ takeover                     found   45   right 100%   of all real cases  92%</p
 </section>
 
 <section id="g101-fast">
-<h2><span class="num">10 ·</span> Make it fast</h2>
+<h2><span class="num">11 ·</span> Make it fast</h2>
 <div class="glance"><p><strong>In short:</strong> start from <strong>few nodes</strong>, limit the steps, and look at the plan.</p><p><strong>Think of it as:</strong> a city map. First find the right house. Then walk. Don't visit every street.</p></div>
 <h3 id="g101-profile">Look at the plan</h3>
 <p>A query has two parts: <strong>find the first node</strong>, then <strong>follow the links</strong>. It is slow when one of them touches too much:</p>
@@ -2115,7 +2331,7 @@ RETURN seat, length(path) AS away</code></pre></div>
 </section>
 
 <section id="g101-algos">
-<h2><span class="num">11 ·</span> Graph algorithms</h2>
+<h2><span class="num">12 ·</span> Graph algorithms</h2>
 <div class="glance"><p><strong>In short:</strong> a Cypher pattern finds a shape <em>you</em> describe. An algorithm looks at the <strong>whole graph</strong> and gives each node a group or a number.</p><p><strong>Think of it as:</strong> a photo from a plane. You see the towns, not the houses.</p></div>
 <div class="callout" role="note"><p><strong>Do I need this? Not for your first project.</strong> With Cypher, you search for a shape that you can draw. Use an algorithm when you can't draw it, such as "which groups are there, of any size?". Begin with the first line of the table.</p></div>
 <p>The first algorithm, for example, gives the same number to everybody who is connected, directly or through others:</p>
@@ -2170,7 +2386,7 @@ RETURN gds.graph.project('money', a, b, {relationshipProperties: {total: total}}
 </section>
 
 <section id="g101-ml">
-<h2><span class="num">12 ·</span> Graphs for machine learning and AI</h2>
+<h2><span class="num">13 ·</span> Graphs for machine learning and AI</h2>
 <div class="glance"><p><strong>In short:</strong> yes, and it is one of the best uses. The graph adds facts about a customer's <strong>neighbors</strong>, which a normal table doesn't have.</p><p><strong>Think of it as:</strong> a reference. You learn something about a person from the people around them.</p></div>
 <p>New to machine learning? Read <a href="./ml-101.html">ML 101</a> first. This topic uses its words: feature, label, baseline, and leak.</p>
 <h3 id="g101-features">1. Facts from the graph</h3>
@@ -2270,7 +2486,7 @@ Customer 3262's phone P1163 is shared with two other customers, both of whom hav
 </section>
 
 <section id="g101-work">
-<h2><span class="num">13 ·</span> Use it at work</h2>
+<h2><span class="num">14 ·</span> Use it at work</h2>
 <div class="glance"><p><strong>In short:</strong> the graph stands <strong>next to</strong> your warehouse. It gets data all day, gives features each night, and answers live checks in milliseconds.</p><p><strong>Think of it as:</strong> the investigator in the team. Others keep the books.</p></div>
 <nav class="section-links" aria-label="In this topic"><a href="#g101-starter">Build your own</a> · <a href="#g101-check">Check one payment</a> · <a href="#g101-mortgage">Alerts in a mortgage company</a> · <a href="#g101-outside">Data from outside</a> · <a href="#g101-ops">What to watch</a> · <a href="#g101-people">People first</a></nav>
 <figure class="diagram"><img src="./graph-101/pipeline.svg" width="760" height="330" loading="lazy" alt="Files, payments, and outside data go through PySpark into Neo4j. It feeds a feature table, a live check, and the investigators. Their confirmed cases go back into the graph."><figcaption>The most valuable arrow is the dashed one: each confirmed case makes the graph smarter.</figcaption></figure>
@@ -2513,7 +2729,7 @@ RETURN p.value LIMIT 500</code></pre></div>
 </section>
 
 <section id="g101-uses">
-<h2><span class="num">14 ·</span> Other uses: lineage and more</h2>
+<h2><span class="num">15 ·</span> Other uses: lineage and more</h2>
 <div class="glance"><p><strong>In short:</strong> if you often ask <strong>"what depends on this?"</strong> or <strong>"how did we get here?"</strong>, you have a graph.</p><p><strong>Think of it as:</strong> dominoes. Which ones fall if I push this one?</p></div>
 <h3 id="g101-lineage">Data lineage</h3>
 <p>You want to change a file. Which reports will break? And if a dashboard is wrong, where did its data come from?</p>
@@ -2582,7 +2798,7 @@ ORDER BY stops_working;</code></pre></div>
 </section>
 
 <section id="g101-cheat">
-<h2><span class="num">15 ·</span> Cypher cheat sheet</h2>
+<h2><span class="num">16 ·</span> Cypher cheat sheet</h2>
 <div class="glance"><p><strong>In short:</strong> copy, change the names, run. Every statement here runs on the fraud graph.</p><p><strong>Think of it as:</strong> a phrase book for a trip. Ten sentences carry you a long way.</p></div>
 <h3 id="g101-shapes">Read the drawing</h3>
 <table class="three"><thead><tr><th scope="col">Write</th><th scope="col">It means</th><th scope="col">Remember</th></tr></thead><tbody>
@@ -2749,7 +2965,7 @@ SHOW TRANSACTIONS YIELD transactionId, currentQuery, elapsedTime;</code></pre></
 </section>
 
 <section id="g101-quiz">
-<h2><span class="num">16 ·</span> Refresher: test yourself</h2>
+<h2><span class="num">17 ·</span> Refresher: test yourself</h2>
 <div class="glance"><p><strong>In short:</strong> say your answer aloud, then open it. If you can explain it to a colleague, you know it.</p><p><strong>Think of it as:</strong> a short run before the game.</p></div>
 <h3 id="g101-card">The whole method on one card</h3>
 <div class="snippet"><div class="snippet-head"><span>Text · Copy this to your project </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">QUESTION   who or what is connected, over how many steps?
@@ -2789,11 +3005,11 @@ RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean
 </section>
 
 <section id="g101-aloud">
-<h2><span class="num">17 ·</span> Explain it aloud</h2>
+<h2><span class="num">18 ·</span> Explain it aloud</h2>
 <div class="glance"><p><strong>In short:</strong> answer first, then the reason, an example, the limit, and how you checked. In about one minute, in your own words.</p><p><strong>Think of it as:</strong> showing a friend the way. You say where to go first, and the details when they ask.</p></div>
-<nav class="section-links" aria-label="In this topic"><a href="#g101-aloud-q">Eleven questions</a> · <a href="#g101-aloud-sql">If you come from SQL</a> · <a href="#g101-aloud-code">Say code in words</a> · <a href="#g101-aloud-project">Talk about a project</a> · <a href="#g101-aloud-score">Points</a></nav>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-aloud-q">Twelve questions</a> · <a href="#g101-aloud-sql">If you come from SQL</a> · <a href="#g101-aloud-code">Say code in words</a> · <a href="#g101-aloud-project">Talk about a project</a> · <a href="#g101-aloud-score">Points</a></nav>
 <p>Knowing something and saying it clearly are two different skills. You need the second one in a design review, in a presentation, and in a spoken test with a person or with an AI. This topic trains it.</p>
-<h3 id="g101-aloud-q">Eleven questions, and what may come next</h3>
+<h3 id="g101-aloud-q">Twelve questions, and what may come next</h3>
 <details><summary>1. When would you use a graph database, and when not?</summary><p><strong>Say these points:</strong> Name the kind of question · a case where a table is better · one measured example.</p>
 <p><strong>It can sound like this:</strong> I use a graph when the question is about connections, and I don't know how many steps it takes. For example: is this new customer linked to a known fraud through shared phones or devices? I stay with a warehouse for totals, and for one or two joins on a good key. In a practice project with invented data, I measured both. For a few steps, SQL was just as fast. For the shortest chain between two people, the graph took about 2 milliseconds and the recursive SQL about 55. So I choose by the question, not by the tool.</p>
 <p><strong>What may come next:</strong></p>
@@ -2838,6 +3054,10 @@ RETURN d.name</pre><p>Two: <code>payments_clean</code> and <code>customers_clean
 <p><strong>It can sound like this:</strong> Each customer alone can look normal. The sign is in the connections. A false name is free, but a phone, a device, or an account to receive money isn't, so criminals use them again. For example, Gus and Hana share a phone, and Hana and Ivan share an address. Gus and Ivan share nothing, but they belong to one group. A graph follows such links, also when I don't know how many steps there are. Then I add a rule that innocent people don't meet, for example: they all joined within ten days. The result is a list to check, not a proof.</p>
 <p><strong>What may come next:</strong></p>
 <ul><li><strong>Can't SQL do that?</strong> Often, yes. Many customers on one device is one GROUP BY. SQL gets hard when the number of steps is unknown, or when I must check each step on the way.</li><li><strong>How do you tell a money mule from a landlord?</strong> Both receive money from many people. The landlord's money mostly stays. The mule's money leaves almost completely, within days. So I compare what came in with what went out.</li><li><strong>How do you find the shop where cards were copied?</strong> I start at the false payments, and look at where the victims paid before. Then I compare the victims with all customers of each shop. A very large shop has many victims only because everybody goes there.</li></ul></details>
+<details><summary>12. How do you add a graph to an ETL pipeline?</summary><p><strong>Say these points:</strong> Lake is the source · clean in Spark · nodes, then links · rejected rows · compare · answer back to a table.</p>
+<p><strong>It can sound like this:</strong> The lake stays the source. PySpark reads the new files, cleans the keys, and removes duplicates. It writes the nodes first, and then the links, with totals instead of single events. Rows without a node go to a separate table. Then I compare the number of links in the lake and in the graph. At the end, the answer goes back to the lake as a normal table. Each step is safe to run twice.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Why only one task for the links?</strong> Two tasks that write to the same node can block each other, and the job stops with a deadlock. Nodes can be written in parallel.</li><li><strong>When do you not need a graph database?</strong> If the question is one join, or one calculation each night. Then Spark is enough.</li></ul></details>
 <h3 id="g101-aloud-sql">If you come from SQL: four questions</h3>
 <p>Prepare with <a href="#g101-sql">Cypher for SQL developers</a>.</p>
 <details><summary>1. You know SQL. What is different in Cypher?</summary><p><strong>Say these points:</strong> Draw the path, don't write joins · what stays the same · one example · when SQL is enough.</p>
