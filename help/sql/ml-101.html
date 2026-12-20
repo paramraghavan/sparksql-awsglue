@@ -313,19 +313,10 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <section id="ml101-start">
 <h2><span class="num">0 ·</span> Start here</h2>
 <p class="lead">Learn machine learning (ML) with <strong>one example</strong>, on your own laptop: which home loans will go late? First come 22 short lessons, then the same example as a real project, then use cases from finance and medicine.</p>
-<h3 id="ml101-paths">Choose your path</h3>
-<div class="paths" style="grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));">
-  <div><h3>I am new to ML</h3><p>You need a little Python <em>or</em> SQL.</p><ol><li><a href="#ml101-why">Where ML fits</a></li><li><a href="#ml101-setup">Set up your laptop</a></li><li><a href="#ml101-first">The 22 lessons</a></li><li><a href="#ml101-cases">A use case from your field</a></li></ol></div>
-  <div><h3>I am a data engineer</h3><p>SQL or PySpark, every day.</p><ol><li><a href="#ml101-setup">Set up your laptop</a></li><li><a href="#ml101-first">Lessons 1 to 5</a></li><li><a href="#ml101-data">Build the training table</a></li><li><a href="#ml101-use">Put a model to work</a></li><li><a href="#ml101-watch">Watch it</a></li><li><a href="#ml101-notes">Quick notes: NumPy, pandas, models</a></li></ol></div>
-  <div><h3>I know ML already</h3><p>Open the "Go deeper" boxes.</p><ol><li><a href="#ml101-mistakes">Twelve common mistakes</a></li><li><a href="#ml101-deep-luck">Is the gain only luck?</a></li><li><a href="#ml101-deep-time">Data that is corrected later</a></li><li><a href="#ml101-deep-fix">Repair chances that are too low</a></li><li><a href="#ml101-prepay">Survival curves and "what if"</a></li></ol></div>
-  <div><h3>I teach, or look for a job</h3><p>Plans you can follow or copy.</p><ol><li><a href="#ml101-course">A ten-week course</a></li><li><a href="#ml101-tasks">Practice tasks</a></li><li><a href="#ml101-prepay">A portfolio project</a></li><li><a href="#ml101-job">Internships and jobs</a></li></ol></div>
-</div>
-<p class="tip">In a hurry? Press <strong>Short explanations</strong> at the top to close the step-by-step boxes. Every topic starts with the main point, "In short".</p>
-<div class="background">
-<p class="background-head">Background · What is machine learning?</p>
+<h3 id="ml101-what">What is machine learning?</h3>
 <p><strong>Machine learning</strong> means that a computer finds a pattern in past examples and uses it on new ones. You show it old loans, and which ones went late. It learns what the late ones had in common, and gives each new loan a chance of going late.</p>
 <p>The result is called a <strong>model</strong>. To a data engineer, a model is a file that adds a column to a table: rows go in, and the same rows come out with a score.</p>
-<p class="background-sub">Ten words you will meet, shown with two loans</p>
+<h3 id="ml101-words">Six words you need, shown with two loans</h3>
 <p>These rows come from the <a href="#ml101-data">mortgage lab</a>. It is 5 January 2025, and we ask: <em>will this loan be 60 or more days late in the next six months?</em></p>
 <table><thead><tr><th scope="col">Loan</th><th scope="col">Credit score</th><th scope="col">Days late now</th><th scope="col">The model's score</th><th scope="col">What really happened</th><th scope="col">Label</th></tr></thead><tbody>
 <tr><td>8050</td><td>683</td><td>30</td><td>0.79</td><td>Yes: 60 days late by the end of January</td><td><code>1</code></td></tr>
@@ -336,19 +327,45 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><td>Label</td><td>The answer you want to predict, taken from the past</td><td><code>1</code> (yes) for loan 8050, <code>0</code> (no) for loan 1806. In the lab, this column is called <code>went_60_late</code></td></tr>
 <tr><td>Training</td><td>The computer studies old rows where the answer is known, and finds what the "yes" rows have in common</td><td>It reads 136,841 old rows. It finds that loans go 60 days late more often when they are late now or have a low credit score. It saves this pattern in a file: the model</td></tr>
 <tr><td>Prediction, or score</td><td>The model's answer for a row, from 0 to 1</td><td>0.79 for loan 8050: about 79 of 100 loans like it are expected to go 60 days late</td></tr>
-<tr><td>As-of date</td><td>The day you pretend it is. Features may use only what was known by then</td><td>5 January 2025. December's record arrived on 3 January: allowed. January's arrived on 3 February: not allowed</td></tr>
-<tr><td>Leak</td><td>A feature that knows the future by mistake</td><td><code>hardship_flag</code> is 1 for loan 8050 in today's file. But it was set <em>after</em> the loan got into trouble</td></tr>
 <tr><td>Test set</td><td>Rows kept aside to check the model fairly</td><td>It learned from dates up to June 2024. The test is January to March 2025, which it has never seen</td></tr>
 <tr><td>Baseline</td><td>The simple rule that a model must beat</td><td>"Call the loans that are late today first." No model needed</td></tr>
+</tbody></table>
+<details class="deep"><summary><strong>Go deeper</strong> · four more words, for later</summary>
+<table class="bg-map"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th><th scope="col">Example from the loans</th></tr></thead><tbody>
+<tr><td>As-of date</td><td>The day you pretend it is. Features may use only what was known by then</td><td>5 January 2025. December's record arrived on 3 January: allowed. January's arrived on 3 February: not allowed</td></tr>
+<tr><td>Leak</td><td>A feature that knows the future by mistake</td><td><code>hardship_flag</code> is 1 for loan 8050 in today's file. But it was set <em>after</em> the loan got into trouble</td></tr>
 <tr><td>Drift</td><td>The world changed, so the old pattern fits less well</td><td>In April 2025, hard times begin. The model expected 4.3% of loans to go late, and 6.2% did</td></tr>
 <tr><td>Pipeline</td><td>All the steps, run in order, every time</td><td>Load, check, train, score, and watch, with one command</td></tr>
 </tbody></table>
-</div>
+</details>
+<h3 id="ml101-paths">What should I read?</h3>
+<p><strong>New to machine learning? Follow these six steps, in this order.</strong> They are enough to build a first model with your own table:</p>
+<ol>
+  <li><a href="#ml101-why">Where ML fits.</a> When is a simple rule better than a model?</li>
+  <li><a href="#ml101-setup">Set up your laptop.</a> Python and four free packages.</li>
+  <li><a href="#ml101-first">Lessons 1 to 5: know the data.</a> What do we predict, and what must we beat?</li>
+  <li><a href="#ml101-learn">Lessons 6 to 10: how a model learns.</a> You can skip lesson 7, which shows the math.</li>
+  <li><a href="#ml101-l12">Lessons 12</a>, <a href="#ml101-l16">16</a>, and <a href="#ml101-l18">18: three ways to be fooled.</a> Learning by heart, counting the wrong thing, and knowing the future.</li>
+  <li><a href="#ml101-starter">Build your own.</a> A short program to copy. Put in your table and your question.</li>
+</ol>
+<p><strong>Come back for the rest when you need it:</strong></p>
+<table class="three"><thead><tr><th scope="col">When you want to…</th><th scope="col">Read</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><th scope="row">Build the table for a model</th><td><a href="#ml101-data">Build the training table</a>, <a href="#ml101-spark">the same in PySpark</a></td><td>The main work of a data engineer in ML</td></tr>
+<tr><th scope="row">Run a model every month</th><td><a href="#ml101-use">Put it to work</a>, <a href="#ml101-watch">Watch it</a>, <a href="#ml101-run">Run it every day</a></td><td>Scores in a table, checks, and a schedule</td></tr>
+<tr><th scope="row">See an example from your field</th><td><a href="#ml101-cases">Use cases</a>, <a href="#ml101-prepay">early payoff</a></td><td>Medicine, fraud, stock, matching, and documents</td></tr>
+<tr><th scope="row">Use a language model</th><td><a href="#ml101-text">Documents and language models</a></td><td>Answers with a source</td></tr>
+<tr><th scope="row">Use a model on people</th><td><a href="#ml101-care">Before you use a model on people</a></td><td>Fair, private, and easy to explain</td></tr>
+<tr><th scope="row">Look something up</th><td><a href="#ml101-notes">Quick notes</a>, <a href="#ml101-mistakes">Twelve common mistakes</a></td><td>NumPy, pandas, and which model to choose</td></tr>
+<tr><th scope="row">Teach, or look for a job</th><td><a href="#ml101-course">A ten-week course</a>, <a href="#ml101-job">Internships and jobs</a></td><td>Plans that you can follow or copy</td></tr>
+<tr><th scope="row">Refresh your memory</th><td><a href="#ml101-refresh">Refresher</a>, <a href="#explain-aloud">Explain it aloud</a></td><td>Short questions, and full spoken answers</td></tr>
+</tbody></table>
+<p class="tip"><strong>Go deeper</strong> boxes are for later. You can skip every one of them, and still understand the rest. Do you know ML already? Then start with those boxes: <a href="#ml101-deep-luck">is the gain only luck?</a>, <a href="#ml101-deep-time">data that is corrected later</a>, and <a href="#ml101-deep-fix">repair chances that are too low</a>.</p>
 <h3 id="ml101-tasks-index">Jump to a task</h3>
 <table class="task-index">
 <thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#ml101-where" data-search="run lesson terminal vscode pycharm">Run a lesson</a></th><td><code>python run_lesson.py 1</code></td></tr>
+<tr><th scope="row"><a href="#ml101-starter" data-search="starter template own project implementation copy python build first model">Build a first model with my own table</a></th><td><code>starter.py</code></td></tr>
 <tr><th scope="row"><a href="#ml101-kinds" data-search="classification regression clustering choose">Find out which kind of problem I have</a></th><td><code>Yes or no, number, group</code></td></tr>
 <tr><th scope="row"><a href="#ml101-notes" data-search="numpy pandas api linear logistic regression random forest which model">Look up NumPy, pandas, or a model</a></th><td><code>Quick notes</code></td></tr>
 <tr><th scope="row"><a href="#ml101-asof" data-search="point in time feature leakage as of join">Build features without looking into the future</a></th><td><code>As-of date</code></td></tr>
@@ -371,6 +388,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <table class="three"><thead><tr><th scope="col">Lab</th><th scope="col">Question</th><th scope="col">What you learn</th></tr></thead><tbody>
 <tr><th scope="row"><a href="#ml101-first">The 22 lessons</a></th><td>Which 400 borrowers should we phone?</td><td>All the main ideas, one at a time</td></tr>
 <tr><th scope="row"><a href="#ml101-clinic">Clinic</a></th><td>Will the patient miss the appointment?</td><td>The same steps, on your own</td></tr>
+<tr><th scope="row"><a href="#ml101-starter">Starter</a></th><td>Your own yes-or-no question</td><td>A short program to copy, with five parts to change</td></tr>
 <tr><th scope="row"><a href="#ml101-data">Mortgage</a> (the lessons as a real project)</th><td>Which loans will go 60 or more days late?</td><td>The whole pipeline, topics 9 to 14</td></tr>
 <tr><th scope="row"><a href="#ml101-uc1">1 · Medicine refills</a></th><td>Who is running out of medicine?</td><td>When SQL is enough</td></tr>
 <tr><th scope="row"><a href="#ml101-uc2">2 · Hospital</a></th><td>Who may come back within 30 days?</td><td>Labels, and honest chances</td></tr>
@@ -636,6 +654,7 @@ for credit_score in (600, 700, 800):
 <details class="try"><summary><strong>Try it:</strong> Calculate the chance for a credit score of 650, with a calculator.</summary><p>One step of 50 points below 700, so total = −3.18 + (−0.81) × (−1) = −2.37. Then 1 / (1 + e<sup>2.37</sup>) = 0.085, which is 8.5%.</p></details>
 <span id="ml101-loss"></span>
 <h3 id="ml101-l7">Lesson 7 · How it finds the numbers</h3>
+<p class="tip">You can skip this lesson. It shows what happens inside <code>fit</code>. You can use a model well without it.</p>
 <p><strong>The idea.</strong> Nobody typed −3.18 and −0.81. The computer starts at zero, measures how wrong it is, and corrects both numbers a little. It does this again and again. The size of the mistake is called the <strong>loss</strong>, and the correction is called <strong>gradient descent</strong>.</p>
 <table><thead><tr><th scope="col">The model said</th><th scope="col">What happened</th><th scope="col">Loss for this loan</th></tr></thead><tbody>
 <tr><td>0.90</td><td>Yes</td><td>0.11: a good guess</td></tr>
@@ -1089,7 +1108,7 @@ Missed, 100 highest scores:    55%
 <section id="ml101-steps">
 <h2><span class="num">8 ·</span> From lessons to a project</h2>
 <div class="glance"><p><strong>In short:</strong> <strong>ask, collect, check, prepare, train, measure, use, watch.</strong> Then go round again.</p><p><strong>Think of it as:</strong> any data pipeline, with one new step in the middle.</p></div>
-<p>In the lessons you did steps 5 and 6 with a table that somebody had prepared. At work, most of the time goes into the other six steps.</p>
+<p>Do you only want to try your own table? Use the <a href="#ml101-starter">starter</a>. This topic and the next six are for a model that must run every month. In the lessons you did steps 5 and 6 with a table that somebody had prepared. At work, most of the time goes into the other six steps.</p>
 <figure class="diagram"><img src="./ml-101/steps.svg" width="760" height="330" loading="lazy" alt="Eight boxes in a loop: ask, collect, check, prepare, train, measure, use, watch. Steps 2, 3, 4, 7 and 8 are data engineering."><figcaption>Five of the eight steps are data engineering.</figcaption></figure>
 <table class="three"><thead><tr><th scope="col">Step</th><th scope="col">You are done when</th><th scope="col">Mortgage lab</th></tr></thead><tbody>
 <tr><th scope="row">1 Ask</th><td>One sentence names the decision, the person, and the date</td><td><a href="#ml101-ask">The question sheet</a></td></tr>
@@ -1189,6 +1208,39 @@ one row per loan and month         0        0 True
 <h3 id="ml101-asof">The as-of date</h3>
 <figure class="diagram"><img src="./ml-101/asof.svg" width="760" height="320" loading="lazy" alt="A timeline with the as-of date 5 June 2024 in the middle. Features use the 12 months before. The label uses the 6 months after. A leak is a feature that knows something from after the date."><figcaption>Everything left of the red line is allowed as a feature. Everything right of it is only for the label.</figcaption></figure>
 <p>A payment has two dates: the month it belongs to (<code>month_end</code>) and the day you received it (<code>received_on</code>). In this lab, the file arrives three days after the month ends. Features must use <strong>the day you received it</strong>, because that is when you knew.</p>
+<h4>One loan, by hand</h4>
+<p>Pretend that today is <strong>5 June 2024</strong>. Here are the six payments of one loan:</p>
+<table class="three"><thead><tr><th scope="col">Month</th><th scope="col">Received on</th><th scope="col">Days late</th><th scope="col">On 5 June, we use it for</th></tr></thead><tbody>
+<tr><th scope="row">31 March</th><td>3 April</td><td>0</td><td>Feature: we know it</td></tr>
+<tr><th scope="row">30 April</th><td>3 May</td><td>30</td><td>Feature: we know it</td></tr>
+<tr><th scope="row">31 May</th><td>3 June</td><td>30</td><td>Feature: we know it</td></tr>
+<tr><th scope="row">30 June</th><td>3 July</td><td>0</td><td>Label: it comes later</td></tr>
+<tr><th scope="row">31 July</th><td>3 August</td><td>30</td><td>Label: it comes later</td></tr>
+<tr><th scope="row">31 August</th><td>3 September</td><td>60</td><td>Label: it comes later</td></tr>
+</tbody></table>
+<p>So this loan becomes <strong>one row</strong>: <code>times_late = 2</code> (the feature) and <code>went_60_late = 1</code> (the label). The same in SQL:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Look back for the feature, forward for the label <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH payments(month_end, received_on, days_late) AS (VALUES
+  (DATE '2024-03-31', DATE '2024-04-03',  0),
+  (DATE '2024-04-30', DATE '2024-05-03', 30),
+  (DATE '2024-05-31', DATE '2024-06-03', 30),
+  (DATE '2024-06-30', DATE '2024-07-03',  0),
+  (DATE '2024-07-31', DATE '2024-08-03', 30),
+  (DATE '2024-08-31', DATE '2024-09-03', 60)
+)
+SELECT -- features: only what had arrived by 5 June
+       count(*) FILTER (received_on &lt;= DATE '2024-06-05' AND days_late &gt; 0) AS times_late,
+       -- label: only what happened after 5 June
+       max((month_end &gt; DATE '2024-06-05' AND days_late &gt;= 60)::INT)        AS went_60_late,
+       -- the mistake: a feature that uses every row
+       count(*) FILTER (days_late &gt; 0)                                      AS times_late_leak
+FROM payments</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python asof_small.py</code>. It needs no other lab.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0"> times_late  went_60_late  times_late_leak
+          2             1                4</pre>
+<p>The last column shows the most common mistake. Without the date, the feature counts all six rows and says 4. On 5 June, nobody could know that. Such a feature is a <a href="#ml101-leak">leak</a>.</p>
+<p><strong>The real query does the same, for every loan and every month.</strong> It is longer only because it has more features.</p>
+<h4>One date for each month</h4>
 <div class="snippet"><div class="snippet-head"><span>SQL · One as-of date for each month <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE OR REPLACE TABLE as_of_dates AS
 SELECT unnest(generate_series(DATE '2023-01-05', DATE '2026-01-05',
                               INTERVAL 1 MONTH))::DATE AS as_of;</code></pre></div>
@@ -1352,6 +1404,7 @@ rows that differ: 0
 largest difference in current_ltv: 0.0</pre></div></details></div><!--/explain-->
 <h3 id="ml101-spark-score">Score a very large table</h3>
 <p>Train on one machine with a sample. Then let Spark use the finished model on every row.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · a scikit-learn model on Spark workers</summary>
 <div class="snippet"><div class="snippet-head"><span>Python · A scikit-learn model on Spark workers <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def score_batches(batches):
     """Runs on the workers. Each one loads the model once, then scores many batches."""
     import joblib
@@ -1365,6 +1418,7 @@ newest = from_sql.where("as_of = DATE '2026-01-05'")
 scores = newest.mapInPandas(score_batches, schema="loan_id long, score double")</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> <code>python mortgage_3_features_spark.py</code>, after <code>python mortgage_run_all.py</code> and <code>python -m pip install -r requirements-optional.txt</code>.</p>
 <p>On a cluster, the workers must be able to read the model file. Put it in shared storage, and install the same scikit-learn version on the workers.</p>
+</details>
 <p class="sources">More: <a href="./pyspark-dataframe-cheatsheet.html#pandas-udf">pandas UDFs in the PySpark guide</a> · <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.mapInPandas.html">mapInPandas</a></p>
 
 </section>
@@ -1544,6 +1598,7 @@ LIMIT 460;                               -- 5% of 9,195 loans</code></pre></div>
 <p class="run-it"><strong>Run it:</strong> first <code>python mortgage_run_all.py</code>. Then start <code>python</code>, type <code>import duckdb</code>, and put the query between the quotes: <code>duckdb.connect("mortgage.duckdb").sql("""…""").show()</code></p>
 <h3 id="ml101-api">Answer one request at a time (optional)</h3>
 <p>Use an API when a person or a program is waiting: a card payment, or a form on a screen.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · a small API, step by step</summary>
 <div class="snippet"><div class="snippet-head"><span>Python · A small API <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">"""Mortgage lab, step 7. Answer one request at a time.
 Run: uvicorn mortgage_7_api:app   then open http://127.0.0.1:8000/docs"""
 import joblib
@@ -1584,6 +1639,7 @@ def score(loan: Loan):
 </tbody></table></div></details></div><!--/explain-->
 <div class="callout warn"><p><strong>Watch out: two ways to calculate one feature.</strong> Training uses SQL. Then somebody writes the same feature again in the application, with one small difference. The scores are now wrong, and nothing fails. This is called <strong>training-serving skew</strong>. Calculate each feature in one place and let both sides read it. A <strong>feature store</strong> is a tool for that. A well-kept table does the same job for batch.</p></div>
 <p>This API is for your own computer. Before others use it, add sign-in, HTTPS, logging without private data, and a limit on requests.</p>
+</details>
 <p class="sources">Docs: <a href="https://fastapi.tiangolo.com/tutorial/first-steps/">FastAPI first steps</a> · <a href="https://feast.dev/">Feast, an open-source feature store</a></p>
 
 </section>
@@ -1592,7 +1648,13 @@ def score(loan: Loan):
 <h2><span class="num">13 ·</span> Watch it, and train again</h2>
 <div class="glance"><p><strong>In short:</strong> check two things: <strong>did the inputs change</strong>, and <strong>did the predictions come true</strong>?</p><p><strong>Think of it as:</strong> an old map. The map didn't change, but the roads did.</p></div>
 <h3 id="ml101-drift">Did the inputs change?</h3>
-<p>You can check this on day one, before any answers are known. The <strong>population stability index</strong> (PSI) puts the training values into groups, and looks at how the share of each group has moved.</p>
+<p>You can check this on day one, before any answers are known. Compare the values from training with the values of today. For example, how many loans come from brokers, and how many from branches?</p>
+<table class="three"><thead><tr><th scope="col">In training</th><th scope="col">Today</th><th scope="col">PSI</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><th scope="row">50% and 50%</th><td>50% and 50%</td><td>0.00</td><td>Nothing moved</td></tr>
+<tr><th scope="row">50% and 50%</th><td>60% and 40%</td><td>0.04</td><td>A small change. Fine</td></tr>
+<tr><th scope="row">50% and 50%</th><td>80% and 20%</td><td>0.42</td><td>A large change. Look now</td></tr>
+</tbody></table>
+<p>The <strong>population stability index</strong> (PSI) turns such a comparison into one number. For a number column, such as the credit score, it first makes ten groups. You can copy the function, and don't have to understand the formula.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · How far did each feature move? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def psi(then, now, groups=10):
     """Population stability index: how different are two lists of numbers?"""
     then, now = then.dropna(), now.dropna()
@@ -1727,6 +1789,7 @@ for step in STEPS:
 <p class="tip">In this lab, the as-of dates stop in January 2026. Extend the list in <code>mortgage_3_features.sql</code> when you use your own data.</p>
 <h3 id="ml101-mlflow">Keep a record of every training run (optional)</h3>
 <p>After ten experiments, nobody remembers which settings gave which result. MLflow writes them down.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · record three runs with MLflow</summary>
 <div class="snippet"><div class="snippet-head"><span>Python · Three runs, recorded <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">mlflow.set_tracking_uri("sqlite:///mlflow.db")         # one small file on your computer
 mlflow.set_experiment("loan early warning")
 for leaves in (7, 15, 31):
@@ -1752,6 +1815,7 @@ print(best[["tags.mlflow.runName", "metrics.average_precision"]].round(3).to_str
           leaves-15                      0.293
           leaves-31                      0.288</pre>
 <p>The smallest trees win. To keep the example short, it compares on the test rows. In real work, choose settings on a separate period.</p></div></details></div><!--/explain-->
+</details>
 <h3 id="ml101-towork">From your laptop to work</h3>
 <table class="three"><thead><tr><th scope="col">On the laptop</th><th scope="col">At work</th><th scope="col">What stays the same</th></tr></thead><tbody>
 <tr><th scope="row"><code>read_csv('data/…')</code></th><td>Tables in Snowflake, Databricks, or S3</td><td>The SQL for features and label, with small changes</td></tr>
@@ -2447,8 +2511,94 @@ over 80     775.0      0.119   0.163  0.380</pre>
 <section id="ml101-copy">
 <h2><span class="num">20 ·</span> Make it your own</h2>
 <div class="glance"><p><strong>In short:</strong> keep the steps, and change <strong>the tables, the label, and the features</strong>.</p><p><strong>Think of it as:</strong> a form letter. The structure stays, and you fill in the blanks.</p></div>
-<h3 id="ml101-swap">What to change, file by file</h3>
-<p>The order of the steps stays. In each file, you change only a few lines.</p>
+<nav class="section-links" aria-label="In this topic"><a href="#ml101-starter">A starter to copy</a> · <a href="#ml101-swap">The whole pipeline</a> · <a href="#ml101-adapt">Other questions</a> · <a href="#ml101-loans">Sample loans</a> · <a href="#ml101-public">Public data</a></nav>
+<h3 id="ml101-starter">Build your own: a starter to copy</h3>
+<p>This is a complete small program for any <strong>yes-or-no question</strong>. Copy the file <code>starter.py</code>, and <strong>change five parts</strong>: your table, your question, your dates, today's rule, and the number of cases you can handle. You know all of it from the lessons.</p>
+<p>Will it work for your question? You need three things:</p>
+<ul>
+  <li><strong>One table</strong> with one row for each thing and date, such as a customer in January.</li>
+  <li><strong>The answer</strong> for old rows, as 1 or 0. At least some hundred rows must be a 1.</li>
+  <li><strong>Columns that you knew before the answer.</strong></li>
+</ul>
+<div class="snippet"><div class="snippet-head"><span>Python · Change 1: your table <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># CHANGE 1: your table, with one row for each thing and date
+rows = pd.read_csv("learn_loans.csv")
+KEY = "loan_id"</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Change 2: your question <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># CHANGE 2: the answer (1 = yes, 0 = no), and the columns that were known BEFORE the answer
+LABEL = "went_60_late"
+NUMBERS = ["credit_score", "dti", "ltv", "rate", "days_late_now", "times_late_12m"]
+WORDS = ["channel"]
+# not hardship_flag: it was filled in later, so it knows the future</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Change 3: old rows to learn, new rows to test <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># CHANGE 3: learn from older rows, test on newer ones
+train = rows[rows.year == 2024]
+test = rows[rows.year == 2025]</code></pre></div>
+<p>Does your table have a date column? Then write, for example, <code>rows[rows.day &lt; "2025-01-01"]</code>. If the answer takes six months, <a href="#ml101-split">leave a gap of six months</a>.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Changes 4 and 5: today's rule, and how many you can handle <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># CHANGE 4: what does the team do today, without a model? Here: late loans first
+todays_rule = test.days_late_now * 100 + test.times_late_12m
+# CHANGE 5: how many cases can the team handle?
+CALLS = 400</code></pre></div>
+<p>The rest stays as it is. It checks the table, compares the rule with two models, and writes the list for the team:</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the part that you don't change</summary>
+<div class="snippet"><div class="snippet-head"><span>Python · Stop if the table can't work <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">assert set(rows[LABEL].unique()) == {0, 1}, "the label must be 0 or 1, without gaps"
+assert not train.duplicated(KEY).any(), "the same thing appears twice in the training rows"
+assert train[LABEL].sum() &gt;= 100, "fewer than 100 yes cases: use a rule for now"</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Compare the rule with two models <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def with_preparation(model):
+    """Fill gaps, put numbers on one scale, turn words into 0 and 1. Then the model."""
+    prepare = ColumnTransformer([
+        ("numbers", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), NUMBERS),
+        ("words", OneHotEncoder(handle_unknown="ignore"), WORDS)])
+    return make_pipeline(prepare, model)
+
+def found(score):
+    """Take the cases with the highest score. How many of them were a real yes?"""
+    return int(test.assign(score=score).nlargest(CALLS, "score")[LABEL].sum())
+
+simple = with_preparation(LogisticRegression(max_iter=1000))
+trees = with_preparation(HistGradientBoostingClassifier(
+    max_iter=60, learning_rate=0.05, max_leaf_nodes=8, random_state=0))
+
+print(f"{len(test):,} test rows, {test[LABEL].sum()} are a yes. We can handle {CALLS}.")
+print("at random:    ", round(CALLS * test[LABEL].mean()))
+print("today's rule: ", found(todays_rule))
+for name, model in {"simple model: ": simple, "trees:        ": trees}.items():
+    model.fit(train[NUMBERS + WORDS], train[LABEL])
+    print(name, found(model.predict_proba(test[NUMBERS + WORDS])[:, 1]))</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Write the list, and save the model <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># The list for the team, and the model in a file for next month
+worklist = test.assign(chance=simple.predict_proba(test[NUMBERS + WORDS])[:, 1])
+worklist = worklist.nlargest(CALLS, "chance")[[KEY, "chance"] + NUMBERS].round(2)
+worklist.to_csv("starter_worklist.csv", index=False)
+joblib.dump(simple, "starter_model.joblib")
+print(worklist.head(3).to_string(index=False))</code></pre></div>
+</details>
+<p class="run-it"><strong>Run it:</strong> <code>python starter.py</code>, after the <a href="#ml101-setup">setup</a>. It needs no other lab. It writes <code>starter_worklist.csv</code> and <code>starter_model.joblib</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">10,283 test rows, 500 are a yes. We can handle 400.
+at random:     19
+today's rule:  134
+simple model:  144
+trees:         139
+ loan_id  chance  credit_score  dti  ltv  rate  days_late_now  times_late_12m
+    1729    0.92         723.0 50.5 85.4  5.08             30              10
+   11854    0.91         584.0 42.5 65.3  7.16             30               3
+    2873    0.91         607.0 52.1 84.2  6.41             30               1</pre>
+<h4>How to read your result</h4>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><th scope="row">The model finds clearly more than the rule</th><td>The model adds something</td><td>Check for a <a href="#ml101-l18">leak</a> first. Then try it with the team</td></tr>
+<tr><th scope="row">About the same, as here: 144 against 134</th><td>The rule already does most of the work</td><td>Keep the rule, or look for <a href="#ml101-l9">a better feature</a></td></tr>
+<tr><th scope="row">Much better than you expected</th><td>Probably a column knows the future</td><td>Remove the strongest column, and run it again</td></tr>
+<tr><th scope="row">Not better than random</th><td>The columns say nothing about the answer</td><td>Talk to the people who do the work. What do they look at?</td></tr>
+</tbody></table>
+<p><strong>Try the trap yourself:</strong> add <code>"hardship_flag"</code> to <code>NUMBERS</code>. The simple model now finds 188, not 144. It looks great, and it is wrong, because that column was filled in later.</p>
+<p><strong>From the starter to a real project:</strong></p>
+<ol>
+  <li>Fill in the <a href="#ml101-ask">question sheet</a>. Who will do what with the list?</li>
+  <li>Run the starter with your table. Keep the number for today's rule: that is what a model must beat.</li>
+  <li>Show ten rows of the list to somebody who knows the work. Do they make sense?</li>
+  <li>Next month, load the saved model and score the new rows, which have no answer yet. See <a href="#ml101-l22">lesson 22</a>.</li>
+  <li>Must it run every month? Then build the table with dates, checks, and a schedule: <a href="#ml101-swap">the files to change</a> are below.</li>
+</ol>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> is each row a person? Then read <a href="#ml101-care">Before you use a model on people</a> first.</p></div>
+<h3 id="ml101-swap">The whole pipeline: what to change, file by file</h3>
+<p>Use this for a model that must run every month. The order of the steps stays. In each file, you change only a few lines.</p>
 <details><summary>See the list of files</summary>
 <table class="three"><thead><tr><th scope="col">File</th><th scope="col">Change</th><th scope="col">Keep</th></tr></thead><tbody>
 <tr><th scope="row"><code>mortgage_1_make_data.py</code></th><td>Replace it with an export from your system. No data yet? Keep the <a href="#ml101-loans">sample loans</a></td><td>Two dates for each event: when it happened, and when you knew</td></tr>
@@ -2635,11 +2785,9 @@ about as good (17% wrong against 18%), and it expects too few payoffs.
 <p>Write only what <strong>you</strong> did. The examples fit if you have done those tasks yourself. Say "invented data" or "public data".</p>
 <div class="callout warn"><p><strong>Watch out: your old employer's data and code are not yours.</strong> Don't use them in a portfolio, even without names. Build the idea again with invented data.</p></div>
 <h3 id="ml101-job-questions">Questions to practice aloud</h3>
-<p>Answer each one in about a minute, with <em>your</em> project as the example. Then open the answer.</p>
+<p>Answer each one in about a minute, with <em>your</em> project as the example. Then open the answer. Questions about leaks, rare cases, and overfitting are in <a href="#explain-aloud">Explain it aloud</a>.</p>
 <details><summary>Tell me about your project.</summary><p>Use five sentences: who has the problem, what you predict, what the simple rule achieves, what your model adds, and what you would do next. Don't start with the name of the algorithm.</p></details>
 <details><summary>How do you know that your model is good?</summary><p>"I tested it on months that came later, and compared it with a simple table on the same rows." Then give both numbers, also if the difference is small.</p></details>
-<details><summary>What is a data leak? Did you have one?</summary><p>A feature that knows something from after the prediction date. Tell the story of <code>hardship_flag</code> from <a href="#ml101-l18">lesson 18</a>: 144 loans found became 187, and it wasn't real.</p></details>
-<details><summary>Why not use accuracy?</summary><p>When only 5% are a yes, "always no" is 95% accurate and finds nobody. Use precision and recall at the number of cases the team can handle.</p></details>
 <details><summary>Your model works in the test and fails in use. What do you check first?</summary><p>The data before the model. Is a column empty or late? Is a feature calculated in another way than in training? Did the inputs change? Only then: did the world change, so that you must train again?</p></details>
 <details><summary>Why did you choose this model and not a neural network?</summary><p>"The table has six columns, and people must understand the result. I compared a simple table, a formula, and trees. A larger model would have to beat them first."</p></details>
 <details><summary>What would you do with ten times more data?</summary><p>First ask if it helps: train on 10%, 50%, and 100% and compare. Then move the features to <a href="#ml101-spark">Spark or a warehouse</a>, and train on a sample if the result is the same.</p></details>

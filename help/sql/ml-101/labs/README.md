@@ -12,6 +12,8 @@ All data is invented. The labs run on a laptop, with no cloud account.
 | `python run_lesson.py 1` | One lesson only: its code, then its result |
 | `python quick_notes.py` | Common NumPy and pandas calls, and which model to use |
 | `python learn_clinic.py` | The same steps in a clinic, in short form |
+| `python starter.py` | **For your own question.** Copy it, and change five parts. Needs only `learn_loans.csv` |
+| `python asof_small.py` | The as-of date with one loan and six payments |
 | `python mortgage_run_all.py` | The whole mortgage pipeline, from files to monitoring |
 | `python mortgage_look_at_data.py` | A first look at the sample loans, with one query |
 | `python mortgage_4b_leakage.py` | What a leak looks like |
