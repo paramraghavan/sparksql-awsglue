@@ -286,16 +286,17 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#databricks">11 · Databricks essentials</a>
     <a href="./databricks-101.html">Databricks 101 →</a>
     <p>Operate</p>
-    <a href="#performance">12 · Performance</a>
-    <a href="#misc">13 · Debug &amp; troubleshoot</a>
-    <a href="#errors">14 · Error decoder</a>
-    <a href="#testing">15 · Testing &amp; project layout</a>
-    <a href="#pipeline-apps">16 · End-to-end apps</a>
+    <a href="#before-submit">12 · Before you submit a job</a>
+    <a href="#performance">13 · Performance</a>
+    <a href="#misc">14 · Debug &amp; troubleshoot</a>
+    <a href="#errors">15 · Error decoder</a>
+    <a href="#testing">16 · Testing &amp; project layout</a>
+    <a href="#pipeline-apps">17 · End-to-end apps</a>
     <p>Reference</p>
-    <a href="#reference">17 · Cheat sheet &amp; checklist</a>
-    <a href="#repo-guides">18 · More from this repo</a>
+    <a href="#reference">18 · Cheat sheet &amp; checklist</a>
+    <a href="#repo-guides">19 · More from this repo</a>
     <p>Say it</p>
-    <a href="#explain-aloud">19 · Explain it aloud</a>
+    <a href="#explain-aloud">20 · Explain it aloud</a>
   </nav>
   <main id="main">
 
@@ -349,6 +350,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <div>
     <h3>Experienced: run it well</h3>
     <ol>
+      <li><a href="#before-submit">Check a job before you submit it</a></li>
       <li><a href="#performance-pruning">Read less data</a></li>
       <li><a href="#performance-broadcast">Avoid slow joins</a></li>
       <li><a href="#delta-merge">Loads you can safely run twice</a></li>
@@ -360,7 +362,9 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <h3>Debugging production</h3>
     <ol>
       <li><a href="#common-errors">Common errors &amp; fixes</a></li>
+      <li><a href="#first-real-error">The job failed: find the real error</a></li>
       <li><a href="#slow-job">Why is my job slow?</a></li>
+      <li><a href="#slow-symptoms">What do you see in the Spark UI?</a></li>
       <li><a href="#plans">Read a query plan</a></li>
       <li><a href="#skew">Find data skew</a></li>
       <li><a href="#quick-quality-checks">Counts look wrong</a></li>
@@ -399,16 +403,23 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#which-batch-stream" data-search="batch vs streaming trigger availablenow continuous cost">Choose batch or streaming</a></th><td><code>availableNow</code></td></tr>
 <tr><th scope="row"><a href="#auto-loader" data-search="auto loader cloudfiles incremental files land stream ingest s3">Load new files as they arrive</a></th><td><code>Auto Loader</code></td></tr>
 <tr><th scope="row"><a href="#foreach-batch" data-search="stream merge foreachbatch upsert streaming">Upsert from a stream</a></th><td><code>foreachBatch + MERGE</code></td></tr>
+<tr><th scope="row"><a href="#before-submit" data-search="before submit analyze data checklist preflight profile spark job size estimate">Check a job before I submit it</a></th><td><code>Five checks</code></td></tr>
+<tr><th scope="row"><a href="#check-join" data-search="check join keys null duplicate hot key estimate rows explode type mismatch before join">Check the keys before a large join</a></th><td><code>check_join(left, right, keys)</code></td></tr>
+<tr><th scope="row"><a href="#check-plan" data-search="plan check warnings cartesian nested loop full scan python udf">Find problems in a plan</a></th><td><code>plan_check(df)</code></td></tr>
+<tr><th scope="row"><a href="#first-real-error" data-search="job failed yarn logs exit code 137 143 52 accessdenied no space left caused by">Find out why a job failed</a></th><td><code>yarn logs, Caused by</code></td></tr>
 <tr><th scope="row"><a href="#slow-job" data-search="slow performance job stage triage spill shuffle tuning">Find why a job is slow</a></th><td><code>Triage order</code></td></tr>
+<tr><th scope="row"><a href="#slow-symptoms" data-search="199 of 200 tasks one task gap idle cpu memory 99 stage retry symptom hang stuck">Understand what the Spark UI shows</a></th><td><code>Stages, sort by duration</code></td></tr>
+<tr><th scope="row"><a href="#run-report" data-search="rest api slowest stages report task median max spill history server">List the slowest stages from Python</a></th><td><code>run_report()</code></td></tr>
 <tr><th scope="row"><a href="#plans" data-search="explain plan formatted pushed filters partition pruning scan">Read the execution plan</a></th><td><code>df.explain("formatted")</code></td></tr>
 <tr><th scope="row"><a href="#performance-broadcast" data-search="broadcast join small lookup shuffle hint">Broadcast a small lookup</a></th><td><code>F.broadcast(df)</code></td></tr>
 <tr><th scope="row"><a href="#performance-small-files" data-search="small files coalesce repartition compact optimize output">Write fewer output files</a></th><td><code>coalesce(n)</code></td></tr>
 <tr><th scope="row"><a href="#which-partition" data-search="repartition vs coalesce difference one file">Choose repartition or coalesce</a></th><td><code>repartition(n), coalesce(n)</code></td></tr>
 <tr><th scope="row"><a href="#which-cache" data-search="cache vs persist vs checkpoint vs table lineage">Choose cache, checkpoint, or a table</a></th><td><code>cache(), localCheckpoint()</code></td></tr>
 <tr><th scope="row"><a href="#skew" data-search="skew slow task straggler hot key partition">Check for skew</a></th><td><code>spark_partition_id()</code></td></tr>
+<tr><th scope="row"><a href="#skew-fixes" data-search="fix skew join salt hot key null split broadcast">Fix a skewed join</a></th><td><code>Split hot keys, or salt</code></td></tr>
 <tr><th scope="row"><a href="#unit-tests" data-search="test pytest unit assertdataframeequal fixture ci">Unit-test a transformation</a></th><td><code>assertDataFrameEqual</code></td></tr>
 <tr><th scope="row"><a href="#dbutils" data-search="dbutils widgets secrets parameters fs display notebook">Use widgets, secrets, dbutils</a></th><td><code>dbutils.widgets / secrets</code></td></tr>
-<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
+<tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Six questions</code></td></tr>
 </tbody></table>
 </section>
 
@@ -2359,10 +2370,248 @@ def orders_silver():
 </div>
 </section>
 
-<!-- ============================== 12. PERFORMANCE ============================== -->
+<!-- ============================== 12. BEFORE YOU SUBMIT ============================== -->
+<section id="before-submit">
+<h2><span class="num">12 ·</span> Before you submit a job</h2>
+<nav class="section-links" aria-label="In this section"><a href="#five-checks">Five checks</a> · <a href="#check-files">Files</a> · <a href="#check-join">Join keys</a> · <a href="#check-plan">Plan</a> · <a href="#test-small">Test small</a> · <a href="#size-job">Size the job</a> · <a href="#shared-cluster">Shared cluster</a> · <a href="#save-time">Habits that save hours</a></nav>
+<div class="glance"><p><strong>In short:</strong> look at the <strong>files, the keys, and the plan</strong> first. Most slow and failed jobs give a sign before they start.</p><p><strong>Think of it as:</strong> checking the fuel, the map, and the tires before a long drive.</p></div>
+
+<h3 id="five-checks">Five checks before the first full run</h3>
+<p>Do this for a new job, and again when the data has grown a lot.</p>
+<table class="three">
+<thead><tr><th scope="col">Check</th><th scope="col">Stop and fix it if…</th><th scope="col">How</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. The files</th><td>There are thousands of tiny files, or one large <code>.gz</code> file</td><td><a href="#check-files"><code>check_files</code></a></td></tr>
+<tr><th scope="row">2. The join keys</th><td>Many keys are NULL, one key has a large share of the rows, or the types differ</td><td><a href="#check-join"><code>check_join</code></a></td></tr>
+<tr><th scope="row">3. The size of the join</th><td>It returns more rows than you expect</td><td>The last line of <code>check_join</code></td></tr>
+<tr><th scope="row">4. The plan</th><td>It reads the whole table, or joins without <code>=</code></td><td><a href="#check-plan"><code>plan_check</code></a></td></tr>
+<tr><th scope="row">5. One day of data</th><td>The result is wrong, or one day already takes very long</td><td><a href="#test-small">Test small, then full</a></td></tr>
+</tbody></table>
+<p>Run <a href="#setup">the lab setup</a> first. The three functions below only look: none of them writes anything. This is the data for the examples:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Two tables with typical problems</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># 1,000,000 orders. 5% have no customer, and 30% belong to customer 1.
+big_orders = spark.range(1_000_000, numPartitions=8).select(
+    F.col("id").alias("order_id"),
+    F.when(F.col("id") % 100 &lt; 5, None)
+     .when(F.col("id") % 100 &lt; 35, F.lit(1))
+     .otherwise(F.col("id") % 50_000).cast("int").alias("customer_id"),
+    (F.col("id") % 500).alias("amount"),
+)
+# 50,000 customers, and one mistake: customer 1 is in the table twice.
+big_customers = (
+    spark.range(50_000).select(F.col("id").cast("int").alias("customer_id"), (F.col("id") % 8).alias("region_id"))
+    .unionByName(spark.range(1).select(F.lit(1).alias("customer_id"), F.lit(3).cast("long").alias("region_id")))
+)</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Makes one million orders and 50,000 customers, with three mistakes that are common in real data.</p>
+<p><strong>When to use it:</strong> Once, before the examples below and the ones in <a href="#skew-fixes">Fix a skewed join</a>.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>5 of every 100 orders have no customer.</li><li>30 of every 100 orders belong to customer 1.</li><li>Customer 1 is in the customer table twice.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Nothing is calculated yet. Spark only makes a plan, so the block finishes at once.</p>
+</div></details></div><!--/explain-->
+
+<h3 id="check-files">Look at the files</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · check_files</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def check_files(path):
+    """Count and measure the files in a folder. Lists them, but doesn't read what is in them."""
+    f = (spark.read.format("binaryFile").option("recursiveFileLookup", True).load(path)
+         .agg(F.count("*").alias("n"), F.sum("length").alias("bytes"), F.max("length").alias("biggest"),
+              F.sum(F.when(F.col("path").endswith(".gz"), 1).otherwise(0)).alias("gz")).first())
+    mb = (f["bytes"] or 0) / 1024**2
+    print(f"{f['n']:,} files | {mb:,.1f} MB | average {mb / max(f['n'], 1):.1f} MB | "
+          f"biggest {(f['biggest'] or 0) / 1024**2:.1f} MB | {f['gz'] or 0} .gz files")</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Shows how many files a folder has, and how large they are.</p>
+<p><strong>When to use it:</strong> Before you read a folder for the first time, or when only the reading is slow.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>binaryFile</code> lists the files. Only the path and the size are used, so the content isn't read.</li><li><code>recursiveFileLookup</code> also looks in the folders inside.</li><li><code>.gz</code> files are counted apart, because Spark can't split them. One file is then one task, however large it is.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0"><code>check_files("/data/orders")
+24 files | 6.7 MB | average 0.3 MB | biggest 0.3 MB | 0 .gz files</code></pre>
+<p>An average of 0.3 MB is small. With 24 files it doesn't matter. With 200,000 files it does: Spark then spends more time opening files than reading them. <a href="#performance-small-files">Combine them</a> first. Aim for at least 128 MB for each file.</p>
+</div></details></div><!--/explain-->
+
+<h3 id="check-join">Check the keys before a large join</h3>
+<p>This is the most useful check on this page. It finds skew, duplicates, and missing keys, and it tells you the size of the result <strong>without running the join</strong>.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · check_join</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def check_join(left, right, keys, top=3):
+    """Look at the keys of two tables, and calculate the size of the join. Doesn't run the join."""
+    for k in keys:
+        lt, rt = left.schema[k].dataType.simpleString(), right.schema[k].dataType.simpleString()
+        print(f"key {k}: {lt} / {rt}", "" if lt == rt else "  &lt;-- different types")
+
+    counts = {}
+    for name, df in [("left", left), ("right", right)]:
+        per_key = df.groupBy(*keys).agg(F.count("*").alias("n"))
+        has_null = F.expr(" OR ".join(f"`{k}` IS NULL" for k in keys))
+        s = per_key.agg(
+            F.sum("n").alias("rows"),
+            F.sum(F.when(has_null, F.col("n")).otherwise(0)).alias("null_rows"),
+            F.sum(F.when(~has_null, 1).otherwise(0)).alias("keys"),
+            F.max(F.when(~has_null, F.col("n"))).alias("biggest"),
+        ).first()
+        print(f"{name}: {s['rows']:,} rows | {s['null_rows']:,} with a NULL key | "
+              f"{s['keys']:,} keys | biggest key: {s['biggest']:,} rows")
+        counts[name] = per_key.where(~has_null).withColumnRenamed("n", f"n_{name}")
+        counts[name].orderBy(F.desc(f"n_{name}")).show(top)
+
+    joined = F.col("n_left").cast("decimal(38,0)") * F.col("n_right")
+    inner = counts["left"].join(counts["right"], keys).agg(F.sum(joined)).first()[0] or 0
+    print(f"an inner join will return {int(inner):,} rows")</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Counts the rows for each key on both sides, and calculates how many rows the join will return.</p>
+<p><strong>When to use it:</strong> Before every join of two large tables. Also when a join is slow, or returns too many rows.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first loop compares the types. A text key against a number key makes Spark convert every row, and can fail.</li><li><code>per_key</code> counts the rows for each key. This shuffles the keys, but not the other columns.</li><li><code>show</code> prints the keys with the most rows.</li><li>For each key, left rows times right rows gives the rows after the join. The last line adds them up.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0"><code>check_join(big_orders, big_customers, ["customer_id"])
+
+key customer_id: int / int
+left: 1,000,000 rows | 50,000 with a NULL key | 32,501 keys | biggest key: 300,000 rows
+|          1|300000|
+|         38|    20|
+right: 50,001 rows | 0 with a NULL key | 50,000 keys | biggest key: 2 rows
+|          1|      2|
+|         12|      1|
+an inner join will return 1,250,000 rows</code></pre>
+<p>Three lines tell you what will go wrong:</p>
+<ul><li><strong>50,000 orders have no customer.</strong> They can't match. An inner join drops them without a word, and a left join sends them all to one task.</li><li><strong>One key has 300,000 rows, and the next one has 20.</strong> That is <a href="#skew">skew</a>. One task will do most of the work.</li><li><strong>1,250,000 rows from 1,000,000 orders.</strong> Customer 1 is there twice, so all its orders are counted twice. The job wouldn't fail. Your totals would be wrong.</li></ul>
+<p>We ran the join afterwards: it returned exactly 1,250,000 rows.</p>
+</div></details></div><!--/explain-->
+<aside class="watch-out">
+<h4 id="watch-average-key" class="trap-head">Watch out: an average hides skew</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“We have about as many different keys as rows, so the keys are fine.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>An average says nothing about the largest key, and many counts leave out NULL. Here there are about 31 rows for each key on average, and one key has 300,000. Look at the <strong>biggest</strong> key, and at the NULL keys.</p></div></div>
+</aside>
+<p class="tip">Is the table too large even for this check? Run it for one day, and select only the key columns.</p>
+
+<h3 id="check-plan">Let Python read the plan for you</h3>
+<div class="snippet"><div class="snippet-head"><span>Python · plan_check</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import contextlib, io, re
+
+def plan_check(df):
+    """Read the plan for you, and print what to look at. Doesn't run the query."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        df.explain("formatted")
+    plan = out.getvalue()
+    tree = plan.split("\n\n")[0]                         # the picture at the top: one line for each step
+    print("shuffles:", len(re.findall(r"(?&lt;!Broadcast)\bExchange\b", tree)), "| file scans:", len(re.findall(r"\bScan (?:parquet|csv|json|orc|text)", tree)))
+    signs = {
+        "CartesianProduct": "every row meets every row: is a join condition missing?",
+        "BroadcastNestedLoopJoin": "a join without '=': slow on large tables",
+        "BatchEvalPython": "a Python UDF: is there a built-in function?",
+        "SortMergeJoin": "both sides are shuffled: could one be broadcast?",
+    }
+    for word, meaning in signs.items():
+        if word in tree:
+            print(f"- {word}: {meaning}")
+    for step in re.split(r"\n\n+(?=\(\d+\) )", plan):     # the details of each step
+        if re.match(r"\(\d+\) Scan (parquet|csv|json|orc|text)", step) and "Filters: [" not in step:
+            print("- a scan without a filter: it reads every row of", re.search(r"\[(.*?)[,\]]", step[step.find("Location"):]).group(1))</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Reads the text of <code>explain</code>, and prints only the lines that need your attention.</p>
+<p><strong>When to use it:</strong> Before the first full run, and after each change to a query.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>explain</code> prints the plan. <code>redirect_stdout</code> catches that text, so Python can search in it.</li><li>It counts the shuffles. Each one sends data across the network.</li><li><code>signs</code> is a list of words and what they mean. Add your own.</li><li>The last part finds tables that are read without any filter.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0"><code>plan_check(orders_by_day.join(big_customers.hint("merge"), "customer_id"))
+shuffles: 2 | file scans: 1
+- SortMergeJoin: both sides are shuffled: could one be broadcast?
+
+plan_check(orders_by_day.join(big_customers, F.expr("amount &gt; region_id")))
+shuffles: 0 | file scans: 1
+- BroadcastNestedLoopJoin: a join without '=': slow on large tables</code></pre>
+<p><code>orders_by_day</code> is the orders table, saved as Parquet. A line here isn't always a mistake. Two large tables need a <code>SortMergeJoin</code>. The question is whether you expected it.</p>
+<p>On Databricks with Photon, some steps have other names, so also look at the plan yourself. See <a href="#plans">Read EXPLAIN</a>.</p>
+</div></details></div><!--/explain-->
+
+<h3 id="test-small">Test small, then full</h3>
+<p>A mistake on ten rows costs you seconds. The same mistake on the full data costs hours, so go up in steps:</p>
+<table class="three">
+<thead><tr><th scope="col">Step</th><th scope="col">What you find</th><th scope="col">How long to wait</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Ten rows that you typed</th><td>Wrong rules, and NULLs you forgot</td><td>Seconds. Keep it as <a href="#unit-tests">a test</a></td></tr>
+<tr><th scope="row">2. One day, or one folder</th><td>Bad values, wrong types, and missing matches</td><td>Minutes</td></tr>
+<tr><th scope="row">3. One day, and the largest key</th><td>Skew, and memory problems</td><td>Minutes. <code>check_join</code> tells you the key</td></tr>
+<tr><th scope="row">4. All the data, to a test folder</th><td>The real time and cost</td><td>Look at <a href="#run-report">the report</a> afterwards</td></tr>
+<tr><th scope="row">5. All the data, to the real table</th><td></td><td>You already know what will happen</td></tr>
+</tbody></table>
+<p>If step 2 takes 4 minutes, don't multiply by 365. Shuffles and skew often grow faster than the data. Try 1, 2, and 4 days, and see how the time grows.</p>
+<aside class="watch-out">
+<h4 id="watch-sample-join" class="trap-head">Watch out: don't take a random sample of both tables</h4>
+<div class="trap-grid"><div class="says"><p class="trap-label">Common belief</p><p>“I take 1% of the orders and 1% of the customers, and test the join.”</p></div><div class="truth"><p class="trap-label">What's actually true</p><p>The two samples hold different customers. We tried it: of 9,949 orders, only <strong>66</strong> found a customer. Choose by the key, so both samples hold the <strong>same</strong> customers.</p></div></div>
+<div class="snippet"><div class="snippet-head"><span>Python · the same 1% of the customers in both tables</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">keep = F.pmod(F.xxhash64("customer_id"), F.lit(100)) == 7      # about 1 customer in 100, and always the same ones
+
+small_orders = big_orders.where(keep)
+small_customers = big_customers.where(keep)
+print(small_orders.count(), "orders, and after the join:", small_orders.join(small_customers, "customer_id").count())
+# 5900 orders, and after the join: 5900</code></pre></div>
+<p class="trap-why">Every order in the sample finds its customer. But customer 1, with its 300,000 orders, isn't in this sample. So a sample can't show you skew. Test the largest key by itself (step 3).</p>
+</aside>
+
+<h3 id="size-job">How many tasks, and how many executors?</h3>
+<div class="callout" role="note"><p><strong>Not sure? Change nothing.</strong> Keep adaptive execution on, and run the job once. Then use these rules with the numbers from the Spark UI.</p></div>
+<table class="three">
+<thead><tr><th scope="col">Question</th><th scope="col">Simple rule</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">How many shuffle partitions?</th><td>GB shuffled × 8. Each one is then about 128 MB</td><td>300 GB × 8 = 2,400</td></tr>
+<tr><th scope="row">How many tasks run at once?</th><td>Executors × cores for each executor</td><td>20 × 4 = 80</td></tr>
+<tr><th scope="row">How many rounds is that?</th><td>Tasks ÷ tasks at once</td><td>2,400 ÷ 80 = 30 rounds. With 1 minute for each task, about 30 minutes</td></tr>
+<tr><th scope="row">How much memory does a task have?</th><td>About 60% of the executor memory ÷ its cores</td><td>8 GB and 4 cores: about 1.2 GB for each task</td></tr>
+</tbody></table>
+<p>Use the size of the <strong>shuffle</strong>, not the size of the files. Parquet is compressed, and a join can make the data larger. The Stages tab shows it as <em>Shuffle Write</em>.</p>
+<p>Are there more cores than tasks? Then more machines don't help: the extra cores have nothing to do. 4 or 5 cores for each executor is a common start.</p>
+
+<h3 id="shared-cluster">On a shared EMR cluster</h3>
+<p>Look first whether there is room. A job that waits isn't a slow job. Run this on the primary node:</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · Is there room on the cluster?</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">curl -s http://$(hostname -f):8088/ws/v1/cluster/metrics | python3 -m json.tool \
+  | grep -E "apps(Pending|Running)|availableMB|totalMB|containersPending|unhealthyNodes"
+
+yarn application -list -appStates RUNNING,ACCEPTED     # who is running, and who is waiting
+yarn node -list -all                                   # is a node lost or unhealthy?</code></pre></div>
+<table class="three">
+<thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>appsPending</code> is above 0</th><td>Other jobs are already waiting</td><td>Wait, or ask for fewer executors</td></tr>
+<tr><th scope="row"><code>availableMB</code> is near 0, and few jobs run</th><td>Somebody holds the memory. Often it is an open notebook</td><td>Ask the owner to stop the session</td></tr>
+<tr><th scope="row">There is room, but your job gets only part of it</th><td>A limit of your queue. With <code>user-limit-factor</code> = 1, one user gets no more than the queue's own share, even if the cluster is empty</td><td>Ask the administrator. Don't change it yourself</td></tr>
+<tr><th scope="row"><code>unhealthyNodes</code> is above 0</th><td>A node is out of use, often because its disk is full</td><td>See <a href="#err-executor-lost">ExecutorLostFailure</a></td></tr>
+</tbody></table>
+<p>Then take what you need, and give it back:</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · A fair start for a shared cluster</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">spark-submit --master yarn --deploy-mode cluster \
+  --name orders_daily_2025-03-01 \
+  --executor-cores 4 --executor-memory 8g \
+  --conf spark.dynamicAllocation.enabled=true \
+  --conf spark.dynamicAllocation.minExecutors=1 \
+  --conf spark.dynamicAllocation.maxExecutors=20 \
+  s3://my-code-bucket/jobs/orders_job.py</code></pre></div>
+<ul>
+  <li><strong>Always set <code>maxExecutors</code>.</strong> Without it there is no limit, and one job can take the whole cluster.</li>
+  <li><strong>Use a clear name,</strong> with the job and the date. Then everybody can find it in the list.</li>
+  <li><strong>Call <code>spark.stop()</code></strong> when you leave a notebook, and <code>unpersist()</code> when you no longer need a cached table. An executor that holds cached data isn't given back by default.</li>
+</ul>
+<p class="tip">These commands need a cluster, so we didn't run them here. The names come from the Hadoop and Spark documentation.</p>
+
+<h3 id="save-time">Habits that save hours</h3>
+<table class="three">
+<thead><tr><th scope="col">Habit</th><th scope="col">How</th><th scope="col">What it saves</th></tr></thead>
+<tbody>
+<tr><th scope="row">Give each step a name</th><td><code>spark.sparkContext.setJobDescription("join customers")</code></td><td>You find the slow step in the Spark UI at once. Not on Databricks serverless</td></tr>
+<tr><th scope="row">Save after a slow step</th><td>Write the result of a long join to a test table, and read it again</td><td>A mistake in step 5 doesn't start step 1 again</td></tr>
+<tr><th scope="row">Show the columns, not the data</th><td><code>df.printSchema()</code> needs no job. <code>df.count()</code> reads the data again each time</td><td>Minutes, many times a day</td></tr>
+<tr><th scope="row">Try rules on a small saved sample</th><td><code>sample.cache()</code>, or save it as Parquet on your own computer</td><td>Each try takes seconds</td></tr>
+<tr><th scope="row">Change one thing at a time</th><td>Write down the change, the time, and the size of the shuffle</td><td>You know what helped</td></tr>
+<tr><th scope="row">Read only what you need</th><td><code>.select(…)</code> and a filter on the folder column, right after <code>read</code></td><td>Less to read, and less to shuffle</td></tr>
+<tr><th scope="row">Compare old and new</th><td><code>old.exceptAll(new)</code> and <code>new.exceptAll(old)</code> must both be empty</td><td>You can change a query without fear</td></tr>
+<tr><th scope="row">Make the job safe to repeat</th><td><a href="#which-write">Overwrite one day, or MERGE</a></td><td>After a failure you just start it again</td></tr>
+</tbody></table>
+
+<div class="callout ok remember"><p><strong>Remember:</strong> count the rows for each key before a large join. Look at the biggest key, at the NULLs, and at the size of the result. Then run one day, and only then everything.</p></div>
+<p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html">Spark performance tuning</a> · <a href="https://spark.apache.org/docs/latest/configuration.html">Spark configuration</a> · <a href="https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/ResourceManagerRest.html">YARN cluster metrics</a> · <a href="https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/CapacityScheduler.html">YARN queues</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>A key has 1,000 rows on the left and 500 on the right. How many rows does the join return for this key?</summary><p>500,000. Each left row meets each right row. A few such keys can fill the disks of a cluster.</p></details>
+<details><summary>Your test with 1% of the data is fast. The full job hangs at 199 of 200 tasks. What did the test not show?</summary><p>Skew. The largest key was not in the sample, or was too small to notice. Count the rows for each key on the full data, and test the largest key by itself.</p></details>
+<details><summary>A stage has 10 tasks and your cluster has 400 cores. Does a larger cluster help?</summary><p>No. 10 tasks use 10 cores. First find out why there are only 10: often it is a few files that can't be split, or a <code>coalesce</code>.</p></details>
+</div>
+</section>
+
+<!-- ============================== 13. PERFORMANCE ============================== -->
 <section id="performance">
-<h2><span class="num">12 ·</span> Performance</h2>
-<nav class="section-links" aria-label="In this section"><a href="#slow-job">Triage order</a> · <a href="#plans">Read EXPLAIN</a> · <a href="#performance-pruning">Pruning</a> · <a href="#performance-broadcast">Broadcast lab</a> · <a href="#performance-small-files">Small files</a> · <a href="#cache">Cache</a> · <a href="#performance-more">More fixes</a> · <a href="#which-partition">repartition or coalesce?</a> · <a href="#which-cache">cache or save?</a></nav>
+<h2><span class="num">13 ·</span> Performance</h2>
+<nav class="section-links" aria-label="In this section"><a href="#slow-job">Triage order</a> · <a href="#slow-symptoms">What do you see?</a> · <a href="#run-report">Slowest stages</a> · <a href="#plans">Read EXPLAIN</a> · <a href="#performance-pruning">Pruning</a> · <a href="#performance-broadcast">Broadcast lab</a> · <a href="#performance-small-files">Small files</a> · <a href="#cache">Cache</a> · <a href="#performance-more">More fixes</a> · <a href="#which-partition">repartition or coalesce?</a> · <a href="#which-cache">cache or save?</a></nav>
 <div class="glance"><p><strong>In short:</strong> <strong>measure first</strong>. Then read less, move less, and change one thing at a time.</p><p><strong>Think of it as:</strong> a doctor. First the examination, then the medicine.</p></div>
 <p class="lead">Measure first. Find the most expensive stage, change one thing, then compare the same query's files read, shuffle bytes, spill, and runtime.</p>
 
@@ -2378,6 +2627,57 @@ def orders_silver():
   <li><strong>Driver bottleneck?</strong> <code>collect()</code>, <code>toPandas()</code>, or Python loops over rows. Keep the work in Spark.</li>
 </ol>
 
+<h3 id="slow-symptoms">What do you see? What does it mean?</h3>
+<p>Open the Spark UI, go to <strong>Stages</strong>, and sort by duration. Then find your picture here:</p>
+<table class="three">
+<thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>199 of 200 tasks are done,</strong> and one runs on. Or the longest task takes over 1.5 times the 75th percentile</th><td>Skew: one key has too many rows</td><td><a href="#skew">Find the key</a>, then <a href="#skew-fixes">fix the join</a></td></tr>
+<tr><th scope="row"><strong>One task</strong> in the whole stage</th><td>A <code>.gz</code> file, <code>coalesce(1)</code>, <code>multiLine</code>, or a window without <code>partitionBy</code></td><td>Remove the cause. A larger cluster doesn't help</td></tr>
+<tr><th scope="row"><strong>All tasks are slow,</strong> and there is spill</th><td>The parts are too large for the memory</td><td><a href="#size-job">More shuffle partitions</a></td></tr>
+<tr><th scope="row"><strong>Thousands of tasks</strong> of a few milliseconds</th><td>Too many small files or parts</td><td><a href="#performance-small-files">Combine the files</a></td></tr>
+<tr><th scope="row"><strong>A long gap</strong> between two jobs</th><td>The driver works alone: a Python loop, <code>toPandas()</code>, or a very long plan</td><td>Move the work into Spark, or <a href="#which-cache">cut the plan</a></td></tr>
+<tr><th scope="row"><strong>Many more rows out than in</strong> at a join, in the SQL tab</th><td>Duplicate keys on both sides</td><td><a href="#check-join">Check the keys</a></td></tr>
+<tr><th scope="row"><strong>Memory is 99% in use, and the CPU is almost idle</strong></th><td>YARN shows memory that is reserved, not memory that works. Few tasks run: skew, too few tasks, or very large executors</td><td>Look at <em>Active Tasks</em> in the Executors tab. More memory doesn't help</td></tr>
+<tr><th scope="row"><strong>A finished stage starts again</strong></th><td>A machine left, and its shuffle files went with it. Often the cluster shrinks and grows all the time, or a Spot machine was taken back</td><td>Set a higher minimum size during the job. See <a href="#err-fetch-failed">FetchFailedException</a></td></tr>
+<tr><th scope="row"><strong>No stage at all,</strong> and the job waits</th><td>No room on the cluster</td><td><a href="#shared-cluster">Look at the cluster</a></td></tr>
+<tr><th scope="row"><strong>It was fast last month</strong></th><td>The data grew, a new key became large, or a lookup table got duplicates</td><td>Run <a href="#check-join"><code>check_join</code></a> again, and compare</td></tr>
+</tbody></table>
+
+<h3 id="run-report">Get the slowest stages with a few lines of Python <span class="tag">Classic compute</span></h3>
+<p>The Spark UI has a web address for programs too. This function asks it for the numbers, so you don't have to click through the pages.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · run_report</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import json
+from urllib.request import urlopen
+
+def run_report(top=5, base=None):
+    """The slowest stages of this session, and what to look at. Needs the Spark UI."""
+    sc = spark.sparkContext
+    base = base or f"{sc.uiWebUrl}/api/v1/applications/{sc.applicationId}"
+    get = lambda path: json.load(urlopen(f"{base}/{path}"))
+    stages = sorted(get("stages?status=complete"), key=lambda s: -s["executorRunTime"])[:top]
+    for s in stages:
+        q = get(f"stages/{s['stageId']}/{s['attemptId']}/taskSummary?quantiles=0.5,0.75,1.0")
+        mid, p75, worst = [ms / 1000 for ms in q["duration"]]
+        spill = s["diskBytesSpilled"] / 1e6
+        signs = []
+        if s["numTasks"] == 1: signs.append("ONE TASK")
+        if worst &gt; 1.5 * p75 and worst &gt; 1: signs.append("UNEVEN: look for skew")
+        if spill &gt; 0: signs.append("SPILL: parts too big for memory")
+        if s["numFailedTasks"]: signs.append(f"{s['numFailedTasks']} FAILED TASKS")
+        print(f"stage {s['stageId']:&gt;3} | {s['numTasks']:&gt;4} tasks | middle {mid:6.1f} s | longest {worst:6.1f} s | "
+              f"read {s['inputBytes'] / 1e6:6.0f} MB | shuffled {s['shuffleReadBytes'] / 1e6:6.0f} MB | "
+              f"{', '.join(signs) or 'ok'} | {s.get('description') or s['name']}")</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Prints the slowest stages, and says which ones look wrong.</p>
+<p><strong>When to use it:</strong> Right after a slow step, in the same session. Also at the end of a job, to keep the numbers in the log.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><code>uiWebUrl</code> is the address of the Spark UI. <code>/api/v1</code> is the part for programs.</li><li><code>taskSummary</code> gives the time of the middle task, of the 75th percentile, and of the longest one.</li><li>A longest task of more than 1.5 times the 75th percentile is called uneven. Databricks uses the same rule.</li><li>Tasks under 1 second are never marked, because such differences don't matter.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<pre class="explain-out" tabindex="0"><code>run_report()
+stage  82 | 8 tasks | middle 1.5 s | longest 4.5 s | read 0 MB | shuffled  7 MB | UNEVEN: look for skew | skewed sum, slow function
+stage  65 | 8 tasks | middle 0.2 s | longest 0.3 s | read 0 MB | shuffled 13 MB | ok | take at &lt;string&gt;:7</code></pre>
+<p>In the first stage, one task took three times as long as the middle one. It did the orders of customer 1. The name at the end comes from <code>setJobDescription</code>. Without it, you get a line like the second one.</p>
+<p>Has the job already ended? The history server has the same address for programs, on port 18080. Give it as <code>base</code>, for example <code>http://localhost:18080/api/v1/applications/application_1234_0001</code>. For a job in cluster mode, add the number of the attempt: <code>…_0001/1</code>.</p>
+</div></details></div><!--/explain-->
 <h3 id="plans">Read EXPLAIN and reduce the file scan <span class="tag">Local + Databricks</span></h3>
 <p>Start at the scan node in <code>explain("formatted")</code>. It is the step that reads files, and it lists every way Spark is trying to read less. A <em>predicate</em> is just a filter condition, such as <code>order_month = '2025-03'</code>.</p>
 <div class="callout"><p><strong>Background: three ways Spark avoids reading data.</strong> Think of the table as folders, holding Parquet files, holding row groups (chunks of about 128 MB, each a block of rows). Each row group stores small statistics in its footer: the minimum and maximum value of every column in that chunk.</p>
@@ -2611,14 +2911,14 @@ finally:
 </div>
 </section>
 
-<!-- ============================== 13. DEBUG ============================== -->
+<!-- ============================== 14. DEBUG ============================== -->
 <section id="misc">
-<h2><span class="num">13 ·</span> Debug &amp; troubleshoot</h2>
-<nav class="section-links" aria-label="In this section"><a href="#common-errors">Common errors</a> · <a href="#read-traceback">Read a traceback</a> · <a href="#spark-ui-tour">Spark UI tour</a> · <a href="#inspect">Inspect data</a> · <a href="#source-files">Find source file</a> · <a href="#quick-quality-checks">Quality checks</a> · <a href="#partitions">Partitions</a> · <a href="#partition-size">File sizes</a> · <a href="#skew">Skew</a></nav>
+<h2><span class="num">14 ·</span> Debug &amp; troubleshoot</h2>
+<nav class="section-links" aria-label="In this section"><a href="#common-errors">Common errors</a> · <a href="#read-traceback">Read a traceback</a> · <a href="#first-real-error">Find the real error</a> · <a href="#spark-ui-tour">Spark UI tour</a> · <a href="#inspect">Inspect data</a> · <a href="#source-files">Find source file</a> · <a href="#quick-quality-checks">Quality checks</a> · <a href="#partitions">Partitions</a> · <a href="#partition-size">File sizes</a> · <a href="#skew">Skew</a> · <a href="#skew-fixes">Fix a skewed join</a></nav>
 <div class="glance"><p><strong>In short:</strong> read the <strong>last cause</strong> in the error, make the problem small, and look at real rows.</p><p><strong>Think of it as:</strong> a detective at work. Start with the evidence, not with the suspects.</p></div>
 
 <h3 id="common-errors">Common errors and fixes</h3>
-<p class="tip">Quick lookup. For causes in order, checks and reproduced messages, see <a href="#errors">14 · Error decoder</a>.</p>
+<p class="tip">Quick lookup. For causes in order, checks and reproduced messages, see <a href="#errors">15 · Error decoder</a>.</p>
 <table>
 <thead><tr><th scope="col">Error text contains</th><th scope="col">Likely cause → fix</th></tr></thead>
 <tbody>
@@ -2645,10 +2945,32 @@ finally:
 
 <h3 id="read-traceback">Read a PySpark traceback</h3>
 <ol>
-  <li>Scroll to the <strong>first</strong> line naming an error class in brackets (for example <code>[UNRESOLVED_COLUMN…]</code>) or the <code>Caused by:</code> line. The rest is JVM plumbing.</li>
+  <li>Find the error class in brackets (for example <code>[UNRESOLVED_COLUMN…]</code>), or the <strong>last</strong> <code>Caused by:</code> line of that error. The rest is JVM plumbing.</li>
   <li>The line of <em>your</em> code in the traceback is the <strong>action</strong> that triggered the job, not necessarily the transformation that is wrong. Because of <a href="#lazy">lazy evaluation</a>, the cause may be several steps earlier.</li>
   <li>Bisect: call <code>.limit(5).show()</code> or <code>.printSchema()</code> on intermediate DataFrames until you find the first one that fails.</li>
 </ol>
+
+<h3 id="first-real-error">The job failed: find the first real error</h3>
+<p>One failure often causes a hundred messages. So look for the <strong>first</strong> failure in time, and in that message for the <strong>last</strong> <code>Caused by:</code>.</p>
+<div class="snippet"><div class="snippet-head"><span>Shell · On a cluster with YARN</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">yarn logs -applicationId application_1234567890_0001 &gt; app.log     # save it once, then search
+
+grep -n -m5 -iE "OutOfMemory|exit code|lost executor|AccessDenied|No space left" app.log
+grep -n -A3 "Caused by:" app.log | head -40</code></pre></div>
+<p>A job in <code>cluster</code> mode writes the output of your program to these logs too. In <code>client</code> mode it is in the terminal where you started the job.</p>
+<p>Then ask: <strong>did the data, the memory, or the machine cause it?</strong></p>
+<table class="three">
+<thead><tr><th scope="col">What you see</th><th scope="col">What it means</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row">A task <code>failed 4 times</code>, each time on another machine</th><td>The data or your code is the problem. By default Spark tries a task four times</td><td>Don't just start it again. <a href="#source-files">Find the file</a> and the row</td></tr>
+<tr><th scope="row">It failed once on one machine, and then worked</th><td>The machine was the problem</td><td>Nothing. Spark has repaired it</td></tr>
+<tr><th scope="row">Exit code 137</th><td>The system killed the process (128 + signal 9). It is usually the memory</td><td>See <a href="#err-yarn-memory-overhead">memoryOverhead</a></td></tr>
+<tr><th scope="row">Exit code 143</th><td>The process was asked to stop (128 + signal 15). Often YARN took the container back, and this may be normal</td><td>Look for the reason a few lines before</td></tr>
+<tr><th scope="row">Exit code 52</th><td>The Java memory of an executor was full</td><td>Look for <a href="#skew">skew</a> first, and add memory last</td></tr>
+<tr><th scope="row"><code>AccessDenied</code> or status 403</th><td>A missing right, not a Spark problem</td><td>Try to write one small file to the same folder, with the same role</td></tr>
+<tr><th scope="row"><code>No space left on device</code></th><td>Shuffle and spill files filled the local disk</td><td>Shuffle less, fix skew, or add disk</td></tr>
+<tr><th scope="row">It fails only at the write</th><td>Often it isn't the write. All the steps before it run at that moment</td><td>See <a href="#err-task-write-failed">TASK_WRITE_FAILED</a></td></tr>
+</tbody></table>
+<p class="tip"><strong>Make it small.</strong> Run the failing step for one folder. If it works, try half of the folders, and then half of those. With 64 folders, you find the bad one in 6 tries.</p>
 
 <h3 id="spark-ui-tour">Spark UI in two minutes</h3>
 <table>
@@ -2854,6 +3176,63 @@ biggest(sk.withColumn(&quot;salt&quot;, (F.rand(7) * 8).cast(&quot;int&quot;)).r
 <p class="trap-why">Same result on Spark 3.5.6 and 4.1.2. <code>biggest()</code> counts rows per <code>spark_partition_id()</code>.</p>
 </aside>
 
+<h3 id="skew-fixes">Fix a skewed join, step by step <span class="tag">Local + Databricks</span></h3>
+<p>Start at the top, and stop when the longest task is short enough. Most jobs never need step 6.</p>
+<table class="three">
+<thead><tr><th scope="col">Try</th><th scope="col">Use it when</th><th scope="col">Good to know</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Remove duplicates in the lookup table</th><td>The join returns too many rows</td><td>This is an error in the data, not only a slow job</td></tr>
+<tr><th scope="row">2. Broadcast the small table</th><td>It fits in the memory of each machine</td><td>No shuffle, so no skew. <a href="#watch-broadcast-big">Not for large tables</a></td></tr>
+<tr><th scope="row">3. Let Spark do it</th><td>Both tables are large</td><td>On by default. It splits a part that is over 256 MB <strong>and</strong> over 5 times the median. It works for joins, not for <code>groupBy</code></td></tr>
+<tr><th scope="row">4. Take the NULL keys out</th><td>Many keys are NULL, or a default such as 0 or -1</td><td>They can't match, so they don't need the join</td></tr>
+<tr><th scope="row">5. Join the hot keys by themselves</th><td>A few keys are very large, and you know them</td><td>Their customers are few rows, so you can broadcast them</td></tr>
+<tr><th scope="row">6. Add a salt</th><td>Many keys are large, or they change each day</td><td>The small side is repeated. Use it last</td></tr>
+</tbody></table>
+<p>The examples use <code>big_orders</code> and <code>big_customers</code> from <a href="#five-checks">Before you submit</a>.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · The slow join, and a way to measure it</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">lookup = big_customers.dropDuplicates(["customer_id"])    # one row for each customer
+
+slow = big_orders.join(lookup, "customer_id", "left")
+
+def rows_per_part(df, top=3):
+    """The number of rows in the biggest parts. One part is one task."""
+    parts = df.groupBy(F.spark_partition_id().alias("part")).agg(
+        F.count("*").alias("n"),
+        F.max(F.xxhash64("*")),                           # uses every column, so Spark can't skip the join
+    )
+    return [r["n"] for r in parts.orderBy(F.desc("n")).take(top)]</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Step 4: take the NULL keys out, and put them back later</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">has_key = F.col("customer_id").isNotNull()
+with_customer = big_orders.where(has_key).join(lookup, "customer_id", "left")
+no_customer = big_orders.where(~has_key)
+fix1 = with_customer.unionByName(no_customer, allowMissingColumns=True)</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Step 5: join the hot keys by themselves</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">HOT = [1]                                                 # the keys that check_join showed
+is_hot = F.col("customer_id").isin(HOT)
+
+rest = big_orders.where(has_key &amp; ~is_hot).join(lookup, "customer_id", "left")
+hot = big_orders.where(is_hot).join(F.broadcast(lookup.where(is_hot)), "customer_id", "left")
+fix2 = rest.unionByName(hot).unionByName(no_customer, allowMissingColumns=True)</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Step 6: add a salt on both sides</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">SALT = 32
+left = big_orders.where(has_key).withColumn("salt", (F.rand(seed=7) * SALT).cast("int"))      # 0 to 31, at random
+right = lookup.withColumn("salt", F.explode(F.sequence(F.lit(0), F.lit(SALT - 1))))           # each customer 32 times
+salted = left.join(right, ["customer_id", "salt"], "left").drop("salt")
+fix3 = salted.unionByName(no_customer, allowMissingColumns=True)</code></pre></div>
+<div class="explain"><p class="explain-head">What this does</p><p>Three ways to spread the work of one left join. All three return the same rows as the slow join.</p>
+<p><strong>When to use it:</strong> When <code>check_join</code> or the Spark UI shows one very large key, and adaptive execution doesn't solve it.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li><strong>Step 4:</strong> orders without a customer skip the join. <code>unionByName</code> adds them at the end, with an empty <code>region_id</code>.</li><li><strong>Step 5:</strong> customer 1 has its own join. Its side of the customer table is a single row, so it is broadcast.</li><li><strong>Step 6:</strong> each order gets a random number from 0 to 31. Each customer is repeated 32 times, once for each number. So the orders of customer 1 go to many tasks, and each one still finds its customer.</li><li>You must change <strong>both</strong> sides. With a salt only on the left, the rows no longer match.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (real output, Spark 4.0.1):</p>
+<p>The rows in the three biggest parts, with 8 parts. One part is one task:</p>
+<table class="three">
+<thead><tr><th scope="col">Join</th><th scope="col">Biggest parts</th><th scope="col">What you learn</th></tr></thead>
+<tbody>
+<tr><th scope="row">The slow one</th><td>381,180 · 131,960 · 82,200</td><td>Customer 1 is in the first part, and the NULLs are in the second</td></tr>
+<tr><th scope="row">Step 4</th><td>381,180 · 82,200 · 81,960</td><td>The NULLs are gone, and customer 1 is still there</td></tr>
+<tr><th scope="row">Step 5</th><td>82,200 · 81,960 · 81,680</td><td>All parts are equal. This is the shuffled part, without customer 1</td></tr>
+<tr><th scope="row">Step 6</th><td>137,739 · 137,493 · 128,149</td><td>Much better, but not equal: several numbers can meet in one part</td></tr>
+</tbody></table>
+<p>We compared the results: 1,000,000 rows each time, and the same totals. For this measurement we switched off broadcast and adaptive execution, because Spark would have broadcast such a small table by itself.</p>
+</div></details></div><!--/explain-->
+<p class="tip"><strong>Skew in the input, not in a key?</strong> If a few files are very large, or a step made some parts very large, call <code>df.repartition(n)</code> without a column. It spreads the rows equally. But the next join or <code>groupBy</code> brings the rows of one key together again.</p>
+
 <div class="callout ok remember"><p><strong>Remember:</strong> read the first bracketed error class, not the whole stack. The failing line is the action, not necessarily the bug. Bisect with <code>printSchema()</code> and <code>limit().show()</code>, and use the Spark UI's stage task percentiles to spot skew.</p></div>
 <p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/sql-error-conditions.html">Spark error conditions</a> · <a href="https://docs.databricks.com/aws/en/ingestion/file-metadata-column">File metadata column</a> · <a href="https://docs.databricks.com/aws/en/optimizations/spark-ui-guide/long-spark-stage-page">Skew and spill</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
@@ -2862,9 +3241,9 @@ biggest(sk.withColumn(&quot;salt&quot;, (F.rand(7) * 8).cast(&quot;int&quot;)).r
 </div>
 </section>
 
-<!-- ============================== 14. TESTING ============================== -->
+<!-- ============================== 15. TESTING ============================== -->
 <section id="errors">
-<h2><span class="num">14 ·</span> Error decoder</h2>
+<h2><span class="num">15 ·</span> Error decoder</h2>
 <nav class="section-links" aria-label="In this section"><a href="#err-py4j-stage-failure">Error messages</a> · <a href="#slow-no-error">Slow, but no error</a> · <a href="#errors-how">How these were checked</a></nav>
 <div class="glance"><p><strong>In short:</strong> find your message, check the causes <strong>in order</strong>, and stop at the first one that fits.</p><p><strong>Think of it as:</strong> the table at the back of a car manual: this light means that.</p></div>
 <p class="lead">Paste the error you got. Each card gives the causes to check <strong>in order</strong>, how to tell which one you have, and the fix. Most messages were reproduced on Spark 3.5 and 4.1, so the text matches what you see, and the cards say where the wording changed between versions.</p>
@@ -2873,11 +3252,11 @@ biggest(sk.withColumn(&quot;salt&quot;, (F.rand(7) * 8).cast(&quot;int&quot;)).r
 <button type="button" class="chip" data-g="all" aria-pressed="true">All</button><button type="button" class="chip" data-g="wrapper" aria-pressed="false">Wrapped errors</button><button type="button" class="chip" data-g="memory" aria-pressed="false">Memory & executors</button><button type="button" class="chip" data-g="python" aria-pressed="false">Python & pandas</button><button type="button" class="chip" data-g="schema" aria-pressed="false">Schema & reading</button><button type="button" class="chip" data-g="sql" aria-pressed="false">SQL & columns</button><button type="button" class="chip" data-g="write" aria-pressed="false">S3 & writing</button><button type="button" class="chip" data-g="slow" aria-pressed="false">Slow, no error</button>
 </div>
 <p class="err-count" id="err-count" aria-live="polite"></p>
-<div class="callout"><p><strong>First, find the real error.</strong> <code>Py4JJavaError</code>, <code>Job aborted due to stage failure</code> and <code>TASK_WRITE_FAILED</code> are wrappers. Scroll to the first <code>Caused by:</code> line or the first bracketed error class, and search for that. For the short table version, see <a href="#common-errors">Common errors and fixes</a>.</p></div>
+<div class="callout"><p><strong>First, find the real error.</strong> <code>Py4JJavaError</code>, <code>Job aborted due to stage failure</code> and <code>TASK_WRITE_FAILED</code> are wrappers. Scroll to the last <code>Caused by:</code> line of that error, or to the bracketed error class, and search for that. For the short table version, see <a href="#common-errors">Common errors and fixes</a>.</p></div>
 <article class="err" data-g="wrapper">
 <h3 id="err-py4j-stage-failure" class="err-msg"><code>Py4JJavaError: An error occurred while calling o553.count. : org.apache.spark.SparkException: Job aborted due to stage failure</code></h3>
-<p class="err-means">This is a <strong>wrapper</strong>, not the error. <code>Py4JJavaError</code> means “the JVM side failed”; <code>o553.count</code> only names the action that triggered the job. The real cause is the first <code>Caused by:</code> line further down, often hundreds of lines later.</p>
-<p class="err-h">Check in this order</p><ol class="err-causes"><li>Search the log for the first <code>Caused by:</code> (or the first bracketed error class such as <code>[CAST_INVALID_INPUT]</code>) and look that up instead. In our reproduction, a damaged Parquet file showed up as <code>Caused by: org.apache.hadoop.fs.ChecksumException</code> under this exact wrapper.</li><li>Remember lazy evaluation: the failing line is the action (<code>count</code>, <code>write</code>, <code>collect</code>), but the broken step can be any transformation before it.</li><li>If the cause is <code>ExecutorLostFailure</code> or <code>FetchFailedException</code>, the data is fine and an executor died: see those cards.</li></ol>
+<p class="err-means">This is a <strong>wrapper</strong>, not the error. <code>Py4JJavaError</code> means “the JVM side failed”; <code>o553.count</code> only names the action that triggered the job. The real cause is the last <code>Caused by:</code> line of this error, often hundreds of lines later.</p>
+<p class="err-h">Check in this order</p><ol class="err-causes"><li>Find the first failure in the log, and in it the last <code>Caused by:</code> (or the bracketed error class such as <code>[CAST_INVALID_INPUT]</code>) and look that up instead. In our reproduction, a damaged Parquet file showed up as <code>Caused by: org.apache.hadoop.fs.ChecksumException</code> under this exact wrapper.</li><li>Remember lazy evaluation: the failing line is the action (<code>count</code>, <code>write</code>, <code>collect</code>), but the broken step can be any transformation before it.</li><li>If the cause is <code>ExecutorLostFailure</code> or <code>FetchFailedException</code>, the data is fine and an executor died: see those cards.</li></ol>
 <p class="err-h">Find out which one</p><div class="snippet"><div class="snippet-head"><span>Shell · first real cause from a YARN application log</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">yarn logs -applicationId application_1763051804940_0006 \
   | grep -m3 -A2 -E &quot;Caused by|^\[[A-Z_]+&quot;</code></pre></div><div class="snippet"><div class="snippet-head"><span>Python · print only the cause, not the whole stack</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from py4j.protocol import Py4JJavaError
 
@@ -3132,7 +3511,7 @@ pdf[pdf.effective.dt.tz_localize(&quot;UTC&quot;) &lt;= today]                 #
 </section>
 
 <section id="testing">
-<h2><span class="num">15 ·</span> Testing &amp; project layout</h2>
+<h2><span class="num">16 ·</span> Testing &amp; project layout</h2>
 <nav class="section-links" aria-label="In this section"><a href="#code-structure">Structure code</a> · <a href="#unit-tests">Unit tests</a> · <a href="#data-checks">Data checks</a></nav>
 <div class="glance"><p><strong>In short:</strong> put the <strong>rules</strong> in small functions that take a DataFrame and return one. Then a test needs five rows and no cluster.</p><p><strong>Think of it as:</strong> tasting the sauce before you serve 200 guests.</p></div>
 
@@ -3238,9 +3617,9 @@ PYTHONPATH=src python -m pytest -q   # or set pythonpath = ["src"] under [tool.p
 </div>
 </section>
 
-<!-- ============================== 15. APPS ============================== -->
+<!-- ============================== 16. APPS ============================== -->
 <section id="pipeline-apps">
-<h2><span class="num">16 ·</span> End-to-end apps</h2>
+<h2><span class="num">17 ·</span> End-to-end apps</h2>
 <div class="glance"><p><strong>In short:</strong> two small but <strong>complete</strong> jobs. Read them to see how the pieces fit together, then copy one.</p><p><strong>Think of it as:</strong> a model house. You can walk through it before you build your own.</p></div>
 <p class="lead">Two small jobs that tie the guide together: a file delivery becomes a current-state Delta table, and a cleaned dataset becomes a monthly report. Run <a href="#setup">lab setup</a> and <a href="#fixtures">file setup</a> first.</p>
 
@@ -3366,9 +3745,9 @@ build_monthly_revenue(bookings, customers, monthly_path)
 </div>
 </section>
 
-<!-- ============================== 16. REFERENCE ============================== -->
+<!-- ============================== 17. REFERENCE ============================== -->
 <section id="reference">
-<h2><span class="num">17 ·</span> Cheat sheet &amp; production checklist</h2>
+<h2><span class="num">18 ·</span> Cheat sheet &amp; production checklist</h2>
 
 <h3 id="cheat-sheet">Commands you will type every week</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · Cheat sheet</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark.sql import functions as F, Window
@@ -3416,6 +3795,7 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
 <tr><th scope="row">Schemas</th><td>Explicit schemas for CSV and JSON; bad records are quarantined, not dropped. Types are cast deliberately; schema changes are reviewed.</td></tr>
 <tr><th scope="row">Idempotency</th><td>Every load can be re-run safely: <code>MERGE</code> with a sequence guard, <code>replaceWhere</code>, or <code>availableNow</code> streams with checkpoints. No blind appends.</td></tr>
 <tr><th scope="row">Data quality</th><td>Checks on empty inputs, NULL and duplicate keys, and row-count changes. Expectations or <code>CHECK</code> constraints on critical tables.</td></tr>
+<tr><th scope="row">Before the first full run</th><td>Files, join keys, and the plan are <a href="#five-checks">checked</a>. One day of data gives the right result. On a shared cluster, <code>maxExecutors</code> is set.</td></tr>
 <tr><th scope="row">Performance</th><td>No <code>collect()</code>/<code>toPandas()</code> on large data. Small lookups broadcast. File sizes sane (<code>OPTIMIZE</code> or clustering). The plan has been read at least once.</td></tr>
 <tr><th scope="row">Operations</th><td>Deployed with bundles from CI. Jobs have retries, timeouts, and failure alerts. One checkpoint per stream. <code>VACUUM</code> retention matches your time-travel needs.</td></tr>
 <tr><th scope="row">Governance</th><td>Unity Catalog tables with least-privilege grants, ownership by groups, and source-file and ingest-time columns in bronze tables for audit.</td></tr>
@@ -3431,9 +3811,9 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
 </ul>
 </section>
 
-<!-- ============================== 17. REPO ============================== -->
+<!-- ============================== 18. REPO ============================== -->
 <section id="repo-guides">
-<h2><span class="num">18 ·</span> More from this repo</h2>
+<h2><span class="num">19 ·</span> More from this repo</h2>
 <nav class="section-links" aria-label="In this section"><a href="#repo-start">Start here</a> · <a href="#repo-setup">Setup &amp; environments</a> · <a href="#repo-concepts">Core concepts</a> · <a href="#repo-data">SQL, files, and schemas</a> · <a href="#repo-joins">Joins</a> · <a href="#repo-performance">Performance, shuffle, and skew</a> · <a href="#repo-debug">Debug &amp; troubleshoot</a> · <a href="#repo-quality">Compare and profile data</a> · <a href="#repo-pipelines">Pipelines &amp; production</a> · <a href="#repo-aws">AWS: EMR, Glue, S3, Snowflake</a> · <a href="#repo-interview">Review &amp; interview prep</a></nav>
 <p class="lead">Longer notes from the <a href="https://github.com/paramraghavan/sparksql-awsglue">sparksql-awsglue repository</a>, picked by topic. Use them when a section here is too short for your problem. Links open on GitHub.</p>
 
@@ -3531,12 +3911,15 @@ spark.conf.get("spark.sql.shuffle.partitions"); df.select(F.spark_partition_id()
 </section>
 
 <section id="explain-aloud">
-<h2><span class="num">19 ·</span> Explain it aloud</h2>
+<h2><span class="num">20 ·</span> Explain it aloud</h2>
 <p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
-<h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
+<h3 id="explain-aloud-questions">Six questions, and what may come next</h3>
 <details><summary>A Spark job has become very slow. How do you find the cause?</summary><p><strong>It can sound like this:</strong> I open the Spark UI and find the slowest stage. Then I compare its tasks. If one task takes much longer than the others, the data is skewed: one key has too many rows. If all tasks are slow, I look at spill, at the size of the shuffle, and at the number of files. I change one thing and compare the same stage again.</p>
 <p><strong>What may come next:</strong></p>
 <ul><li><strong>How do you fix skew?</strong> I let adaptive execution split the large partitions. If that isn't enough, I broadcast the small table, handle the large key by itself, or add a salt.</li><li><strong>Why not just add machines?</strong> One large key still runs in one task. More machines would wait for it.</li></ul></details>
+<details><summary>What do you check before you run a new job on all the data?</summary><p><strong>It can sound like this:</strong> First I look at the files: how many, and how large. Then I count the rows for each join key on both sides. I look at the NULLs, at the biggest key, and at duplicates. From these counts I can calculate how many rows the join returns, before I run it. Then I read the plan, and run one day. If the result is right, I run everything and write to a test folder first.</p>
+<p><strong>What may come next:</strong></p>
+<ul><li><strong>Why isn't a random sample enough?</strong> Two random samples hold different keys, so the join finds almost nothing. And one very large key may not be in the sample at all. I choose the sample by the key, and I test the largest key by itself.</li><li><strong>How do you calculate the rows of a join?</strong> For each key, the rows on the left times the rows on the right. Then I add them up.</li></ul></details>
 <details><summary>How do you build an incremental load?</summary><p><strong>It can sound like this:</strong> I read only what is new, remove duplicates by key, and keep the newest version of each. Then I use MERGE on the key, and update only if the incoming row is newer. So a late or repeated row does no harm. I save how far I have read only after the write has worked.</p>
 <p><strong>What may come next:</strong></p>
 <ul><li><strong>What about deletes?</strong> The source must send them, for example as a change feed. If not, I compare the keys with a full list from time to time.</li><li><strong>Why remove duplicates before MERGE?</strong> If two source rows match one target row, Delta stops with an error, because it can't know which one to use.</li></ul></details>
