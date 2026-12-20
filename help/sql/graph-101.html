@@ -360,6 +360,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-c10" data-search="friends of friends variable length relationship length hops steps orphan">Find friends of friends</a></th><td><code>-[:KNOWS*2..3]-></code></td></tr>
 <tr><th scope="row"><a href="#g101-cs-paths" data-search="shortest path hops connected">Find the shortest way</a></th><td><code>SHORTEST 1</code></td></tr>
 <tr><th scope="row"><a href="#g101-fraud" data-search="fraud ring mule loop takeover">Find a fraud pattern</a></th><td><code>Seven patterns</code></td></tr>
+<tr><th scope="row"><a href="#g101-work-idea" data-search="fraud alert how neo4j works device dispute simple idea who decides">Understand how a fraud alert works</a></th><td><code>payment → device → other cards</code></td></tr>
+<tr><th scope="row"><a href="#g101-work-all" data-search="alert design all fraud rules schedule queue decide score measure investigator">Raise alerts for every kind of fraud</a></th><td><code>rule → alert → decision → score</code></td></tr>
 <tr><th scope="row"><a href="#g101-mortgage" data-search="mortgage loan alert alerts investigator nightly case">Create fraud alerts for loans</a></th><td><code>(:Alert)-[:ABOUT]->(:Loan)</code></td></tr>
 <tr><th scope="row"><a href="#g101-cards" data-search="credit card fraud alert stream streaming kafka s3 live real time daily monthly shop retailer merchant consumer dispute skimming">Find credit card fraud, live and from S3</a></th><td><code>card_alerts.py</code></td></tr>
 <tr><th scope="row"><a href="#g101-profile" data-search="slow query profile index db hits">Find out why a query is slow</a></th><td><code>PROFILE</code></td></tr>
@@ -2488,29 +2490,66 @@ Customer 3262's phone P1163 is shared with two other customers, both of whom hav
 
 <section id="g101-work">
 <h2><span class="num">14 ·</span> Use it at work</h2>
-<div class="glance"><p><strong>When should I use a graph?</strong> If you need yesterday’s total sales, use Spark SQL. If you need to know whether a new payment shares a device with cards whose owners disputed payments, a graph lets you follow those links directly.</p></div>
-<nav class="section-links" aria-label="In this topic"><a href="#g101-work-read">Read the data</a> · <a href="#g101-work-save">Save the links</a> · <a href="#g101-work-find">Find an anomaly</a> · <a href="#g101-work-review">Review the alert</a> · <a href="#g101-work-labs">Examples and code</a></nav>
-<p>At 11:05 on March 1, card <strong>C-808</strong> pays <strong>350.00</strong> online. The amount alone tells us little. Has anyone else used this device for a payment they later disputed?</p>
-<pre class="explain-out" tabindex="0">S3 history + live payments
-          ↓
-    Spark reads and cleans the rows
-          ↓
-    Neo4j stores the links
-          ↓
-    A Cypher query counts other affected cards
-          ↓
-    A reviewer checks the alert</pre>
-<p>SQL can answer this question too. A graph becomes useful when you keep asking follow-up questions. Which other cards used the device? Which shops did those cards visit? You can start at a different point and follow the links you already saved.</p>
-
-<h3 id="g101-work-read">1. Where do the rows come from?</h3>
-<p>On AWS, you can run the PySpark job in Glue. The job reads earlier payments and disputes from Parquet files in S3. A streaming job reads incoming payments in small batches. The practice lab uses local files for both sources.</p>
-<table class="three"><thead><tr><th scope="col">Source</th><th scope="col">Example row</th><th scope="col">What it tells us</th></tr></thead><tbody>
-<tr><th scope="row">Payment history</th><td>Feb 19 · P-50003 · C-771 · D-THIEF</td><td>Card C-771 used this device.</td></tr>
-<tr><th scope="row">Disputes</th><td>Feb 20 · P-50003</td><td>The cardholder later disputed that payment.</td></tr>
-<tr><th scope="row">Live payments</th><td>Mar 1 · L-12 · C-808 · D-THIEF</td><td>A different card now uses the same device.</td></tr>
+<div class="glance"><p><strong>In short:</strong> one payment may look normal, but its <strong>links</strong> may not. Neo4j saves the links between cards, payments, devices, and shops. A short question follows them, and saves an <strong>alert</strong>. A person decides.</p><p><strong>Think of it as:</strong> a detective's board. Each photo alone says little. The strings between the photos show who is connected.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-work-idea">The idea</a> · <a href="#g101-work-try">Try it</a> · <a href="#g101-work-who">Who does what?</a> · <a href="#g101-work-read">Read the data</a> · <a href="#g101-work-save">Save the links</a> · <a href="#g101-work-find">Find</a> · <a href="#g101-work-review">Review</a> · <a href="#g101-work-findings">Other findings</a> · <a href="#g101-work-all">All alerts</a> · <a href="#g101-work-labs">Examples and code</a></nav>
+<h3 id="g101-work-idea">How does Neo4j help to find fraud?</h3>
+<p>On 1 March at 11:05, card <strong>C-808</strong> pays 350.00 online. Look at this payment alone: the amount is normal, and nobody has complained about the card. Nothing to see.</p>
+<p>Now look at the <strong>device</strong>, the computer or phone that was used:</p>
+<figure class="diagram"><svg viewBox="0 0 400 206" width="520" height="268" style="max-width:100%;height:auto" role="img" aria-label="Three boxes on the left are cards whose owners later disputed a payment: C-771, C-341, and 22 more. All are linked to one device in the middle. On the right, the new payment of card C-808 is linked to the same device." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><path d="M110 41L166 103" stroke="#b3471f" stroke-width="2"/><path d="M110 103L166 103" stroke="#b3471f" stroke-width="2"/><path d="M110 165L166 103" stroke="#b3471f" stroke-width="2"/><path d="M290 103L234 103" stroke="#284586" stroke-width="2.4" stroke-dasharray="5 4"/><text x="58" y="12" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">February</text><text x="342" y="73" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">1 March</text><rect x="6" y="19" width="104" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="58" y="38" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">C-771</text><text x="58" y="54" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">later disputed</text><rect x="6" y="81" width="104" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="58" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">C-341</text><text x="58" y="116" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">later disputed</text><rect x="6" y="143" width="104" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="58" y="162" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">22 more cards</text><text x="58" y="178" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">later disputed</text><circle cx="200" cy="103" r="35" fill="#fff6e0" stroke="#b7791f" stroke-width="2"/><text x="200" y="100" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">one device</text><text x="200" y="115" font-size="10" font-weight="400" text-anchor="middle" fill="#4b5973">D-847291</text><rect x="290" y="81" width="104" height="44" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="342" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">C-808</text><text x="342" y="116" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">new payment</text></svg><figcaption>24 other cards paid from the same device. Later, their owners said: "This wasn't me." Such a complaint is called a dispute.</figcaption></figure>
+<p><strong>The payment looks fine. Its neighbors don't.</strong> That is what a graph is good at. It works in four steps:</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">What happens in Neo4j</th><th scope="col">For C-808</th></tr></thead><tbody>
+<tr><th scope="row">1. Save the links</th><td>Each card, payment, and device is a node. <code>MADE</code> and <code>ON</code> link them</td><td>The card made a payment, and the payment came from device <code>D-847291</code></td></tr>
+<tr><th scope="row">2. Follow the links</th><td>A rule starts at the new payment, goes to its device, and on to other cards</td><td>24 other cards with disputes</td></tr>
+<tr><th scope="row">3. Save an alert</th><td>If the rule finds enough, it saves an alert, <strong>with the reason</strong></td><td>"Same device as 24 cards with a disputed payment"</td></tr>
+<tr><th scope="row">4. Learn</th><td>A person checks, and the answer is saved, too. The next check can use it</td><td>The owner of C-808 is asked: was this you?</td></tr>
 </tbody></table>
-<p><strong>What connects the rows?</strong> The payment ID connects the dispute to the old payment. The device ID connects the old payment to the new one. <code>D-THIEF</code> is a made-up ID in the lab. The rule never checks its name.</p>
-<p>Start by loading enough history for the rules you plan to run. Then load each new batch. At night, read the day’s file again to catch missing payments and apply disputes received so far. Keep the original files in S3 so you can rebuild the graph.</p>
+<div class="callout" role="note"><p><strong>When should I use a graph?</strong> If you need yesterday's total sales, use Spark SQL. If you need to know whether a new payment shares a device with cards whose owners disputed payments, a graph lets you follow those links directly.</p></div>
+
+<h3 id="g101-work-try">Try it in two minutes</h3>
+<p>You need only <a href="#g101-docker">Neo4j</a>, no Spark and no lab. Paste each part into <a href="#g101-where">Neo4j Browser</a>. First, three cards that use one device. Ana and Ben have disputed their payments. Cara's payment is new:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. Save three cards and one device <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MERGE (d:OnlineDevice {id: 'try-D1'})
+WITH d
+UNWIND [['try-Ana', 'try-P1', true], ['try-Ben', 'try-P2', true], ['try-Cara', 'try-P3', false]] AS row
+MERGE (c:Card {id: row[0]})
+MERGE (p:Payment {id: row[1]})
+SET p.disputed_on = CASE WHEN row[2] THEN date('2026-02-20') END
+MERGE (c)-[:MADE]-&gt;(p)
+MERGE (p)-[:ON]-&gt;(d);</code></pre></div>
+<p>Now ask: do at least two <em>other</em> cards have a disputed payment on this device?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. Follow the links <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (me:Card)-[:MADE]-&gt;(:Payment {id: 'try-P3'})-[:ON]-&gt;(d:OnlineDevice)
+MATCH (d)&lt;-[:ON]-(p:Payment)&lt;-[:MADE]-(other:Card)
+WHERE p.disputed_on IS NOT NULL AND other &lt;&gt; me
+WITH me, d, collect(DISTINCT other.id) AS others
+WHERE size(others) &gt;= 2
+RETURN me.id AS check_this_card, d.id AS device, others AS because_of;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">check_this_card   device   because_of
+try-Cara          try-D1   [try-Ana, try-Ben]</pre>
+<p>Read it as a sentence: "Check Cara's card, because Ana and Ben had trouble on the same device." Every real fraud rule in this topic works like this: <strong>start at one thing, follow the links, count, and give the reason.</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Clean up <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Card|Payment|OnlineDevice) WHERE n.id STARTS WITH 'try-' DETACH DELETE n;</code></pre></div>
+
+<h3 id="g101-work-who">Who does what?</h3>
+<p>Neo4j doesn't know who is a thief. It only follows the rule that people gave it:</p>
+<table class="three"><thead><tr><th scope="col">Who or what</th><th scope="col">Its job</th><th scope="col">For the payment of C-808</th></tr></thead><tbody>
+<tr><th scope="row">Web shop or app</th><td>Sends a device id with each online payment</td><td><code>D-847291</code>. It is only a name for one computer or phone</td></tr>
+<tr><th scope="row">Card owner</th><td>Says "this wasn't me"</td><td>24 owners did, in February</td></tr>
+<tr><th scope="row">Fraud team</th><td>Chooses the rule and its limit</td><td>At least two other cards with disputes</td></tr>
+<tr><th scope="row">Spark</th><td>Reads and cleans the rows, and sends them to Neo4j. Then the Python job starts the rules</td><td>One row: card, device, amount, time</td></tr>
+<tr><th scope="row">Neo4j</th><td>Keeps the links, and runs the rule</td><td>It counts 24, and saves the alert</td></tr>
+<tr><th scope="row">Investigator</th><td>Decides</td><td>Is it a shared computer, or a thief?</td></tr>
+</tbody></table>
+<p><strong>Can Spark SQL do this, too?</strong> Yes. It joins payments to other payments on the device, joins the disputes, and counts the cards. The graph helps when you keep asking: which other cards used the device? Which shops did they visit? The links are already saved, so you can start anywhere and go on.</p>
+
+<p>The next four parts follow this one payment through a real pipeline.</p>
+<h3 id="g101-work-read">1. Where do the rows come from?</h3>
+<p>From two places. <strong>Files in S3</strong> hold the old payments and the disputes. A <strong>stream</strong> brings new payments in small batches. On AWS, the PySpark job can run in Glue. The practice lab uses local files for both.</p>
+<table class="three"><thead><tr><th scope="col">Source</th><th scope="col">Example row</th><th scope="col">What it tells us</th></tr></thead><tbody>
+<tr><th scope="row">Payment history</th><td>Feb 19 · P-50003 · C-771 · D-847291</td><td>Card C-771 used this device.</td></tr>
+<tr><th scope="row">Disputes</th><td>Feb 20 · P-50003</td><td>The cardholder later disputed that payment.</td></tr>
+<tr><th scope="row">Live payments</th><td>Mar 1 · L-12 · C-808 · D-847291</td><td>A different card now uses the same device.</td></tr>
+</tbody></table>
+<p><strong>What connects the rows?</strong> The payment id connects the dispute to the old payment. The device id connects the old payment to the new one, <code>L-12</code>.</p>
+<p>Load enough history first. Then load each new batch. At night, read the file of the day again: it adds payments that the stream missed, and new disputes. Keep the original files in S3, so that you can build the graph again.</p>
 
 <details><summary>See how Spark reads one day from S3 and writes it to Neo4j</summary>
 <p>This example assumes the lab’s Spark session, Neo4j connector and loader functions are configured. Set <code>LAKE</code> to your S3 location. The job needs permission to read the files and a network connection to Neo4j.</p>
@@ -2524,46 +2563,384 @@ load_disputes(day)</code></pre></div>
 </details>
 
 <h3 id="g101-work-save">2. What gets saved in Neo4j?</h3>
-<p>Spark keeps the IDs, time, amount and other fields the rules need. Use a card token in place of a card number. Remove duplicate payment IDs within the batch and skip missing device IDs so unrelated payments never share an “unknown” device.</p>
-<p>The Spark connector sends rows to Neo4j when the job calls <code>.save()</code>. The write query uses <code>MERGE</code> to find or create each node and link. The two payments have different IDs, but both point to <strong>one device</strong>.</p>
+<p>The two payments have different ids, but both point to <strong>one device</strong>:</p>
 <pre class="explain-out" tabindex="0">(C-771) ──MADE──▶ (P-50003) ──ON──┐
-                  disputed Feb 20 ├──▶ (D-THIEF)
+                  disputed Feb 20 ├──▶ (D-847291)
 (C-808) ──MADE──▶ (L-12) ─────ON──┘</pre>
-<p>The dispute job finds P-50003 by ID and sets <code>disputed_on</code> on that payment. These nodes, links and dates stay in Neo4j after Spark finishes. When L-12 arrives, the job can query the stored history without rereading February’s files.</p>
+<ul>
+  <li><strong>New or known?</strong> <code>MERGE</code> finds a node, or creates it. So the device is saved once, for all its payments.</li>
+  <li><strong>A dispute</strong> sets the date <code>disputed_on</code> on the old payment.</li>
+  <li><strong>Everything stays</strong> in Neo4j after Spark has finished. When <code>L-12</code> arrives, nobody has to read the files of February again.</li>
+  <li><strong>Before you save:</strong> remove payments that came twice. Use a token, never the card number. Leave out a missing device id, or all payments without one would share a device called "unknown".</li>
+</ul>
 
-<h3 id="g101-work-find">3. How do we spot an anomaly?</h3>
-<p>An <strong>anomaly</strong> is something unusual enough to check. Here we define a rule in advance. Flag a payment when <strong>at least two other cards</strong> have disputed payments on the same device.</p>
+<h3 id="g101-work-find">3. Why does this payment trigger an alert?</h3>
+<p>The rule is: flag a payment when <strong>at least two other cards</strong> have disputed payments on the same device.</p>
 <ol>
-  <li>Start at L-12 and follow <code>ON</code> to its device.</li>
-  <li>Follow the links back to payments on that device. Keep only payments with a dispute date and exclude C-808.</li>
-  <li>Count distinct cards. Even if C-771 had five disputes, it would count as one card.</li>
+  <li>Start at <code>L-12</code>, and follow <code>ON</code> to its device.</li>
+  <li>Go back from the device to its other payments. Keep only those with a dispute, and leave out C-808 itself.</li>
+  <li>Count the <strong>cards</strong>, not the disputes. If C-771 had five disputes, it would still count as one.</li>
 </ol>
-<p>The two payments in the drawing give us <strong>one</strong> other card, so they alone would produce no alert. The full lab history gives us <strong>24</strong>. That crosses the threshold.</p>
-<details><summary>See the Cypher that counts the other cards for L-12</summary>
+<pre class="explain-out" tabindex="0">Other cards with disputes on D-847291     Result for L-12
+ 1   Only C-771                           No alert
+ 2   C-771 and one more card              Alert
+24   Full lab history                     Alert</pre>
+<p><strong>What exactly gets flagged?</strong> Only this payment, as something to check. The rule doesn't say that the device is stolen, or that the card owner is a thief. In the lab, the rule is called <code>bad device</code>. That is only its name.</p>
+<details><summary>See how Neo4j applies the threshold to L-12</summary>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Read the saved links after loading the card lab</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(:Payment {id: 'L-12'})-[:ON]-&gt;(d:OnlineDevice)
 MATCH (other:Card)-[:MADE]-&gt;(p:Payment)-[:ON]-&gt;(d)
 WHERE other &lt;&gt; c AND p.disputed_on IS NOT NULL
-RETURN c.id AS card, d.id AS device, count(DISTINCT other) AS other_cards</code></pre></div>
-<pre class="explain-out" tabindex="0">card    device    other_cards
-C-808   D-THIEF   24</pre>
-<p>This query shows the count. The <a href="#g101-cards-live">live rule</a> also applies the threshold and returns a reason for the alert.</p></details>
-<p>Other rules look for different patterns. Five purchases in ten minutes is unusual activity on <em>one card</em>. Many affected cards visiting <em>one shop</em> before later disputes is a shared connection. Spark can count the first. The graph helps investigate the second.</p>
+WITH c, count(DISTINCT other) AS other_cards
+WHERE other_cards &gt;= 2
+RETURN c.id AS card, other_cards</code></pre></div>
+<pre class="explain-out" tabindex="0">card    other_cards
+C-808   24</pre>
+<p>The first <code>MATCH</code> finds the device from L-12. The second uses that same device, <code>d</code>, to find other payments. <code>WHERE other_cards &gt;= 2</code> is the decision point. Below two, this query returns no row. The <a href="#g101-cards-live">full live rule</a> checks the whole batch and supplies the alert reason.</p></details>
 
 <h3 id="g101-work-review">4. What happens after a rule fires?</h3>
-<p>The query returns a result. The job saves it as an <code>Alert</code> node linked to the card. It uses the card, rule and day as the key so the nightly replay can find the same alert.</p>
+<p>Neo4j saves an <code>Alert</code> node, linked to the card:</p>
 <pre class="explain-out" tabindex="0">Card     C-808
 Rule     bad device
 Reason   24 other cards had disputed payments on this device
 Status   new</pre>
-<p><strong>An alert is a request to investigate.</strong> A shared computer could explain the connection. A reviewer checks the payment history and, if appropriate, asks the cardholder whether they made the purchase. Record the outcome as confirmed fraud, legitimate activity or unresolved. Keep unresolved cases separate when measuring how often the rule was right.</p>
-<p>The card lab stops at saving alerts. At work, send new alerts to a review queue and use reviewed cases to test the threshold. The graph stores the evidence. Your team defines the rule and decides how to act.</p>
+<ul>
+  <li><strong>No repeats.</strong> The key is the card, the rule, and the day. If the rule runs again at night, it finds the same alert.</li>
+  <li><strong>A person checks.</strong> The reviewer looks at the history, and asks the owner. A library computer could explain it, too.</li>
+  <li><strong>Save the answer:</strong> fraud, fine, or still open. Then you can count how often each rule was right, and change its limit. Don't count the open cases.</li>
+</ul>
+<p>The card lab stops after saving the alert. The <a href="#g101-mortgage">mortgage example</a> goes on: a person decides, and the next night's check uses the answer.</p>
 
+<h3 id="g101-work-findings">5. What else can we find?</h3>
+<p>The device rule is only one. The card lab finds six more things. <strong>Counting many rows? Start with Spark SQL. Following links? Start with Neo4j.</strong> Both tools can answer all of these questions:</p>
+<table class="three"><thead><tr><th scope="col">Question</th><th scope="col">What the card lab found</th><th scope="col">Where to start at work</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#g101-find-fast">How fast?</a></th><td>C-300 made six payments in ten minutes.</td><td>Spark SQL for rolling counts</td></tr>
+<tr><th scope="row"><a href="#g101-find-travel">How far?</a></th><td>Boston to Denver in 40 minutes. A second pair appeared overnight.</td><td>Spark SQL for payment pairs</td></tr>
+<tr><th scope="row"><a href="#g101-work-find">Same device?</a></th><td>24 other cards had disputes on L-12’s device.</td><td>Neo4j for connected cards</td></tr>
+<tr><th scope="row"><a href="#g101-find-shop">Same earlier shop?</a></th><td>26 of 136 cards at Corner Fuel had qualifying later disputes.</td><td>Neo4j to trace earlier visits</td></tr>
+<tr><th scope="row"><a href="#g101-find-risk">Who else visited?</a></th><td>86 cards met the follow-up criteria.</td><td>Neo4j to trace back from the alert</td></tr>
+<tr><th scope="row"><a href="#g101-find-rate">Too many disputes?</a></th><td>28 of 385 payments at Bargain Phones were disputed.</td><td>Spark SQL for monthly rates</td></tr>
+<tr><th scope="row"><a href="#g101-find-ring">Coordinated spending?</a></th><td>Six holders used one device to pay Gift Card Hut.</td><td>Neo4j to connect holders, devices and shops</td></tr>
+</tbody></table>
+<p><strong>Try the queries.</strong> First run the <a href="#g101-cards">credit card lab</a>, in a practice database, because it deletes its own data before it starts. Then open a question below. These queries only read. Each drawing shows a few rows, but the counts use all the data. The limits are examples: test them on your own cases.</p>
+<details class="deep"><summary>Rapid payments · Did someone test the card?</summary>
+<p id="g101-find-fast"><strong>Sample data.</strong> On March 1, C-300 made five payments of 1.00 from 10:01 to 10:05. At 10:06 it spent 900.00.</p>
+<pre class="explain-out" tabindex="0">(C-300) ──MADE──▶ (L-3, 10:01, 1.00)
+        ──MADE──▶ (L-4 through L-7, four more payments)
+        ──MADE──▶ (L-8, 10:06, 900.00)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Rapid payments</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card {id: 'C-300'})-[:MADE]-&gt;(p:Payment)
+WHERE date(p.at) = date('2026-03-01')
+WITH c, p, COUNT {
+  (c)-[:MADE]-&gt;(q:Payment)
+  WHERE p.at - duration('PT10M') &lt;= q.at &lt;= p.at
+} AS payments
+WHERE payments &gt;= 5
+RETURN p.id AS payment, p.at AS at_time, payments ORDER BY at_time</code></pre></div>
+<p><strong>How to read the result.</strong> For each payment, look back ten minutes and include that payment. L-7 reaches five. L-8 reaches six. The live job takes the maximum and saves one alert. The amounts suggest card testing, but the rule checks frequency alone.</p>
+<p><strong>Which tool?</strong> Use Spark SQL for a rolling count per card across a large file. The lab uses Neo4j to check a small batch against payments already stored for each card.</p>
+</details>
+<details class="deep"><summary>Impossible travel · What did the stream miss?</summary>
+<p id="g101-find-travel"><strong>Sample data.</strong> C-42 paid in Boston at 10:00 and Denver at 10:40. C-77 paid in Chicago at 11:00 and Miami at 11:30. The offline Miami terminal sent L-15 only in the daily file.</p>
+<pre class="explain-out" tabindex="0">(Boston)  ◀─AT─ (L-9)  ◀─MADE─ (C-42) ─MADE─▶ (L-10) ─AT─▶ (Denver)
+(Chicago) ◀─AT─ (L-11) ◀─MADE─ (C-77) ─MADE─▶ (L-15) ─AT─▶ (Miami)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Impossible travel</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (s:Shop)&lt;-[:AT]-(p:Payment)&lt;-[:MADE]-(c:Card)
+      -[:MADE]-&gt;(q:Payment)-[:AT]-&gt;(t:Shop)
+WHERE c.id IN ['C-42', 'C-77'] AND date(p.at) = date('2026-03-01')
+  AND NOT p.online AND NOT q.online
+  AND p.at &lt; q.at &lt;= p.at + duration('PT12H')
+WITH c, s, t, duration.inSeconds(p.at, q.at).seconds / 60.0 AS mins,
+     toInteger(point.distance(s.place, t.place) / 1000) AS km
+WHERE km &gt; 50 + 900 * mins / 60.0
+RETURN c.id, s.city, t.city, mins, km</code></pre></div>
+<p><strong>How to read the result.</strong> The query compares each pair once, earlier payment first. C-42’s shops are 2,844 km apart, above the 650 km allowance. C-77’s shops are 1,919 km apart, above 500 km. The second alert appears only after both payments arrive. Verify timestamps and shop coordinates before acting.</p>
+<p><strong>Which tool?</strong> Use Spark SQL to compare pairs by card and time across a day. In Neo4j, start from one card to inspect both shops and nearby payments.</p>
+</details>
+<details class="deep"><summary>Possible card skimming · Where did the cards overlap?</summary>
+<p id="g101-find-shop"><strong>Sample data.</strong> C-771 spent 40.00 at Corner Fuel on February 4. It spent 600.00 online at S-21 on February 19 and disputed that charge on February 20. C-341 also visited Corner Fuel before a disputed purchase.</p>
+<pre class="explain-out" tabindex="0">(S-17) ◀─AT─ (P-50002) ◀─MADE─ (C-771) ─MADE─▶ (P-50003, disputed)
+(S-17) ◀─AT─ (P-50046) ◀─MADE─ (C-341) ─MADE─▶ (P-50047, disputed)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible card skimming</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(bad:Payment)
+WHERE date('2026-02-15') &lt;= bad.disputed_on &lt;= date('2026-03-01')
+WITH c, min(bad.at) AS first_bad
+MATCH (c)-[:MADE]-&gt;(before:Payment)-[:AT]-&gt;(shop:Shop)
+WHERE first_bad - duration('P30D') &lt;= before.at &lt; first_bad AND NOT before.online
+WITH shop, count(DISTINCT c) AS victims, min(before.at) AS since
+WHERE victims &gt;= 5
+WITH shop, victims, COUNT { MATCH (shop)&lt;-[:AT]-(p:Payment)&lt;-[:MADE]-(x:Card)
+                            WHERE p.at &gt;= since RETURN DISTINCT x } AS all_cards
+WHERE victims &gt;= 0.1 * all_cards
+RETURN shop.id AS about, 'cards copied here?' AS rule, '2026-03-01' AS day,
+       toString(victims) + ' of ' + all_cards + ' cards were misused later' AS reason</code></pre></div>
+<p><strong>How to read the result.</strong> Start from recent dispute reports. For each card, look back 30 days from its earliest qualifying disputed purchase to find in-person visits. Count each card once per shop. Corner Fuel has 26 qualifying cards among 136 cards seen since the earliest qualifying visit. That is 19.1%, above both cutoffs of five cards and 10%. This is a lead about a shared location. The data cannot establish where a card was copied.</p>
+<p><strong>Which tool?</strong> Choose Neo4j to follow disputes back to earlier shops and investigate the overlap. Spark SQL works for a scheduled report using a join by card ID and a group by shop.</p>
+</details>
+<details class="deep"><summary>Potential exposure · Which other cards should we monitor?</summary>
+<p id="g101-find-risk"><strong>Sample data.</strong> C-47 visited Corner Fuel on February 13 (P-1199). C-107 visited on February 25 (P-2685). Neither card has a recorded dispute in the lab.</p>
+<pre class="explain-out" tabindex="0">(Alert) ─ABOUT─▶ (S-17) ◀─AT─ (P-1199) ◀─MADE─ (C-47)
+                  (S-17) ◀─AT─ (P-2685) ◀─MADE─ (C-107)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Potential exposure</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (:Alert {rule: 'cards copied here?'})-[:ABOUT]-&gt;(shop:Shop)&lt;-[:AT]-(p:Payment)&lt;-[:MADE]-(c:Card)
+WHERE date(p.at) &gt;= date('2026-03-01') - duration('P30D') AND NOT p.online
+  AND NOT EXISTS { (c)-[:MADE]-&gt;(bad:Payment) WHERE bad.disputed_on IS NOT NULL }
+RETURN shop.name AS shop, count(DISTINCT c) AS cards_to_watch,
+       collect(DISTINCT c.id)[0..5] AS sample_ids</code></pre></div>
+<p><strong>How to read the result.</strong> Start with the saved shop alert. Keep in-person visits from January 30 onward and exclude any card with a disputed payment. The result is <strong>86 cards to monitor</strong>. Subtracting 26 from 136 gives the wrong answer because the visit dates, online filter and dispute criteria differ. This list does not establish fraud.</p>
+<p><strong>Which tool?</strong> Use Neo4j for this follow-up starting at an alert. For a recurring export, Spark SQL can join visits to flagged shops and use a left anti join to exclude cards with disputes.</p>
+</details>
+<details class="deep"><summary>High dispute rate · Is this shop unusual for its size?</summary>
+<p id="g101-find-rate"><strong>Sample data.</strong> At Bargain Phones (S-44), February payments P-50084 and P-20466 were disputed. P-59 was not. To compare shops fairly, include all February payments.</p>
+<pre class="explain-out" tabindex="0">(P-50084, disputed) ──AT──▶ (S-44)
+(P-20466, disputed) ──AT──▶ (S-44)
+(P-59, no dispute)  ──AT──▶ (S-44)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · High dispute rate</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Payment)-[:AT]-&gt;(s:Shop)
+WHERE date('2026-02-01') &lt;= date(p.at) &lt; date('2026-03-01')
+WITH s, count(p) AS n, count(p.disputed_on) AS disputed
+WITH collect({shop: s.id, n: n, bad: disputed}) AS shops,
+     1.0 * sum(disputed) / sum(n) AS baseline
+UNWIND shops AS row
+WITH row, baseline, 1.0 * row.bad / row.n AS rate
+WHERE row.bad &gt;= 10 AND rate &gt;= 5 * baseline
+RETURN row.shop, row.bad, row.n, 100 * rate AS pct, 100 * baseline AS all_pct</code></pre></div>
+<p><strong>How to read the result.</strong> Bargain Phones had 28 disputes out of 385 payments (7.27%). Across all shops, 84 of 24,021 payments were disputed (about 0.35%). The shop clears both tests, at least ten disputes and five times the overall rate. Check complaints and delivery records to understand why.</p>
+<p><strong>Which tool?</strong> <strong>Spark SQL found this alert in the lab.</strong> It groups the whole month by shop and writes the result to Neo4j. The Cypher above shows the equivalent calculation on the loaded graph.</p>
+</details>
+<details class="deep"><summary>Possible fraud ring · Are several people paying the same shop?</summary>
+<p id="g101-find-ring"><strong>Sample data.</strong> On February 5 and 6, C-1900 and C-1901 each paid 480.00 at Gift Card Hut. Their payments used the same device. The full month includes four more holders on it.</p>
+<pre class="explain-out" tabindex="0">(H-1900) ─HOLDS─▶ (C-1900) ─MADE─▶ (P-50164) ─AT─▶ (S-52)
+                                      │ ON
+                                      ▼
+                                 (same device)
+                                      ▲
+                                      │ ON
+(H-1901) ─HOLDS─▶ (C-1901) ─MADE─▶ (P-50165) ─AT─▶ (S-52)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible fraud ring</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (d:OnlineDevice)&lt;-[:ON]-(p:Payment)&lt;-[:MADE]-(:Card)&lt;-[:HOLDS]-(h:Holder), (p)-[:AT]-&gt;(shop:Shop)
+WHERE date('2026-02-01') &lt;= date(p.at) &lt; date('2026-03-01')
+WITH d, shop, count(DISTINCT h) AS people, sum(p.amount) AS here
+WITH d, collect({shop: shop, people: people, here: here}) AS shops, sum(here) AS total
+UNWIND shops AS s
+WITH s, total
+WHERE s.people &gt;= 4 AND s.here &gt;= 0.8 * total
+RETURN s.shop.id AS about, 'one device, many people' AS rule, '2026-02' AS day,
+       toString(s.people) + ' people use one device, and pay nearly only here' AS reason</code></pre></div>
+<p><strong>How to read the result.</strong> Group by device and shop. Count distinct holders, then divide spending at that shop by all spending on the device. Six people made 24 payments totaling 11,520.00, all at S-52. The rule requires four people and 80% of spending. A library computer used at many shops can fail the second test even with many users.</p>
+<p><strong>Which tool?</strong> Use Neo4j to inspect how holders, cards, devices and shops connect. Use Spark SQL for recurring totals when those relationships are already columns in one table.</p>
+</details>
+<details class="deep"><summary>More banking examples · Transfers, shared identities and account takeover</summary>
+<p>These examples use the <a href="#g101-fraud-town">tiny town in Section 10</a>. Its people send money directly to one another. Days are numbers. Use a separate practice database because the town setup deletes <code>Shop</code> nodes also used by the card lab. These patterns suggest questions for review. They do not establish intent.</p>
+<details class="deep"><summary>Possible laundering · Where did the money go next?</summary>
+<p id="g101-find-chain"><strong>Sample data.</strong> Kim sent Noa 500 on day 5. Noa sent Olga 1,450 on day 6.</p>
+<pre class="explain-out" tabindex="0">(Kim) ──500, day 5──▶ (Noa) ──1,450, day 6──▶ (Olga)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible laundering</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Person {name: 'Kim'})-[x:SENT]-&gt;(b:Person)-[y:SENT]-&gt;(c:Person)
+WHERE x.day &lt; y.day &lt;= x.day + 2 AND a &lt;&gt; c
+RETURN a.name, b.name, c.name, x.amount, y.amount</code></pre></div>
+<p><strong>How to read the result.</strong> Noa forwarded more than Kim sent. Check other incoming transfers before drawing conclusions. The path shows the order of payments. It cannot tell us which funds paid Olga.</p>
+<p><strong>Which tool?</strong> Use Spark SQL for a fixed two-transfer join. Use Neo4j when a reviewer needs to follow additional recipients or branches.</p>
+</details>
+<details class="deep"><summary>Possible money mule · Who forwards most of what they receive?</summary>
+<p id="g101-find-mule"><strong>Sample data.</strong> Kim and Leo sent Noa 500 and 400 on day 5. Mia sent 600 on day 6. Noa sent Olga 1,450 on day 6.</p>
+<pre class="explain-out" tabindex="0">(Kim) ─500─┐
+(Leo) ─400─┼─▶ (Noa) ─1,450─▶ (Olga)
+(Mia) ─600─┘</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible money mule</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (from:Person)-[in:SENT]-&gt;(p:Person)-[out:SENT]-&gt;(to:Person)
+WHERE out.day - 1 &lt;= in.day &lt;= out.day
+WITH p, out, to, count(DISTINCT from) AS senders, sum(in.amount) AS came_in
+WHERE senders &gt;= 3
+  AND out.amount &gt;= 0.9 * came_in
+RETURN p.name AS mule, senders, came_in,
+       out.amount AS went_out, to.name AS paid_to;</code></pre></div>
+<p><strong>How to read the result.</strong> Three senders contributed 1,500. Noa sent 96.7% of that amount to Olga, above the 90% threshold. Day-level data cannot tell whether Mia paid before Noa sent the money. Check timestamps. <a href="#g101-f4">See the account-level example.</a></p>
+<p><strong>Which tool?</strong> Use Spark SQL for regular inflow and outflow totals. Use Neo4j to investigate who supplied the funds and where the recipient sent money next.</p>
+</details>
+<details class="deep"><summary>Circular transfers · Did money return to the sender?</summary>
+<p id="g101-find-cycle"><strong>Sample data.</strong> Pia sent 1,000 on day 1. Quin forwarded 970 on day 2. Rob paid Pia 940 on day 3.</p>
+<pre class="explain-out" tabindex="0">(Pia) ─1,000─▶ (Quin) ─970─▶ (Rob) ─940─▶ (Pia)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Circular transfers</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Person)-[s1:SENT]-&gt;(b:Person)-[s2:SENT]-&gt;(c:Person)-[s3:SENT]-&gt;(a)
+WHERE s1.day &lt; s2.day &lt; s3.day
+RETURN [a.name, b.name, c.name, a.name] AS loop,
+       [s1.amount, s2.amount, s3.amount] AS amounts;</code></pre></div>
+<p><strong>How to read the result.</strong> The path ends at the original person, in increasing day order. Check the purpose of the payments. A refund or repayment can also close a loop. <a href="#g101-f5">See longer loops.</a></p>
+<p><strong>Which tool?</strong> Use Neo4j to look for loops of different lengths. For exactly three transfers, Spark SQL can join the transfers table to itself twice.</p>
+</details>
+<details class="deep"><summary>Possible synthetic identities · What links these profiles?</summary>
+<p id="g101-find-identity"><strong>Sample data.</strong> Gus and Hana share phone 2. Hana and Ivan share address 3. Ivan and Jon share laptop 4.</p>
+<pre class="explain-out" tabindex="0">(Gus) — phone 2 — (Hana) — address 3 — (Ivan) — laptop 4 — (Jon)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible synthetic identities</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (gus:Person {name: 'Gus'})-[:USES*2..6]-(other:Person)
+RETURN collect(DISTINCT other.name) AS same_group_as_gus;</code></pre></div>
+<p><strong>How to read the result.</strong> Each shared item takes two links to cross. Within six links Gus reaches Hana, Ivan and Jon. Verify their identities and exclude ordinary households or public devices. <a href="#g101-f3">See the larger group check.</a></p>
+<p><strong>Which tool?</strong> Use Spark SQL for one shared value. Use Neo4j for a chain that switches between phones, addresses and devices.</p>
+</details>
+<details class="deep"><summary>Connection to a confirmed case · What do two people share?</summary>
+<p id="g101-find-known"><strong>Sample data.</strong> Eve has a confirmed fraud record in the practice data. Eve and Finn both use phone 1.</p>
+<pre class="explain-out" tabindex="0">(Eve) ─USES─▶ (phone 1) ◀─USES─ (Finn)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Connection to a confirmed case</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (bad:Person {known_fraud: true})-[:USES]-&gt;(t:Thing)&lt;-[:USES]-(p:Person)
+RETURN p.name AS check_this_person, t.name AS shared, bad.name AS known_fraud;</code></pre></div>
+<p><strong>How to read the result.</strong> Finn appears because of one shared phone. Check for a family phone or a reassigned number before escalating. <a href="#g101-f2">See how to exclude widely shared values.</a></p>
+<p><strong>Which tool?</strong> Use Spark SQL for a direct match against a list. Use Neo4j to inspect the exact connections and look for independent supporting evidence.</p>
+</details>
+<details class="deep"><summary>Possible account takeover · Did two accounts change together?</summary>
+<p id="g101-find-takeover"><strong>Sample data.</strong> Wes and Xia joined on day 1. Both started using laptop 9 on day 30 and sent Yan 2,000 and 1,800 that day.</p>
+<pre class="explain-out" tabindex="0">(Wes) ─USES─▶ (laptop 9) ◀─USES─ (Xia)
+(Wes) ─2,000─▶   (Yan)   ◀─1,800─ (Xia)</pre>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Possible account takeover</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Person)-[u:USES]-&gt;(t:Thing)
+WHERE u.since &gt; p.joined
+MATCH (p)-[s:SENT]-&gt;(payee:Person)
+WHERE s.day = u.since
+WITH t, payee, collect(DISTINCT p.name) AS people, sum(s.amount) AS money
+WHERE size(people) &gt;= 2
+RETURN t.name AS new_device, people, money, payee.name AS paid_to</code></pre></div>
+<p><strong>How to read the result.</strong> Two existing customers used the same new device and paid the same recipient a combined 3,800. Verify the sign-ins and payment authorizations. <a href="#g101-f7">See the one-hour version.</a></p>
+<p><strong>Which tool?</strong> Use Spark SQL to find each customer’s first use of a device. Use Neo4j to investigate whether other customers share both the device and the recipient.</p>
+</details>
+</details>
+
+<h3 id="g101-work-all">6. One design for every alert</h3>
+<p><strong>In short:</strong> this page shows many kinds of fraud. Each one becomes an alert in the same way. Only the rule and the time when it runs change.</p>
+<h4>Every fraud on this page</h4>
+<table class="three"><thead><tr><th scope="col">Fraud</th><th scope="col">When the rule runs</th><th scope="col">The alert is about</th><th scope="col">Read more</th></tr></thead><tbody>
+<tr><th scope="row">A strange new device, a new payee, and a large amount</th><td>Live, in milliseconds, while the customer waits</td><td>The payment: send it, or stop and ask</td><td><a href="#g101-check">Bank transfers</a>, <a href="#g101-f7">pattern 7</a></td></tr>
+<tr><th scope="row">Too many payments, or two places too far apart</th><td>Live, in seconds</td><td>The card</td><td><a href="#g101-cards-live">Credit cards, live</a></td></tr>
+<tr><th scope="row">A device used by cards with complaints</th><td>Live, in seconds</td><td>The card</td><td><a href="#g101-work-idea">The idea</a>, <a href="#g101-f1">pattern 1</a></td></tr>
+<tr><th scope="row">Close to a known fraud</th><td>Each night, and in the live check</td><td>The customer</td><td><a href="#g101-f2">Pattern 2</a></td></tr>
+<tr><th scope="row">A group of made-up people</th><td>Each night or week</td><td>Each person in the group</td><td><a href="#g101-f3">Pattern 3</a></td></tr>
+<tr><th scope="row">Money mule</th><td>Each night</td><td>The customer who passes the money on</td><td><a href="#g101-f4">Pattern 4</a></td></tr>
+<tr><th scope="row">Money that comes back</th><td>Each night</td><td>The customers in the circle</td><td><a href="#g101-f5">Pattern 5</a></td></tr>
+<tr><th scope="row">Cards copied at a shop</th><td>Each day</td><td>The shop</td><td><a href="#g101-cards-daily">Credit cards, daily</a>, <a href="#g101-f6">pattern 6</a></td></tr>
+<tr><th scope="row">A shop with many complaints, or many people on one device</th><td>Each month</td><td>The shop</td><td><a href="#g101-cards-monthly">Credit cards, monthly</a></td></tr>
+<tr><th scope="row">A false job, two loans for one house, close to a fraud</th><td>Each night</td><td>The loan</td><td><a href="#g101-mortgage">Mortgages</a></td></tr>
+</tbody></table>
+<h4>Six parts, the same for every rule</h4>
+<table class="three"><thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">In the credit card lab</th></tr></thead><tbody>
+<tr><th scope="row">1. Load</th><td>Spark adds new rows as nodes and links. <code>MERGE</code> with a key, so a second run changes nothing</td><td><a href="#g101-cards-load"><code>load_payments</code></a></td></tr>
+<tr><th scope="row">2. Rule</th><td>One Cypher query, or one Spark count. Each rule returns the same four columns: <code>about</code>, <code>rule</code>, <code>day</code>, <code>reason</code></td><td><code>TOO_FAST</code>, <code>COPIED_AT</code>, <code>RING</code></td></tr>
+<tr><th scope="row">3. Schedule</th><td>Your code says which rules run when. Neo4j has no schedule of its own: a stream, a daily job, or a monthly job calls it</td><td><code>check([TOO_FAST, TWO_PLACES, BAD_DEVICE], "live", ids=ids)</code></td></tr>
+<tr><th scope="row">4. Alert</th><td>One node for each <code>about</code> + <code>rule</code> + <code>day</code>, linked to what it is about. <code>MERGE</code>, so nobody gets the same alert twice</td><td><a href="#g101-cards-live"><code>SAVE</code></a></td></tr>
+<tr><th scope="row">5. Decide</th><td>A person reads the queue, and answers: fraud, or ok</td><td><code>QUEUE</code>, <code>DECIDE</code> below</td></tr>
+<tr><th scope="row">6. Learn and measure</th><td>A confirmed fraud is saved in the graph, so the next rules can use it. Count how often each rule was right</td><td><code>SCORE</code> below</td></tr>
+</tbody></table>
+<p>The <a href="#g101-mortgage">mortgage lab</a> uses the same six parts, for loans. The <a href="#g101-check">payment check</a> answers at once instead of saving an alert, because somebody waits.</p>
+<h4>The next morning: decide, and measure</h4>
+<p>All alerts wait in one queue, whatever found them:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · The queue <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">"
+MATCH (a:Alert {status: 'new'})-[:ABOUT]-&gt;(x)
+RETURN a.key AS alert, labels(x)[0] AS kind, a.reason AS reason, a.found_by AS found_by
+ORDER BY a.found_by, a.key</code></pre></div>
+<p>A person decides. The answer is saved on the alert:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Decide <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">"
+MATCH (a:Alert {key: $alert})
+SET a.status = $answer, a.decided_on = date($today), a.decided_by = $who</code></pre></div>
+<p>After some weeks, ask how good each rule is:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · How good is each rule? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">"
+MATCH (a:Alert) WHERE a.status IN ['fraud', 'ok']
+RETURN a.rule AS rule, count(*) AS decided,
+       count(CASE a.status WHEN 'fraud' THEN 1 END) AS fraud
+ORDER BY rule</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python card_alerts.py</code>, as in <a href="#g101-cards-speeds">the credit card example</a>. These lines come at the end.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">=== The next morning: alerts to decide
+                                   alert kind found_by
+          C-77 / two places / 2026-03-01 Card    daily
+  S-17 / cards copied here? / 2026-03-01 Shop    daily
+           C-300 / too fast / 2026-03-01 Card     live
+          C-42 / two places / 2026-03-01 Card     live
+         C-808 / bad device / 2026-03-01 Card     live
+          S-44 / many disputes / 2026-02 Shop  monthly
+S-52 / one device, many people / 2026-02 Shop  monthly
+
+=== After four decisions: how good is each rule?
+              rule  decided  fraud
+cards copied here?        1      1
+          too fast        1      1
+        two places        2      1
+still to decide: 3</pre>
+<p>"Two places" was right once in two. The traveller rule may need a better limit. A rule that is often wrong costs more than it finds: people stop reading its alerts.</p>
+<h4>Add a new kind of fraud</h4>
+<ol>
+  <li>Write one query that returns <code>about</code>, <code>rule</code>, <code>day</code>, and <code>reason</code>.</li>
+  <li>Run it on old data first. How many alerts? How many of them were real fraud?</li>
+  <li>Add it to one schedule: live, daily, or monthly.</li>
+  <li>If it is about a new kind of node, add that label to <code>SAVE</code>, for example <code>Card|Shop|Customer</code>.</li>
+  <li>After a month, look at its line in the score. Change the limit, or remove the rule.</li>
+</ol>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> an alert is a reason to look, not a decision. Before you block a customer or a shop, a person checks. Only the live payment check may stop a payment by itself, and then it asks the customer.</p></div>
 <h3 id="g101-work-labs">Examples and code</h3>
-<p>Open the credit card lab to follow L-12 in code. The other examples are independent.</p>
+<p>Each example is complete, and works without the others, if the table doesn't say more:</p>
+<table class="three"><thead><tr><th scope="col">You want to…</th><th scope="col">Open</th><th scope="col">You need</th></tr></thead><tbody>
+<tr><th scope="row">Find fraud from a stream and from S3</th><td><a href="#g101-cards">Credit cards</a>. It follows <code>L-12</code> in code</td><td>Neo4j, Spark</td></tr>
+<tr><th scope="row">Put your own tables into a graph</th><td><a href="#g101-starter">Your own tables</a></td><td>Neo4j, Python</td></tr>
+<tr><th scope="row">Answer in milliseconds, while somebody waits</th><td><a href="#g101-check">Bank transfers</a></td><td>Neo4j, Python, and <a href="#g101-load">the practice bank</a></td></tr>
+<tr><th scope="row">Check every night, and learn from each decision</th><td><a href="#g101-mortgage">Mortgages</a></td><td>Neo4j, Python</td></tr>
+<tr><th scope="row">Keep it healthy and fair</th><td><a href="#g101-outside">Data from outside</a>, <a href="#g101-ops">what to watch</a>, <a href="#g101-people">people first</a></td><td>Nothing</td></tr>
+</tbody></table>
+
 <details class="deep"><summary>Credit cards · Load payments, run the rules and save alerts</summary>
 <h3 id="g101-cards">Example: credit card fraud, live and from S3</h3>
+<p><strong>In short:</strong> one payment may look normal. Many complaints together can show where the cards were copied. Neo4j saves which card paid where, and walks back from each complaint to the shops the cards have in common.</p>
+<nav class="section-links" aria-label="In this example"><a href="#g101-cards-idea">The idea</a> · <a href="#g101-cards-try">Try it</a> · <a href="#g101-cards-who">Who does what?</a> · <a href="#g101-cards-problem">The problem</a> · <a href="#g101-cards-speeds">Three speeds</a> · <a href="#g101-cards-load">Load</a> · <a href="#g101-cards-live">Live</a> · <a href="#g101-cards-daily">Daily</a> · <a href="#g101-cards-monthly">Monthly</a> · <a href="#g101-cards-result">The result</a> · <a href="#g101-cards-work">At your company</a></nav>
+<h4 id="g101-cards-idea">How does Neo4j help here?</h4>
+<p>Birch Card is an invented credit card company. In February, many card owners complain: "I didn't make this payment." Each bad payment is at a different shop, often online. One complaint alone says little.</p>
+<p>Now follow each of these cards <strong>back in time</strong>. Where did it pay in person, before the bad payment? Many of them were at one small fuel station:</p>
+<figure class="diagram"><svg viewBox="0 0 400 222" width="520" height="289" style="max-width:100%;height:auto" role="img" aria-label="26 cards that were misused later all paid in person at one shop, Corner Fuel, before. 86 other cards also paid there, and have no complaint yet: watch them." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><path d="M118 32L158 86" stroke="#b3471f" stroke-width="2" fill="none"/><path d="M118 104L158 104" stroke="#b3471f" stroke-width="2" fill="none"/><path d="M118 176L158 122" stroke="#b3471f" stroke-width="2" fill="none"/><path d="M234 104L282 104" stroke="#2e8b57" stroke-width="2" fill="none" stroke-dasharray="5 4"/><text x="196" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="#b3471f">paid here before</text><text x="258" y="96" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">watch</text><rect x="6" y="10" width="112" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="62.0" y="29" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">C-771</text><text x="62.0" y="45" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">misused 19 Feb</text><rect x="6" y="82" width="112" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="62.0" y="101" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">another card</text><text x="62.0" y="117" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">misused later</text><rect x="6" y="154" width="112" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="62.0" y="173" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">24 more cards</text><text x="62.0" y="189" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">misused later</text><rect x="282" y="82" width="112" height="44" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6" stroke-dasharray="5 4"/><text x="338.0" y="101" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">86 more cards</text><text x="338.0" y="117" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">no complaint yet</text><circle cx="196" cy="104" r="38" fill="#fff6e0" stroke="#b7791f" stroke-width="2"/><text x="196" y="101" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Corner Fuel</text><text x="196" y="116" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">S-17</text></svg><figcaption>26 of the 136 cards that paid at Corner Fuel were misused later. At every other shop, it was less than 5%.</figcaption></figure>
+<div class="callout" role="note"><p><strong>Why is this suspicious?</strong></p>
+<ol>
+  <li>A thief can hide a small device in a card machine. It copies each card that pays there.</li>
+  <li>Weeks later, the thief uses the copies somewhere else. The owners complain about that other shop, not about the fuel station.</li>
+  <li>So no complaint names Corner Fuel. Only the earlier payments link the cards to it.</li>
+</ol>
+<p><strong>But it may be innocent.</strong> Many people pay at a big shop, so many victims paid there, too. That is why the rule looks at the <strong>share</strong> of cards, not only the count. And it is a question, not a decision: a person checks the machine.</p></div>
+<p><strong>Each complaint looks different. The cards meet at one shop.</strong> The graph finds it in four steps:</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">What happens in Neo4j</th><th scope="col">For Corner Fuel</th></tr></thead><tbody>
+<tr><th scope="row">1. Save the links</th><td>Each card, payment, and shop is a node. A complaint is saved on its payment, as <code>disputed_on</code></td><td>C-771 paid 40.00 at Corner Fuel on 4 February</td></tr>
+<tr><th scope="row">2. Follow the links back</th><td>From each disputed payment to its card, then to the card's earlier payments, and their shops. Then count cards per shop</td><td>26 cards meet at Corner Fuel</td></tr>
+<tr><th scope="row">3. Save an alert</th><td>The alert is linked to the shop, <strong>with the reason</strong></td><td>"26 of 136 cards were misused later"</td></tr>
+<tr><th scope="row">4. Act and learn</th><td>Start at the shop, and find the cards that paid there but have no complaint yet</td><td>86 cards to watch, or to replace, before a thief uses them</td></tr>
+</tbody></table>
+<h4 id="g101-cards-try">Try it in two minutes</h4>
+<p>You need only <a href="#g101-docker">Neo4j</a>. Paste each part into <a href="#g101-where">Neo4j Browser</a>. First, four cards pay at a small fuel station. Three of them are misused later:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. The fuel station <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND [['try-Ana', true], ['try-Ben', true], ['try-Cara', true], ['try-Dan', false]] AS row
+MERGE (c:Card {id: row[0]})
+MERGE (fuel:Shop {id: 'try-Fuel'})
+MERGE (c)-[:MADE]-&gt;(:Payment {id: row[0] + '-fuel', at: localdatetime('2026-02-04T09:00')})-[:AT]-&gt;(fuel)
+FOREACH (x IN CASE WHEN row[1] THEN [1] ELSE [] END |
+  MERGE (c)-[:MADE]-&gt;(:Payment {id: row[0] + '-bad', at: localdatetime('2026-02-19T23:00'),
+                                disputed_on: date('2026-02-20')}));</code></pre></div>
+<p>The same three cards also shop at a big market, with ten other people:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. The big market <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND range(1, 10) AS i
+MERGE (c:Card {id: 'try-Shopper-' + i})
+MERGE (market:Shop {id: 'try-Market'})
+MERGE (c)-[:MADE]-&gt;(:Payment {id: 'try-m' + i, at: localdatetime('2026-02-05T12:00')})-[:AT]-&gt;(market)
+WITH collect(c) AS shoppers
+MATCH (c:Card) WHERE c.id IN ['try-Ana', 'try-Ben', 'try-Cara']
+MERGE (market:Shop {id: 'try-Market'})
+MERGE (c)-[:MADE]-&gt;(:Payment {id: c.id + '-market', at: localdatetime('2026-02-06T18:00')})-[:AT]-&gt;(market);</code></pre></div>
+<p>Where did the misused cards pay before?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Follow the cards back to their shops <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(bad:Payment)
+WHERE bad.disputed_on IS NOT NULL AND c.id STARTS WITH 'try-'
+MATCH (c)-[:MADE]-&gt;(before:Payment)-[:AT]-&gt;(shop:Shop)
+WHERE before.at &lt; bad.at
+WITH shop, count(DISTINCT c) AS victims
+WITH shop, victims, COUNT { (shop)&lt;-[:AT]-(:Payment)&lt;-[:MADE]-(:Card) } AS all_cards
+RETURN shop.id AS shop, victims, all_cards, round(100.0 * victims / all_cards) AS percent
+ORDER BY percent DESC;</code></pre></div>
+<pre class="explain-out" tabindex="0">shop         victims  all_cards  percent
+try-Fuel     3        4          75.0
+try-Market   3        13         23.0</pre>
+<p>Both shops have three victims. But at the fuel station, that is 3 of 4 cards. At the market, it is 3 of 13: the victims shop there like everybody else. <strong>So the share matters, not the count.</strong> Now, who is next?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 4. Cards that paid there, but have no complaint yet <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (:Shop {id: 'try-Fuel'})&lt;-[:AT]-(:Payment)&lt;-[:MADE]-(c:Card)
+WHERE NOT EXISTS { (c)-[:MADE]-&gt;(p:Payment) WHERE p.disputed_on IS NOT NULL }
+RETURN c.id AS card_to_watch;</code></pre></div>
+<pre class="explain-out" tabindex="0">card_to_watch
+try-Dan</pre>
+<p>Dan has no complaint yet. Send him a new card, before a thief uses his.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 5. Clean up <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Card|Shop|Payment) WHERE n.id STARTS WITH 'try-' DETACH DELETE n;</code></pre></div>
+<h4 id="g101-cards-who">Who does what?</h4>
+<table class="three"><thead><tr><th scope="col">Who or what</th><th scope="col">Its job</th><th scope="col">For Corner Fuel</th></tr></thead><tbody>
+<tr><th scope="row">Card machines and web shops</th><td>Send each payment. It arrives in a stream, and in files in S3</td><td>C-771 pays 40.00 at Corner Fuel</td></tr>
+<tr><th scope="row">Card owner</th><td>Complains: "This wasn't me." The complaint is a <strong>dispute</strong></td><td>C-771's owner, on 20 February</td></tr>
+<tr><th scope="row">Spark</th><td>Loads the payments and disputes, and counts what needs only counting</td><td>Adds the dispute to payment P-50003</td></tr>
+<tr><th scope="row">Neo4j</th><td>Keeps the links, and walks back from the disputes to the shops</td><td>26 cards meet at Corner Fuel</td></tr>
+<tr><th scope="row">Fraud team</th><td>Chooses the limits</td><td>At least 5 cards, and at least 10% of the shop's cards</td></tr>
+<tr><th scope="row">Investigator</th><td>Decides, and acts</td><td>Checks the machine at Corner Fuel, and sends new cards</td></tr>
+</tbody></table>
+<h4 id="g101-cards-problem">The problem</h4>
 <p>Birch Card is an invented credit card company. Payments arrive all day as a <strong>stream</strong>, and they are also saved as <strong>files in S3</strong>. The company wants to see a strange payment at once, and to find what nobody can see in one payment alone.</p>
-<h4>The problem</h4>
 <p>Fraud happens in three places, and it takes a different time to see each one:</p>
 <table class="three"><thead><tr><th scope="col">Who is checked</th><th scope="col">What can be wrong</th><th scope="col">When can you see it?</th></tr></thead><tbody>
 <tr><th scope="row"><strong>A card</strong></th><td>A thief tries a stolen card with many small payments, or uses it far away from its owner</td><td>In seconds. This one card is enough</td></tr>
@@ -2579,10 +2956,10 @@ Status   new</pre>
 <tr><th scope="row"><strong>A model</strong> (<a href="./ml-101.html">machine learning</a>)</th><td>Many small signs together</td><td>It needs many confirmed cases first, and it is harder to explain</td></tr>
 </tbody></table>
 <div class="callout" role="note"><p><strong>Which one do I choose?</strong> Start with rules and counts. Add the graph for questions about connections. Add a model when you have enough confirmed cases. Large companies use all of them together.</p></div>
-<h4>How we solve it here: three speeds, one graph</h4>
+<h4 id="g101-cards-speeds">How we solve it here: three speeds, one graph</h4>
 <figure class="diagram"><img src="./graph-101/cards.svg" width="760" height="330" loading="lazy" alt="A card payment goes two ways. Live: through a stream and Spark into the graph, with an alert in seconds. From files: saved in S3, then a daily job finds shops where cards were copied, and a monthly job finds bad shops and groups. All write to the same graph and the same alerts. A person decides, and the answer goes back."><figcaption>The same payment goes two ways. The stream is fast. The files are complete.</figcaption></figure>
 <table class="three"><thead><tr><th scope="col">Speed</th><th scope="col">It asks</th><th scope="col">Tool</th></tr></thead><tbody>
-<tr><th scope="row"><strong>Live</strong>, in seconds</th><td>Five payments in ten minutes? Two cities too far apart? A device that thieves used?</td><td>Spark stream, and a short question to the graph</td></tr>
+<tr><th scope="row"><strong>Live</strong>, in seconds</th><td>Five payments in ten minutes? Two cities too far apart? A device linked to disputed payments?</td><td>Spark stream, and a short question to the graph</td></tr>
 <tr><th scope="row"><strong>Each day</strong>, from S3</th><td>Did the stream miss something? Where were the victims' cards copied?</td><td>Spark loads, the graph finds</td></tr>
 <tr><th scope="row"><strong>Each month</strong>, from S3</th><td>Which shops have too many disputes? Do many people use one device, and pay at one shop?</td><td>Spark counts the first. The graph finds the second</td></tr>
 </tbody></table>
@@ -2632,7 +3009,7 @@ L-5   C-300   S-22   1.00    2026-03-01T10:03:00  true    null</pre>
   <li><strong>Find or create the three nodes.</strong> Each <code>MERGE</code> looks up a node by its label and ID. The lab sets a uniqueness constraint on each label’s ID before loading. The card and shop already exist, so the first copy creates just the payment.</li>
   <li><strong>Set the payment details once.</strong> <code>ON CREATE SET</code> runs only when Neo4j creates the payment. It stores the amount and online flag and converts the time string to a local date and time.</li>
   <li><strong>Connect the nodes.</strong> The next two <code>MERGE</code> lines reuse the <code>MADE</code> and <code>AT</code> links if they exist. That leaves one path for the live rule to count, even after all three loads.</li>
-  <li><strong>Add a device only when its ID is known.</strong> For <code>L-5</code>, <code>CASE</code> returns <code>[]</code>, so <code>FOREACH</code> runs zero times even though the purchase was online. For <code>L-12</code>, it returns <code>['D-THIEF']</code>. The loop runs once, finds or creates the device and links the payment to it with <code>ON</code>.</li>
+  <li><strong>Add a device only when its ID is known.</strong> For <code>L-5</code>, <code>CASE</code> returns <code>[]</code>, so <code>FOREACH</code> runs zero times even though the purchase was online. For <code>L-12</code>, it returns <code>['D-847291']</code>. The loop runs once, finds or creates the device and links the payment to it with <code>ON</code>.</li>
 </ol>
 <div class="callout" role="note"><p><strong>What if the file changes the amount?</strong> If S3 says 10.00 for <code>L-5</code>, the graph keeps 1.00. A different shop ID could add a second <code>AT</code> link. This loader assumes copies agree. Check conflicting rows before dropping duplicates and handle corrections separately.</p></div>
 <h4 id="g101-cards-live">Step 2: live, in seconds</h4>
@@ -2710,7 +3087,7 @@ RETURN DISTINCT c.id AS about, 'two places' AS rule, toString(date(p.at)) AS day
 Actual distance  = 2,844 km     → flag C-42</pre>
 <p>For comparison, C-9’s L-13 and L-14 are ten hours apart. The allowance rises to 9,050 km, enough for Seattle to Miami. That pair passes without an alert.</p>
 <p><strong>Rule 3 · Have other cards disputed payments on this device?</strong></p>
-<div class="snippet"><div class="snippet-head"><span>Cypher · A device that thieves used <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
+<div class="snippet"><div class="snippet-head"><span>Cypher · A device linked to disputed payments <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
 MATCH (c:Card)-[:MADE]-&gt;(p:Payment {id: id})-[:ON]-&gt;(d:OnlineDevice)
 MATCH (d)&lt;-[:ON]-(bad:Payment)&lt;-[:MADE]-(other:Card)
 WHERE bad.disputed_on IS NOT NULL AND other &lt;&gt; c
@@ -2719,7 +3096,7 @@ WHERE victims &gt;= 2
 RETURN c.id AS about, 'bad device' AS rule, toString(date(p.at)) AS day,
        'same device as ' + victims + ' cards with a disputed payment' AS reason</code></pre></div>
 <p>Move to the third batch. At 11:05, C-808 spends 350.00 online. L-12 gives us a device ID, so the first <code>MATCH</code> can follow the <code>ON</code> link. A payment like L-5 has no such link and drops out here.</p>
-<pre class="explain-out" tabindex="0">(C-808)      --MADE--&gt; (L-12)              --ON--&gt; (D-THIEF)
+<pre class="explain-out" tabindex="0">(C-808)      --MADE--&gt; (L-12)              --ON--&gt; (D-847291)
                                                        ^
 (other card) --MADE--&gt; (disputed payment)  --ON---------|</pre>
 <ol>
@@ -2860,7 +3237,7 @@ RETURN s.shop.id AS about, 'one device, many people' AS rule, $month AS day,
        toString(s.people) + ' people use one device, and pay nearly only here' AS reason</code></pre></div>
 <p>A library computer has many users, too. But they pay at <em>many</em> shops. So the rule also asks: does nearly all the money go to one shop? And it counts <strong>people</strong>, not cards, because one person may have five cards.</p>
 </details>
-<h4>The result</h4>
+<h4 id="g101-cards-result">The result</h4>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">50,238 payments from January and February are in the graph
 
@@ -2903,7 +3280,7 @@ S-52 Gift Card Hut   one device, many people   6 people use one device, and pay 
             .select(F.from_json(F.col("value").cast("string"), PAYMENT).alias("p"))
             .select("p.*"))</code></pre></div>
 <p class="tip">Kafka needs one more package, <code>spark-sql-kafka-0-10</code>, in the version of your Spark. If alerts must come in seconds, use Kafka or a similar stream. New files in S3 come later, because somebody must write the file first.</p>
-<h4>From the lab to your company</h4>
+<h4 id="g101-cards-work">From the lab to your company</h4>
 <table class="three"><thead><tr><th scope="col">Part</th><th scope="col">In the lab</th><th scope="col">At work</th></tr></thead><tbody>
 <tr><th scope="row">Card number</th><td><code>C-300</code></td><td>A <strong>token</strong>. Never put the real card number into the graph, the files, or a log</td></tr>
 <tr><th scope="row">Small batches</th><td><code>availableNow</code>: read all, then stop</td><td><code>processingTime="5 seconds"</code>, with a limit on the size of a batch. Keep the checkpoint in S3</td></tr>
@@ -3028,7 +3405,57 @@ nobody</pre>
 </details>
 <details class="deep"><summary>Bank transfers · Check one payment while the customer waits</summary>
 <h3 id="g101-check">Check one payment while the customer waits</h3>
-<p>A customer sends money, and waits for an answer. One query collects five facts:</p>
+<p><strong>In short:</strong> a customer sends money, and the bank has a few milliseconds to answer: send it, or stop and ask? Neo4j collects facts about the customer, the device, and the payee in one short query. Each new confirmed case makes the next check smarter.</p>
+<nav class="section-links" aria-label="In this example"><a href="#g101-check-idea">The idea</a> · <a href="#g101-check-try">Try it</a> · <a href="#g101-check-who">Who does what?</a> · <a href="#g101-check-facts">Five facts</a></nav>
+<h4 id="g101-check-idea">How does Neo4j help here?</h4>
+<p>Wes Nolan is a customer of the practice bank. He usually sends about 126 at a time, and never more than 203. On 24 March at 02:49, his account is opened from a <strong>laptop that the bank has never seen</strong>. 15 minutes later, it sends <strong>1,683.94</strong> to Tess Reed. Wes has never paid her before.</p>
+<p>Each fact alone is harmless: people buy new laptops, pay new people, and pay larger bills. But all three together, at 3 in the morning, look like a thief who has taken over the account. So the bank stops the payment and asks Wes in the app: "Was this you?" It wasn't. On 28 March, the case is <strong>confirmed</strong>.</p>
+<p>One week later, the same laptop opens the account of <strong>Zoe Gupta</strong>, and wants to send 5,430.77 to the same Tess Reed:</p>
+<figure class="diagram"><svg viewBox="0 0 400 214" width="520" height="278" style="max-width:100%;height:auto" role="img" aria-label="Wes Nolan, a confirmed case since 28 March, and Zoe Gupta both signed in from one new laptop. Wes's account sent 1,683.94 to Tess Reed. Now Zoe wants to send 5,430.77 to Tess Reed." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><path d="M122 40L168 107" stroke="#b3471f" stroke-width="2" fill="none"/><path d="M122 172L168 107" stroke="#284586" stroke-width="2" fill="none"/><path d="M122 32L278 32" stroke="#b3471f" stroke-width="2" fill="none"/><path d="M122 180L330 180L330 56" stroke="#284586" stroke-width="2.4" fill="none" stroke-dasharray="5 4"/><text x="200" y="26" font-size="11" font-weight="400" text-anchor="middle" fill="#b3471f">24 March: 1,683.94</text><text x="226" y="197" font-size="11" font-weight="700" text-anchor="middle" fill="#284586">31 March: 5,430.77?</text><rect x="6" y="10" width="116" height="44" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="64.0" y="29" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Wes Nolan</text><text x="64.0" y="45" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">confirmed case</text><rect x="6" y="150" width="116" height="44" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="64.0" y="169" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Zoe Gupta</text><text x="64.0" y="185" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">wants to pay now</text><rect x="278" y="10" width="116" height="44" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="336.0" y="29" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Tess Reed</text><text x="336.0" y="45" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the payee</text><circle cx="200" cy="107" r="34" fill="#fff6e0" stroke="#b7791f" stroke-width="2"/><text x="200" y="104" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">one laptop</text><text x="200" y="119" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">new</text></svg><figcaption>The laptop and the payee are already linked to a confirmed case. The graph saved this, so the next check can see it.</figcaption></figure>
+<p><strong>Zoe's payment looks like Wes's. But now it has two links to his confirmed case.</strong> That is what a graph adds. It works in four steps:</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">What happens in Neo4j</th><th scope="col">For Zoe's payment</th></tr></thead><tbody>
+<tr><th scope="row">1. Save the links</th><td>Each customer, account, device, and payment is saved with its links. <code>first_seen</code> on a link says when a device was first used</td><td>Zoe is linked to the new laptop</td></tr>
+<tr><th scope="row">2. Follow the links</th><td>One query starts at the two accounts, and follows only their links. So it is fast, even in a large bank</td><td>The laptop leads to Wes. The payee got money from Wes</td></tr>
+<tr><th scope="row">3. Answer with reasons</th><td>Python turns the facts into a decision, and a list of reasons</td><td>Stop and ask: new device, new payee, large amount</td></tr>
+<tr><th scope="row">4. Learn</th><td>A confirmed case is saved on the customer. The next check sees it</td><td>Wes's case helps to stop Zoe's payment</td></tr>
+</tbody></table>
+<h4 id="g101-check-try">Try it in two minutes</h4>
+<p>You need only <a href="#g101-docker">Neo4j</a>. Paste each part into <a href="#g101-where">Neo4j Browser</a>. To keep it short, people send money directly, without accounts. First, Wes, Zoe, the laptop, and Tess:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. Save the story <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MERGE (wes:Customer {id: 'try-Wes'})
+MERGE (zoe:Customer {id: 'try-Zoe'})
+MERGE (tess:Customer {id: 'try-Tess'})
+MERGE (d:Device {value: 'try-laptop'})
+MERGE (wes)-[:USES_DEVICE {first_seen: localdatetime('2025-03-24T02:49')}]-&gt;(d)
+MERGE (zoe)-[:USES_DEVICE {first_seen: localdatetime('2025-03-31T02:48')}]-&gt;(d)
+MERGE (wes)-[:SENT {amount: 1683.94}]-&gt;(tess)
+SET wes.fraud_confirmed_on = date('2025-03-28');</code></pre></div>
+<p>Now it is 31 March, 02:58. Zoe wants to pay Tess. What does the graph know?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. Collect the facts <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">WITH localdatetime('2025-03-31T02:58') AS now
+MATCH (zoe:Customer {id: 'try-Zoe'}), (payee:Customer {id: 'try-Tess'})
+RETURN EXISTS { (zoe)-[u:USES_DEVICE]-&gt;() WHERE u.first_seen &gt;= now - duration('P1D') } AS new_device_today,
+       NOT EXISTS { (zoe)-[:SENT]-&gt;(payee) } AS new_payee,
+       COUNT { MATCH (zoe)-[:USES_DEVICE]-&gt;()&lt;-[:USES_DEVICE]-(o:Customer)
+               WHERE o.fraud_confirmed_on &lt;= date(now) RETURN DISTINCT o } AS known_cases_on_device,
+       COUNT { MATCH (payee)&lt;-[:SENT]-(o:Customer)
+               WHERE o.fraud_confirmed_on &lt;= date(now) RETURN DISTINCT o } AS payee_got_money_from_known_cases;</code></pre></div>
+<pre class="explain-out" tabindex="0">new_device_today  new_payee  known_cases_on_device  payee_got_money_from_known_cases
+true              true       1                      1</pre>
+<p>Change the date in the first line to <code>2025-03-27T02:58</code>, before Wes's case was confirmed. Both counts become <code>0</code>. <strong>The links were there, but nobody knew yet that they mattered.</strong> This is step 4: the graph learns from each decision.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Clean up <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Customer|Device)
+WHERE coalesce(n.id, n.value) STARTS WITH 'try-'
+DETACH DELETE n;</code></pre></div>
+<h4 id="g101-check-who">Who does what?</h4>
+<table class="three"><thead><tr><th scope="col">Who or what</th><th scope="col">Its job</th><th scope="col">For Zoe's payment</th></tr></thead><tbody>
+<tr><th scope="row">The bank's app</th><td>Sends the device id with each sign-in, and the payment</td><td>A laptop it has never seen</td></tr>
+<tr><th scope="row">A small service, in Python</th><td>Asks Neo4j, decides, and answers the payment system in milliseconds</td><td>"Stop and ask"</td></tr>
+<tr><th scope="row">Neo4j</th><td>Keeps the links, and collects the facts</td><td>New laptop, new payee, linked to Wes</td></tr>
+<tr><th scope="row">Fraud team</th><td>Chooses the facts and the limits</td><td>"Large" means much more than usual</td></tr>
+<tr><th scope="row">The customer</th><td>Answers in the app: was this you?</td><td>Zoe says no. The money stays</td></tr>
+<tr><th scope="row">Investigator</th><td>Confirms the case. It is saved in the graph</td><td>The next check knows Zoe's case, too</td></tr>
+</tbody></table>
+<p>Spark has no part in this. It is too slow for an answer while somebody waits. It can load the history at night, as in <a href="#g101-etl">PySpark, ETL, and graphs</a>.</p>
+<h4 id="g101-check-facts">The real check: five facts in one query</h4>
+<p>The lab uses the <a href="#g101-load">practice bank</a>, with 12,000 customers. One query collects five facts:</p>
 <table class="three"><thead><tr><th scope="col">Fact</th><th scope="col">In plain words</th><th scope="col">Why it matters</th></tr></thead><tbody>
 <tr><th scope="row"><code>new_payee</code></th><td>The first payment to this person?</td><td>Stolen money goes to somebody new</td></tr>
 <tr><th scope="row"><code>new_device_today</code></th><td>A device that we saw first in the last 24 hours?</td><td>Perhaps a thief signed in</td></tr>
@@ -3050,7 +3477,15 @@ RETURN NOT EXISTS { (a)-[t:SENT]-&gt;(payee) WHERE t.at &lt; $now } AS new_payee
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">normal payment -&gt; let it pass []
 after a strange sign-in -&gt; stop and ask ['new device, new payee, large amount']
-middle 1.8 ms, 99 of 100 under 3.1 ms</pre>
+same device, Zoe Gupta (2025-03-31): known frauds nearby 1 -&gt; stop and ask ['new device, new payee, large amount']
+same device, Dan Hill (2025-09-06): known frauds nearby 2 -&gt; stop and ask ['new device, new payee, large amount', 'shares details with 2 known frauds']
+middle 2.2 ms, 99 of 100 under 6.4 ms</pre>
+<ul>
+  <li><strong>Wes</strong> is "after a strange sign-in": three harmless facts together.</li>
+  <li><strong>Zoe</strong> is already linked to one known case. The lab's rule waits for two, so it gives the same reason as for Wes.</li>
+  <li><strong>Dan Hill</strong>, in September, is linked to two known cases: Wes and Zoe. Now the rule adds a reason that only the graph can give.</li>
+  <li>Each check took a few milliseconds on one laptop. Your numbers will be different.</li>
+</ul>
 <div class="explain" data-explain="9165bad426"><p class="explain-head">What this does</p><p>Collects five facts about one payment, and gives a decision with reasons.</p>
 <p><strong>When to use it:</strong> When somebody is waiting: a transfer, a card payment, a new account.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
@@ -3060,24 +3495,79 @@ middle 1.8 ms, 99 of 100 under 3.1 ms</pre>
 </details>
 <details class="deep"><summary>Mortgages · Review a loan alert and record a decision</summary>
 <h3 id="g101-mortgage">Example: fraud alerts in a mortgage company</h3>
-<p>Maple Home Loans is an invented company. It <strong>buys home loans from many banks</strong>. Each bank sees only its own loans. Maple sees them all, so it can find what no single bank can see. The payment check above has milliseconds. Here there is more time: the check runs <strong>every night</strong>, and people read the alerts in the morning.</p>
-<h4>The graph</h4>
+<p><strong>In short:</strong> each paper in a loan file may look fine, but the papers together may not. Neo4j saves who is linked to whom, checks the loans <strong>every night</strong>, and people read the alerts in the morning.</p>
+<nav class="section-links" aria-label="In this example"><a href="#g101-mort-idea">The idea</a> · <a href="#g101-mort-try">Try it</a> · <a href="#g101-mort-who">Who does what?</a> · <a href="#g101-mort-rules">Three rules</a> · <a href="#g101-mort-save">Save alerts</a> · <a href="#g101-mort-nights">Two nights</a> · <a href="#g101-mort-work">At your company</a></nav>
+<h4 id="g101-mort-idea">How does Neo4j help here?</h4>
+<p>Maple Home Loans is an invented company. It <strong>buys home loans from many banks</strong>. Ana wants to buy a house from Sam. Her loan is <code>L1</code>. The file says that she works for Bright Cleaning, and gives the phone number of the company.</p>
+<p>Look at each paper alone: a buyer, a job, a seller, a house. All fine. Now look at the <strong>phone number</strong>:</p>
+<figure class="diagram"><svg viewBox="0 0 400 236" width="520" height="307" style="max-width:100%;height:auto" role="img" aria-label="A circle of five things. Ana borrows loan L1. Sam sells the house of loan L1. Ana works for Bright Cleaning. Bright Cleaning and Sam have the same phone number, 555-0142." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><path d="M62 90L62 32L144 32" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M338 90L338 32L256 32" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M62 134L62 170" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M118 192L162 192" stroke="#b3471f" stroke-width="2.6" fill="none"/><path d="M338 134L338 192L238 192" stroke="#b3471f" stroke-width="2.6" fill="none"/><text x="68" y="66" font-size="11" font-weight="400" text-anchor="start" fill="#4b5973">borrows</text><text x="332" y="66" font-size="11" font-weight="400" text-anchor="end" fill="#4b5973">sells the house</text><text x="68" y="156" font-size="11" font-weight="400" text-anchor="start" fill="#4b5973">works for</text><text x="332" y="166" font-size="11" font-weight="700" text-anchor="end" fill="#b3471f">phone</text><rect x="144" y="10" width="112" height="44" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="200.0" y="29" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Loan L1</text><text x="200.0" y="45" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">410,000</text><rect x="6" y="90" width="112" height="44" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="62.0" y="109" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Ana</text><text x="62.0" y="125" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the buyer</text><rect x="282" y="90" width="112" height="44" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="338.0" y="109" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Sam</text><text x="338.0" y="125" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the seller</text><rect x="6" y="170" width="112" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="62.0" y="189" font-size="13" font-weight="700" text-anchor="middle" fill="#20283a">Bright Cleaning</text><text x="62.0" y="205" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">Ana's employer</text><circle cx="200" cy="192" r="38" fill="#fff6e0" stroke="#b7791f" stroke-width="2"/><text x="200" y="189" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">one phone</text><text x="200" y="204" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">555-0142</text></svg><figcaption>The company where Ana works and the man who sells her the house have the same phone number.</figcaption></figure>
+<div class="callout" role="note"><p><strong>Why is this suspicious?</strong></p>
+<ol>
+  <li>A bank lends only to people who earn enough to pay it back. So it calls the employer, and asks: "Does Ana work for you?"</li>
+  <li>Here the employer's phone is <strong>Sam's</strong> phone. Sam answers the check about Ana.</li>
+  <li>Sam gets the money from the sale only if the bank lends to Ana. So he has a reason to say "yes", even if Ana has no job there.</li>
+  <li>If the job is invented, Ana can't pay. Maple, which bought the loan, loses the money.</li>
+</ol>
+<p><strong>But it may be innocent.</strong> Perhaps Sam really owns Bright Cleaning, and Ana works for him. That is why this is an alert, not a decision: a person checks the job in another way, for example with tax records.</p></div>
+<p><strong>Each paper looks fine. The circle doesn't.</strong> The graph finds such a circle in four steps:</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">What happens in Neo4j</th><th scope="col">For loan L1</th></tr></thead><tbody>
+<tr><th scope="row">1. Save the links</th><td>Each loan, person, employer, and phone is a node</td><td>One phone node, with two links: from the employer, and from the seller</td></tr>
+<tr><th scope="row">2. Follow the links</th><td>A rule goes from the loan to the buyer, the employer, the phone, the seller, and back to the loan</td><td>The circle closes</td></tr>
+<tr><th scope="row">3. Save an alert</th><td>The alert is linked to the loan, <strong>with the reason</strong></td><td>"Bright Cleaning has the phone of the seller, Sam"</td></tr>
+<tr><th scope="row">4. Learn</th><td>A person decides, and the answer is saved on the loan. The next night uses it</td><td>L1 is fraud. Now look at <strong>other loans</strong> with the same employer or phone</td></tr>
+</tbody></table>
+<p>Maple sees the loans of all banks, so it can also find what no single bank can see: two loans for one house.</p>
+<h4 id="g101-mort-try">Try it in two minutes</h4>
+<p>You need only <a href="#g101-docker">Neo4j</a>. Paste each part into <a href="#g101-where">Neo4j Browser</a>. First, two loans. Ana and Finn have the same employer. Only Ana's seller has the employer's phone:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. Save two loans and their links <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MERGE (n:PhoneNumber {number: 'try-555-0142'})
+MERGE (job:Employer {name: 'try-Bright Cleaning'})
+MERGE (job)-[:HAS_PHONE]-&gt;(n)
+MERGE (ana:Person {name: 'try-Ana'})-[:BORROWS]-&gt;(l1:Loan {id: 'try-L1'})
+MERGE (finn:Person {name: 'try-Finn'})-[:BORROWS]-&gt;(l7:Loan {id: 'try-L7'})
+MERGE (ana)-[:WORKS_FOR]-&gt;(job)
+MERGE (finn)-[:WORKS_FOR]-&gt;(job)
+MERGE (sam:Person {name: 'try-Sam'})-[:SELLS_IN]-&gt;(l1)
+MERGE (sam)-[:HAS_PHONE]-&gt;(n);</code></pre></div>
+<p>Which loan has the circle?</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. Follow the circle <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (l:Loan)&lt;-[:BORROWS]-(buyer:Person)-[:WORKS_FOR]-&gt;(job:Employer)
+      -[:HAS_PHONE]-&gt;(n:PhoneNumber)&lt;-[:HAS_PHONE]-(seller:Person)-[:SELLS_IN]-&gt;(l)
+WHERE l.id STARTS WITH 'try-'
+RETURN l.id AS check_this_loan, job.name AS employer, seller.name AS same_phone_as;</code></pre></div>
+<pre class="explain-out" tabindex="0">check_this_loan   employer              same_phone_as
+try-L1            try-Bright Cleaning   try-Sam</pre>
+<p>Finn's loan isn't there. But the next day, a person finds out that <code>L1</code> is fraud. Save this answer, and ask who is near:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Learn: save the answer, and look next to it <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (bad:Loan {id: 'try-L1'})
+SET bad.confirmed_fraud_on = date('2026-03-03')
+WITH bad
+MATCH (bad)&lt;-[:BORROWS]-(:Person)-[:WORKS_FOR]-&gt;(job:Employer)
+      &lt;-[:WORKS_FOR]-(p:Person)-[:BORROWS]-&gt;(l:Loan)
+RETURN l.id AS check_this_loan, p.name AS buyer, job.name AS same_employer_as_the_fraud;</code></pre></div>
+<pre class="explain-out" tabindex="0">check_this_loan   buyer      same_employer_as_the_fraud
+try-L7            try-Finn   try-Bright Cleaning</pre>
+<p><strong>Nothing changed in Finn's loan. Something changed next to it.</strong> Finn may be honest. But now there is a good reason to check that job.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 4. Clean up <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Loan|Person|Employer|PhoneNumber)
+WHERE coalesce(n.id, n.name, n.number) STARTS WITH 'try-'
+DETACH DELETE n;</code></pre></div>
+<h4 id="g101-mort-who">Who does what?</h4>
+<table class="three"><thead><tr><th scope="col">Who or what</th><th scope="col">Its job</th><th scope="col">For loan L1</th></tr></thead><tbody>
+<tr><th scope="row">The banks</th><td>Send their loans, with the people, the employer, and the phone numbers</td><td>North Bank sends the file of Ana</td></tr>
+<tr><th scope="row">Fraud team</th><td>Chooses the rules and their limits</td><td>"The seller must not have the phone of the employer"</td></tr>
+<tr><th scope="row">Python, or PySpark for many loans</th><td>Loads the new loans each night, and starts the rules</td><td>One row becomes nodes and links</td></tr>
+<tr><th scope="row">Neo4j</th><td>Keeps the links, and runs the rules</td><td>It finds the circle, and saves the alert</td></tr>
+<tr><th scope="row">Investigator</th><td>Decides</td><td>Calls Bright Cleaning by a number from <strong>another source</strong></td></tr>
+</tbody></table>
+<h4 id="g101-mort-rules">Three rules</h4>
+<p>This is the whole graph:</p>
 <pre class="explain-out" tabindex="0">(bank)   --MADE--&gt;     (loan) --FOR--&gt; (house)
 (buyer)  --BORROWS--&gt;  (loan) &lt;--SELLS_IN-- (seller)
 (buyer)  --WORKS_FOR--&gt; (employer)
 (buyer, seller, employer)  --HAS_PHONE--&gt; (phone number)</pre>
-<h4>Three rules</h4>
 <table class="three"><thead><tr><th scope="col">What looks strange</th><th scope="col">Why it matters</th><th scope="col">When it is innocent</th></tr></thead><tbody>
 <tr><th scope="row">1. Two open loans from two banks, for one house, within 30 days</th><td>Somebody may have borrowed twice, before the banks could notice</td><td>A refinance: the new loan replaces the old one. So both must still be <strong>open</strong></td></tr>
 <tr><th scope="row">2. The buyer's employer has the phone number of the seller</th><td>The job may be invented. When the bank calls to check it, the seller answers</td><td>The seller gave the number of a large hospital. So leave out numbers with more than ten links</td></tr>
 <tr><th scope="row">3. The buyer shares a phone or an employer with a confirmed fraud</th><td>Groups use the same phones and false companies again</td><td>Family, or real colleagues. So it is only a reason to look</td></tr>
 </tbody></table>
-<p>Rule 2 shows best why a graph helps. It is a <strong>circle</strong> through four kinds of things, and each one alone looks normal:</p>
-<pre class="explain-out" tabindex="0">(Ana) --works for--&gt; (Bright Cleaning) --phone--&gt; 555-0142
-  |                                                  ^
-borrows                                              | phone
-  v                                                  |
-(loan L1) &lt;------------- sells in -------------- (Sam)</pre>
+<p>Each rule has two halves: what looks strange, and <strong>when it is innocent</strong>. Rule 2 is the circle from above. It reads the links in the same order as the picture:</p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Rule 2: does the seller answer the employer's phone? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (l:Loan)&lt;-[:BORROWS]-(buyer:Person)-[:WORKS_FOR]-&gt;(job:Employer)
       -[:HAS_PHONE]-&gt;(n:PhoneNumber)&lt;-[:HAS_PHONE]-(seller:Person)-[:SELLS_IN]-&gt;(l)
 WHERE l.opened &gt;= $since
@@ -3101,15 +3591,15 @@ WHERE bad.confirmed_fraud_on &lt;= $today
 RETURN DISTINCT l.id AS loan, 'near a known fraud' AS rule,
        'shares ' + coalesce(x.number, x.name) + ' with ' + bad.id AS reason</code></pre></div>
 </details>
-<h4>Save each alert once</h4>
-<p>An alert is a node too, linked to its loan. The key is the loan and the rule. So if the check runs twice, or again tomorrow, nobody gets the same alert again:</p>
+<h4 id="g101-mort-save">Save each alert once</h4>
+<p>An alert is a node too, linked to its loan. Its key is the loan and the rule. If the check runs again tomorrow, it finds the same alert, and nobody gets it twice:</p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Save the alerts, and don't repeat them <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $found AS f
 MATCH (l:Loan {id: f.loan})
 MERGE (a:Alert {key: f.loan + ' / ' + f.rule})
   ON CREATE SET a.reason = f.reason, a.created_on = $today, a.status = 'new'
 MERGE (a)-[:ABOUT]-&gt;(l)</code></pre></div>
+<h4 id="g101-mort-nights">Run it: two nights</h4>
 <p class="run-it"><strong>Run it:</strong> <code>python mortgage_alerts.py</code>. It builds 20,007 loans, plays two nights, and cleans up. It takes a few seconds, and you don't need the bank. It deletes all <code>Loan</code>, <code>Person</code>, <code>House</code>, <code>Lender</code>, <code>Employer</code>, <code>PhoneNumber</code>, and <code>Alert</code> nodes, so use a practice database. Python fills in <code>$found</code>, <code>$since</code>, and <code>$today</code>, so this code gives an error if you paste it alone.</p>
-<h4>Two nights</h4>
 <p class="lesson-out"><strong>You see:</strong></p>
 <pre class="explain-out" tabindex="0">=== Night 1
 loan  amount                                            reasons
@@ -3128,10 +3618,10 @@ a second run adds 0 alerts</pre>
 <ol>
   <li><strong>Night 1:</strong> three alerts from 20,007 loans, each with its reason. A refinance (L5) and a seller with the hospital's number (L6) are in the data too, but they give no alert.</li>
   <li><strong>The next day:</strong> a person checks. L1 is fraud. L2 and L3 were a false alarm. Both answers are saved.</li>
-  <li><strong>Night 2:</strong> the new loan L8 uses the phone of L1. And <strong>L7, an old loan that looked fine yesterday</strong>, has the same employer as L1. Nothing changed in L7. Something changed next to it.</li>
+  <li><strong>Night 2:</strong> the new loan L8 uses the phone of L1. And <strong>L7, an old loan that looked fine yesterday</strong>, has the same employer as L1. This is step 4, learn.</li>
 </ol>
 <div class="callout" role="note"><p><strong>So check old loans again, not only new ones.</strong> This lab checks all loans of the last 90 days each night. All three rules together took about 20 to 40 ms on one laptop, with a small graph.</p></div>
-<h4>From the lab to your company</h4>
+<h4 id="g101-mort-work">From the lab to your company</h4>
 <table class="three"><thead><tr><th scope="col">Step</th><th scope="col">In the lab</th><th scope="col">At work</th></tr></thead><tbody>
 <tr><th scope="row">1. Load</th><td>A list in Python</td><td><a href="#g101-spark">PySpark</a>, from the warehouse, each night</td></tr>
 <tr><th scope="row">2. Check</th><td><code>check()</code></td><td>The same queries, started by your scheduler after the load</td></tr>
@@ -3139,7 +3629,7 @@ a second run adds 0 alerts</pre>
 <tr><th scope="row">4. Decide</th><td>We invent the answer</td><td>A trained person calls the employer by a number from another source</td></tr>
 <tr><th scope="row">5. Learn</th><td><code>confirmed_fraud_on</code> on the loan</td><td>The same. Also count how many alerts of each rule were right, and change the weak rules</td></tr>
 </tbody></table>
-<h4>The same idea in a credit card company</h4>
+<details class="deep"><summary><strong>Go deeper</strong> · the same idea in a credit card company</summary>
 <table class="three"><thead><tr><th scope="col">Mortgage</th><th scope="col">Credit card</th><th scope="col">See</th></tr></thead><tbody>
 <tr><th scope="row">Two loans for one house</th><td>Many new cards on one device or address</td><td><a href="#g101-f1">Pattern 1</a></td></tr>
 <tr><th scope="row">The seller has the employer's phone</th><td>A shop owner shares a phone with the card holders who "buy" there</td><td>Rule 2, with a shop in place of the employer</td></tr>
@@ -3147,6 +3637,7 @@ a second run adds 0 alerts</pre>
 <tr><th scope="row">Check each night</th><td>Check in milliseconds, while the customer waits</td><td><a href="#g101-check">The payment check</a></td></tr>
 </tbody></table>
 <p>See the same approach with a stream and files in <a href="#g101-cards">credit card fraud, live and from S3</a>.</p>
+</details>
 <div class="callout warn" role="note"><p><strong>Watch out: an alert isn't a decision.</strong> Never refuse a loan only because of an alert. Laws on fair lending and on personal data apply, so ask your legal team before you use such rules. See <a href="#g101-people">People first</a>.</p></div>
 </details>
 <details class="deep"><summary>Operations · Data sources, monitoring and privacy</summary>

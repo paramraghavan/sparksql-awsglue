@@ -36,6 +36,16 @@ if __name__ == "__main__":
         params = dict(from_id=int(r.f), to_id=int(r.t), now=r["at"])
         facts = run(CHECK, **params).iloc[0]
         print(name, "->", *decide(facts, amount))
+    # the same strange device signs in to more customers. Each time, the graph knows more
+    later = run("""MATCH (d:Device {value: 'D-THIEF-3'})<-[u:USES_DEVICE]-(c)-[:OWNS]->(a)-[t:SENT]->(b)
+                   WHERE t.at >= u.first_seen
+                   WITH c, u, a, b, t ORDER BY t.at
+                   WITH c, u, head(collect({f: a.id, t: b.id, amount: t.amount})) AS first
+                   RETURN c.name AS name, u.first_seen AS at, first.f AS f, first.t AS t, first.amount AS amount
+                   ORDER BY at SKIP 1 LIMIT 2""")
+    for r in later.itertuples():
+        facts = run(CHECK, from_id=int(r.f), to_id=int(r.t), now=r.at).iloc[0]
+        print(f"same device, {r.name} ({str(r.at)[:10]}): known frauds nearby {facts.known_frauds_nearby} ->", *decide(facts, r.amount))
     if "time" in sys.argv:
         times = []
         for _ in range(200):
