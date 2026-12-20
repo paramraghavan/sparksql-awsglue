@@ -554,7 +554,7 @@ SQL, recursive query            55.0 ms</pre>
 
 <section id="g101-compare">
 <h2><span class="num">2 ·</span> Tables or graph?</h2>
-<div class="glance"><p><strong>In short:</strong> a table finds a link by <strong>looking up a matching value</strong>. A graph <strong>stores the link</strong> and follows it.</p><p><strong>Think of it as:</strong> an address book against a string between two doors.</p></div>
+<div class="glance"><p><strong>In short:</strong> with tables, the database must <strong>search</strong> for the rows that belong together, each time you ask. In a graph, the connection is <strong>already saved</strong>, so the database just follows it.</p><p><strong>Think of it as:</strong> finding a friend's house. With tables, you look up the address in a book first. With a graph, a path already leads from your door to theirs.</p></div>
 <nav class="section-links" aria-label="In this topic"><a href="#g101-compare-link">One phone, two people</a> · <a href="#g101-compare-new">A new kind of link</a> · <a href="#g101-compare-diff">The differences</a> · <a href="#g101-not">When not to use a graph</a> · <a href="#g101-translate">From tables to a graph</a></nav>
 <h3 id="g101-compare-link">One phone, two people</h3>
 <p>Ana and Ben use the same phone number. Here is that fact, stored in two ways:</p>
@@ -1113,7 +1113,7 @@ SET p.city = 'Dallas'</code></pre></div>
 
 <section id="g101-model">
 <h2><span class="num">6 ·</span> Design the graph</h2>
-<div class="glance"><p><strong>In short:</strong> start from the <strong>questions</strong>, and make a node of everything that two things can share.</p><p><strong>Think of it as:</strong> a detective's wall. The photos matter, but the strings between them solve the case.</p></div>
+<div class="glance"><p><strong>In short:</strong> start from the <strong>questions</strong>. If two customers can have <strong>the same phone</strong>, and that tells you something, give the phone its own node.</p><p><strong>Think of it as:</strong> a detective's wall. The photos matter, but the strings between them solve the case.</p></div>
 <figure class="diagram"><img src="./graph-101/model.svg" width="760" height="340" loading="lazy" alt="Customers have phones, addresses, and devices, own accounts, and pay merchants. Accounts send money to accounts."><figcaption>The graph for the rest of this guide: 12,000 customers, 61,968 transfers, and 130,318 card payments.</figcaption></figure>
 <nav class="section-links" aria-label="In this topic"><a href="#g101-sentence">From a question to a graph</a> · <a href="#g101-node-or">Node or property?</a> · <a href="#g101-payment">Payments</a> · <a href="#g101-clean-ids">Clean the values</a> · <a href="#g101-time">Keep the time</a> · <a href="#g101-supernode">Popular nodes</a></nav>
 <h3 id="g101-sentence">From a question to a graph, in four steps</h3>
@@ -1128,9 +1128,17 @@ SET p.city = 'Dallas'</code></pre></div>
 <p>Read each arrow aloud, too. "A customer uses a device" is a correct sentence. "A device uses a customer" isn't, so the arrow would be the wrong way round. One direction is enough: a search can ignore it.</p>
 <p>The picture above is the result of the same four steps for all the questions in this guide. Your first graph can have just two kinds of nodes.</p>
 <h3 id="g101-node-or">Node, relationship, or property?</h3>
-<div class="callout" role="note"><p><strong>Not sure? Choose a node if two things can share it, and a property if not.</strong> A phone that two customers use is a node. A birthday is a property.</p></div>
+<div class="callout" role="note"><p><strong>Not sure? Ask: "If two customers have the same one, does that connect them?"</strong> If yes, make it a node. If no, make it a property.</p></div>
+<p><strong>Example:</strong> Ana and Ben both gave the phone number 555-0101. You can store it in two ways.</p>
+<p><strong>As a property,</strong> the number is written twice. Nothing connects Ana and Ben:</p>
+<pre class="explain-out" tabindex="0">(Ana  {phone: '555-0101'})
+(Ben  {phone: '555-0101'})</pre>
+<p><strong>As a node,</strong> the number is there once, and both point to it:</p>
+<pre class="explain-out" tabindex="0">(Ana) --HAS_PHONE--&gt; (555-0101) &lt;--HAS_PHONE-- (Ben)</pre>
+<p>Now you can walk from Ana to the phone, and from the phone to Ben. That is how you find people who belong together.</p>
+<p><strong>And a birthday?</strong> Many people have the same birthday, but that doesn't connect them. So it stays a property.</p>
 <table class="three"><thead><tr><th scope="col">Make it a …</th><th scope="col">When</th><th scope="col">Example</th></tr></thead><tbody>
-<tr><th scope="row">Node</th><td>You want to start from it, or <strong>two things can share it</strong></td><td>Phone, device, address, merchant</td></tr>
+<tr><th scope="row">Node</th><td>You want to start from it, or <strong>having the same one connects people</strong></td><td>Phone, device, address, merchant</td></tr>
 <tr><th scope="row">Relationship</th><td>It connects exactly two things. Usually a verb</td><td><code>OWNS</code>, <code>SENT</code>, <code>USES_DEVICE</code></td></tr>
 <tr><th scope="row">Property</th><td>You only read or filter it</td><td>Name, amount, date</td></tr>
 <tr><th scope="row">Second label</th><td>You want to treat several kinds in the same way</td><td>Phone, address, and device are all <code>Identifier</code></td></tr>
@@ -1401,7 +1409,7 @@ CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
 
 <section id="g101-convert">
 <h2><span class="num">8 ·</span> From tables or big data to a graph</h2>
-<div class="glance"><p><strong>In short:</strong> keys become <strong>constraints</strong>, foreign keys become <strong>relationships</strong>, and large files are <strong>made smaller first</strong>. The old database usually stays.</p><p><strong>Think of it as:</strong> drawing a train map from a timetable. The timetable is still right. The map answers other questions.</p></div>
+<div class="glance"><p><strong>In short:</strong> you <strong>copy</strong> part of your data into a graph, and keep the old database. Each row becomes a <strong>node</strong>. Each foreign key, such as the customer number in an order, becomes a <strong>link</strong>. The primary key becomes a rule that stops duplicates. If the data is very large, copy only what your question needs.</p><p><strong>Think of it as:</strong> drawing a family tree from birth records. Each record is one row: a child, and the names of the parents. The tree shows the same people with lines between them, so you see at once who is related. You still keep the records.</p></div>
 <h3 id="g101-when-move">When do teams take this journey?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Stay with your tables.</strong> Move when your questions follow links over three or more steps, or an unknown number of steps. Keep the old database, and copy only what the graph needs.</p></div>
 <table class="three"><thead><tr><th scope="col">You notice</th><th scope="col">Example</th><th scope="col">What to do</th></tr></thead><tbody>
@@ -1411,7 +1419,7 @@ CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
 <tr><th scope="row">The answer is needed while somebody waits</th><td>Is this payment linked to a known fraud?</td><td>Good reason, if the links matter</td></tr>
 <tr><th scope="row">Reports and totals are slow</th><td>Sales by month takes an hour</td><td>Stay. Improve the warehouse</td></tr>
 <tr><th scope="row">One slow query with two joins</th><td>Orders of one customer</td><td>Stay. Look for a missing index first</td></tr>
-<tr><th scope="row">One large calculation each night</th><td>Groups over billions of links, and nobody asks single questions</td><td>Perhaps Spark with GraphFrames is enough</td></tr>
+<tr><th scope="row">You only need one big calculation each night</th><td>Put all customers who are linked to each other into groups. Nobody looks up a single customer during the day</td><td>You may not need a graph database. Spark can do it with GraphFrames, its add-on for graphs</td></tr>
 </tbody></table>
 <p><strong>It is usually a copy, not a move.</strong> Start small:</p>
 <ol>
@@ -1424,7 +1432,7 @@ CALL (t) { DELETE t } IN TRANSACTIONS OF 10000 ROWS</code></pre></div>
 <h3 id="g101-convert-tables">Example 1: four tables with every kind of key</h3>
 <p>You saw the simple case in <a href="#g101-sql-map">Cypher for SQL developers</a>, and the <a href="#g101-starter">starter</a> does it for your tables. This example is for real databases. It shows what to do with each kind of key: several columns together, unique, a link to the same table, and an index.</p>
 <p>The data is a small airline. In graph books, a <strong>vertex</strong> is a node, and an <strong>edge</strong> is a relationship.</p>
-<figure class="diagram"><img src="./graph-101/convert.svg" width="760" height="330" loading="lazy" alt="Left: the tables airport, passenger, flight, and ticket with their keys. Right: airports, a flight, and two passengers, connected by relationships."><figcaption>The table <code>ticket</code> disappears. It becomes the <code>FLEW_ON</code> relationship.</figcaption></figure>
+<figure class="diagram"><img src="./graph-101/convert.svg" width="760" height="330" loading="lazy" alt="Left: the tables airport, passenger, flight, and ticket with their keys. Right: airports, a flight, and two passengers, connected by relationships."><figcaption>The table <code>ticket</code> disappears. It becomes the <code>FLEW_ON</code> relationship. <a href="#g101-why-ticket">Why?</a></figcaption></figure>
 <h4>The tables</h4>
 <figure class="diagram"><img src="./graph-101/er.svg" width="760" height="400" loading="lazy" alt="Entity relationship diagram. An airport has many flights, in two roles: departure and arrival. A flight has many tickets, and a passenger has many tickets. A passenger may have one guardian, who is also a passenger."><figcaption>How the four tables are connected. <code>ticket</code> is the link table: each ticket belongs to one flight and one passenger. A seat is unique together with its flight.</figcaption></figure>
 <div class="snippet"><div class="snippet-head"><span>SQL · The tables <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE airport (
@@ -1470,6 +1478,26 @@ CREATE INDEX flight_by_date ON flight (flight_date);</code></pre></div>
 <tr><th scope="row"><code>NOT NULL</code></th><td>Only Enterprise can check it</td><td>In Community, check before you load</td></tr>
 <tr><th scope="row">Small code table<br>status, color</th><td>Mostly a property</td><td>As a node, "active" would be linked to everybody: a <a href="#g101-supernode">supernode</a></td></tr>
 </tbody></table>
+<h4 id="g101-why-ticket">Why is a ticket a relationship, and not a node?</h4>
+<p>Here, a ticket says only one thing: <strong>this passenger was on this flight</strong>. That is a connection. You also see it in the keys:</p>
+<table class="three"><thead><tr><th scope="col">Table</th><th scope="col">Its primary key</th><th scope="col">So it is</th></tr></thead><tbody>
+<tr><th scope="row"><code>passenger</code></th><td>Its own id</td><td>A thing: a <strong>node</strong></td></tr>
+<tr><th scope="row"><code>flight</code></th><td>Its own airline, number, and date</td><td>A thing: a <strong>node</strong></td></tr>
+<tr><th scope="row"><code>ticket</code></th><td>The key of the passenger + the key of the flight</td><td>A connection: a <strong>relationship</strong></td></tr>
+</tbody></table>
+<p>SQL needs a table for this, because one passenger has many flights, and one flight has many passengers. A graph stores the connection itself. The seat and the price go on it, so nothing is lost:</p>
+<pre class="explain-out" tabindex="0">(Ana) --FLEW_ON {seat: '4A', price: 120}--&gt; (flight XA 10)</pre>
+<p><strong>Make the ticket a node if</strong> one of these is true:</p>
+<ul>
+  <li>Something else connects to it, such as a suitcase or a payment. A relationship has only two ends.</li>
+  <li>It has its own number, and people search for it: "Show me ticket 4711."</li>
+  <li>It has its own history: booked, changed, refunded.</li>
+  <li>One ticket is for several flights.</li>
+</ul>
+<pre class="explain-out" tabindex="0">(Ana) --HAS--&gt; (ticket 4711) --FOR--&gt; (flight XA 10)
+               (ticket 4711) --PAID_WITH--&gt; (card)</pre>
+<p>At a real airline, this is often the better design. Our example only asks who flew with whom, so the relationship is enough, and each query is one step shorter.</p>
+<div class="callout" role="note"><p><strong>Not sure? Say it as a sentence.</strong> "Ana <strong>flew on</strong> flight 10": a verb, so a relationship. "Ana paid for <strong>ticket 4711</strong>": a thing, so a node. The same question comes up for <a href="#g101-payment">payments</a>.</p></div>
 <h4>Step 1: keys first</h4>
 <div class="snippet"><div class="snippet-head"><span>Python · Each key becomes a constraint <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">for statement in (
     # PRIMARY KEY with one column
@@ -2297,7 +2325,7 @@ load("""
 <table class="three"><thead><tr><th scope="col">In your tables</th><th scope="col">In the graph</th><th scope="col">Here</th></tr></thead><tbody>
 <tr><th scope="row">A row</th><td>A node</td><td><code>Buyer</code>, <code>Order</code></td></tr>
 <tr><th scope="row">A foreign key</th><td>A link</td><td><code>orders.customer_id</code> becomes <code>PLACED</code></td></tr>
-<tr><th scope="row">A value that people can share</th><td>A node of its own</td><td><code>PhoneNumber</code>, <code>Card</code></td></tr>
+<tr><th scope="row">A value that connects people who have the same one</th><td>A node of its own</td><td><code>PhoneNumber</code>, <code>Card</code></td></tr>
 </tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Check: does the graph have every row? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Does the graph have every row? Compare with your tables
 in_graph = run("""
@@ -2735,7 +2763,7 @@ USE        live check, nightly features, pictures for people
 LEARN      confirmed cases go back into the graph, with their date</code></pre></div>
 <h3 id="g101-q-ideas">Short questions</h3>
 <p>Larger questions, such as "when would you not use a graph?" or "why is this query slow?", are in <a href="#g101-aloud">Explain it aloud</a>, with full answers.</p>
-<details><summary>How do you decide between a node and a property?</summary><p>Ask if two things can share it, or if you want to start from it. A phone number is a node in fraud work, because the sharing is the signal. An amount is a property.</p></details>
+<details><summary>How do you decide between a node and a property?</summary><p>Ask: if two customers have the same one, does that connect them? Or do you want to start from it? Two customers with the same phone may belong together, so in fraud work a phone number is a node. Two payments with the same amount are usually chance, so an amount is a property.</p></details>
 <details><summary>Write it: pairs of customers who share both a phone and an address.</summary><pre class="explain-out" tabindex="0">MATCH (a:Customer)-[:HAS_PHONE]->(:Phone)&lt;-[:HAS_PHONE]-(b:Customer)
 WHERE a.id &lt; b.id
   AND EXISTS { (a)-[:LIVES_AT]->(:Address)&lt;-[:LIVES_AT]-(b) }
