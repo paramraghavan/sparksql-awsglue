@@ -244,6 +244,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 .explain-out { margin: .4rem 0 .5rem; padding: .5rem .7rem; overflow-x: auto; border: 1px solid #d9e2f2; border-radius: 6px; background: #fff; color: #20283a; font-size: .82rem; line-height: 1.5; }
 .explain-example table tr > :first-child { width: auto; }
 .bg-map td:first-child { width: 24%; }
+.deep { border-left: 4px solid #6a4bb0; margin: 1rem 0; }
+.lesson-out { margin-bottom: 0.3rem; }
 .diagram img[src$=".png"] { width: min(100%, 900px); }
 .snippet code[data-language="yaml"] { color: #243b69; }
 </style>
@@ -298,41 +300,46 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 
 <section id="db101-start">
 <h2><span class="num">0 ·</span> How to use this page</h2>
-<p class="lead">The ideas behind Databricks, in plain words and pictures. It is written for SQL developers and PySpark developers who are new to Databricks, and for experienced users who want a refresher. Find your path <a href="#db101-paths">below</a>.</p>
-<div class="background">
-<p class="background-head">Background · What is Databricks?</p>
-<p><strong>Databricks</strong> is a cloud platform for working with data. You load data, clean it, query it with SQL or Python, and show the results in dashboards. Your data sits in cloud storage as tables. Databricks supplies the computers that read and write those tables, and the rules for who may see them.</p>
-<p>It started with <strong>Apache Spark</strong>, an open-source engine that splits work across many computers. You can use Databricks well with only SQL. Spark is what runs underneath much of it.</p>
-<p class="background-sub">Eight words you will meet on every page</p>
-<table class="bg-map"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th></tr></thead><tbody>
-<tr><td>Workspace</td><td>The website your team signs in to, with its notebooks, jobs, and queries</td></tr>
-<tr><td>Notebook</td><td>A page where you write and run Python or SQL in small steps</td></tr>
-<tr><td>Compute</td><td>The computers that run your code. You pay for them while they run</td></tr>
-<tr><td>Lakehouse</td><td>A data lake and a data warehouse in one: files in cheap storage that behave like safe database tables</td></tr>
-<tr><td>Delta table</td><td>A table stored as files in cloud storage, with a log of every change. The log makes changes safe</td></tr>
-<tr><td>Unity Catalog</td><td>The list of all your data, and who may use it</td></tr>
-<tr><td>Pipeline</td><td>Steps that move and clean data, kept up to date for you</td></tr>
-<tr><td>Job</td><td>Work that runs on a schedule, with retries and alerts</td></tr>
+<p class="lead">Learn Databricks with <strong>one small shop</strong>: its orders arrive as files, and end as a sales chart that updates itself. You need a little SQL or Python, and no Databricks experience.</p>
+<h3 id="db101-what">What is Databricks?</h3>
+<p><strong>Databricks is a website where you work with large amounts of data.</strong> You load data, clean it, ask questions in SQL or Python, and show the results in charts. Databricks supplies the computers. Your data stays in cloud storage, such as Amazon S3, as tables.</p>
+<p>Underneath, much of the work is done by <strong>Apache Spark</strong>, a free program that splits work across many computers. You don't have to know Spark to begin.</p>
+<h3 id="db101-words">Six words you need</h3>
+<table class="three"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th><th scope="col">In the shop</th></tr></thead><tbody>
+<tr><th scope="row">Workspace</th><td>The website where your team signs in</td><td>You open it in the browser</td></tr>
+<tr><th scope="row">Notebook</th><td>A page where you write SQL or Python in small steps, and run it</td><td>The code that loads today's orders</td></tr>
+<tr><th scope="row">Compute</th><td>The computers that run your code. You pay while they run</td><td>It works for five minutes at 6:00, then stops</td></tr>
+<tr><th scope="row">Delta table</th><td>A table stored as files in cloud storage, with a list of every change</td><td>The table <code>orders</code>. You can see what it said yesterday</td></tr>
+<tr><th scope="row">Unity Catalog</th><td>The list of all your data, and who may use it</td><td>The sales team may read the totals, not the raw orders</td></tr>
+<tr><th scope="row">Job</th><td>Work that runs on a schedule, and tells you if it fails</td><td>Every day at 6:00</td></tr>
 </tbody></table>
-</div>
-<h3 id="db101-summary">The whole page in six lines</h3>
-<table><thead><tr><th scope="col">Idea</th><th scope="col">What to remember</th></tr></thead><tbody>
-<tr><th scope="row"><a href="#db101-why">Data lake + data warehouse = lakehouse</a></th><td>Cheap storage for any data, plus tables you can trust, with one copy of the data</td></tr>
-<tr><th scope="row"><a href="#db101-acid">Parquet files + transaction log = Delta table</a></th><td>Files in S3 become a table with ACID transactions, as in a relational database</td></tr>
-<tr><th scope="row"><a href="#db101-medallion">Bronze → Silver → Gold</a></th><td>As received, then correct, then ready to use</td></tr>
-<tr><th scope="row"><a href="#db101-unity">Unity Catalog</a></th><td>One place that says what data exists and who may use it</td></tr>
-<tr><th scope="row"><a href="#db101-ingest">Lakeflow</a></th><td>Brings data in, transforms it, and runs the work on a schedule</td></tr>
-<tr><th scope="row"><a href="#db101-compute">Compute is separate from storage</a></th><td>You can stop the computers and keep the data</td></tr>
+<h3 id="db101-paths">What should I read?</h3>
+<p><strong>New to Databricks? Follow these six steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
+<ol>
+  <li><a href="#db101-why">Why a lakehouse.</a> What problem does Databricks solve?</li>
+  <li><a href="#db101-free">Get a free account</a>, and <a href="#db101-first-query">run your first query.</a></li>
+  <li><a href="#db101-delta">Delta tables.</a> Change a price, and then look at the old one.</li>
+  <li><a href="#db101-medallion">Bronze, Silver, Gold.</a> Follow one order from raw data to a report.</li>
+  <li><a href="#db101-usecases">Build a small project</a>, use cases 1 to 5. Two small files become a chart that updates every day.</li>
+  <li><a href="#db101-starter">Use your own data.</a> A short notebook to copy, with five parts to change.</li>
+</ol>
+<p><strong>The shop appears in two separate exercises.</strong> Topics 1 to 11 explain the ideas with four orders, in tables such as <code>shop.silver.orders</code>. In topics 12 and 13 you load your own two files, into new tables in <code>workspace.shop_demo</code>.</p>
+<p><strong>Come back for the rest when you need it:</strong></p>
+<table class="three"><thead><tr><th scope="col">When you…</th><th scope="col">Read</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><th scope="row">Know SQL well</th><td><a href="#db101-from-sql">What is different from your database</a>, <a href="#db101-vs-rdbms">Delta and PostgreSQL compared</a></td><td>The surprises, before they find you</td></tr>
+<tr><th scope="row">Know PySpark well</th><td><a href="#db101-from-pyspark">What is different from other Spark</a>, <a href="#db101-pipeline-code">a pipeline in Python</a></td><td>What to change in your old code</td></tr>
+<tr><th scope="row">Bring data in</th><td><a href="#db101-which-ingest">Which tool for which source?</a></td><td>One pick for each kind of source</td></tr>
+<tr><th scope="row">Run work every day</th><td><a href="#db101-pipelines">Pipelines</a>, <a href="#db101-jobs">Jobs</a></td><td>Tables that stay up to date, with checks</td></tr>
+<tr><th scope="row">Give others access</th><td><a href="#db101-unity">Unity Catalog</a>, <a href="#db101-bi">SQL warehouses</a></td><td>Permissions, hidden columns, and dashboards</td></tr>
+<tr><th scope="row">Pay the bill</th><td><a href="#db101-compute">Compute</a></td><td>Which computers to choose, and how to stop waste</td></tr>
+<tr><th scope="row">Keep old values, or replace a list</th><td><a href="#db101-more">Four more everyday tasks</a></td><td>SCD1, SCD2, and lookup tables</td></tr>
+<tr><th scope="row">Knew Databricks before</th><td><a href="#db101-refresher">Refresher</a>, <a href="#db101-tasks">practice tasks</a></td><td>New names, new habits, and common mistakes</td></tr>
 </tbody></table>
-<h3 id="db101-paths">Choose your path</h3>
-<div class="paths" style="grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));">
-  <div><h3>I know SQL</h3><ol><li><a href="#db101-why">Why a lakehouse</a></li><li><a href="#db101-from-sql">What is different from your database</a></li><li><a href="#db101-vs-rdbms">Delta compared with a relational database</a></li><li><a href="#db101-medallion">Bronze, Silver, Gold in SQL</a></li><li><a href="#db101-unity">Names and permissions</a></li><li><a href="#db101-usecases">Build a small project</a></li></ol></div>
-  <div><h3>I know PySpark</h3><ol><li><a href="#db101-from-pyspark">What is different from other Spark</a></li><li><a href="#db101-compute">Compute, and what serverless changes</a></li><li><a href="#db101-delta">Delta tables instead of files</a></li><li><a href="#db101-pipeline-code">A pipeline in Python</a></li><li><a href="#db101-bundle">From notebook to a job in Git</a></li><li><a href="./pyspark-dataframe-cheatsheet.html#delta-lake">Delta code in the PySpark guide</a></li></ol></div>
-  <div><h3>I know Databricks: refresh me</h3><ol><li><a href="#db101-names">New names for old products</a></li><li><a href="#db101-new">Newer features worth a look</a></li><li><a href="#db101-changed">Habits to update</a></li><li><a href="#db101-mistakes">Common mistakes</a></li><li><a href="#db101-cdc">Query-based or log-based changes</a></li><li><a href="#db101-tasks">Test yourself</a></li></ol></div>
-  <div><h3>I learn by doing</h3><ol><li><a href="#db101-free">Get a free account</a></li><li><a href="#db101-first-query">Run your first query</a></li><li><a href="#db101-uc-start">Prepare two small files</a></li><li><a href="#db101-uc1">Build a project, use cases 1 to 6</a></li><li><a href="#db101-more">Four more everyday tasks</a></li></ol></div>
-</div>
-<p>Everything is new? Read topics 1 to 7 in order. They are the base for the rest.</p>
-<div class="callout"><p><strong>One small shop, two exercises.</strong> Topics 1 to 11 explain the ideas with four orders: one price is corrected from $100 to $120, and one order is deleted. Topics 12 and 13 are hands-on. You load your own two files into new tables. All the data is invented.</p>
+<p class="tip"><strong>Go deeper</strong> boxes are for later. You can skip every one of them, and still understand the rest. In a hurry? Press <strong>Short explanations</strong> at the top.</p>
+<h3 id="db101-free">Try it for free</h3>
+<p><strong>Databricks Free Edition</strong> costs nothing and is meant for learning. It is serverless only, with daily limits, one small SQL warehouse, and up to five job tasks at the same time. It doesn't include the database change connectors, R, or Scala, and you can't use it for commercial work. When you have an account, <a href="#db101-first-query">run your first query</a>, then <a href="#db101-usecases">build the small project</a>.</p>
+<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/free-edition">Free Edition</a> · <a href="https://docs.databricks.com/aws/en/getting-started/free-edition-limitations">its limits</a></p>
+<div class="callout"><p><strong>How far can you trust the code?</strong> Each example has a label. All the data is invented.</p>
 <ul>
   <li><span class="tag">Tested</span> This code was run on open-source Spark 4.0.1 and Delta Lake 4.0.0, with the catalog name (<code>shop.</code> or <code>workspace.</code>) removed. The results shown are real. Only <code>CREATE CATALOG</code> was left out, because it needs Databricks.</li>
   <li><span class="tag db">Databricks</span> This code needs a Databricks workspace. It follows the Databricks documentation but was not run for this page.</li>
@@ -344,6 +351,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-first-query" data-search="first query notebook sql editor start">Run my first query</a></th><td><code>SELECT … FROM catalog.schema.table</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc1" data-search="load csv json file create table upload">Turn a file into a table</a></th><td><code>read_files</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc2" data-search="incremental load new files cloudfiles">Load only the new files</a></th><td><code>Auto Loader, COPY INTO</code></td></tr>
+<tr><th scope="row"><a href="#db101-starter" data-search="starter template own data project implementation copy notebook python first load">Load my own files, with code to copy</a></th><td><code>Five parts to change</code></td></tr>
 <tr><th scope="row"><a href="#db101-which-ingest" data-search="which ingestion tool salesforce kafka sharepoint api zerobus source choose">Choose a tool to bring data in</a></th><td><code>Table by source</code></td></tr>
 <tr><th scope="row"><a href="#db101-connect-or-loader" data-search="lakeflow connect vs auto loader managed connector difference when to use cloudfiles">Choose Lakeflow Connect or Auto Loader</a></th><td><code>Side by side</code></td></tr>
 <tr><th scope="row"><a href="#db101-copy-or-query" data-search="lakehouse federation vs ingest copy query in place delta sharing opensharing">Choose: copy the data, or query it there</a></th><td><code>Federation</code></td></tr>
@@ -366,10 +374,6 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-names" data-search="renamed delta live tables dlt workflows lakeflow">Find the new name of an old product</a></th><td><code>Old and new names</code></td></tr>
 <tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
-<h3 id="db101-free">Try it for free</h3>
-<p><strong>Databricks Free Edition</strong> costs nothing and is meant for learning. It is serverless only, with daily limits, one small SQL warehouse, and up to five job tasks at the same time. It doesn't include the database change connectors, R, or Scala, and you can't use it for commercial work. When you have an account, <a href="#db101-first-query">run your first query</a>, then <a href="#db101-usecases">build the small project</a>.</p>
-<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/free-edition">Free Edition</a> · <a href="https://docs.databricks.com/aws/en/getting-started/free-edition-limitations">its limits</a></p>
-
 </section>
 
 <section id="db101-why">
@@ -447,6 +451,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 </ol>
 <p><strong>Example:</strong> someone in finance opens the sales dashboard. The control plane receives the request. Unity Catalog sees that finance may read <code>shop.gold.daily_revenue</code>. A SQL warehouse reads the small Gold table from S3 and returns one row: $120. Nothing was copied, and the warehouse can stop afterwards.</p>
 <h3 id="db101-map">What else is in the workspace?</h3>
+<details class="deep"><summary><strong>Go deeper</strong> · ten more names, such as Genie and Lakebase</summary>
 <p>You don't need all of these on your first day. Use this list when somebody mentions a name you don't know.</p>
 <table><thead><tr><th scope="col">Name</th><th scope="col">What it is for</th></tr></thead><tbody>
 <tr><th scope="row">Catalog Explorer</th><td>Browse tables, their columns, who can use them, and where the data came from</td></tr>
@@ -460,6 +465,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Databricks Apps</th><td>Run small web applications next to your data</td></tr>
 <tr><th scope="row">Secrets</th><td>Keep passwords and tokens out of your code</td></tr>
 </tbody></table>
+</details>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>What is the control plane?</strong> The part Databricks runs to organize work: the website, APIs, and schedules. The compute plane runs the code.</li>
@@ -523,6 +529,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <section id="db101-first">
 <h2><span class="num">4 ·</span> First steps, if you know SQL or PySpark</h2>
 <div class="glance"><p><strong>In short:</strong> most of what you know still works. This topic shows <strong>where you type your code</strong>, and <strong>the few things that surprise people</strong>.</p><p><strong>Think of it as:</strong> driving a rental car in another country. You can drive. You only need to know which side of the road to use.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-first-query">Your first query</a> · <a href="#db101-notebook">Notebooks</a> · <a href="#db101-from-sql">If you know SQL</a> · <a href="#db101-from-pyspark">If you know PySpark</a> · <a href="#db101-sql-or-python">SQL or PySpark?</a></nav>
 <h3 id="db101-where">Where do you type your code?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose a notebook.</strong> It runs both SQL and Python. If you write only SQL, use the SQL editor.</p></div>
 <table class="three"><thead><tr><th scope="col">Place</th><th scope="col">Good for</th><th scope="col">Runs on</th></tr></thead><tbody>
@@ -646,6 +653,7 @@ spark.sql(
 <section id="db101-delta">
 <h2><span class="num">5 ·</span> Delta Lake: files that behave like a database table</h2>
 <div class="glance"><p><strong>In short:</strong> <strong>Parquet files + transaction log = Delta table.</strong> The log turns plain files in S3 into a table with <strong>ACID transactions</strong>, as in a relational database.</p><p><strong>Think of it as:</strong> a notebook of goods in and out. The boxes on the shelves are the files. Only what is written in the notebook counts, so a box that someone left in the corner is not part of the stock.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-try">Try it</a> · <a href="#db101-acid">How it works</a> · <a href="#db101-vs-rdbms">Compared with a database</a> · <a href="#db101-always-delta">Is every table Delta?</a> · <a href="#db101-versions">Older versions</a> · <a href="#db101-layout">Keep tables fast</a></nav>
 <div class="background"><p class="background-head">Background · Why files alone aren't a table</p>
 <p><strong>Parquet</strong> is a file format that stores data by column. It is small and quick to read. But a Parquet file can't be changed in place. To correct one price you must write a new file, and somebody reading the folder at that moment could see half of the change.</p>
 <p><strong>Delta Lake</strong> keeps the Parquet files and adds a <strong>transaction log</strong>: a small list that says which files make up the table right now. Readers look at the log first.</p></div>
@@ -664,6 +672,23 @@ spark.sql(
 
 [UNSUPPORTED_FEATURE.TABLE_OPERATION] The feature is not supported:
 Table `spark_catalog`.`bronze`.`pq` does not support DELETE.</pre>
+<h3 id="db101-try">Try it: change a price, and look at the old one</h3>
+<p>Run these lines one after the other, in the SQL editor or in a SQL notebook. If your catalog isn't called <code>workspace</code>, change the name.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · One table, two versions <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE SCHEMA IF NOT EXISTS workspace.shop_demo;
+
+CREATE OR REPLACE TABLE workspace.shop_demo.prices AS
+SELECT 101 AS order_id, 100 AS amount;
+
+UPDATE workspace.shop_demo.prices SET amount = 120 WHERE order_id = 101;
+
+SELECT * FROM workspace.shop_demo.prices;                 -- 120: the table now
+SELECT * FROM workspace.shop_demo.prices VERSION AS OF 0; -- 100: before the change</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong> first 120, then 100. What happened?</p>
+<table class="three"><thead><tr><th scope="col">Version</th><th scope="col">What you did</th><th scope="col">What the log says</th><th scope="col">Price of order 101</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>Made the table</td><td>Use file A</td><td>$100</td></tr>
+<tr><th scope="row">1</th><td>Changed the price</td><td>Don't use file A any more. Use file B</td><td>$120</td></tr>
+</tbody></table>
+<p><strong>File A is still there.</strong> The log only says that it no longer counts. So Databricks can show you the table as it was, and nobody ever sees half of a change. That is the whole idea of Delta. The rest of this topic is detail.</p>
 <h3 id="db101-acid">How files in S3 become transactional</h3>
 <p>S3 stores files. It knows nothing about tables, rows, or orders. It can save <em>one</em> file safely, but it can't save five files as a single change. A relational database such as PostgreSQL can: it groups changes into a <strong>transaction</strong>, which happens completely or not at all.</p>
 <p><strong>Delta Lake wraps the files in S3 and adds that ability.</strong> A change becomes part of the table only when one new entry appears in the log. Writing that one entry is the <strong>commit</strong>.</p>
@@ -690,6 +715,7 @@ Table `spark_catalog`.`bronze`.`pq` does not support DELETE.</pre>
 <tr><th scope="row">What is it built for?</th><td>Thousands of tiny changes, such as checkout</td><td>Large loads and large questions</td></tr>
 </tbody></table>
 <p>So the shop still takes orders in PostgreSQL. For an application database inside Databricks, there is <strong>Lakebase</strong>, which is PostgreSQL.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · change two tables as one transaction</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Change two tables as one transaction <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">BEGIN ATOMIC
   UPDATE shop.silver.orders SET status = 'cancelled' WHERE order_id = 101;
 
@@ -708,12 +734,15 @@ END;</code></pre></div>
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>Without the group, the <code>DELETE</code> could succeed and the <code>INSERT</code> fail. The dashboard would then be empty until somebody noticed.</p>
 <p>Both tables must be Unity Catalog managed tables with <strong>catalog commits</strong> turned on (off by default). You need a SQL warehouse, serverless compute, or Databricks Runtime 18 or newer.</p></div></details></div><!--/explain-->
+</details>
 <div class="callout warn"><p><strong>Watch out: the table is transactional, S3 is not.</strong></p><ul>
   <li>Never delete, rename, or edit files in a table's folder yourself. The log doesn't notice, and the table can break.</li>
   <li>Files in a volume, and tables on plain Parquet, CSV, or JSON, don't have these promises.</li>
   <li>ACID protects the <em>write</em>, not the <em>meaning</em>. A load that adds the wrong price commits perfectly well.</li>
 </ul></div>
 <h3 id="db101-locking">Two people change the same row: who waits?</h3>
+<p><strong>On a Delta table, nobody waits.</strong> Both people may start. If they changed the same row, the first one is saved, and the second one gets an error and must try again. So let one job write to a table, and let that job repeat its work after an error.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · locking in PostgreSQL, and when to use which kind</summary>
 <p>There are two ideas. <strong>Pessimistic locking</strong> expects trouble: lock the row first, and others wait. <strong>Optimistic locking</strong> expects none: nobody locks, and you check at the end if somebody was faster.</p>
 <table class="three"><thead><tr><th scope="col">In PostgreSQL</th><th scope="col">What happens to the second person</th><th scope="col">Use it when</th></tr></thead><tbody>
 <tr><th scope="row">A normal <code>UPDATE</code></th><td>Waits until the first one has finished. There is no time limit by default</td><td>One statement does it all, such as <code>stock = stock - 1</code></td></tr>
@@ -735,6 +764,7 @@ UPDATE orders SET amount = 120, version = version + 1
 WHERE order_id = 101 AND version = 7;   -- 0 rows: somebody was faster</code></pre></div>
 <p><strong>A Delta table is always optimistic.</strong> Both writers work without a lock, and the check comes at the commit. With <strong>row-level concurrency</strong>, two people can change <em>different</em> rows without a conflict, even in the same file. To avoid conflicts, let one job write to a table, keep each change short, and let the job try again. Do you need row locks? Use Lakebase or another PostgreSQL.</p>
 <p class="tip">Reading is different. In PostgreSQL and in Delta, a normal <code>SELECT</code> doesn't wait for a writer. It sees the last finished version. Other databases have the same ideas, but the words and the defaults can differ.</p>
+</details>
 <h3 id="db101-always-delta">Is every table a Delta table in S3?</h3>
 <p><strong>By default, yes. Always, no.</strong> Delta is what you get when you don't choose. On AWS, a plain <code>CREATE TABLE</code> makes a managed Delta table, with its files and its log in S3. You get something else only if you ask for it, or if the data lives in another system.</p>
 <table class="three"><thead><tr><th scope="col">What you create</th><th scope="col">Does it have a Delta log?</th><th scope="col">Where is the data?</th></tr></thead><tbody>
@@ -758,10 +788,12 @@ WHERE order_id = 101 AND version = 7;   -- 0 rows: somebody was faster</code></p
 <table><thead><tr><th scope="col">Object</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>The orders table</td><td><code>format</code> is <code>delta</code></td></tr><tr><td>A table made with <code>USING PARQUET</code></td><td><code>format</code> is <code>parquet</code></td></tr><tr><td>A normal view</td><td>An error: <code>'DESCRIBE DETAIL' expects a table</code></td></tr></tbody></table>
 <p><strong>What to do with the answer:</strong> if it says <code>parquet</code>, don't expect <code>UPDATE</code>, <code>MERGE</code>, or time travel to work. Look at the folder, but never change files in it.</p></div></details></div><!--/explain-->
 <p><strong>For a view or a foreign table</strong>, use <code>DESCRIBE TABLE EXTENDED</code> and the name. Look at <code>Type</code>, such as <code>VIEW</code>, and at <code>Provider</code>, such as <code>delta</code> or <code>parquet</code>.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · turn a Parquet table into a Delta table</summary>
 <p id="db101-to-delta"><strong>Turn a Parquet table into Delta:</strong> copy it. The old table stays as it is, so you can compare the two before you delete anything.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Copy a Parquet table to Delta <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE shop.silver.orders_delta USING DELTA AS
 SELECT * FROM shop.silver.orders_parquet;</code></pre></div>
 <p>The same <code>UPDATE</code> fails on the Parquet table and works on the copy.</p>
+</details>
 <h3 id="db101-versions">Older versions, and data that must really go</h3>
 <p>Every change makes a new version of the table, and the old files stay for a while. So you can read yesterday's table, or <a href="#db101-history">undo a bad load</a>. Two limits matter:</p>
 <ul>
@@ -807,6 +839,14 @@ SELECT * FROM shop.silver.orders_parquet;</code></pre></div>
 <tr><th scope="row">Gold: ready to use</th><td>Tables shaped for a business question</td><td>Raw text, or columns nobody asked for</td><td>One day of sales</td></tr>
 </tbody></table>
 <h3 id="db101-one-order">Follow one order through the layers</h3>
+<p><strong>First by hand.</strong> Four orders arrive. What should happen to each one?</p>
+<table class="three"><thead><tr><th scope="col">Arrives in Bronze</th><th scope="col">In Silver</th><th scope="col">In Gold</th></tr></thead><tbody>
+<tr><th scope="row">101, <code>' Ana '</code>, 100.00, <code>PAID</code></th><td>101, Ana, 100.00, paid. The spaces and capitals are gone</td><td>Counts: $100</td></tr>
+<tr><th scope="row">102, <code>Ben</code>, 80.00, <code>paid</code></th><td>The same. It was already clean</td><td>Counts: $80</td></tr>
+<tr><th scope="row">103, <code>Cy</code>, 50.00, <code>cancelled</code></th><td>The same. It is a real order</td><td>Doesn't count: not paid</td></tr>
+<tr><th scope="row">104, <code>Dee</code>, <code>abc</code>, <code>paid</code></th><td>Left out: <code>abc</code> isn't an amount. Ask the shop</td><td>Doesn't count</td></tr>
+</tbody></table>
+<p>So Gold must say <strong>2 paid orders, $180</strong>. The code below does this, step by step. The <code>MERGE</code> in step 3 is the longest part. It only does what you see in this table.</p>
 <p>You can read along, or run it yourself in the SQL editor or in a SQL notebook. Use the steps in order.</p>
 <p><strong>Step 1. Make a place for each layer.</strong></p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Create the catalog and schemas <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE CATALOG IF NOT EXISTS shop;
@@ -917,6 +957,7 @@ GROUP BY order_date;</code></pre></div>
 <p><strong>Run steps 3 and 4 once more and nothing changes:</strong> the <code>MERGE</code> reports 0 rows changed. That is what makes a job safe to retry after a failure. The word for this is <strong>idempotent</strong>.</p>
 <p>What if step 2, the <code>INSERT</code> into Bronze, is repeated by mistake? In a test, Bronze grew from 6 rows to 10, but Silver didn't change: it keeps one row per order. A table that only adds rows up would have counted the orders twice.</p></div></details></div><!--/explain-->
 <h3 id="db101-layers-acid">What ACID does here, and what it doesn't</h3>
+<details class="deep"><summary><strong>Go deeper</strong> · what readers see while a load runs, or fails</summary>
 <p>Each step in this example is its own transaction. That gives two useful results, and leaves one gap:</p>
 <table class="three"><thead><tr><th scope="col">Moment</th><th scope="col">What readers see</th><th scope="col">Why</th></tr></thead><tbody>
 <tr><th scope="row">While the Silver <code>MERGE</code> runs</th><td>The old orders, all of them</td><td>The new version isn't committed yet</td></tr>
@@ -924,6 +965,7 @@ GROUP BY order_date;</code></pre></div>
 <tr><th scope="row">Silver is done, Gold is not</th><td>Silver says $120 and Gold still says $180</td><td>They are two tables and two transactions</td></tr>
 </tbody></table>
 <p>The gap closes when Gold is rebuilt. Until then, the two layers disagree. <a href="#db101-check">The check in topic 10</a> finds exactly this case and stops the job. In the test for this page, it failed before Gold was rebuilt and passed afterwards.</p>
+</details>
 <h3 id="db101-history">See the history of a table</h3>
 <p>You have now changed the Silver table twice. Look at what it remembers.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Look back in time <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">DESCRIBE HISTORY shop.silver.orders;
@@ -946,6 +988,7 @@ ORDER BY order_id;</code></pre></div>
 <p>On Databricks, your numbers can differ, because automatic maintenance also makes versions. Look for the first <code>MERGE</code> and use its number.</p>
 <p>If version 2 were a mistake, <code>RESTORE TABLE shop.silver.orders TO VERSION AS OF 1</code> would bring back both values. It adds a new version, so the history isn't lost.</p></div></details></div><!--/explain-->
 <h3 id="db101-acid-demo">Break a rule on purpose</h3>
+<details class="deep"><summary><strong>Go deeper</strong> · add a rule to a table, and watch it refuse a bad row</summary>
 <p>This shows the A and the C of <a href="#db101-acid-letters">ACID</a>. One of the two new orders breaks a rule.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · One bad row stops the whole insert <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">ALTER TABLE shop.silver.orders
   ADD CONSTRAINT amount_not_negative CHECK (amount &gt;= 0);  -- the rule
@@ -970,6 +1013,7 @@ WHERE order_id IN (201, 202);</code></pre></div>
 |0                      |</pre>
 <p><strong>The answer is 0, not 1.</strong> Order 201 was fine, but it belongs to the same transaction, so it wasn't saved either. That is the A in ACID. The rule itself is the C. The table history also shows no new version for the failed insert.</p>
 <p>You can now correct the one row and run the insert again, without first looking for rows that got in.</p></div></details></div><!--/explain-->
+</details>
 <h3 id="db101-star">Where the star schema fits</h3>
 <p>Medallion and star schema answer different questions, so you can use both. Medallion says <strong>how clean</strong> the data is. A star schema says <strong>how tables are shaped</strong> for reports: a <strong>fact</strong> table in the middle holds events with numbers, and <strong>dimension</strong> tables around it describe who, what, and where.</p>
 <figure class="diagram"><img src="./databricks-101/architecture-data-warehouse.png" width="1200" height="437" loading="lazy" alt="A data warehouse with three steps, Stage, Core, and Marts, between source systems and consumers."><figcaption>A traditional warehouse has steps too. Stage is close to Bronze, Core to Silver, and Marts to Gold.</figcaption></figure>
@@ -1075,6 +1119,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <p><strong>Example:</strong> somebody runs <code>DROP TABLE</code> on the wrong table. <code>UNDROP TABLE</code> can bring it back, normally for 7 days. After that, the files of a managed table are deleted. The files of an external table stay in S3, so you can create the table again on the same path.</p>
 <p>To reach files in your own S3 bucket, an administrator creates a <strong>storage credential</strong> (which AWS role to use) and an <strong>external location</strong> (which path it may open). You then don't need AWS keys in your code.</p>
 <h3 id="db101-hive">Unity Catalog compared with the Hive metastore</h3>
+<details class="deep"><summary><strong>Go deeper</strong> · old and new, side by side</summary>
 <p>New to Databricks? You can skip this part, unless your team still has older tables.</p>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Hive metastore (older)</th><th scope="col">Unity Catalog</th></tr></thead><tbody>
 <tr><th scope="row">How do you name a table?</th><td>Two parts: <code>silver.orders</code></td><td>Three parts: <code>shop.silver.orders</code></td></tr>
@@ -1085,7 +1130,9 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <tr><th scope="row">What does it cover?</th><td>Tables and views</td><td>Also files, functions, and models</td></tr>
 </tbody></table>
 <div class="callout warn"><p><strong>What changed in 2026:</strong> on AWS, new workspaces created from October 8, 2026 no longer include the Hive metastore. Existing workspaces aren't affected, so you may still see tables named <code>hive_metastore.schema.table</code>.</p></div>
+</details>
 <h3 id="db101-migrate">Moving from Hive metastore</h3>
+<details class="deep"><summary><strong>Go deeper</strong> · the five steps of a move</summary>
 <ol>
   <li>List the tables, who uses them, and which are still needed.</li>
   <li>Create the catalogs, schemas, and groups first.</li>
@@ -1093,6 +1140,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
   <li>Change the code to three-part names, and replace <code>/mnt/…</code> paths with volumes or external locations.</li>
   <li>Compare row counts and totals, then move the jobs.</li>
 </ol>
+</details>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>What are the main gains from Unity Catalog?</strong> One place for permissions across workspaces, automatic lineage, and sharing without copies.</li>
@@ -1108,6 +1156,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <section id="db101-ingest">
 <h2><span class="num">8 ·</span> Ingestion: getting data in</h2>
 <div class="glance"><p><strong>In short:</strong> copy everything <strong>once</strong>, then bring in only <strong>what changed</strong>.</p><p><strong>Think of it as:</strong> the mail. The first load is moving house with all your boxes. After that, only new letters arrive, and you don't move the boxes again.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-which-ingest">Which tool?</a> · <a href="#db101-connect-or-loader">Connect or Auto Loader?</a> · <a href="#db101-batch-stream">Batch or streaming?</a> · <a href="#db101-cdc">Find changes</a> · <a href="#db101-scd">Keep history?</a> · <a href="#db101-auto-loader">Files</a></nav>
 <div class="background"><p class="background-head">Background · Load everything, or only what changed?</p>
 <p>The simplest load copies the whole table every night. That is fine for a small table. For a large one it is slow and costly, so you copy everything once and then only the changes. Finding those changes is called <strong>change data capture (CDC)</strong>.</p></div>
 <figure class="diagram"><img src="./databricks-101/ingest.svg" width="760" height="330" loading="lazy" alt="Files use Auto Loader, business applications and databases use Lakeflow Connect, and event streams use Structured Streaming. All of them write to Bronze tables."><figcaption>Choose the tool from where the data is.</figcaption></figure>
@@ -1220,6 +1269,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
 <section id="db101-pipelines">
 <h2><span class="num">9 ·</span> Pipelines: declare the tables you want</h2>
 <div class="glance"><p><strong>In short:</strong> you declare the <strong>tables</strong>, and a <strong>flow</strong> fills each one. The pipeline works out the order and what is new.</p><p><strong>Think of it as:</strong> a recipe compared with a meal order. A job with <code>MERGE</code> is the recipe, step by step. A pipeline is the order: you say what you want on the table.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-objects">Two kinds of tables</a> · <a href="#db101-which-table">Table or view?</a> · <a href="#db101-pipeline-code">The code</a> · <a href="#db101-expect">Bad rows</a> · <a href="#db101-which-change">Change a table</a></nav>
 <div class="background"><p class="background-head">Background · Say what, not how</p>
 <p>In topic 6 you wrote every step: create, clean, merge, total. You also had to run them in the right order. With a <strong>declarative</strong> pipeline, you describe the tables you want. <strong>Lakeflow pipelines</strong> (once called Delta Live Tables, or DLT) works out the order, loads only what is new, and tries again after a failure.</p></div>
 <figure class="diagram"><img src="./databricks-101/flows.svg" width="760" height="290" loading="lazy" alt="Files become a Bronze streaming table by an append flow, then a Silver streaming table by an AUTO CDC flow, then a Gold materialized view."><figcaption>The same shop pipeline, now declared. Each step uses a different kind of flow.</figcaption></figure>
@@ -1253,7 +1303,7 @@ ALTER COLUMN customer SET MASK shop.silver.mask_name;</code></pre></div>
   <li>The <strong>materialized view</strong> refreshes, and <code>daily_revenue</code> goes up by $20 for that day.</li>
 </ol>
 <h3 id="db101-pipeline-code">The shop as a pipeline</h3>
-<p>This version is in Python. Do you prefer SQL? <a href="#db101-uc6">Use case 6</a> builds a similar pipeline in SQL, step by step.</p>
+<p>You only describe the tables. There is no <code>MERGE</code>, and no order to think about. This version is in Python. Do you prefer SQL? <a href="#db101-uc6">Use case 6</a> builds a similar pipeline in SQL, step by step.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Bronze, Silver, and Gold in one pipeline file <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 
@@ -1380,6 +1430,7 @@ def daily_revenue():
 <p>The error turns a wrong dashboard into a failed task, which somebody can be told about. One gap: if both tables are empty, the check also passes, so check that new rows arrived too.</p></div></details></div><!--/explain-->
 <h3 id="db101-bundle">Keep the job in Git</h3>
 <p>You can build a job by clicking. For production, write it in a file, so changes can be reviewed and repeated. Databricks calls this a <strong>Declarative Automation Bundle</strong> (before: Databricks Asset Bundle).</p>
+<details class="deep"><summary><strong>Go deeper</strong> · a daily job as a file, line by line</summary>
 <div class="snippet"><div class="snippet-head"><span>YAML · A daily job in a bundle <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="yaml">resources:
   jobs:
     daily_orders:
@@ -1408,6 +1459,7 @@ def daily_revenue():
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>The load fails on Monday because the source is down. The check doesn't run, the team gets an email, and the dashboard keeps showing Sunday's correct numbers. After the source is back, <strong>Repair run</strong> starts only the tasks that failed or were skipped.</p>
 <p>This is one part of a bundle. The pipeline <code>orders</code> and the variable <code>warehouse_id</code> are defined in other parts. The <a href="./pyspark-dataframe-cheatsheet.html#jobs">PySpark guide</a> has the commands to deploy it.</p></div></details></div><!--/explain-->
+</details>
 <h3 id="db101-prod">Six habits for production</h3>
 <ul>
   <li><strong>Make every task safe to run twice.</strong> Use <code>MERGE</code> or replace a whole day, instead of adding rows blindly.</li>
@@ -1463,6 +1515,7 @@ def daily_revenue():
 <section id="db101-usecases">
 <h2><span class="num">12 ·</span> Build a small project, step by step</h2>
 <div class="glance"><p><strong>In short:</strong> ten tasks cover most of everyday Databricks work. Do the first six here, in order, and you have a small, complete data project. The other four are in <a href="#db101-more">the next topic</a>.</p><p><strong>Think of it as:</strong> learning to cook with ten dishes. Most other recipes are one of these with different ingredients.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-uc-start">Before you start</a> · <a href="#db101-uc1">1 File to table</a> · <a href="#db101-uc2">2 New files</a> · <a href="#db101-uc3">3 Clean</a> · <a href="#db101-uc4">4 Dashboard</a> · <a href="#db101-uc5">5 Every day</a> · <a href="#db101-uc6">6 Pipeline</a> · <a href="#db101-starter">Your own data</a></nav>
 <div class="background"><p class="background-head">Background · The 80/20 idea</p>
 <p>The <strong>80/20 rule</strong> says that a small part of the work often gives most of the results. Databricks has hundreds of features, but most data teams use the same few again and again: load, clean, total, schedule, share. The list below is a choice based on that idea. It isn't a measured ranking.</p></div>
 <table><thead><tr><th scope="col">Use case</th><th scope="col">What teams use it for</th><th scope="col">Free Edition</th><th scope="col">What you learn</th></tr></thead><tbody>
@@ -1727,6 +1780,125 @@ GROUP BY order_date;</code></pre></div>
 </ol>
 <p><strong>Done when:</strong> <code>pipe_daily_sales</code> has the same totals as <code>daily_sales</code>. To schedule it, use a pipeline as the task in a job.</p>
 
+<h3 id="db101-starter">Now use your own data: a notebook to copy</h3>
+<p>This does use cases 2 to 4 for <strong>any CSV files with a header line</strong>. It loads the new files, cleans them, sets bad rows aside, and builds one result. You <strong>change only the first cell</strong>. It is in Python, but what you change is mostly SQL.</p>
+<p>Will it work for your data? You need three things:</p>
+<ul>
+  <li><strong>Files that arrive in one folder</strong> of a volume. Each new file has a new name.</li>
+  <li><strong>A key:</strong> a column that says which rows belong to the same thing, such as <code>order_id</code>.</li>
+  <li><strong>A column that says which row is newer</strong>, such as <code>updated_at</code>.</li>
+</ul>
+<ol>
+  <li>Click <strong>New</strong>, then <strong>Notebook</strong>. Choose Python and serverless compute.</li>
+  <li>Copy the four cells below, in this order. As they are, they work with the two shop files from <a href="#db101-uc-start">the start of this topic</a>.</li>
+  <li>Click <strong>Run all</strong>. Then change the first cell for your own files.</li>
+</ol>
+<p><strong>Cell 1. This is the part you change.</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · Five things to change <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># CHANGE 1: where the tables go, and a short name for this load
+PLACE = "workspace.shop_demo"
+NAME = "starter_orders"
+
+# CHANGE 2: the folder where new files arrive
+FILES = "/Volumes/workspace/shop_demo/landing/"
+
+# CHANGE 3: what makes a row unique, and which column says what is newer
+KEY = "order_id"
+NEWEST = "updated_at"
+
+# CHANGE 4: each column, and how to clean it. Then: which rows are good?
+COLUMNS = {
+    "order_id":   "try_cast(order_id AS INT)",
+    "customer":   "trim(customer)",
+    "order_date": "try_cast(order_date AS DATE)",
+    "amount":     "try_cast(amount AS DECIMAL(10,2))",
+    "status":     "lower(trim(status))",
+    "updated_at": "try_cast(updated_at AS TIMESTAMP)",
+}
+GOOD_ROW = "order_date IS NOT NULL AND amount &gt;= 0"
+
+# CHANGE 5: the question that people ask
+QUESTION = """
+    SELECT order_date, count(*) AS paid_orders, sum(amount) AS revenue
+    FROM {silver}
+    WHERE status = 'paid'
+    GROUP BY order_date
+"""</code></pre></div>
+<p><code>try_cast</code> gives an empty value (<code>NULL</code>) when the text doesn't fit, so one bad value can't stop the load. <code>GOOD_ROW</code> then decides which rows may go on.</p>
+<p><strong>Cells 2, 3, and 4. Copy them as they are.</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · Cell 2, Bronze: load the new files <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Bronze: load each new file once, and keep it as it came
+bronze, silver, gold, bad = [f"{PLACE}.{NAME}_{end}" for end in ("bronze", "silver", "gold", "bad")]
+spark.sql(f"CREATE VOLUME IF NOT EXISTS {PLACE}.{NAME}_state")
+state = f"/Volumes/{PLACE.replace('.', '/')}/{NAME}_state"   # remembers what was loaded
+
+(spark.readStream.format("cloudFiles")                       # this is Auto Loader
+    .option("cloudFiles.format", "csv")
+    .option("cloudFiles.schemaLocation", state)
+    .option("header", "true")
+    .load(FILES)
+    .selectExpr("*", "_metadata.file_path AS source_file", "current_timestamp() AS loaded_at")
+    .writeStream
+    .option("checkpointLocation", state)
+    .option("mergeSchema", "true")
+    .trigger(availableNow=True)                              # load what is new, then stop
+    .toTable(bronze)
+    .awaitTermination())</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Cell 3, Silver: clean, and keep the newest <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Silver: clean every row, put bad rows aside, and keep the newest row for each key
+names = ", ".join(COLUMNS)
+cleaning = ", ".join(f"{how} AS {name}" for name, how in COLUMNS.items())
+good = f"({KEY} IS NOT NULL AND {NEWEST} IS NOT NULL AND ({GOOD_ROW}))"
+spark.sql(f"""
+    SELECT {cleaning}, to_json(struct(*)) AS original_row
+    FROM {bronze}
+""").createOrReplaceTempView("cleaned")
+
+spark.sql(f"CREATE OR REPLACE TABLE {bad} AS SELECT original_row FROM cleaned WHERE {good} IS NOT TRUE")
+spark.sql(f"CREATE TABLE IF NOT EXISTS {silver} AS SELECT {names} FROM cleaned WHERE false")
+spark.sql(f"""
+    MERGE INTO {silver} AS t
+    USING (
+        SELECT {names} FROM (
+            SELECT *, row_number() OVER (PARTITION BY {KEY} ORDER BY {NEWEST} DESC) AS rn
+            FROM cleaned WHERE {good}
+        ) WHERE rn = 1
+    ) AS s
+    ON t.{KEY} = s.{KEY}
+    WHEN MATCHED AND s.{NEWEST} &gt; t.{NEWEST} THEN UPDATE SET *
+    WHEN NOT MATCHED THEN INSERT *
+""")</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Cell 4, Gold: check, then build the result <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Check first. Then Gold: the answer that people read
+rows = spark.table(silver).count()
+keys = spark.table(silver).select(KEY).distinct().count()
+assert rows &gt; 0, "Silver is empty: did a file arrive, and is GOOD_ROW right?"
+assert rows == keys, f"{KEY} is in Silver more than once"
+
+spark.sql(f"CREATE OR REPLACE TABLE {gold} AS {QUESTION.format(silver=silver)}")
+print(f"Bronze {spark.table(bronze).count()} rows, Silver {rows}, bad {spark.table(bad).count()}")
+spark.table(gold).show()</code></pre></div>
+<p class="lesson-out"><strong>You see</strong>, with both shop files:</p>
+<pre class="explain-out" tabindex="0">Bronze 7 rows, Silver 4, bad 1
++----------+-----------+-------+
+|order_date|paid_orders|revenue|
++----------+-----------+-------+
+|2026-03-02|          1|  60.00|
+|2026-03-01|          2| 200.00|
++----------+-----------+-------+</pre>
+<p>These are the same totals as in use case 5. Run it again, and nothing changes. In the test for this page, cell 2 read the files with open-source Spark, because Auto Loader exists only on Databricks. The other cells ran as you see them.</p>
+<h4>If the result looks wrong</h4>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">Likely cause</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><th scope="row">Many bad rows</th><td>A date or number has another format, such as <code>03/01/2026</code></td><td>Look at the table that ends in <code>_bad</code>, and change that line in <code>COLUMNS</code>. For this date: <code>CAST(try_to_timestamp(order_date, 'MM/dd/yyyy') AS DATE)</code></td></tr>
+<tr><th scope="row">Silver is empty</th><td>No file arrived, or <code>GOOD_ROW</code> refuses everything</td><td>Look at Bronze first, then at <code>_bad</code></td></tr>
+<tr><th scope="row">Fewer rows in Silver than you expect</th><td><code>KEY</code> isn't unique for each thing, so rows replace each other</td><td>Choose another key. Ask: what does one row stand for?</td></tr>
+<tr><th scope="row">The load stops after the source adds a column</th><td>Auto Loader stops once, so that you notice</td><td>Run it again. Bronze then has the column. Add it to <code>COLUMNS</code> if you need it</td></tr>
+</tbody></table>
+<p><strong>From the starter to a real project:</strong></p>
+<ol>
+  <li>Run it with one day of your files. Compare one total with a number you already trust.</li>
+  <li>Show the bad rows to the people who own the data.</li>
+  <li><a href="#db101-uc5">Make it a job</a>, with an email when it fails.</li>
+  <li>Let others <a href="#db101-uc9">read the Gold table</a>, and not Bronze.</li>
+  <li>Do you have many tables, or very large ones? Then move to <a href="#db101-uc6">a pipeline</a>. The starter cleans all of Bronze again in each run. That is simple, but it gets slow when Bronze is big.</li>
+</ol>
+<div class="callout warn" role="note"><p><strong>What it doesn't do:</strong> it doesn't notice when the source deletes a row, and it keeps only the newest value. For deletes, see <a href="#db101-cdc">how to find changes</a>. For old values, see <a href="#db101-uc8">SCD2</a>.</p></div>
 <h3 id="db101-uc-errors">If something goes wrong</h3>
 <table class="three"><thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead><tbody>
 <tr><th scope="row">The catalog isn't found</th><td>It isn't called <code>workspace</code></td><td>Look under <strong>Catalog</strong>, and change the name in the code</td></tr>
@@ -1749,6 +1921,7 @@ GROUP BY order_date;</code></pre></div>
 <section id="db101-more">
 <h2><span class="num">13 ·</span> Four more everyday tasks</h2>
 <div class="glance"><p><strong>In short:</strong> replace a <strong>lookup table</strong>, keep <strong>history</strong>, give others <strong>access</strong>, and copy from a <strong>database</strong>.</p><p><strong>Think of it as:</strong> the second week at work. The first project runs, and now people ask for more.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#db101-uc7">7 Lookup table</a> · <a href="#db101-uc8">8 Keep history</a> · <a href="#db101-uc9">9 Give access</a> · <a href="#db101-uc10">10 Copy from a database</a> · <a href="#db101-uc-clean">Clean up</a></nav>
 <p>You need the schema from <a href="#db101-uc1">use case 1</a>. Use cases 7 and 8 make their own data, so you can do them in any order.</p>
 <h3 id="db101-uc7">Use case 7: replace a lookup table</h3>
 <p><strong>When you need it:</strong> a small list, such as cities and their states, comes as a complete file each time. You want the table to match the newest list exactly.</p>
@@ -1956,7 +2129,7 @@ HAVING count_if(is_current) &lt;&gt; 1;</code></pre></div>
 </ul>
 <p>The pipeline version below handles the first two for you.</p></div>
 <p>Do you need this for many tables? The <a href="./pyspark-dataframe-cheatsheet.html#delta-scd">PySpark guide</a> has both types as functions.</p>
-<h4>The same with a pipeline</h4>
+<details class="deep"><summary><strong>Go deeper</strong> · the same history with a pipeline</summary>
 <p><code>AUTO CDC</code> builds SCD2 without the double listing. First, run this in the SQL editor to make a table of changes.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · A table of customer changes <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE OR REPLACE TABLE workspace.shop_demo.customer_events AS
 SELECT * FROM VALUES
@@ -1981,6 +2154,7 @@ TRACK HISTORY ON * EXCEPT (changed_on);</code></pre></div>
 <ol><li><code>KEYS</code> says which rows belong together. <code>SEQUENCE BY</code> says which is newer.</li><li><code>STORED AS SCD TYPE 2</code> keeps history. With <code>TYPE 1</code>, you get only the latest values.</li><li><code>TRACK HISTORY ON * EXCEPT (changed_on)</code> means that a new date alone doesn't make a new version.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (what to expect):</p>
 <p>Four rows, the same versions as above. The columns have other names: <code>__START_AT</code> and <code>__END_AT</code>. There is no <code>is_current</code> column. The current row is the one where <code>__END_AT</code> is <code>NULL</code>.</p></div></details></div><!--/explain-->
+</details>
 <p><strong>Done when:</strong> you get $150 for Denver with SCD1, and $100 and $50 with SCD2, and you can explain why both are right.</p>
 
 <h3 id="db101-uc9">Use case 9: give others access</h3>
@@ -2061,6 +2235,15 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <section id="db101-refresher">
 <h2><span class="num">14 ·</span> Refresher: what changed, and common mistakes</h2>
 <p class="lead">For people who already know Databricks. Read this first if you have been away from it for a year or two.</p>
+<h3 id="db101-summary">The whole page in six lines</h3>
+<table><thead><tr><th scope="col">Idea</th><th scope="col">What to remember</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#db101-why">Data lake + data warehouse = lakehouse</a></th><td>Cheap storage for any data, plus tables you can trust, with one copy of the data</td></tr>
+<tr><th scope="row"><a href="#db101-acid">Parquet files + transaction log = Delta table</a></th><td>Files in S3 become a table with ACID transactions, as in a relational database</td></tr>
+<tr><th scope="row"><a href="#db101-medallion">Bronze → Silver → Gold</a></th><td>As received, then correct, then ready to use</td></tr>
+<tr><th scope="row"><a href="#db101-unity">Unity Catalog</a></th><td>One place that says what data exists and who may use it</td></tr>
+<tr><th scope="row"><a href="#db101-ingest">Lakeflow</a></th><td>Brings data in, transforms it, and runs the work on a schedule</td></tr>
+<tr><th scope="row"><a href="#db101-compute">Compute is separate from storage</a></th><td>You can stop the computers and keep the data</td></tr>
+</tbody></table>
 <h3 id="db101-names">New names for old products</h3>
 <p>Databricks has renamed many things. Older videos, blog posts, and job descriptions still use the names on the left. This list was checked in December 2026.</p>
 <table class="three"><thead><tr><th scope="col">Old name</th><th scope="col">Name now</th><th scope="col">Good to know</th></tr></thead><tbody>
@@ -2171,6 +2354,7 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <tr><th scope="row">OLTP, OLAP</th><td>OLTP: many small changes, such as checkout. OLAP: large questions, such as yearly sales</td></tr>
 <tr><th scope="row">Photon</th><td>A fast query engine built by Databricks</td></tr>
 <tr><th scope="row">SCD</th><td>Slowly changing dimension. Type 1 keeps the latest value, and Type 2 keeps history</td></tr>
+<tr><th scope="row">Pipeline</th><td>Steps that move and clean data, kept up to date for you</td></tr>
 <tr><th scope="row">Service principal</th><td>An account for a program instead of a person</td></tr>
 <tr><th scope="row">Spark Connect</th><td>The way notebooks and tools send work to Spark over a connection</td></tr>
 <tr><th scope="row">Streaming table</th><td>A table that handles each new row once</td></tr>
