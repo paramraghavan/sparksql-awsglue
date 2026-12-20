@@ -21,9 +21,10 @@ MERGE (c:Customer {id: row.id})
   ON CREATE SET c.name = row.name, c.joined = date(row.joined)
 MERGE (p:Phone {number: row.phone})
 MERGE (c)-[:HAS_PHONE]->(p)
-FOREACH (d IN CASE WHEN row.device IS NULL THEN [] ELSE [row.device] END |
-  MERGE (dev:Device {id: d})
-  MERGE (c)-[:USES_DEVICE]->(dev));
+WITH c, row
+WHERE row.device IS NOT NULL
+MERGE (d:Device {id: row.device})
+MERGE (c)-[:USES_DEVICE]->(d);
 
 // ## 3 match
 MATCH (c:Customer)
