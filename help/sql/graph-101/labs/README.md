@@ -38,6 +38,7 @@ Run them in this order. Use an empty database: the labs create and delete nodes.
 | `python fraud_7_model.py` | A model with and without facts from the graph |
 | `python fraud_8_check_one.py` | Check one payment while the customer waits |
 | `python mortgage_alerts.py` | Nightly fraud alerts for a mortgage company: check, alert, decide, learn. Needs no other lab. Deletes its own labels, such as `Loan` and `Person` |
+| `python card_alerts.py` | Credit card fraud: live alerts from a stream, then a daily and a monthly check from files (PySpark). Needs no other lab. Deletes its own labels, such as `Card`, `Shop`, and `Payment` |
 | `python fraud_9_spark.py` | PySpark to Neo4j and back (install `requirements-spark.txt` and Java 17) |
 | `python etl_nightly.py` | A nightly ETL job: files to the graph, checks, and the answer back as a table (PySpark). Needs no other lab. Deletes its own labels, `Shopper` and `Gadget` |
 | `python fraud_10_stream.py` | Small batches that keep arriving (PySpark too) |

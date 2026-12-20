@@ -333,7 +333,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Convince your team</th><td><a href="#g101-compare">Tables or graph?</a></td><td>When a graph helps, and when it doesn't</td></tr>
 <tr><th scope="row">Load real data</th><td><a href="#g101-load">Load it</a>, <a href="#g101-convert">From tables or big data</a>, <a href="#g101-fast">Make it fast</a></td><td>Python, PySpark, CSV, streams, and slow queries</td></tr>
 <tr><th scope="row">Add a graph to your ETL</th><td><a href="#g101-etl">PySpark, ETL, and graphs</a></td><td>A nightly job that you can copy: load, check, and send the answer back</td></tr>
-<tr><th scope="row">Find fraud</th><td><a href="#g101-fraud">Seven fraud patterns</a>, <a href="#g101-mortgage">mortgage alerts</a></td><td>Queries that you can change for your data</td></tr>
+<tr><th scope="row">Find fraud</th><td><a href="#g101-fraud">Seven fraud patterns</a>, <a href="#g101-mortgage">mortgage alerts</a>, <a href="#g101-cards">credit card alerts</a></td><td>Queries that you can change for your data</td></tr>
 <tr><th scope="row">Use ML or AI</th><td><a href="#g101-algos">Graph algorithms</a>, <a href="#g101-ml">ML and AI</a></td><td>Groups, better features, and facts for a language model</td></tr>
 <tr><th scope="row">Look something up</th><td><a href="#g101-cheat">Cheat sheet</a>, <a href="#g101-traps">Small things that bite</a></td><td>Short code to copy</td></tr>
 <tr><th scope="row">Refresh your memory</th><td><a href="#g101-quiz">Test yourself</a>, <a href="#g101-aloud">Explain it aloud</a></td><td>Short questions, and full spoken answers</td></tr>
@@ -360,7 +360,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-c10" data-search="friends of friends variable length relationship length hops steps orphan">Find friends of friends</a></th><td><code>-[:KNOWS*2..3]-></code></td></tr>
 <tr><th scope="row"><a href="#g101-cs-paths" data-search="shortest path hops connected">Find the shortest way</a></th><td><code>SHORTEST 1</code></td></tr>
 <tr><th scope="row"><a href="#g101-fraud" data-search="fraud ring mule loop takeover">Find a fraud pattern</a></th><td><code>Seven patterns</code></td></tr>
-<tr><th scope="row"><a href="#g101-mortgage" data-search="mortgage loan alert alerts credit card investigator nightly case">Create fraud alerts for loans or cards</a></th><td><code>(:Alert)-[:ABOUT]->(:Loan)</code></td></tr>
+<tr><th scope="row"><a href="#g101-mortgage" data-search="mortgage loan alert alerts investigator nightly case">Create fraud alerts for loans</a></th><td><code>(:Alert)-[:ABOUT]->(:Loan)</code></td></tr>
+<tr><th scope="row"><a href="#g101-cards" data-search="credit card fraud alert stream streaming kafka s3 live real time daily monthly shop retailer merchant consumer dispute skimming">Find credit card fraud, live and from S3</a></th><td><code>card_alerts.py</code></td></tr>
 <tr><th scope="row"><a href="#g101-profile" data-search="slow query profile index db hits">Find out why a query is slow</a></th><td><code>PROFILE</code></td></tr>
 <tr><th scope="row"><a href="#g101-algos" data-search="community pagerank gds algorithm">Find groups or important nodes</a></th><td><code>WCC, PageRank</code></td></tr>
 <tr><th scope="row"><a href="#g101-lineage" data-search="lineage impact downstream upstream">Find what depends on a table</a></th><td><code>Lineage</code></td></tr>
@@ -2487,9 +2488,446 @@ Customer 3262's phone P1163 is shared with two other customers, both of whom hav
 
 <section id="g101-work">
 <h2><span class="num">14 ·</span> Use it at work</h2>
-<div class="glance"><p><strong>In short:</strong> the graph stands <strong>next to</strong> your warehouse. It gets data all day, gives features each night, and answers live checks in milliseconds.</p><p><strong>Think of it as:</strong> the investigator in the team. Others keep the books.</p></div>
-<nav class="section-links" aria-label="In this topic"><a href="#g101-starter">Build your own</a> · <a href="#g101-check">Check one payment</a> · <a href="#g101-mortgage">Alerts in a mortgage company</a> · <a href="#g101-outside">Data from outside</a> · <a href="#g101-ops">What to watch</a> · <a href="#g101-people">People first</a></nav>
-<figure class="diagram"><img src="./graph-101/pipeline.svg" width="760" height="330" loading="lazy" alt="Files, payments, and outside data go through PySpark into Neo4j. It feeds a feature table, a live check, and the investigators. Their confirmed cases go back into the graph."><figcaption>The most valuable arrow is the dashed one: each confirmed case makes the graph smarter.</figcaption></figure>
+<div class="glance"><p><strong>When should I use a graph?</strong> If you need yesterday’s total sales, use Spark SQL. If you need to know whether a new payment shares a device with cards whose owners disputed payments, a graph lets you follow those links directly.</p></div>
+<nav class="section-links" aria-label="In this topic"><a href="#g101-work-read">Read the data</a> · <a href="#g101-work-save">Save the links</a> · <a href="#g101-work-find">Find an anomaly</a> · <a href="#g101-work-review">Review the alert</a> · <a href="#g101-work-labs">Examples and code</a></nav>
+<p>At 11:05 on March 1, card <strong>C-808</strong> pays <strong>350.00</strong> online. The amount alone tells us little. Has anyone else used this device for a payment they later disputed?</p>
+<pre class="explain-out" tabindex="0">S3 history + live payments
+          ↓
+    Spark reads and cleans the rows
+          ↓
+    Neo4j stores the links
+          ↓
+    A Cypher query counts other affected cards
+          ↓
+    A reviewer checks the alert</pre>
+<p>SQL can answer this question too. A graph becomes useful when you keep asking follow-up questions. Which other cards used the device? Which shops did those cards visit? You can start at a different point and follow the links you already saved.</p>
+
+<h3 id="g101-work-read">1. Where do the rows come from?</h3>
+<p>On AWS, you can run the PySpark job in Glue. The job reads earlier payments and disputes from Parquet files in S3. A streaming job reads incoming payments in small batches. The practice lab uses local files for both sources.</p>
+<table class="three"><thead><tr><th scope="col">Source</th><th scope="col">Example row</th><th scope="col">What it tells us</th></tr></thead><tbody>
+<tr><th scope="row">Payment history</th><td>Feb 19 · P-50003 · C-771 · D-THIEF</td><td>Card C-771 used this device.</td></tr>
+<tr><th scope="row">Disputes</th><td>Feb 20 · P-50003</td><td>The cardholder later disputed that payment.</td></tr>
+<tr><th scope="row">Live payments</th><td>Mar 1 · L-12 · C-808 · D-THIEF</td><td>A different card now uses the same device.</td></tr>
+</tbody></table>
+<p><strong>What connects the rows?</strong> The payment ID connects the dispute to the old payment. The device ID connects the old payment to the new one. <code>D-THIEF</code> is a made-up ID in the lab. The rule never checks its name.</p>
+<p>Start by loading enough history for the rules you plan to run. Then load each new batch. At night, read the day’s file again to catch missing payments and apply disputes received so far. Keep the original files in S3 so you can rebuild the graph.</p>
+
+<details><summary>See how Spark reads one day from S3 and writes it to Neo4j</summary>
+<p>This example assumes the lab’s Spark session, Neo4j connector and loader functions are configured. Set <code>LAKE</code> to your S3 location. The job needs permission to read the files and a network connection to Neo4j.</p>
+<div class="snippet"><div class="snippet-head"><span>PySpark · Example for a daily Glue job</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">LAKE = "s3://your-bucket/cards"
+day = "2026-03-01"
+payments = (spark.read.parquet(f"{LAKE}/payments")
+            .where(F.col("day") == day).drop("day"))
+load_payments(payments)
+load_disputes(day)</code></pre></div>
+<p>For the write query, see <a href="#g101-cards-load">load_payments</a>. For the dispute update, see <a href="#g101-cards-daily">load_disputes</a>.</p>
+</details>
+
+<h3 id="g101-work-save">2. What gets saved in Neo4j?</h3>
+<p>Spark keeps the IDs, time, amount and other fields the rules need. Use a card token in place of a card number. Remove duplicate payment IDs within the batch and skip missing device IDs so unrelated payments never share an “unknown” device.</p>
+<p>The Spark connector sends rows to Neo4j when the job calls <code>.save()</code>. The write query uses <code>MERGE</code> to find or create each node and link. The two payments have different IDs, but both point to <strong>one device</strong>.</p>
+<pre class="explain-out" tabindex="0">(C-771) ──MADE──▶ (P-50003) ──ON──┐
+                  disputed Feb 20 ├──▶ (D-THIEF)
+(C-808) ──MADE──▶ (L-12) ─────ON──┘</pre>
+<p>The dispute job finds P-50003 by ID and sets <code>disputed_on</code> on that payment. These nodes, links and dates stay in Neo4j after Spark finishes. When L-12 arrives, the job can query the stored history without rereading February’s files.</p>
+
+<h3 id="g101-work-find">3. How do we spot an anomaly?</h3>
+<p>An <strong>anomaly</strong> is something unusual enough to check. Here we define a rule in advance. Flag a payment when <strong>at least two other cards</strong> have disputed payments on the same device.</p>
+<ol>
+  <li>Start at L-12 and follow <code>ON</code> to its device.</li>
+  <li>Follow the links back to payments on that device. Keep only payments with a dispute date and exclude C-808.</li>
+  <li>Count distinct cards. Even if C-771 had five disputes, it would count as one card.</li>
+</ol>
+<p>The two payments in the drawing give us <strong>one</strong> other card, so they alone would produce no alert. The full lab history gives us <strong>24</strong>. That crosses the threshold.</p>
+<details><summary>See the Cypher that counts the other cards for L-12</summary>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Read the saved links after loading the card lab</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(:Payment {id: 'L-12'})-[:ON]-&gt;(d:OnlineDevice)
+MATCH (other:Card)-[:MADE]-&gt;(p:Payment)-[:ON]-&gt;(d)
+WHERE other &lt;&gt; c AND p.disputed_on IS NOT NULL
+RETURN c.id AS card, d.id AS device, count(DISTINCT other) AS other_cards</code></pre></div>
+<pre class="explain-out" tabindex="0">card    device    other_cards
+C-808   D-THIEF   24</pre>
+<p>This query shows the count. The <a href="#g101-cards-live">live rule</a> also applies the threshold and returns a reason for the alert.</p></details>
+<p>Other rules look for different patterns. Five purchases in ten minutes is unusual activity on <em>one card</em>. Many affected cards visiting <em>one shop</em> before later disputes is a shared connection. Spark can count the first. The graph helps investigate the second.</p>
+
+<h3 id="g101-work-review">4. What happens after a rule fires?</h3>
+<p>The query returns a result. The job saves it as an <code>Alert</code> node linked to the card. It uses the card, rule and day as the key so the nightly replay can find the same alert.</p>
+<pre class="explain-out" tabindex="0">Card     C-808
+Rule     bad device
+Reason   24 other cards had disputed payments on this device
+Status   new</pre>
+<p><strong>An alert is a request to investigate.</strong> A shared computer could explain the connection. A reviewer checks the payment history and, if appropriate, asks the cardholder whether they made the purchase. Record the outcome as confirmed fraud, legitimate activity or unresolved. Keep unresolved cases separate when measuring how often the rule was right.</p>
+<p>The card lab stops at saving alerts. At work, send new alerts to a review queue and use reviewed cases to test the threshold. The graph stores the evidence. Your team defines the rule and decides how to act.</p>
+
+<h3 id="g101-work-labs">Examples and code</h3>
+<p>Open the credit card lab to follow L-12 in code. The other examples are independent.</p>
+<details class="deep"><summary>Credit cards · Load payments, run the rules and save alerts</summary>
+<h3 id="g101-cards">Example: credit card fraud, live and from S3</h3>
+<p>Birch Card is an invented credit card company. Payments arrive all day as a <strong>stream</strong>, and they are also saved as <strong>files in S3</strong>. The company wants to see a strange payment at once, and to find what nobody can see in one payment alone.</p>
+<h4>The problem</h4>
+<p>Fraud happens in three places, and it takes a different time to see each one:</p>
+<table class="three"><thead><tr><th scope="col">Who is checked</th><th scope="col">What can be wrong</th><th scope="col">When can you see it?</th></tr></thead><tbody>
+<tr><th scope="row"><strong>A card</strong></th><td>A thief tries a stolen card with many small payments, or uses it far away from its owner</td><td>In seconds. This one card is enough</td></tr>
+<tr><th scope="row"><strong>A shop</strong></th><td><strong>Copied cards:</strong> you pay for fuel, and a hidden device saves your card details. Later, a thief shops with them somewhere else<br><strong>Nothing is sent:</strong> you pay a web shop for a phone, and it never arrives</td><td>After days or weeks. One complaint says little. Many complaints that lead to the same shop say a lot</td></tr>
+<tr><th scope="row"><strong>A group of customers</strong></th><td>A thief gets six cards in the names of six people who don't exist. All six "buy" at one shop, which belongs to a friend. Nothing is sold. The card company pays the shop, and nobody ever pays the card bills</td><td>After weeks. Each payment looks normal. Only together do they look strange: six people, one computer, one shop</td></tr>
+</tbody></table>
+<p>The word for such a complaint is a <strong>dispute</strong>: the owner of the card says "this wasn't me", or "I never got it". Disputes arrive days or weeks after the payment. So one check can't do it all.</p>
+<h4>Different ways to solve it</h4>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">Good at</th><th scope="col">Weak at</th></tr></thead><tbody>
+<tr><th scope="row"><strong>A simple rule</strong> on one payment: more than 5,000?</th><td>Fast, and easy to explain</td><td>Thieves learn the limit. It stops honest people, too</td></tr>
+<tr><th scope="row"><strong>Count with Spark or SQL</strong>: how many disputes for each shop?</th><td>Millions of rows, and one card or one shop at a time</td><td>Connections over several steps</td></tr>
+<tr><th scope="row"><strong>A graph</strong>: what do these victims have in common?</th><td>Links between cards, devices, shops, and people</td><td>Totals over everything</td></tr>
+<tr><th scope="row"><strong>A model</strong> (<a href="./ml-101.html">machine learning</a>)</th><td>Many small signs together</td><td>It needs many confirmed cases first, and it is harder to explain</td></tr>
+</tbody></table>
+<div class="callout" role="note"><p><strong>Which one do I choose?</strong> Start with rules and counts. Add the graph for questions about connections. Add a model when you have enough confirmed cases. Large companies use all of them together.</p></div>
+<h4>How we solve it here: three speeds, one graph</h4>
+<figure class="diagram"><img src="./graph-101/cards.svg" width="760" height="330" loading="lazy" alt="A card payment goes two ways. Live: through a stream and Spark into the graph, with an alert in seconds. From files: saved in S3, then a daily job finds shops where cards were copied, and a monthly job finds bad shops and groups. All write to the same graph and the same alerts. A person decides, and the answer goes back."><figcaption>The same payment goes two ways. The stream is fast. The files are complete.</figcaption></figure>
+<table class="three"><thead><tr><th scope="col">Speed</th><th scope="col">It asks</th><th scope="col">Tool</th></tr></thead><tbody>
+<tr><th scope="row"><strong>Live</strong>, in seconds</th><td>Five payments in ten minutes? Two cities too far apart? A device that thieves used?</td><td>Spark stream, and a short question to the graph</td></tr>
+<tr><th scope="row"><strong>Each day</strong>, from S3</th><td>Did the stream miss something? Where were the victims' cards copied?</td><td>Spark loads, the graph finds</td></tr>
+<tr><th scope="row"><strong>Each month</strong>, from S3</th><td>Which shops have too many disputes? Do many people use one device, and pay at one shop?</td><td>Spark counts the first. The graph finds the second</td></tr>
+</tbody></table>
+<p>The graph is small. A payment is a <strong>node</strong> here, because it <a href="#g101-payment">connects three things</a>: a card, a shop, and a device.</p>
+<pre class="explain-out" tabindex="0">(holder) --HOLDS--&gt; (card) --MADE--&gt; (payment) --AT--&gt; (shop)
+                                         |
+                                         ON
+                                         v
+                                  (online device)</pre>
+<p class="run-it"><strong>Run it:</strong> <a href="#g101-docker">start Neo4j</a>, and run <code>python -m pip install -r requirements-spark.txt</code> once (Spark also needs Java 17). Then <code>python card_alerts.py</code>. It invents about 50,000 payments, and needs no other lab. The folder <code>data/cards</code> plays the part of S3 and of the stream. It deletes all <code>Card</code>, <code>Holder</code>, <code>Shop</code>, <code>Payment</code>, <code>OnlineDevice</code>, and <code>Alert</code> nodes, so use a practice database. The code below is taken from this file. Python fills in <code>$ids</code>, <code>$day</code>, and <code>$month</code>.</p>
+<h4>Do we need a graph for Steps 1, 2 and 3?</h4>
+<p><strong>No. Spark and SQL can do all three.</strong> The useful question is what you need to look up repeatedly. Counting purchases on one card is straightforward. Following a device to other cards, then checking their disputes, is where the graph starts to help.</p>
+<table class="three"><thead><tr><th scope="col">Step</th><th scope="col">With Spark or SQL</th><th scope="col">What Neo4j adds here</th></tr></thead><tbody>
+<tr><th scope="row">1 · Load</th><td>Keep one payment row per ID in a table that supports upserts. Store the card, shop and device IDs in columns.</td><td>Build the links once so the next two steps can follow them. Deduplication alone is no reason to add a graph.</td></tr>
+<tr><th scope="row">2 · Live</th><td>Count payments in a rolling window per card. Compare pairs of in-person payments using shop locations.</td><td>Start at one payment and follow its device to other cards with disputes. In SQL you would join payments to themselves on device ID.</td></tr>
+<tr><th scope="row">3 · Daily</th><td>Read S3, join disputes to payments, then join by card ID to earlier purchases and group by shop.</td><td>Follow the same links in both directions. Find the shop shared by several cards, then start at that shop to find other cards worth checking.</td></tr>
+</tbody></table>
+<p>If you only need scheduled totals and a few fixed rules, start with Spark SQL. Consider a graph when investigators often ask follow-up questions about connected cards, shops and devices. Test those queries on your data before taking on a second database.</p>
+<h4 id="g101-cards-load">Step 1: load the same payment three times and count it once</h4>
+<p>At 10:03, card <code>C-300</code> pays 1.00 at shop <code>S-22</code>. The lab sends this payment, <code>L-5</code>, in two live batches and again in the daily file. If we count the second copy, the “five payments in ten minutes” rule will fire after only four purchases.</p>
+<p>Both callers pass a Spark DataFrame to <code>load_payments</code>. The stream passes one small batch at a time. The daily job passes the whole day. Here is the row for <code>L-5</code> in both sources.</p>
+<pre class="explain-out" tabindex="0">id    card    shop   amount  at                   online  device
+L-5   C-300   S-22   1.00    2026-03-01T10:03:00  true    null</pre>
+<div class="snippet"><div class="snippet-head"><span>Python · Load payments, safe to repeat <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def load_payments(payments):
+    """Used by the stream AND by the daily job. The id makes it safe to send a payment twice."""
+    (payments.dropDuplicates(["id"]).coalesce(1)
+        .write.format(NEO4J).mode("append").option("query", """
+            MERGE (c:Card {id: event.card})
+            MERGE (s:Shop {id: event.shop})
+            MERGE (p:Payment {id: event.id})
+              ON CREATE SET p.amount = event.amount, p.at = localdatetime(event.at), p.online = event.online
+            MERGE (c)-[:MADE]-&gt;(p)
+            MERGE (p)-[:AT]-&gt;(s)
+            FOREACH (d IN CASE WHEN event.device IS NULL THEN [] ELSE [event.device] END |
+              MERGE (x:OnlineDevice {id: d})
+              MERGE (p)-[:ON]-&gt;(x))
+        """).save())</code></pre></div>
+<p><strong>What does Spark do?</strong></p>
+<ul>
+  <li><strong>Remove repeats in this DataFrame.</strong> <code>dropDuplicates(["id"])</code> keeps one row per payment ID. The two live copies of <code>L-5</code> arrive in separate calls, so both reach Neo4j.</li>
+  <li><strong>Use one writer.</strong> <code>coalesce(1)</code> puts the rows in one Spark partition. This keeps the lab simple but can slow down a large daily load.</li>
+  <li><strong>Send the rows to Neo4j.</strong> <code>.save()</code> starts the write. The Neo4j connector calls each row <code>event</code> in the Cypher query, so <code>event.card</code> means <code>C-300</code>. Even in <code>append</code> mode, the query decides what to create or reuse.</li>
+</ul>
+<p><strong>What does Neo4j do with each row?</strong></p>
+<pre class="explain-out" tabindex="0">(Card C-300) --MADE--&gt; (Payment L-5) --AT--&gt; (Shop S-22)</pre>
+<ol>
+  <li><strong>Find or create the three nodes.</strong> Each <code>MERGE</code> looks up a node by its label and ID. The lab sets a uniqueness constraint on each label’s ID before loading. The card and shop already exist, so the first copy creates just the payment.</li>
+  <li><strong>Set the payment details once.</strong> <code>ON CREATE SET</code> runs only when Neo4j creates the payment. It stores the amount and online flag and converts the time string to a local date and time.</li>
+  <li><strong>Connect the nodes.</strong> The next two <code>MERGE</code> lines reuse the <code>MADE</code> and <code>AT</code> links if they exist. That leaves one path for the live rule to count, even after all three loads.</li>
+  <li><strong>Add a device only when its ID is known.</strong> For <code>L-5</code>, <code>CASE</code> returns <code>[]</code>, so <code>FOREACH</code> runs zero times even though the purchase was online. For <code>L-12</code>, it returns <code>['D-THIEF']</code>. The loop runs once, finds or creates the device and links the payment to it with <code>ON</code>.</li>
+</ol>
+<div class="callout" role="note"><p><strong>What if the file changes the amount?</strong> If S3 says 10.00 for <code>L-5</code>, the graph keeps 1.00. A different shop ID could add a second <code>AT</code> link. This loader assumes copies agree. Check conflicting rows before dropping duplicates and handle corrections separately.</p></div>
+<h4 id="g101-cards-live">Step 2: live, in seconds</h4>
+<p>How can Spark spot six purchases when the current batch contains only four rows for that card? <strong>The batch tells Neo4j which payments to check. The graph supplies the history.</strong> Follow the three files that arrive on March 1.</p>
+<table class="three"><thead><tr><th scope="col">Live batch</th><th scope="col">Payment IDs in the file</th><th scope="col">New alerts</th></tr></thead><tbody>
+<tr><th scope="row">First</th><td>L-1 through L-5</td><td>None. C-300 has made three purchases.</td></tr>
+<tr><th scope="row">Second</th><td>L-5 again, then L-6 through L-10</td><td>C-300 pays too often. C-42 pays in two distant cities.</td></tr>
+<tr><th scope="row">Third</th><td>L-11 through L-14</td><td>C-808 uses a device linked to disputed payments.</td></tr>
+</tbody></table>
+<p><strong>How does Spark call <code>on_batch</code>?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · The stream <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def on_batch(batch, batch_id):
+    load_payments(batch)
+    ids = [row.id for row in batch.select("id").distinct().collect()]
+    check([TOO_FAST, TWO_PLACES, BAD_DEVICE], "live", ids=ids)
+
+def live():
+    payments = (spark.readStream.schema(PAYMENT)
+                .option("maxFilesPerTrigger", 1).json(f"{LAKE}/live"))
+    (payments.writeStream.foreachBatch(on_batch)
+        .option("checkpointLocation", f"{LAKE}/checkpoint")
+        .trigger(availableNow=True)                    # the lab stops at the end. At work: processingTime="5 seconds"
+        .start().awaitTermination())</code></pre></div>
+<p><code>live()</code> tells Spark how to read the JSON files. <code>PAYMENT</code> defines the columns and their types. With <code>maxFilesPerTrigger</code> set to 1, Spark reads one file at a time. <code>foreachBatch(on_batch)</code> calls the Python function with a DataFrame and a batch number. This function uses only the DataFrame.</p>
+<p><strong>Walk through the second call.</strong> These are the six rows Spark passes in, with the date and device columns omitted. All six device IDs are missing.</p>
+<pre class="explain-out" tabindex="0">id    card    shop   amount   time    online
+L-5   C-300   S-22     1.00   10:03   true
+L-6   C-300   S-31     1.00   10:04   true
+L-7   C-300   S-35     1.00   10:05   true
+L-8   C-300   S-40   900.00   10:06   true
+L-9   C-42    S-6     60.00   10:00   false
+L-10  C-42    S-7     75.00   10:40   false</pre>
+<ol>
+  <li><strong>Write first.</strong> <code>load_payments(batch)</code> reuses L-5 and adds five payments. All six rows are now visible to every rule.</li>
+  <li><strong>Build the list.</strong> <code>select("id")</code> keeps one column. <code>distinct()</code> removes repeats within this batch. <code>collect()</code> brings the rows to the Spark driver, where <code>row.id</code> extracts each string. L-5 stays in the list because it appears once in this batch.</li>
+  <li><strong>Run the rules.</strong> <code>check</code> sends the same list to each Cypher query as <code>$ids</code>. The word <code>"live"</code> records which job found the alert.</li>
+</ol>
+<pre class="explain-out" tabindex="0">ids = ["L-5", "L-6", "L-7", "L-8", "L-9", "L-10"]</pre>
+<p>The order can vary. Each query starts with <code>UNWIND $ids AS id</code>, which turns the list into six rows, one per ID. Only the starting payment <code>p</code> must come from this list.</p>
+<p class="tip"><strong>When does the stream stop?</strong> The checkpoint records Spark’s progress so it can resume after a restart. <code>availableNow=True</code> processes the files available at the start and then stops. <code>awaitTermination()</code> keeps Python waiting until the stream ends.</p>
+<p><strong>Rule 1 · Did the card make five payments in ten minutes?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Five payments in ten minutes <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
+MATCH (p:Payment {id: id})&lt;-[:MADE]-(c:Card)
+WITH c, p, COUNT { (c)-[:MADE]-&gt;(q:Payment)
+                   WHERE p.at - duration('PT10M') &lt;= q.at &lt;= p.at } AS payments
+WHERE payments &gt;= 5
+RETURN c.id AS about, 'too fast' AS rule, toString(date(p.at)) AS day,
+       toString(max(payments)) + ' payments in 10 minutes' AS reason</code></pre></div>
+<p>Take <code>id = "L-7"</code>. <code>MATCH</code> finds payment <code>p</code> and follows <code>MADE</code> backwards to card <code>c</code>, C-300. <code>COUNT { ... }</code> follows that card’s links to every payment <code>q</code> from 09:55 through 10:05. Both endpoints count, including L-7 itself.</p>
+<table class="three"><thead><tr><th scope="col">Starting payment</th><th scope="col">C-300 payments in the window</th><th scope="col">Passes <code>payments &gt;= 5</code>?</th></tr></thead><tbody>
+<tr><th scope="row">L-5 · 10:03</th><td>L-3, L-4, L-5</td><td>No, 3</td></tr>
+<tr><th scope="row">L-6 · 10:04</th><td>L-3 through L-6</td><td>No, 4</td></tr>
+<tr><th scope="row">L-7 · 10:05</th><td>L-3 through L-7</td><td>Yes, 5</td></tr>
+<tr><th scope="row">L-8 · 10:06</th><td>L-3 through L-8</td><td>Yes, 6</td></tr>
+</tbody></table>
+<p>L-3 and L-4 came from the first batch. L-5 counts once. L-8 is already in the graph but falls after L-7’s window. <code>WHERE</code> keeps the last two rows, and <code>max(payments)</code> returns the larger count for that card and day. The rule counts purchases of any amount, including the 900.00 purchase.</p>
+<pre class="explain-out" tabindex="0">C-300   too fast   2026-03-01   6 payments in 10 minutes</pre>
+<p><strong>Rule 2 · Could the cardholder travel between these shops in time?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Two places, too far apart <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
+MATCH (s:Shop)&lt;-[:AT]-(p:Payment {id: id})&lt;-[:MADE]-(c:Card)-[:MADE]-&gt;(q:Payment)-[:AT]-&gt;(t:Shop)
+WHERE NOT p.online AND NOT q.online
+  AND p.at - duration('PT12H') &lt;= q.at &lt;= p.at + duration('PT12H')
+WITH c, p, s, t, abs(duration.inSeconds(q.at, p.at).seconds) / 60 AS minutes,
+     toInteger(point.distance(s.place, t.place) / 1000) AS km
+WHERE km &gt; 50 + 900 * minutes / 60.0              // farther than a plane can fly in this time
+RETURN DISTINCT c.id AS about, 'two places' AS rule, toString(date(p.at)) AS day,
+       s.city + ' and ' + t.city + ', ' + km + ' km apart, in ' + minutes + ' minutes' AS reason</code></pre></div>
+<pre class="explain-out" tabindex="0">(Boston) &lt;--AT-- (L-9) &lt;--MADE-- (C-42) --MADE--&gt; (L-10) --AT--&gt; (Denver)
+                 10:00                             10:40</pre>
+<ol>
+  <li><strong>Find the pair.</strong> Start at <code>p</code> = L-9. The long <code>MATCH</code> finds its shop <code>s</code>, its card <code>c</code>, another payment <code>q</code> on that card and the other shop <code>t</code>.</li>
+  <li><strong>Check the time.</strong> Both purchases must be in person. The query looks up to 12 hours before or after L-9, so it can find L-10 even though L-10 happened later.</li>
+  <li><strong>Compare distance with time.</strong> <code>abs</code> gives a positive gap of 40 minutes in either direction. <code>point.distance</code> gives metres. Dividing by 1,000 and taking the integer gives 2,844 km. The lab allows 50 km plus travel at 900 km/h.</li>
+</ol>
+<pre class="explain-out" tabindex="0">Allowed distance = 50 + 900 × 40 / 60 = 650 km
+Actual distance  = 2,844 km     → flag C-42</pre>
+<p>For comparison, C-9’s L-13 and L-14 are ten hours apart. The allowance rises to 9,050 km, enough for Seattle to Miami. That pair passes without an alert.</p>
+<p><strong>Rule 3 · Have other cards disputed payments on this device?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · A device that thieves used <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
+MATCH (c:Card)-[:MADE]-&gt;(p:Payment {id: id})-[:ON]-&gt;(d:OnlineDevice)
+MATCH (d)&lt;-[:ON]-(bad:Payment)&lt;-[:MADE]-(other:Card)
+WHERE bad.disputed_on IS NOT NULL AND other &lt;&gt; c
+WITH c, p, count(DISTINCT other) AS victims
+WHERE victims &gt;= 2
+RETURN c.id AS about, 'bad device' AS rule, toString(date(p.at)) AS day,
+       'same device as ' + victims + ' cards with a disputed payment' AS reason</code></pre></div>
+<p>Move to the third batch. At 11:05, C-808 spends 350.00 online. L-12 gives us a device ID, so the first <code>MATCH</code> can follow the <code>ON</code> link. A payment like L-5 has no such link and drops out here.</p>
+<pre class="explain-out" tabindex="0">(C-808)      --MADE--&gt; (L-12)              --ON--&gt; (D-THIEF)
+                                                       ^
+(other card) --MADE--&gt; (disputed payment)  --ON---------|</pre>
+<ol>
+  <li>The second <code>MATCH</code> starts at the same device <code>d</code> and follows incoming links back to other payments and cards.</li>
+  <li><code>bad.disputed_on IS NOT NULL</code> keeps payments with a recorded dispute. <code>other &lt;&gt; c</code> excludes C-808 itself.</li>
+  <li><code>count(DISTINCT other)</code> counts each other card once, even if it disputed several purchases. The lab loaded February’s disputes before starting the stream. It finds 24 distinct cards, well above the threshold of two.</li>
+</ol>
+<pre class="explain-out" tabindex="0">C-808   bad device   2026-03-01   same device as 24 cards with a disputed payment</pre>
+<p><strong>How does a query result become one saved alert?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · Save each alert once <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">SAVE = """
+UNWIND $found AS f
+MATCH (x:Card|Shop {id: f.about})
+MERGE (a:Alert {key: f.about + ' / ' + f.rule + ' / ' + f.day})
+  ON CREATE SET a.rule = f.rule, a.reason = f.reason, a.found_by = $found_by, a.status = 'new'
+MERGE (a)-[:ABOUT]-&gt;(x)
+"""
+
+def check(queries, found_by, **params):
+    for query in queries:
+        found = run(query, **params).to_dict("records")
+        run(SAVE, found=found, found_by=found_by)</code></pre></div>
+<p>After each rule, <code>to_dict("records")</code> turns its result into a Python list of dictionaries. Here is what <code>check</code> passes to <code>SAVE</code> for the first rule in the second batch.</p>
+<pre class="explain-out" tabindex="0">found = [{"about": "C-300", "rule": "too fast", "day": "2026-03-01",
+          "reason": "6 payments in 10 minutes"}]</pre>
+<p><code>UNWIND $found AS f</code> takes one result at a time. An empty list creates no alerts. <code>MATCH</code> finds the card or shop named by <code>f.about</code>. <code>MERGE</code> looks up the alert by its key and connects it to that card or shop.</p>
+<pre class="explain-out" tabindex="0">(Alert "C-300 / too fast / 2026-03-01") --ABOUT--&gt; (Card C-300)</pre>
+<p>For C-42, either payment can be the starting point. <code>RETURN DISTINCT</code> can still return two reasons because “Boston and Denver” and “Denver and Boston” are different strings. Both rows use the same alert key. <code>ON CREATE SET</code> keeps the first reason and source, so the daily replay also leaves the original live alert in place.</p>
+<h4 id="g101-cards-daily">Step 3: each day, from S3</h4>
+<p>On March 1 the stream saw C-77 in Chicago. The daily file also shows it in Miami 30 minutes later. The job catches that missing payment and asks a second question about older purchases. <strong>Did several cards visit the same shop before their owners disputed later charges?</strong></p>
+<p><strong>Walk through <code>daily("2026-03-01")</code></strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · The daily job <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def daily(day):
+    payments = spark.read.parquet(f"{LAKE}/payments").where(F.col("day") == day).drop("day")
+    load_payments(payments)                                    # adds only what the stream missed
+    load_disputes(day)
+    ids = [row.id for row in payments.select("id").collect()]
+    check([TOO_FAST, TWO_PLACES, BAD_DEVICE], "daily", ids=ids)      # the live rules again, with all the data
+    check([COPIED_AT], "daily", day=day)</code></pre></div>
+<ol>
+  <li><strong>Read one day.</strong> Spark reads the Parquet files for March 1. <code>drop("day")</code> removes the partition column. Each payment still has its own timestamp in <code>at</code>.</li>
+  <li><strong>Fill the gap.</strong> The file contains 15 distinct payments. <code>load_payments</code> finds L-1 through L-14 in Neo4j and creates L-15. Its card machine was offline.</li>
+  <li><strong>Update the history.</strong> <code>load_disputes(day)</code> marks payments disputed on or before March 1. A dispute filed today can refer to a purchase made weeks ago.</li>
+  <li><strong>Repeat the live checks.</strong> <code>collect()</code> brings all 15 IDs to the driver. The first <code>check</code> passes them as <code>$ids</code>. The three existing live alerts keep their keys. The travel rule finds one new pair.</li>
+  <li><strong>Look back across cards.</strong> The second <code>check</code> passes <code>$day</code> to <code>COPIED_AT</code>. It can flag a shop even if none of the 15 payments that day went there.</li>
+</ol>
+<pre class="explain-out" tabindex="0">C-77   L-11   11:00   S-5   Chicago   30.00   stream and file
+C-77   L-15   11:30   S-2   Miami    210.00   file only
+
+Allowed distance = 50 + 900 × 30 / 60 = 500 km
+Actual distance  = 1,919 km   → new “two places” alert for C-77</pre>
+
+<p><strong>What does <code>load_disputes()</code> change?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Python · Mark disputed payments</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def load_disputes(until):
+    """A dispute: the card holder says 'this wasn't me', or 'I never got it'."""
+    (spark.read.parquet(f"{LAKE}/disputes").where(F.col("day") &lt;= until)
+        .select("payment", F.col("day").cast("string").alias("day")).coalesce(1)
+        .write.format(NEO4J).mode("append").option("query", """
+            MATCH (p:Payment {id: event.payment}) SET p.disputed_on = date(event.day)
+        """).save())</code></pre></div>
+<p>Here are two rows from different files. The <code>payment</code> column in the dispute file points to the <code>id</code> in the payment file.</p>
+<pre class="explain-out" tabindex="0">Payments
+id        card    shop   amount   at                   online
+P-50003   C-771   S-21   600.00   2026-02-19T23:01:00  true
+
+Disputes
+payment   day
+P-50003   2026-02-20</pre>
+<ul>
+  <li><code>day &lt;= until</code> includes the February 20 dispute on the March 1 run. The lab already loaded February’s disputes before the stream started, so this row is a replay.</li>
+  <li><code>select</code> keeps the payment ID and converts the date to a string named <code>day</code>. <code>coalesce(1)</code> sends the rows through one Spark partition.</li>
+  <li><code>MATCH</code> finds P-50003. <code>SET</code> converts the string back to a Neo4j date and writes <code>disputed_on</code>. Repeating this row sets the same date again. If the payment is missing, <code>MATCH</code> finds nothing. A later run can pick up the dispute once the payment exists.</li>
+</ul>
+<pre class="explain-out" tabindex="0">P-50003   at            2026-02-19 23:01   when the purchase happened
+          disputed_on   2026-02-20         when the cardholder reported it</pre>
+<p><strong>How does <code>COPIED_AT</code> find Corner Fuel?</strong></p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Where were the cards copied? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(bad:Payment)
+WHERE bad.disputed_on &gt;= date($day) - duration('P14D')
+WITH c, min(bad.at) AS first_bad
+MATCH (c)-[:MADE]-&gt;(before:Payment)-[:AT]-&gt;(shop:Shop)
+WHERE first_bad - duration('P30D') &lt;= before.at &lt; first_bad AND NOT before.online
+WITH shop, count(DISTINCT c) AS victims, min(before.at) AS since
+WHERE victims &gt;= 5
+WITH shop, victims, COUNT { MATCH (shop)&lt;-[:AT]-(p:Payment)&lt;-[:MADE]-(x:Card)
+                            WHERE p.at &gt;= since RETURN DISTINCT x } AS all_cards
+WHERE victims &gt;= 0.1 * all_cards
+RETURN shop.id AS about, 'cards copied here?' AS rule, $day AS day,
+       toString(victims) + ' of ' + all_cards + ' cards were misused later' AS reason</code></pre></div>
+<p>Read the query one <code>WITH</code> at a time. Each <code>WITH</code> passes a smaller set of facts to the next part.</p>
+<pre class="explain-out" tabindex="0">                         (C-771)
+                         /     &#92;
+                     MADE       MADE
+                       v           v
+Feb 4, 09:01      (P-50002)     (P-50003)   Feb 19, 23:01
+                   in person      online     disputed Feb 20
+                       | AT          | AT
+                       v             v
+                (S-17 Corner Fuel) (S-21)</pre>
+<ol>
+  <li><strong>Which cards have recent disputes?</strong> March 1 minus <code>P14D</code> is February 15. The filter uses <code>disputed_on</code>, so the February 20 report qualifies. The lab loads disputes only through the run date.</li>
+  <li><strong>When did each card’s first disputed purchase happen?</strong> <code>min(bad.at)</code> takes the earliest purchase time among that card’s qualifying disputes. For C-771, <code>first_bad</code> is February 19 at 23:01. This is the time to look back from.</li>
+  <li><strong>Where did that card pay earlier?</strong> The next <code>MATCH</code> follows C-771 to its purchases in the preceding 30 days, starting January 20 at 23:01 and ending just before the disputed charge. <code>NOT before.online</code> keeps in-person visits. The 40.00 purchase at Corner Fuel on February 4 qualifies.</li>
+  <li><strong>Which shops do the cards share?</strong> <code>WITH shop</code> groups those visits by shop. <code>count(DISTINCT c)</code> counts C-771 once even if it visited twice. <code>min(before.at)</code> gives the earliest qualifying visit across those cards at that shop. Shops with fewer than five cards drop out.</li>
+  <li><strong>How common is that pattern at this shop?</strong> The inner <code>COUNT</code> starts at the shop and counts distinct cards that paid there from <code>since</code> onward. This count includes online payments and cards with no disputes.</li>
+</ol>
+<table class="three"><thead><tr><th scope="col">Corner Fuel</th><th scope="col">Value</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><th scope="row"><code>since</code></th><td>Jan 29, 10:46</td><td>Earliest qualifying visit across the group</td></tr>
+<tr><th scope="row"><code>victims</code></th><td>26 cards</td><td>Visited in person before a later disputed charge</td></tr>
+<tr><th scope="row"><code>all_cards</code></th><td>136 cards</td><td>Paid at this shop since that visit</td></tr>
+<tr><th scope="row">Share</th><td>26 ÷ 136 ≈ 19.1%</td><td>Clears both thresholds of at least 5 cards and at least 10%</td></tr>
+</tbody></table>
+<p>With the same 26 cards at a shop serving 1,000 cards, the share would be only 2.6%. That shop would pass the first test and fail the second.</p>
+<pre class="explain-out" tabindex="0">New daily alerts · March 1
+C-77   two places           Chicago and Miami, 1919 km apart, in 30 minutes
+S-17   cards copied here?   26 of 136 cards were misused later</pre>
+<div class="callout" role="note"><p><strong>Why the question mark?</strong> The dispute concerns S-21 in our example. S-17 is the earlier shop that several cards have in common. A dispute alone cannot prove that a card was copied or identify who copied it.</p></div>
+<p><strong>Why does the result below show 86 cards to watch?</strong> After <code>daily()</code>, a separate query starts at the flagged shop. It counts cards used there in person from January 30 onward and excludes any card with a recorded dispute. Those filters differ from the ones for <code>all_cards</code>, so subtracting 26 from 136 would give the wrong answer.</p>
+<h4 id="g101-cards-monthly">Step 4: each month, from S3</h4>
+<p>Which shops get too many disputes? This is only counting, so Spark does it alone:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Shops with many disputes <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">def shops_with_many_disputes(month):
+    """Only counting, so Spark does it alone. No graph is needed."""
+    payments = spark.read.parquet(f"{LAKE}/payments").where(F.date_format("day", "yyyy-MM") == month)
+    disputes = spark.read.parquet(f"{LAKE}/disputes").select(F.col("payment").alias("id"), F.lit(1).alias("disputed"))
+    shops = (payments.join(disputes, "id", "left").groupBy("shop")
+             .agg(F.count("*").alias("payments"), F.count("disputed").alias("disputes")))
+    total = shops.agg(F.sum("disputes") / F.sum("payments")).first()[0]
+    return (shops.where("disputes &gt;= 10").where(F.col("disputes") / F.col("payments") &gt;= 5 * total)
+            .select(F.col("shop").alias("about"), F.lit("many disputes").alias("rule"), F.lit(month).alias("day"),
+                    F.format_string("%d of %d payments disputed. All shops together: %.1f%%",
+                                    "disputes", "payments", F.lit(total * 100)).alias("reason")))</code></pre></div>
+<details class="deep"><summary><strong>Go deeper</strong> · many people, one device, one shop</summary>
+<div class="snippet"><div class="snippet-head"><span>Cypher · A group that works with a shop <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (d:OnlineDevice)&lt;-[:ON]-(p:Payment)&lt;-[:MADE]-(:Card)&lt;-[:HOLDS]-(h:Holder), (p)-[:AT]-&gt;(shop:Shop)
+WHERE date($month + '-01') &lt;= date(p.at) &lt; date($month + '-01') + duration('P1M')
+WITH d, shop, count(DISTINCT h) AS people, sum(p.amount) AS here
+WITH d, collect({shop: shop, people: people, here: here}) AS shops, sum(here) AS total
+UNWIND shops AS s
+WITH s, total
+WHERE s.people &gt;= 4 AND s.here &gt;= 0.8 * total
+RETURN s.shop.id AS about, 'one device, many people' AS rule, $month AS day,
+       toString(s.people) + ' people use one device, and pay nearly only here' AS reason</code></pre></div>
+<p>A library computer has many users, too. But they pay at <em>many</em> shops. So the rule also asks: does nearly all the money go to one shop? And it counts <strong>people</strong>, not cards, because one person may have five cards.</p>
+</details>
+<h4>The result</h4>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">50,238 payments from January and February are in the graph
+
+=== 1 March, live. New alerts: 3
+C-300                too fast                  6 payments in 10 minutes
+C-42                 two places                Denver and Boston, 2844 km apart, in 40 minutes
+C-808                bad device                same device as 24 cards with a disputed payment
+
+=== 1 March, at night, from the files. New alerts: 2
+C-77                 two places                Chicago and Miami, 1919 km apart, in 30 minutes
+S-17 Corner Fuel     cards copied here?        26 of 136 cards were misused later
+       shop  cards_to_watch
+Corner Fuel              86
+
+=== February, once a month, from the files. New alerts: 2
+S-44 Bargain Phones  many disputes             28 of 385 payments disputed. All shops together: 0.3%
+S-52 Gift Card Hut   one device, many people   6 people use one device, and pay nearly only here
+
+=== All jobs again. New alerts: 0</pre>
+<ul>
+  <li><strong>C-300 · too fast:</strong> five payments of 1.00 in five minutes, then one of 900.00. The large one came in the same small batch as the fifth, so the stream saw it <strong>too late to stop it</strong>. It can only warn, and block the next one. See "How fast is immediately?" below.</li>
+  <li><strong>C-808 · bad device:</strong> one payment on a strange device. This card has no dispute, and the payment breaks no other rule. Only the link to the other cards gives it away.</li>
+  <li><strong>C-77 · two places:</strong> a card machine was offline, so the stream never got this payment. <strong>The daily job found it in the files.</strong></li>
+  <li><strong>Corner Fuel:</strong> 26 of 136 cards were misused later. At every other shop, it was less than 5%. And now you can <strong>help the other 86 customers</strong> before anything happens: watch their cards, or send new ones.</li>
+  <li><strong>Bargain Phones</strong> took the money, and many customers say that nothing arrived. <strong>Gift Card Hut</strong> has six "customers" who all use one computer. No single payment there looked wrong. The whole month did.</li>
+  <li><strong>No alert</strong> for a traveller who flew from Seattle to Miami, for the library computer, and for one person with five cards.</li>
+</ul>
+<h4>How fast is "immediately"?</h4>
+<table class="three"><thead><tr><th scope="col">You want to…</th><th scope="col">Use</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><th scope="row">Warn the customer, or block the <strong>next</strong> payment</th><td>The Spark stream above</td><td>Seconds: the wait for the next batch, plus the work. In the lab, a tiny batch took 0.1 to 0.5 seconds</td></tr>
+<tr><th scope="row">Stop <strong>this</strong> payment, while the customer waits</th><td>A small service that asks the graph directly, as in <a href="#g101-check">the payment check</a></td><td>Milliseconds. Spark isn't made for this</td></tr>
+</tbody></table>
+<h4>Use real S3 and a real stream</h4>
+<p>Only the first lines change. The rest of the job stays the same. <strong>These lines weren't tested here</strong>, because they need your own account:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · From files that keep arriving in S3</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">payments = (spark.readStream.schema(PAYMENT)
+            .json("s3://your-bucket/cards/live/"))             # on EMR and Glue. With your own Spark: s3a://</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · From Kafka</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">payments = (spark.readStream.format("kafka")
+            .option("kafka.bootstrap.servers", "your-server:9092")
+            .option("subscribe", "payments").load()
+            .select(F.from_json(F.col("value").cast("string"), PAYMENT).alias("p"))
+            .select("p.*"))</code></pre></div>
+<p class="tip">Kafka needs one more package, <code>spark-sql-kafka-0-10</code>, in the version of your Spark. If alerts must come in seconds, use Kafka or a similar stream. New files in S3 come later, because somebody must write the file first.</p>
+<h4>From the lab to your company</h4>
+<table class="three"><thead><tr><th scope="col">Part</th><th scope="col">In the lab</th><th scope="col">At work</th></tr></thead><tbody>
+<tr><th scope="row">Card number</th><td><code>C-300</code></td><td>A <strong>token</strong>. Never put the real card number into the graph, the files, or a log</td></tr>
+<tr><th scope="row">Small batches</th><td><code>availableNow</code>: read all, then stop</td><td><code>processingTime="5 seconds"</code>, with a limit on the size of a batch. Keep the checkpoint in S3</td></tr>
+<tr><th scope="row">The daily ids</th><td><code>collect()</code> brings them to one computer</td><td>For millions of payments, let the rule start from the day, not from a list of ids</td></tr>
+<tr><th scope="row">Old payments</th><td>Two months</td><td>Keep perhaps 90 days in the graph, and everything in S3</td></tr>
+<tr><th scope="row">The alert</th><td>Printed</td><td>A message in the app: "Was this you?" And a case for the investigator</td></tr>
+<tr><th scope="row">The limits</th><td>5 payments, 10%, 5 times</td><td>Try them on last year's data. Count how many alerts are right</td></tr>
+</tbody></table>
+<p>What happens after an alert, and how the graph learns from each decision, is the same as in <a href="#g101-mortgage">the mortgage example</a>.</p>
+<div class="callout warn" role="note"><p><strong>Watch out</strong></p>
+<ul>
+  <li><strong>An alert isn't a proof.</strong> Corner Fuel may be a victim, too: somebody can put a copying device on its machine. Ask the shop before you accuse it.</li>
+  <li><strong>Don't compare a date with a date and time.</strong> In Cypher, <code>p.at &gt;= date($day)</code> gives no error and <strong>no rows</strong>, if <code>p.at</code> also has a time. The answer of the comparison is <code>null</code>. Write <code>date(p.at) &gt;= date($day)</code>. This mistake hid the list of 86 cards while we wrote this lab.</li>
+  <li><strong>Rules for card data apply,</strong> such as PCI DSS, and laws on personal data. Ask your security and legal teams first.</li>
+</ul></div>
+<div class="asked" role="note"><p class="asked-head">Check yourself</p>
+<ul>
+  <li><strong>Why not do everything in the stream?</strong> A dispute comes days later. When the payment arrives, nobody knows yet that the card was copied.</li>
+  <li><strong>Why repeat the live rules at night?</strong> A payment can arrive late, or only in the files. The key of the alert makes sure that nobody gets the same alert twice.</li>
+  <li><strong>The largest web shop has the most victims. Is it the problem?</strong> Probably not. Compare the victims with all its customers.</li>
+</ul></div>
+<p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/streaming/index.html">Spark Structured Streaming</a> · <a href="https://neo4j.com/docs/spark/current/">Neo4j Connector for Apache Spark</a></p>
+</details>
+<details class="deep"><summary>Your own tables · Build a small graph from customers and orders</summary>
 <h3 id="g101-starter">Build your own: a starter to copy</h3>
 <p>This is a complete small program. Copy the file <code>starter.py</code>, and <strong>change five parts</strong>: your tables, your cleaning, your keys, your links, and your question. It uses only tables and Cypher that you know from topics 4 to 6.</p>
 <p>Our example is a web shop. <strong>Which customers are connected, and by what?</strong></p>
@@ -2587,6 +3025,8 @@ nobody</pre>
   <li>Too slow? See <a href="#g101-fast">Make it fast</a>. Too much for Python? See <a href="#g101-spark">PySpark</a>.</li>
 </ol>
 <div class="callout warn" role="note"><p><strong>Watch out:</strong> never store real card numbers in the graph. Use the token from your payment provider, or a <a href="#g101-people">keyed hash</a>.</p></div>
+</details>
+<details class="deep"><summary>Bank transfers · Check one payment while the customer waits</summary>
 <h3 id="g101-check">Check one payment while the customer waits</h3>
 <p>A customer sends money, and waits for an answer. One query collects five facts:</p>
 <table class="three"><thead><tr><th scope="col">Fact</th><th scope="col">In plain words</th><th scope="col">Why it matters</th></tr></thead><tbody>
@@ -2617,6 +3057,8 @@ middle 1.8 ms, 99 of 100 under 3.1 ms</pre>
 <ol><li>Both accounts are found with a unique key. From there, it looks only at their neighbors.</li><li><code>EXISTS { }</code> stops at the first hit. <code>COUNT { }</code> counts without creating rows.</li><li>The answer is a <strong>list of reasons</strong>, not only a number. The investigator and the customer need to know why.</li><li>The time is for one laptop and a small graph. Measure with your own data, and look at the slowest 1%.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (the second payment)</p>
 <p>A strange device signed in today, the payee is new, and the amount is large. Each one is harmless. Together, they are a reason to stop and ask.</p></div></details></div><!--/explain-->
+</details>
+<details class="deep"><summary>Mortgages · Review a loan alert and record a decision</summary>
 <h3 id="g101-mortgage">Example: fraud alerts in a mortgage company</h3>
 <p>Maple Home Loans is an invented company. It <strong>buys home loans from many banks</strong>. Each bank sees only its own loans. Maple sees them all, so it can find what no single bank can see. The payment check above has milliseconds. Here there is more time: the check runs <strong>every night</strong>, and people read the alerts in the morning.</p>
 <h4>The graph</h4>
@@ -2704,7 +3146,11 @@ a second run adds 0 alerts</pre>
 <tr><th scope="row">Near a confirmed fraud</th><td>The card was used on the device of a stolen card</td><td><a href="#g101-f2">Pattern 2</a></td></tr>
 <tr><th scope="row">Check each night</th><td>Check in milliseconds, while the customer waits</td><td><a href="#g101-check">The payment check</a></td></tr>
 </tbody></table>
+<p>See the same approach with a stream and files in <a href="#g101-cards">credit card fraud, live and from S3</a>.</p>
 <div class="callout warn" role="note"><p><strong>Watch out: an alert isn't a decision.</strong> Never refuse a loan only because of an alert. Laws on fair lending and on personal data apply, so ask your legal team before you use such rules. See <a href="#g101-people">People first</a>.</p></div>
+</details>
+<details class="deep"><summary>Operations · Data sources, monitoring and privacy</summary>
+<figure class="diagram"><img src="./graph-101/pipeline.svg" width="760" height="330" loading="lazy" alt="Files, payments, and outside data go through PySpark into Neo4j. It feeds a feature table, a live check, and the investigators. Their confirmed cases go back into the graph."><figcaption>A production system can also send results to a model or a live payment service. The example above follows the path to an investigator.</figcaption></figure>
 <h3 id="g101-outside">Add data from outside</h3>
 <p>An API can tell you that a phone number is three days old, or that an address is a mail drop. Call it <strong>once for each new value</strong>, not for each payment, and save the answer on the node with a date:</p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · Which phones still need a check? </span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Phone)
@@ -2725,7 +3171,7 @@ RETURN p.value LIMIT 500</code></pre></div>
   <li><strong>Check each group.</strong> People who share homes or phones because they have little money get more alerts. See <a href="./ml-101.html#ml101-fair">check each group by itself</a>.</li>
   <li><strong>Protect the data.</strong> A graph makes it easy to find everything about a person. Limit who may ask, record who did, and delete what you no longer need. For phones and emails, a keyed hash is often enough to see that two are equal.</li>
 </ul>
-
+</details>
 </section>
 
 <section id="g101-uses">
