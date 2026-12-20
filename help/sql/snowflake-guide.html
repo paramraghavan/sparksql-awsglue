@@ -78,6 +78,10 @@
   .compare tr > :first-child { width: 16%; }
   td ul { margin-top: 0; padding-left: 1.1rem; }
   .section-links { margin: .2rem 0 .8rem; color: var(--muted); font-size: .87rem; }
+  .deep { border-left: 4px solid #6a4bb0; margin: 1rem 0; }
+  .lesson-out { margin-bottom: 0.3rem; }
+  .three tr > :first-child { width: 24%; }
+  @media (max-width: 600px) { .three tr > :first-child { width: 31%; } }
   .snippet { margin-top: .75rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
   .snippet-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .35rem .65rem; font-size: .85rem; font-weight: 680; background: #f2f5fb; border-bottom: 1px solid var(--line); }
   .copy, .back { border: 1px solid var(--line); border-radius: 6px; padding: .32rem .58rem; background: #fff; color: var(--blue); font: inherit; font-size: .84rem; cursor: pointer; white-space: nowrap; }
@@ -264,14 +268,104 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <section id="start">
 <h2><span class="num">0 ·</span> How to use this site</h2>
 <p class="tagline">From your first query to production debugging. Concepts, runnable SQL, and fixes for real problems, all on one page.</p>
-<p class="lead">This page is a single, searchable Snowflake reference for new and experienced developers and users. Every section explains the concept briefly, then gives SQL you can run against a small <code>orders</code> lab.</p>
-<ul>
-  <li><strong>New to Snowflake?</strong> Follow the first path below. Under each piece of code, read <em>What this does</em> and <em>When to use it</em>, then compare your result with the example.</li>
-  <li><strong>Experienced?</strong> Click <strong>Short explanations</strong> at the top of the page. It folds every walkthrough and leaves the code, the summary, and when to use it. Your choice is remembered.</li>
-</ul>
+<p class="lead">Learn Snowflake with <strong>one small table of orders</strong>. You need a little SQL, and no Snowflake experience. If you already use Snowflake, go straight to <a href="#sf-tasks">Jump to a task</a>.</p>
+
+<h3 id="sf-what">What is Snowflake?</h3>
+<p><strong>Snowflake is a database that you rent.</strong> You open it in the browser, load data, and ask questions in SQL. There is no server to install, and no index to create.</p>
+<p>One idea makes it different: <strong>the data and the computers are separate.</strong> The data is stored once. When you need an answer, you switch on computers, and pay only while they run. So the sales team and the nightly load can use the same table at the same time, each with its own computers.</p>
+
+<h3 id="sf-words">Six words you need</h3>
+<table class="three"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Warehouse</th><td>The computers that run your queries. <strong>It isn't a place where data is stored</strong></td><td>It starts when you run a query, and stops after a minute without work</td></tr>
+<tr><th scope="row">Credit</th><td>The unit you pay with while a warehouse runs</td><td>The smallest warehouse uses 1 credit per hour</td></tr>
+<tr><th scope="row">Database and schema</th><td>Two levels of folders for tables</td><td>In <code>SHOP.SALES.ORDERS</code>, <code>SHOP</code> is the database and <code>SALES</code> is the schema</td></tr>
+<tr><th scope="row">Stage</th><td>A folder for files that you want to load</td><td>You upload <code>orders.csv</code> to the stage <code>my_files</code></td></tr>
+<tr><th scope="row"><code>COPY INTO</code></th><td>The command that loads files from a stage into a table</td><td>Run it twice, and the file is still loaded only once</td></tr>
+<tr><th scope="row">Role</th><td>A set of rights. People get roles, and roles get rights</td><td>The role <code>ANALYST</code> may read orders, but not change them</td></tr>
+</tbody></table>
+
+<h3 id="sf-paths">What should I read?</h3>
+<p><strong>New to Snowflake? Follow these six steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
+<ol>
+  <li><a href="#sf-try">Get a free account, and run your first query.</a></li>
+  <li><a href="#architecture">Three layers</a> and <a href="#micro-partitions">why a filter makes a query fast</a>. How does Snowflake work?</li>
+  <li><a href="#qualify">QUALIFY</a>, <a href="#iff">IFF</a>, and <a href="#try-functions">TRY_</a>. Three small additions to SQL that you will use every day. Then read <a href="#gotchas">the gotchas</a>: what surprises people who come from another database.</li>
+  <li><a href="#internal-stage">Load your first file.</a></li>
+  <li><a href="#batch-recipe">Check a load</a>, and then <a href="#merge">add changes with MERGE</a>.</li>
+  <li><a href="#starter">Use your own data.</a> A short SQL file to copy, with five parts to change.</li>
+</ol>
+<p><strong>Come back for the rest when you need it:</strong></p>
+<table class="three"><thead><tr><th scope="col">When you…</th><th scope="col">Read</th><th scope="col">And then</th></tr></thead><tbody>
+<tr><th scope="row">Build a pipeline</th><td><a href="#table-types">Choose a table type</a>, <a href="#external-stage">connect S3</a>, and <a href="#snowpipe">load files as they arrive</a></td><td><a href="#dynamic-tables">Dynamic tables</a>, or <a href="#streams-tasks">streams and tasks</a></td></tr>
+<tr><th scope="row">See an error</th><td><a href="#common-errors">Common errors and fixes</a></td><td><a href="#check-file-load">A file did not load</a>, or <a href="#task-troubleshooting">a task did not run</a></td></tr>
+<tr><th scope="row">Wait too long for a query</th><td><a href="#slow-query">Why is my query slow?</a></td><td><a href="#keys-downsides">What clustering keys cost</a></td></tr>
+<tr><th scope="row">Pay too much</th><td><a href="#credits">What a credit is</a>, and <a href="#warehouse-load">where the credits go</a></td><td><a href="#cost-tips">Reduce cost, step by step</a></td></tr>
+<tr><th scope="row">Give people access</th><td><a href="#rbac">Roles and grants</a></td><td><a href="#masking">Hide columns and rows</a>, or <a href="#database-sharing">share with another account</a></td></tr>
+<tr><th scope="row">Deleted or changed the wrong rows</th><td><a href="#recover-table">Undo a bad write or drop</a></td><td><a href="#clone">Make a safety copy next time</a></td></tr>
+<tr><th scope="row">Run Snowflake for others</th><td><a href="#monitoring-routine">What to monitor, and how often</a>, and <a href="#monitoring-mistakes">queries that mislead</a></td><td><a href="#sync-choose">Keep databases in sync</a>, and <a href="#dr-setup">set up regional failover</a></td></tr>
+</tbody></table>
+
+<h3 id="sf-try">Get an account, and run your first query</h3>
+<p>No account yet? Snowflake has a <a href="https://signup.snowflake.com/">free trial</a> of 30 days, or until the free balance is used up. You don't need a credit card. At work, ask for a role that may create tables in a development database, and a small warehouse.</p>
+<ol>
+  <li>Sign in. The website is called <strong>Snowsight</strong>.</li>
+  <li>Open <strong>Projects</strong>, then <strong>Workspaces</strong>. Click <strong>+ Add New</strong>, then <strong>SQL File</strong>. (Before, this was called a worksheet.)</li>
+  <li>On a trial account, run the first block below. At work, skip it, and choose your own database and warehouse.</li>
+  <li>Run the lab setup. You should see three orders.</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>SQL · Trial account only: a small warehouse and a database</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- The smallest size. It stops after 60 seconds without work, so it costs little
+CREATE WAREHOUSE IF NOT EXISTS LEARN_WH
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+CREATE DATABASE IF NOT EXISTS LEARN;
+
+USE WAREHOUSE LEARN_WH;
+USE DATABASE LEARN;</code></pre></div>
+<details id="lab-setup" open>
+<summary>Set up the orders lab (run once)</summary>
+<p>Run this in the same SQL file, or in any development database where you may create objects. It creates <code>SNOWFLAKE_GUIDE.ORDERS</code> with three rows. Later examples assume this schema is current.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Lab setup</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE(), CURRENT_DATABASE();
+
+CREATE SCHEMA IF NOT EXISTS SNOWFLAKE_GUIDE;
+USE SCHEMA SNOWFLAKE_GUIDE;
+
+CREATE TABLE IF NOT EXISTS orders AS
+SELECT column1::NUMBER        AS order_id,
+       column2::DATE          AS order_date,
+       column3::NUMBER(12, 2) AS amount,
+       column4::VARCHAR       AS status,
+       column5::NUMBER        AS source_seq
+FROM VALUES
+    (101, '2025-03-01', 120.00, 'paid',    1),
+    (102, '2025-03-02',  75.50, 'pending', 1),
+    (103, '2025-04-01',  40.00, 'paid',    1);
+
+SELECT * FROM orders ORDER BY order_id;</code></pre></div>
+<div class="explain" data-explain="62859576be"><p class="explain-head">What this does</p><p>Sets up the small practice table that the guide's examples use. It holds three orders, so you can check every result by eye.</p>
+<p><strong>When to use it:</strong> Once, before you try the examples. Use a development database, never production. Running it again is safe: <code>IF NOT EXISTS</code> leaves an existing table alone.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Shows your current role, warehouse, and database, so you know where the lab will be created.</li><li>Creates the schema <code>SNOWFLAKE_GUIDE</code> if it doesn't exist and switches to it.</li><li>Creates the table <code>orders</code> from three inline rows, converting each column to the right type (number, date, decimal, text).</li><li>Shows the rows to confirm.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (with the practice data):</p>
+<p>The last line should show exactly this:</p><table>
+<thead><tr><th scope="col">order_id</th><th scope="col">order_date</th><th scope="col">amount</th><th scope="col">status</th><th scope="col">source_seq</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>2025-03-01</td><td>120.00</td><td>paid</td><td>1</td></tr>
+<tr><td>102</td><td>2025-03-02</td><td>75.50</td><td>pending</td><td>1</td></tr>
+<tr><td>103</td><td>2025-04-01</td><td>40.00</td><td>paid</td><td>1</td></tr>
+</tbody></table><p>Later examples change this table. To start again, drop <code>orders</code> and run the setup once more.</p></div></details></div><!--/explain-->
+<p>When you open another file or use another tool, re-check <code>CURRENT_DATABASE()</code> and <code>CURRENT_SCHEMA()</code>. Wrong context causes the most common Snowflake error: <a href="#common-errors">"Object does not exist or not authorized"</a>.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Clean up the lab when you are done</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- DROP SCHEMA IF EXISTS SNOWFLAKE_GUIDE;   -- recoverable with UNDROP SCHEMA during Time Travel</code></pre></div>
+<div class="explain" data-explain="738c7b60fe"><p class="explain-head">What this does</p><p>Deletes the whole practice schema when you're done. It's commented out so you don't run it by accident.</p>
+<p><strong>When to use it:</strong> When you have finished with the examples, or want a completely fresh start.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>A dropped schema can still be brought back with <code>UNDROP SCHEMA</code> during its Time Travel period.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>:</p>
+<p>Remove the two dashes at the start of the line and run it. Changed your mind? <code>UNDROP SCHEMA SNOWFLAKE_GUIDE;</code> brings back the schema with its tables. The default Time Travel period is 1 day, so do it the same day.</p></div></details></div><!--/explain-->
+</details>
+<div class="callout warn"><p><strong>Safety first:</strong> run examples in a development database with a development warehouse. Statements that overwrite, delete, or change account settings are marked, or commented out.</p></div>
+
 
 <div class="callout" id="how-to-use">
-<p><strong>Getting around</strong></p>
+<p><strong>How this page works</strong></p>
 <ul>
   <li><strong>Search:</strong> press <kbd>/</kbd> and type a command, feature, symptom, or the text of an error message. Results jump straight to the matching paragraph and open any collapsed block.</li>
   <li><strong>Navigate:</strong> the sidebar follows the life of a project: <em>Start → Build → Operate → Govern → Extend</em>. Each section opens with quick links to its sub-topics.</li>
@@ -279,59 +373,17 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><strong>Placeholders</strong> are in <code>YOUR_UPPER_CASE</code> (e.g. <code>YOUR_ETL_WH</code>, <code>your-bucket</code>). Replace them before running.</li>
   <li><strong>Badges:</strong> <span class="tag ed">Enterprise+</span> or <span class="tag ed">Business Critical</span> mark features that need that edition. <span class="tag">Admin</span> marks steps that need an administrator role.</li>
   <li><strong>Check yourself:</strong> each topic ends with questions. Say your answer, then open it.</li>
-  <li><strong>Collapsed blocks</strong> (▸) hold deeper or optional material. Skip them on a first read.</li>
+  <li><strong>Boxes that start with "Go deeper"</strong> (▸) are for later. Skip them on a first read.</li>
+  <li><strong>Experienced?</strong> Click <strong>Short explanations</strong> at the top of the page. It folds every walkthrough and leaves the code, the summary, and when to use it. Your choice is remembered.</li>
   <li><strong>Sources:</strong> the grey links at the end of a topic go to the official Snowflake docs for full syntax.</li>
 </ul>
 </div>
-<div class="callout warn"><p><strong>Safety first:</strong> run examples in a development database with a development warehouse. Statements that overwrite, delete, or change account settings are marked, or commented out.</p></div>
 
-<div class="paths">
-  <div>
-    <h3>New to Snowflake</h3>
-    <ol>
-      <li><a href="#concepts">Core concepts</a> (10 min)</li>
-      <li><a href="#lab-setup">Set up the lab</a></li>
-      <li><a href="#sql">SQL essentials &amp; gotchas</a></li>
-      <li><a href="#internal-stage">Load your first file</a></li>
-      <li><a href="#batch-recipe">Run the batch recipe</a></li>
-    </ol>
-  </div>
-  <div>
-    <h3>Building pipelines</h3>
-    <ol>
-      <li><a href="#table-types">Choose table types</a></li>
-      <li><a href="#external-stage">Connect S3</a> and <a href="#snowpipe">Snowpipe</a></li>
-      <li><a href="#merge">Incremental MERGE</a></li>
-      <li><a href="#streams-tasks">Streams &amp; Tasks</a> or <a href="#dynamic-tables">Dynamic Tables</a></li>
-      <li><a href="#rbac">Roles &amp; grants</a></li>
-    </ol>
-  </div>
-  <div>
-    <h3>Debugging production</h3>
-    <ol>
-      <li><a href="#common-errors">Common errors &amp; fixes</a></li>
-      <li><a href="#slow-query">Why is my query slow?</a></li>
-      <li><a href="#check-file-load">A file did not load</a></li>
-      <li><a href="#task-troubleshooting">A task did not run</a></li>
-      <li><a href="#warehouse-load">Credits spiked</a></li>
-    </ol>
-  </div>
-  <div>
-    <h3>Experienced: run it well</h3>
-    <ol>
-      <li><a href="#monitoring-routine">What to monitor, and how often</a></li>
-      <li><a href="#monitoring-mistakes">Monitoring queries that mislead</a></li>
-      <li><a href="#sync-choose">Keep databases in sync</a></li>
-      <li><a href="#keys-downsides">What clustering keys cost</a></li>
-      <li><a href="#dr-setup">Set up regional failover</a></li>
-    </ol>
-  </div>
-</div>
-
-<h3>Jump to a task</h3>
+<h3 id="sf-tasks">Jump to a task</h3>
 <table class="task-index">
 <thead><tr><th scope="col">I need to…</th><th scope="col">Start with</th></tr></thead>
 <tbody>
+<tr><th scope="row"><a href="#starter" data-search="starter template copy own data csv first project load clean duplicates bad rows worksheet">Load and clean my own CSV files</a></th><td><code>COPY INTO + QUALIFY</code></td></tr>
 <tr><th scope="row"><a href="#common-errors" data-search="error message fix compilation not authorized invalid identifier does not exist">Decode an error message</a></th><td><code>Common errors table</code></td></tr>
 <tr><th scope="row"><a href="#internal-stage" data-search="named internal local csv json upload put list">Upload a local file</a></th><td><code>CREATE STAGE + PUT</code></td></tr>
 <tr><th scope="row"><a href="#external-stage" data-search="external storage integration s3 bucket iam aws">Connect an S3 bucket</a></th><td><code>STORAGE INTEGRATION + STAGE</code></td></tr>
@@ -365,48 +417,6 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#query-lineage" data-search="lineage dependencies job run audit python query history">Trace which tables a job touched</a></th><td><code>QUERY_HISTORY + Python</code></td></tr>
 <tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
-
-<details id="lab-setup">
-<summary>Set up the orders lab (run once)</summary>
-<p>Open a SQL worksheet in Snowsight, choose a development database, a role that can create objects, and a warehouse. This creates <code>SNOWFLAKE_GUIDE.ORDERS</code> with three rows. Later examples assume this schema is current.</p>
-<div class="snippet"><div class="snippet-head"><span>SQL · Lab setup</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE(), CURRENT_DATABASE();
-
-CREATE SCHEMA IF NOT EXISTS SNOWFLAKE_GUIDE;
-USE SCHEMA SNOWFLAKE_GUIDE;
-
-CREATE TABLE IF NOT EXISTS orders AS
-SELECT column1::NUMBER        AS order_id,
-       column2::DATE          AS order_date,
-       column3::NUMBER(12, 2) AS amount,
-       column4::VARCHAR       AS status,
-       column5::NUMBER        AS source_seq
-FROM VALUES
-    (101, '2025-03-01', 120.00, 'paid',    1),
-    (102, '2025-03-02',  75.50, 'pending', 1),
-    (103, '2025-04-01',  40.00, 'paid',    1);
-
-SELECT * FROM orders ORDER BY order_id;</code></pre></div>
-<div class="explain" data-explain="62859576be"><p class="explain-head">What this does</p><p>Sets up the small practice table that the guide's examples use. It holds three orders, so you can check every result by eye.</p>
-<p><strong>When to use it:</strong> Once, before you try the examples. Use a development database, never production. Running it again is safe: <code>IF NOT EXISTS</code> leaves an existing table alone.</p>
-<details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>Shows your current role, warehouse, and database, so you know where the lab will be created.</li><li>Creates the schema <code>SNOWFLAKE_GUIDE</code> if it doesn't exist and switches to it.</li><li>Creates the table <code>orders</code> from three inline rows, converting each column to the right type (number, date, decimal, text).</li><li>Shows the rows to confirm.</li></ol>
-<div class="explain-example"><p><strong>Example</strong> (with the practice data):</p>
-<p>The last line should show exactly this:</p><table>
-<thead><tr><th scope="col">order_id</th><th scope="col">order_date</th><th scope="col">amount</th><th scope="col">status</th><th scope="col">source_seq</th></tr></thead>
-<tbody>
-<tr><td>101</td><td>2025-03-01</td><td>120.00</td><td>paid</td><td>1</td></tr>
-<tr><td>102</td><td>2025-03-02</td><td>75.50</td><td>pending</td><td>1</td></tr>
-<tr><td>103</td><td>2025-04-01</td><td>40.00</td><td>paid</td><td>1</td></tr>
-</tbody></table><p>Later examples change this table. To start again, drop <code>orders</code> and run the setup once more.</p></div></details></div><!--/explain-->
-<p>When you switch worksheets or clients, re-check <code>CURRENT_DATABASE()</code> and <code>CURRENT_SCHEMA()</code>. Wrong context causes the most common Snowflake error: <a href="#common-errors">"Object does not exist or not authorized"</a>.</p>
-<div class="snippet"><div class="snippet-head"><span>SQL · Clean up the lab when you are done</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- DROP SCHEMA IF EXISTS SNOWFLAKE_GUIDE;   -- recoverable with UNDROP SCHEMA during Time Travel</code></pre></div>
-<div class="explain" data-explain="738c7b60fe"><p class="explain-head">What this does</p><p>Deletes the whole practice schema when you're done. It's commented out so you don't run it by accident.</p>
-<p><strong>When to use it:</strong> When you have finished with the examples, or want a completely fresh start.</p>
-<details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>A dropped schema can still be brought back with <code>UNDROP SCHEMA</code> during its Time Travel period.</li></ol>
-<div class="explain-example"><p><strong>Example</strong>:</p>
-<p>Remove the two dashes at the start of the line and run it. Changed your mind? <code>UNDROP SCHEMA SNOWFLAKE_GUIDE;</code> brings back the schema with its tables. The default Time Travel period is 1 day, so do it the same day.</p></div></details></div><!--/explain-->
-</details>
 </section>
 
 <!-- ============================== 1. CONCEPTS ============================== -->
@@ -444,9 +454,22 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 
 <h3 id="micro-partitions">Micro-partitions and pruning</h3>
 <p>Snowflake automatically splits every table into immutable <strong>micro-partitions</strong> (50–500 MB uncompressed each) and records the min/max values of every column in each one. A filter such as <code>WHERE order_date = '2025-03-01'</code> lets Snowflake skip every partition whose range cannot match. This is called <strong>pruning</strong>. There are no indexes to create or partitions to manage. Your job is to write filters that allow pruning (see <a href="#query-filter-test">filter test</a>) and, for very large tables, to consider <a href="#storage-tuning">clustering</a>.</p>
+<p><strong>See it with three small parts.</strong> The table is split into three, and you ask for <code>WHERE order_date = '2025-03-12'</code>:</p>
+<table class="three"><thead><tr><th scope="col">Part</th><th scope="col">Oldest date</th><th scope="col">Newest date</th><th scope="col">Must Snowflake read it?</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>2025-03-01</td><td>2025-03-09</td><td>No. Every date is too early</td></tr>
+<tr><th scope="row">2</th><td>2025-03-10</td><td>2025-03-19</td><td><strong>Yes.</strong> 12 March can be in here</td></tr>
+<tr><th scope="row">3</th><td>2025-03-20</td><td>2025-03-31</td><td>No. Every date is too late</td></tr>
+</tbody></table>
+<p>It reads one part of three. In a large table it can be one part of thousands, and that is why a filter on a date makes a query fast and cheap.</p>
 <p>Because partitions are immutable, an <code>UPDATE</code> or <code>DELETE</code> rewrites the affected partitions. This is what makes <a href="#recover-table">Time Travel</a> and zero-copy <a href="#clone">cloning</a> cheap, and why many small updates are more expensive than a few large ones.</p>
 
 <h3 id="caching">Three caches: where each lives and when it is used</h3>
+<p>A <strong>cache</strong> keeps something that was read before, so that it needn't be read again. Remember two things for now:</p>
+<ul>
+  <li><strong>The same query again, on data that hasn't changed, needs no warehouse.</strong> Snowflake still has the answer, for 24 hours.</li>
+  <li><strong>A similar query is often faster than the first one</strong>, because the warehouse still has the files on its own disk. It loses them when it stops.</li>
+</ul>
+<details class="deep"><summary><strong>Go deeper</strong> · the three caches, and which one your query used</summary>
 <p>Snowflake has three ways to answer a query without reading table files from cloud storage. Two of them live in the <strong>cloud services layer</strong>, which Snowflake runs for you. They work <strong>even when every warehouse is suspended</strong>. Only one lives in your <strong>warehouse</strong>.</p>
 <table>
 <thead><tr><th scope="col"></th><th scope="col">Result cache</th><th scope="col">Metadata</th><th scope="col">Warehouse cache (local disk)</th></tr></thead>
@@ -505,6 +528,7 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
 <tr><td>3rd, identical to the 2nd</td><td>0.0</td><td>0</td><td>0</td><td>Result cache: no warehouse used</td></tr>
 </tbody></table><p>Only the first run shows the real cost. If you tuned the query between runs 1 and 2, you could wrongly think your change made it faster.</p></div></details></div><!--/explain-->
 <p class="tip"><strong>Practical rules.</strong> Dashboards that send identical SQL get free result-cache hits, so don't add <code>CURRENT_TIMESTAMP()</code> to them. For BI warehouses that run many <em>similar</em> queries, a longer <code>AUTO_SUSPEND</code> keeps the warehouse cache warm (see <a href="#suspend-billing">suspend and resume billing</a>). For nightly ETL, the cache matters little: suspend fast.</p>
+</details>
 
 <h3 id="editions">Editions: which features need what</h3>
 <table>
@@ -539,6 +563,7 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
 
 <h3 id="snowflake-sql">Snowflake-specific SQL you will use daily</h3>
 <p>Each pattern below gives a one-line mental model, when to use it, and a realistic example on the lab tables.</p>
+<p><strong>New here?</strong> Read <a href="#qualify">QUALIFY</a>, <a href="#iff">IFF</a>, <a href="#try-functions">TRY_</a>, and <a href="#gotchas">the gotchas</a>. Then go on to <a href="#stages">loading files</a>. The rest can wait.</p>
 
 <h4 id="qualify">QUALIFY: "WHERE for window functions"</h4>
 <p><strong>Use it when</strong> you need the latest row per key (from a change feed or duplicate deliveries), or the top N per group. Without <code>QUALIFY</code> you would wrap the window function in a subquery and filter outside it.</p>
@@ -698,6 +723,7 @@ GROUP BY d ORDER BY d;</code></pre></div>
 
 <h4 id="result-scan">RESULT_SCAN: query the output of SHOW and DESC</h4>
 <p><strong>Use it when</strong> you want to filter or sort <code>SHOW</code> output (which does not accept <code>WHERE</code>), or to reuse the previous result without running the query again. The pipe operator <code>-&gt;&gt;</code> does the same thing in one statement.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · filter the output of SHOW, with an example</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Which warehouses are running right now?</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SHOW WAREHOUSES;
 SELECT "name", "size", "state" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID())) WHERE "state" = 'STARTED';
 
@@ -714,6 +740,7 @@ SHOW WAREHOUSES -&gt;&gt; SELECT "name", "size" FROM $1 WHERE "state" = 'STARTED
 <tr><td>BI_WH</td><td>Small</td><td>STARTED</td></tr>
 </tbody></table><p>Run the second query straight after the <code>SHOW</code>. <code>LAST_QUERY_ID()</code> means "the statement I just ran", so any query in between breaks it. The <code>-&gt;&gt;</code> version doesn't have that problem.</p></div></details></div><!--/explain-->
 <p>SHOW output columns are lower case, so they must be quoted: <code>"name"</code>, not <code>name</code>.</p>
+</details>
 
 <h4>More everyday functions</h4>
 <table>
@@ -790,6 +817,8 @@ CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 <tr><th scope="row">Protect against a region outage</th><td><strong>Not a clone</strong> (same account and region). Use <a href="#cross-region-dr">replication</a>.</td><td></td></tr>
 </tbody></table>
 
+<p><strong>Does a clone cost anything?</strong> Nothing at first. Later, you pay only for the parts that changed in one of the two tables. Drop clones that you no longer need.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · what a clone costs, and how it differs from the original</summary>
 <h4 id="clone-storage">Does a clone take space?</h4>
 <p>Not at first. After that, <strong>a clone pays only for the data that changes</strong>, but the unit of change is a <strong>micro-partition</strong> (up to about 16 MB compressed), not a row. Updating one row rewrites the whole micro-partition that holds it, so the new storage is that partition, not one row's worth.</p>
 <table>
@@ -828,6 +857,7 @@ WHERE table_schema = 'SNOWFLAKE_GUIDE'
   <li><strong>Tasks</strong> in a cloned database or schema start suspended. Pipes and streams have special rules, so check them before relying on them in a clone.</li>
 </ul>
 <p><strong>Use it for:</strong> dev and test environments built from production data, a safety copy before a risky migration (<code>CLONE</code>, then change, then <code>SWAP</code> if something goes wrong), month-end or audit snapshots, and <a href="#recover-table">restoring</a> a table from a point before a bad write.</p>
+</details>
 
 <h3 id="swap"><code>SWAP WITH</code>: replace a table in one atomic step</h3>
 <p><code>ALTER TABLE a SWAP WITH b</code> exchanges the <strong>names</strong> of two existing tables in a single metadata operation. It takes milliseconds, whatever the table size, and is <strong>atomic</strong>: every query sees either the old table or the new one, never a half-loaded table or a missing name. Two <code>RENAME</code> statements in a row are not atomic; between them, the name doesn't exist and queries fail.</p>
@@ -964,6 +994,7 @@ GROUP BY order_date;</code></pre></div>
 
 <h3 id="special-tables">Iceberg, hybrid, and external tables</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose none of these.</strong> A normal Snowflake table is the right start. Choose Iceberg only if other engines must read or write the same files.</p></div>
+<details class="deep"><summary><strong>Go deeper</strong> · when Iceberg, hybrid, or external tables are the right choice</summary>
 <table>
 <thead><tr><th scope="col">Table</th><th scope="col">Choose it when</th></tr></thead>
 <tbody>
@@ -971,6 +1002,8 @@ GROUP BY order_date;</code></pre></div>
 <tr><th scope="row" id="hybrid">Hybrid (Unistore)</th><td>You need fast single-row lookups and writes, an enforced primary key, and row-level locking alongside analytics. It does not replace a high-volume OLTP database; benchmark latency and concurrency first.</td></tr>
 <tr><th scope="row">External</th><td>Read-only SQL over files in a stage without loading them. Best for infrequent queries; load the data, or use Iceberg, for heavy use.</td></tr>
 </tbody></table>
+</details>
+
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/tables-temp-transient">Table types</a> · <a href="https://docs.snowflake.com/en/user-guide/views-introduction">Views</a> · <a href="https://docs.snowflake.com/en/user-guide/views-materialized">Materialized views</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-iceberg">Iceberg tables</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-hybrid">Hybrid tables</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>A staging table is built again every night from files in S3. Permanent or transient?</summary><p>Transient. You can rebuild it, so you don't need to pay for 7 days of Fail-safe on each night's old version.</p></details>
@@ -1001,7 +1034,7 @@ GROUP BY order_date;</code></pre></div>
 </tbody></table>
 
 <h3 id="internal-stage">Load a local file</h3>
-<p>Save this as <code>orders.csv</code>. <code>PUT</code> runs from the <a href="#cli">Snowflake CLI</a>, SnowSQL, or a driver, but not from a Snowsight worksheet. In Snowsight, use <strong>Data → Add Data → Load files</strong> instead.</p>
+<p>Save this as <code>orders.csv</code>. <code>PUT</code> runs from the <a href="#cli">Snowflake CLI</a>, SnowSQL, or a driver, but not from a SQL file in Snowsight. <strong>The easiest way for a first file is the website:</strong> create the stage below. Then, in Snowsight, open <strong>Ingestion</strong>, then <strong>Add Data</strong>, then <strong>Load files into a Stage</strong>. Choose your file and the stage <code>orders_local</code>, click <strong>Upload</strong>, and skip the <code>PUT</code> step. A file can be up to 250 MB.</p>
 <div class="snippet"><div class="snippet-head"><span>CSV · orders.csv</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>order_id,order_date,amount,status,source_seq
 104,2025-03-10,89.50,paid,1</code></pre></div>
 <div class="explain" data-explain="3e2843e9ec"><p class="explain-head">What this does</p><p>A one-row sample CSV file to load: a header line and one order.</p>
@@ -1139,6 +1172,8 @@ LIST @orders_in;   -- empty or "access denied"? See troubleshooting below</code>
 <p>Use a <strong>temporary</strong> load table when setup, COPY, validation, and publish all run in one session. Use a <strong>transient</strong> table when the steps run in separate sessions or jobs.</p>
 
 <h3 id="infer-schema">Create a table from the files themselves</h3>
+<p>Some files have 200 columns. You needn't type them: <code>INFER_SCHEMA</code> reads the names and types from the files. JSON can be loaded whole into one column of the type <code>VARIANT</code>.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · let Snowflake find the columns, and load JSON</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · INFER_SCHEMA for Parquet (also works for Avro, ORC, CSV, JSON)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE FILE FORMAT IF NOT EXISTS parquet_fmt TYPE = PARQUET;
 
 SELECT * FROM TABLE(INFER_SCHEMA(LOCATION =&gt; '@orders_in/parquet/', FILE_FORMAT =&gt; 'parquet_fmt'));
@@ -1190,6 +1225,7 @@ FROM orders_json_raw;</code></pre></div>
 <tr><td>{"order_id": 201, "status": "paid"}</td><td>json/day1.json</td></tr>
 <tr><td>{"order_id": 202, "status": "paid", "coupon": "SPRING"}</td><td>json/day2.json</td></tr>
 </tbody></table><p>Both load without changing the table. When someone asks about coupons, add <code>payload:coupon::VARCHAR</code> to the query; older rows show NULL. When a value looks wrong, <code>src_file</code> tells you which file to open.</p></div></details></div><!--/explain-->
+</details>
 </details>
 
 <h3 id="snowpipe">Snowpipe: load continuously as files arrive</h3>
@@ -1275,7 +1311,7 @@ LIST @orders_out/paid_orders/;</code></pre></div>
 <!-- ============================== 5. PIPELINES ============================== -->
 <section id="pipelines">
 <h2><span class="num">5 ·</span> Transform &amp; automate</h2>
-<nav class="section-links" aria-label="In this section"><a href="#pipeline-automation">Pick a pattern</a> · <a href="#batch-recipe">Batch recipe</a> · <a href="#merge">MERGE</a> · <a href="#streams-tasks">Streams &amp; Tasks</a> · <a href="#dynamic-tables">Dynamic Tables</a> · <a href="#transactions">Transactions &amp; locking</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#pipeline-automation">Pick a pattern</a> · <a href="#batch-recipe">Batch recipe</a> · <a href="#merge">MERGE</a> · <a href="#streams-tasks">Streams &amp; Tasks</a> · <a href="#dynamic-tables">Dynamic Tables</a> · <a href="#transactions">Transactions &amp; locking</a> · <a href="#starter">Your own data</a></nav>
 <div class="glance"><p><strong>In short:</strong> <strong>Dynamic table</strong> = keep this result fresh. <strong>Stream</strong> = what changed since I last looked. <strong>Task</strong> = run this on a timer. <strong>MERGE</strong> = apply the changes.</p><p><strong>Think of it as:</strong> a dishwasher that starts by itself, against washing by hand with a timer. Dynamic tables do it for you. Streams and tasks let you decide each step.</p></div>
 
 <h3 id="pipeline-automation">Pick a pattern</h3>
@@ -1329,6 +1365,13 @@ SELECT order_id, order_date, amount, status, source_seq FROM orders_load;</code>
 <p>In this guide, <code>orders_load</code> holds just one row, order 104. Run this and <code>orders</code> goes from three rows to one: orders 101, 102, and 103 are gone. That is right for a full snapshot and a disaster for a file of changes.</p><p>Did it by mistake? Read the old rows with <code>SELECT * FROM orders AT (OFFSET =&gt; -600);</code> (10 minutes ago) and <a href="#recover-table">restore them</a>.</p></div></details></div><!--/explain-->
 
 <h3 id="merge">Incremental MERGE (inserts, updates, deletes)</h3>
+<p><code>MERGE</code> compares each change with the table, and then decides what to do. Suppose order 101 is in the table with the number 1 (<code>source_seq</code>, which goes up with each change):</p>
+<table class="three"><thead><tr><th scope="col">A change arrives</th><th scope="col">Is the order in the table?</th><th scope="col">What MERGE does</th></tr></thead><tbody>
+<tr><th scope="row">Order 101, number 3</th><td>Yes, and 3 is newer than 1</td><td><strong>Updates</strong> the row</td></tr>
+<tr><th scope="row">Order 104, number 1</th><td>No</td><td><strong>Inserts</strong> the row</td></tr>
+<tr><th scope="row">Order 101, number 2, one day late</th><td>Yes, but now with number 3</td><td><strong>Nothing.</strong> The change is too old</td></tr>
+</tbody></table>
+<p>The SQL below says the same thing, with one more case for rows that were deleted.</p>
 <p>Keep only the newest event per key with <code>QUALIFY</code>, and apply it only if it is newer than the existing row. The demo updates 101, inserts 104, and deletes 103. Drop the delete branch if your feed has no <code>op</code> column.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Delete-aware, replay-safe MERGE</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE TEMP TABLE order_changes AS
 SELECT column1::NUMBER AS order_id, column2::DATE AS order_date,
@@ -1452,6 +1495,8 @@ ORDER BY data_timestamp DESC LIMIT 20;
 
 <h3 id="transactions">Transactions and locking</h3>
 <p>With <code>AUTOCOMMIT</code> on (the default), each statement commits by itself. Wrap related changes in <code>BEGIN ... COMMIT</code>. Isolation is <strong>READ COMMITTED</strong>: each statement sees data committed before it started, plus its own transaction's changes.</p>
+<p>In short: put changes that belong together between <code>BEGIN</code> and <code>COMMIT</code>. If one fails, run <code>ROLLBACK</code>, and none of them happened. Let only one job at a time write to a table.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · undo a transaction, locks, and two people who change the same row</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Rollback demo</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>BEGIN;
 UPDATE orders_tx_lab SET status = 'paid' WHERE order_id = 101;
 SELECT status FROM orders_tx_lab WHERE order_id = 101;  -- paid
@@ -1487,6 +1532,143 @@ WHERE order_id = 101 AND row_version = 1;   -- use the version your app read ear
 </tbody></table><p>Li gets 0 rows, so the app can say "somebody else changed this order, please reload". Without the version check, Li's save would silently overwrite Ana's.</p></div></details></div><!--/explain-->
 <p>If zero rows were updated, someone else changed the row. Reload it and decide whether to retry. Every writer must increment the version.</p>
 </details>
+</details>
+
+<h3 id="starter">Now use your own data: a SQL file to copy</h3>
+<p>This works for <strong>any CSV files with a header line</strong>. It loads the new files, sets bad rows aside, keeps the newest row for each key, and answers one question. You change <strong>five parts</strong>, marked <code>CHANGE 1</code> to <code>CHANGE 5</code>.</p>
+<p>Will it work for your data? You need three things:</p>
+<ul>
+  <li><strong>Files with the same columns in the same order.</strong> Each new file has a new name.</li>
+  <li><strong>A key:</strong> a column that says which rows belong to the same thing, such as <code>order_id</code>.</li>
+  <li><strong>A column that says which row is newer</strong>, such as <code>updated_at</code>.</li>
+</ul>
+<p>Try it first with these two small files. Order 3 has a bad amount, order 4 is there twice, and order 1 gets a new amount on day 2:</p>
+<div class="snippet"><div class="snippet-head"><span>CSV · day1.csv</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>order_id,customer,order_date,amount,status,updated_at
+1,Ana,2026-03-01,100.00,paid,2026-03-01 09:00:00
+2, Ben ,2026-03-01,80.00,PAID,2026-03-01 09:05:00
+3,Cy,2026-03-01,abc,paid,2026-03-01 09:10:00
+4,Dee,2026-03-01,50.00,cancelled,2026-03-01 09:15:00
+4,Dee,2026-03-01,50.00,cancelled,2026-03-01 09:15:00</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>CSV · day2.csv</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>order_id,customer,order_date,amount,status,updated_at
+1,Ana,2026-03-01,120.00,paid,2026-03-02 08:00:00
+5,Eva,2026-03-02,60.00,paid,2026-03-02 08:30:00</code></pre></div>
+
+<h4>Step 1. Make a place for the data</h4>
+<p>Why is everything text at first? Then one bad value can't stop the load. You clean it in step 3.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Step 1: the schema, the table, and the stage</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- CHANGE 1: where to work. Use a development database and a small warehouse
+USE WAREHOUSE YOUR_DEV_WH;
+USE DATABASE YOUR_DB;
+CREATE SCHEMA IF NOT EXISTS STARTER;
+USE SCHEMA STARTER;
+
+-- CHANGE 2: the columns of your file, in the same order. Keep them all as text
+CREATE TABLE IF NOT EXISTS raw_rows (
+  order_id VARCHAR, customer VARCHAR, order_date VARCHAR,
+  amount VARCHAR, status VARCHAR, updated_at VARCHAR,
+  file_name VARCHAR                      -- which file the row came from
+);
+
+CREATE FILE FORMAT IF NOT EXISTS csv_with_header
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"';
+
+CREATE STAGE IF NOT EXISTS my_files FILE_FORMAT = csv_with_header;</code></pre></div>
+<p>On the trial account from this guide, use <code>LEARN_WH</code> and <code>LEARN</code> in <code>CHANGE 1</code>.</p>
+
+<h4>Step 2. Upload the files, and load them</h4>
+<p>In Snowsight, open <strong>Ingestion</strong>, then <strong>Add Data</strong>, then <strong>Load files into a Stage</strong>. Choose both files, your database, the schema <code>STARTER</code>, and the stage <code>MY_FILES</code>. Click <strong>Upload</strong>, and go back to your SQL file. Then run:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Step 2: load the new files</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- The same columns again, with one $ number for each
+COPY INTO raw_rows (order_id, customer, order_date, amount, status, updated_at, file_name)
+FROM (SELECT $1, $2, $3, $4, $5, $6, METADATA$FILENAME FROM @my_files)
+FILE_FORMAT = (FORMAT_NAME = 'csv_with_header')
+ON_ERROR = ABORT_STATEMENT;</code></pre></div>
+<p>Run this again whenever a new file arrives. <code>COPY INTO</code> remembers which files it has loaded, so it loads only the new ones.</p>
+
+<h4>Step 3. Clean the rows</h4>
+<p>These are <strong>views</strong>: saved queries, not copies. They always show the rows that are loaded now, so you needn't run them again.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Step 3: good rows, bad rows, and the newest row for each key</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- CHANGE 3: how to clean each column, and which rows are good
+CREATE OR REPLACE VIEW checked_rows AS
+WITH typed AS (
+  SELECT TRY_TO_NUMBER(order_id)                AS order_id,
+         TRIM(customer)                         AS customer,
+         TRY_TO_DATE(order_date, 'YYYY-MM-DD')  AS order_date,
+         TRY_TO_NUMBER(amount, 12, 2)           AS amount,
+         LOWER(TRIM(status))                    AS status,
+         TRY_CAST(updated_at AS TIMESTAMP)      AS updated_at,
+         OBJECT_CONSTRUCT(*)                    AS original_row
+  FROM raw_rows
+)
+SELECT *, COALESCE(order_id IS NOT NULL AND updated_at IS NOT NULL
+                   AND order_date IS NOT NULL AND amount &gt;= 0, FALSE) AS is_good
+FROM typed;
+
+CREATE OR REPLACE VIEW bad_rows AS
+SELECT original_row FROM checked_rows WHERE NOT is_good;
+
+-- CHANGE 4: the key, and the column that says which row is newer
+CREATE OR REPLACE VIEW clean_rows AS
+SELECT * EXCLUDE (original_row, is_good)
+FROM checked_rows
+WHERE is_good
+QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1;</code></pre></div>
+<p><code>TRY_TO_DATE</code> gives an empty value (<code>NULL</code>) when the text isn't a date. A row with an empty value that you need goes to <code>bad_rows</code>, as it came from the file.</p>
+
+<h4>Step 4. Answer the question, and check</h4>
+<div class="snippet"><div class="snippet-head"><span>SQL · Step 4: the result</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- CHANGE 5: the question that people ask
+CREATE OR REPLACE VIEW daily_sales AS
+SELECT order_date, COUNT(*) AS paid_orders, SUM(amount) AS revenue
+FROM clean_rows
+WHERE status = 'paid'
+GROUP BY order_date;
+
+SELECT * FROM daily_sales ORDER BY order_date;
+
+-- Always look at these three numbers too
+SELECT (SELECT COUNT(*) FROM raw_rows)   AS all_rows,
+       (SELECT COUNT(*) FROM bad_rows)   AS bad,
+       (SELECT COUNT(*) FROM clean_rows) AS clean;</code></pre></div>
+<p class="lesson-out"><strong>You should see</strong>, with both files:</p>
+<pre class="explain-out" tabindex="0">ORDER_DATE  PAID_ORDERS  REVENUE
+2026-03-01            2   200.00
+2026-03-02            1    60.00
+
+ALL_ROWS  BAD  CLEAN
+       7    1      4</pre>
+<p>Check it by hand: on 1 March, Ana paid 120 (the new amount) and Ben paid 80. That is 200. The bad row is Cy's, with the amount <code>abc</code>.</p>
+<p class="tip"><strong>How this was tested:</strong> steps 1, 3, and 4 ran in <code>fakesnow</code>, a free program that imitates Snowflake on a laptop, and gave this result. It can't run the <code>COPY INTO</code> in step 2, so that step follows the Snowflake documentation. Nothing here was run on a real Snowflake account.</p>
+
+<h4>If the result looks wrong</h4>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">Likely cause</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><th scope="row"><code>COPY</code> loads 0 files</th><td>The files aren't on the stage, or they were loaded before</td><td>Run <code>LIST @my_files;</code>. Give changed data a new file name</td></tr>
+<tr><th scope="row">All the text is in the first column</th><td>The file uses another separator, such as <code>;</code></td><td>Run <code>ALTER FILE FORMAT csv_with_header SET FIELD_DELIMITER = ';';</code> and <code>TRUNCATE TABLE raw_rows;</code>. Then load again</td></tr>
+<tr><th scope="row">Many bad rows</th><td>Dates look different, such as <code>03/01/2026</code></td><td>Look at <code>bad_rows</code>. Change <code>'YYYY-MM-DD'</code> to <code>'MM/DD/YYYY'</code> in step 3</td></tr>
+<tr><th scope="row">Fewer clean rows than you expect</th><td>The key isn't unique for each thing, so rows replace each other</td><td>Choose another key. Ask: what does one row stand for?</td></tr>
+<tr><th scope="row">"Does not exist or not authorized"</th><td>The wrong role, database, or schema</td><td>See <a href="#check-access">Check a permissions error</a></td></tr>
+</tbody></table>
+<h4>From the starter to a real project</h4>
+<ol>
+  <li>Run it with one day of your files. Compare one total with a number you already trust.</li>
+  <li>Show <code>bad_rows</code> to the people who own the data.</li>
+  <li>Read the files from S3: give the stage <a href="#external-stage">your bucket's address</a>. The other steps stay the same.</li>
+  <li>Load every day by itself. Only step 2 needs a schedule, because the views follow the data. Your role needs the right <code>EXECUTE TASK</code>:</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>SQL · Load every day at 6:00 (not run for this page)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE TASK load_every_day
+  WAREHOUSE = YOUR_DEV_WH
+  SCHEDULE = 'USING CRON 0 6 * * * UTC'
+AS
+COPY INTO raw_rows (order_id, customer, order_date, amount, status, updated_at, file_name)
+FROM (SELECT $1, $2, $3, $4, $5, $6, METADATA$FILENAME FROM @my_files)
+FILE_FORMAT = (FORMAT_NAME = 'csv_with_header')
+ON_ERROR = ABORT_STATEMENT;
+
+ALTER TASK load_every_day RESUME;    -- a new task is switched off</code></pre></div>
+<ol start="5">
+  <li>Add <a href="#alerts">an email for when it fails</a>, and let others <a href="#rbac">read <code>daily_sales</code></a>, not the raw rows.</li>
+  <li>Are the views slow, because you have many rows? Make <code>clean_rows</code> <a href="#dynamic-tables">a dynamic table</a>. Then Snowflake stores the result, and keeps it fresh.</li>
+</ol>
+<div class="callout warn" role="note"><p><strong>What it doesn't do:</strong> it doesn't notice when the source deletes a row, and it shows only the newest value. For deletes, use <a href="#merge">MERGE with a delete branch</a>. The old values are still in <code>raw_rows</code>.</p></div>
+
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/sql/merge">MERGE</a> · <a href="https://docs.snowflake.com/en/user-guide/streams-intro">Streams</a> · <a href="https://docs.snowflake.com/en/user-guide/tasks-intro">Tasks</a> · <a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a> · <a href="https://docs.snowflake.com/en/sql-reference/transactions">Transactions</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>You look at a stream with <code>SELECT</code>. Are the changes used up now?</summary><p>No. A stream moves forward only when a statement that <em>writes</em>, such as <code>INSERT</code> or <code>MERGE</code>, reads it and commits.</p></details>
@@ -1602,6 +1784,7 @@ def main(session):
 <tr><td>2025-03-01</td><td>120.00</td></tr>
 <tr><td>2025-04-01</td><td>40.00</td></tr>
 </tbody></table><p>It is the same as <code>SELECT order_date, SUM(amount) FROM orders WHERE status = 'paid' GROUP BY order_date</code>. If you know PySpark, this will look familiar. Avoid <code>.to_pandas()</code> on a large result: that does download everything.</p></div></details></div><!--/explain-->
+<details class="deep"><summary><strong>Go deeper</strong> · read Snowflake from a Spark job</summary>
 <div class="snippet"><div class="snippet-head"><span>PySpark · Snowflake Spark Connector</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>import os
 
 sf_options = {
@@ -1624,6 +1807,8 @@ df.show()</code></pre></div>
 <tr><td>101</td><td>120.00</td></tr>
 <tr><td>103</td><td>40.00</td></tr>
 </tbody></table><p>Filter inside the query, as here. Reading all of <code>orders</code> with <code>dbtable</code> is fine too if Spark can push the filter down, but writing it in the query leaves no doubt. Pulling a billion rows to keep a thousand wastes both systems.</p></div></details></div><!--/explain-->
+</details>
+
 <div class="snippet"><div class="snippet-head"><span>dbt · Incremental model (models/orders.sql)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>{{ config(materialized='incremental', unique_key='order_id', incremental_strategy='merge') }}
 
 select order_id, order_date, amount, status, source_seq
@@ -1777,6 +1962,7 @@ ORDER BY operator_id;</code></pre></div>
 
 <h3 id="keys">Clustering keys and search optimization: when to add them, and what they cost</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose neither.</strong> Most tables are fast without them, and both cost money all the time. First look at the query, and at how the data is loaded.</p></div>
+<details class="deep"><summary><strong>Go deeper</strong> · what each kind of key does, when it helps, and what it costs</summary>
 <p>Snowflake has no indexes. The word "key" means three different things here, and only the first two change performance:</p>
 <table>
 <thead><tr><th scope="col"></th><th scope="col">Clustering key</th><th scope="col">Search optimization ("search key")</th><th scope="col">Primary, unique, and foreign keys</th></tr></thead>
@@ -1858,6 +2044,7 @@ SHOW TABLES LIKE 'BIG_EVENTS';   -- columns search_optimization_progress and sea
 </tbody></table><p>Wait until <code>search_optimization_progress</code> shows 100 before you measure. The first query gets no faster while the index is being built.</p></div></details></div><!--/explain-->
 <p class="tip"><strong>Rule of thumb:</strong> measure partitions scanned with <a href="#slow-query">Query Profile</a> before adding either one, and again a week later. Keep it only if queries got faster by more than the credits and storage it now costs.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/tables-clustering-keys">Clustering keys</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-auto-reclustering">Automatic Clustering</a> · <a href="https://docs.snowflake.com/en/user-guide/search-optimization-service">Search optimization</a> · <a href="https://docs.snowflake.com/en/sql-reference/constraints-overview">Constraints</a></p>
+</details>
 
 <h3 id="perf-checklist">Performance checklist</h3>
 <ul>
@@ -2007,6 +2194,8 @@ ALTER ALERT orders_task_failed RESUME;</code></pre></div>
 <p>A task fails at 02:14. The alert checks at 02:20, finds the failure, and on-call gets the email "Snowflake task failed".</p><p>Test it before you trust it: run <code>EXECUTE ALERT orders_task_failed;</code> just after a failed task, and see whether the email arrives. You only receive email at an address that a Snowflake user in your account has verified, and that the integration allows.</p></div></details></div><!--/explain-->
 
 <h3 id="query-lineage">Trace which tables a job touched</h3>
+<p>To see what feeds a table and what depends on it, open the table in Snowsight and click <strong>Lineage</strong>. That answers most questions.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the tools, a query, and a Python report</summary>
 <table>
 <thead><tr><th scope="col">Question</th><th scope="col">Tool</th></tr></thead>
 <tbody>
@@ -2194,6 +2383,8 @@ if __name__ == "__main__":
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>The job runs <code>INSERT INTO silver.orders SELECT * FROM raw.orders</code> in database <code>APP</code>. The script reports:</p><p><code>Read: APP.RAW.ORDERS</code><br><code>Write: APP.SILVER.ORDERS</code></p><p>It works from the text of the SQL, so it can't see inside a procedure call or a table name built at run time. Those lines say so in the report. Check them by hand.</p></div></details></div><!--/explain-->
 </details>
+</details>
+
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_history">QUERY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/task_history">TASK_HISTORY</a> · <a href="https://docs.snowflake.com/en/user-guide/alerts">Alerts</a> · <a href="https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview">Logging &amp; tracing</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/access_history">Access History</a> · <a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage">Lineage</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>A job failed five minutes ago, and <code>ACCOUNT_USAGE.QUERY_HISTORY</code> doesn't show it. Why?</summary><p>That view can be 45 minutes late. Use the <code>INFORMATION_SCHEMA</code> functions, or Query History in Snowsight.</p></details>
@@ -2447,6 +2638,7 @@ ORDER BY failed_logins DESC;</code></pre></div>
 
 <h3 id="monitoring-snapshot">Keep your own history, and make dashboards cheap</h3>
 <p><code>ACCOUNT_USAGE</code> keeps one year and is slow to scan. A small daily summary table keeps trends for longer and loads instantly.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the summary table, its task, and tips for a dashboard</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Daily summary per warehouse</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE TABLE IF NOT EXISTS daily_warehouse_health (
   day DATE, warehouse_name VARCHAR, queries NUMBER, failed NUMBER,
   queued_over_10s NUMBER, remote_spill_gb FLOAT, p95_seconds FLOAT
@@ -2496,6 +2688,8 @@ ALTER TASK daily_warehouse_health_task RESUME;</code></pre></div>
   <li><strong>Keep it private.</strong> Put a login in front, and never run Flask with <code>debug=True</code> on <code>0.0.0.0</code>: it lets anyone who can reach the port try to run code.</li>
   <li><strong>Use <a href="#auth">key-pair sign-in</a></strong> with <code>monitor_role</code>, not a password in a config file.</li>
 </ul>
+</details>
+
 <p>To be told instead of looking, put any of these queries inside an <a href="#alerts">alert</a>.</p>
 <p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/account-usage">Account Usage views and latency</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_history">QUERY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history">QUERY_ATTRIBUTION_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history">METERING_DAILY_HISTORY</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/table_storage_metrics">TABLE_STORAGE_METRICS</a> · <a href="https://docs.snowflake.com/en/sql-reference/account-usage/access_history">ACCESS_HISTORY</a> · <a href="https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring">Warehouse load</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
@@ -2708,6 +2902,7 @@ ALTER WAREHOUSE YOUR_BI_WH SET
 
 <h3 id="query-acceleration">Query Acceleration Service <span class="tag ed">Enterprise+</span></h3>
 <p>For warehouses that mostly run fine but sometimes get an outlier query that scans far more data than usual (ad-hoc analysts, large filtered scans). Instead of permanently sizing up for the outliers, Snowflake offloads parts of those scans to serverless compute, billed separately.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · check whether it would help, then turn it on</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Check eligibility, then enable</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Would this past query have benefited?
 SELECT PARSE_JSON(SYSTEM$ESTIMATE_QUERY_ACCELERATION('&lt;query_id&gt;'));
 
@@ -2731,6 +2926,7 @@ ALTER WAREHOUSE YOUR_ADHOC_WH SET
 <tr><td>01b4…</td><td>540</td><td>16</td></tr>
 <tr><td>01b7…</td><td>12</td><td>2</td></tr>
 </tbody></table><p>The first query has 540 seconds that could be speeded up, so it would gain a lot. The second isn't worth it. If the whole list looks like the second, leave acceleration off.</p></div></details></div><!--/explain-->
+</details>
 
 <h3 id="resource-monitor"><span class="tag">Admin</span> Guardrails: resource monitors and budgets</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Notify at 80%, suspend at 100% of a monthly quota</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE RESOURCE MONITOR rm_etl_monthly
@@ -3028,6 +3224,8 @@ SELECT * FROM SHARED_ORDERS.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY LIMIT 10;</code></
 <p>An object is missing on the consumer side? Check the provider's grant on it. Only secure views (and secure UDFs) can be shared. For a partner without a Snowflake account, create a <strong>reader account</strong>, which you pay for.</p>
 
 <h3 id="cross-region-sharing">Share with a consumer in another region or cloud</h3>
+<p>It works, but Snowflake must first copy the data to the other region. That costs extra, and the copy is a little behind.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the steps for another region or cloud</summary>
 <figure aria-label="Cross-region sharing data flow">
 <ol class="flow region-flow">
   <li><strong>US East · Provider</strong><span class="region-note">Writes the source tables</span></li>
@@ -3040,6 +3238,7 @@ SELECT * FROM SHARED_ORDERS.SNOWFLAKE_GUIDE.PAID_ORDERS_DAILY LIMIT 10;</code></
   <li><strong>Consumer:</strong> get the listing and create a database from it.</li>
 </ol>
 <p>Budget for replication and storage in the destination region, and agree on how fresh the data must be. The alternative is to replicate the database to your own account in that region and share it from there.</p>
+</details>
 
 <h3 id="marketplace">Marketplace and clean rooms</h3>
 <p><strong>Snowflake Marketplace</strong> lets you discover third-party datasets (weather, finance, demographics) and use them as if they were your own databases, or publish your own listings. <strong>Data Clean Rooms</strong> let two parties join overlapping data (for example, audience matching) without either seeing the other's raw rows.</p>
@@ -3101,6 +3300,7 @@ SELECT * FROM PROD_DB.SALES.ORDERS;</code></pre></div>
 
 <h3 id="sync-many-tables">Sync a list of tables on a schedule</h3>
 <p>Keep the list in a table, not in code. Then adding a table to the sync is one <code>INSERT</code>, and every run leaves a log you can query.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the list, the procedure, and the schedule</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · 1. The list of tables and the log</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE SCHEMA IF NOT EXISTS REPORT_DB.SYNC;
 USE SCHEMA REPORT_DB.SYNC;
 
@@ -3192,6 +3392,7 @@ ALTER TASK sync_task RESUME;</code></pre></div>
 <div class="explain-example"><p><strong>Example</strong>:</p>
 <p>For one run a day at 06:00 UTC instead of every hour, change one line: <code>SCHEDULE = 'USING CRON 0 6 * * * UTC'</code>. To stop the sync during maintenance, run <code>ALTER TASK sync_task SUSPEND;</code>, and <code>RESUME</code> afterwards. To see past runs, use <a href="#task-troubleshooting"><code>TASK_HISTORY</code></a>.</p></div></details></div><!--/explain-->
 <p><strong>When to change method:</strong> every run rewrites the full table, so you pay for the copy and for the old version held in Time Travel. That is fine for tables up to a few GB refreshed hourly. When a table is large and changes little, switch that table to a <a href="#streams-tasks">stream</a> and <a href="#merge"><code>MERGE</code></a>. The stream can live in the target database and point at the source table.</p>
+</details>
 
 <h3 id="sync-accounts">Sync to another account</h3>
 <p><strong>Same region:</strong> the source account <a href="#database-sharing">shares</a> the tables. Often that is the end of the job. If the target needs its own writable table, use the procedure above there, with the shared database as the source (<code>SHARED_ORDERS.SALES.ORDERS</code>). You can't <code>CLONE</code> from a shared database, but you can select from it.</p>
@@ -3324,6 +3525,8 @@ UNDROP TABLE orders_recovery_fixed;   -- also UNDROP SCHEMA / DATABASE</code></p
 <h3 id="cross-region-dr">Cross-region disaster recovery <span class="tag ed">Business Critical</span></h3>
 <p><strong>Scenario:</strong> production runs in <strong>AWS us-east-1</strong>. If that whole region goes down, a standby account in <strong>us-west-2</strong> must take over reads and writes, and applications must reconnect without code changes.</p>
 
+<p>In short: Snowflake repairs a broken server or a lost data center by itself. For a <strong>whole region</strong>, you set up a second account, copy the data to it on a schedule, and switch over yourself. The last few minutes of writes can be lost, so keep the source files.</p>
+<details class="deep"><summary><strong>Go deeper</strong> · the full plan: what is automatic, the setup, the failover, and the way back</summary>
 <h4 id="dr-automatic">What Snowflake handles automatically, and what it does not</h4>
 <table>
 <thead><tr><th scope="col">Event</th><th scope="col">Automatic?</th><th scope="col">What happens</th></tr></thead>
@@ -3533,6 +3736,8 @@ ALTER CONNECTION prod_conn PRIMARY;       -- the app URL now routes to us-west-2
   <li><strong>Rehearse at least twice a year:</strong> fail over, run the business for a while in us-west-2, then fail back. A runbook that has never been tested is not a DR plan.</li>
   <li><strong>Standard or Enterprise edition?</strong> You can still replicate databases (read-only copies) and recreate objects by hand during an outage, but you cannot <em>promote</em> them. Failover and client redirect need Business Critical.</li>
 </ul>
+</details>
+
 <p class="sources"><a href="https://docs.snowflake.com/en/user-guide/data-time-travel">Time Travel</a> · <a href="https://docs.snowflake.com/en/user-guide/data-failsafe">Fail-safe</a> · <a href="https://docs.snowflake.com/en/user-guide/replication-intro">Replication &amp; failover</a> · <a href="https://docs.snowflake.com/en/user-guide/client-redirect">Client redirect</a> · <a href="https://docs.snowflake.com/en/user-guide/account-replication-failover-failback">Failover &amp; failback</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/replication_group_refresh_history">Refresh history</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>Someone deleted the wrong rows, and you have a standby account in another region. Does it help?</summary><p>No. The mistake is copied to the standby at the next refresh. Use Time Travel or a clone.</p></details>
