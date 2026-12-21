@@ -258,9 +258,11 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#recovery">14 · Recovery &amp; DR</a>
     <p>Extend</p>
     <a href="#ai">15 · Cortex AI</a>
-    <a href="#reference">16 · Cheat sheet &amp; checklist</a>
+    <p>Every day</p>
+    <a href="#scripts">16 · Everyday scripts</a>
+    <a href="#reference">17 · Cheat sheet &amp; checklist</a>
     <p>Say it</p>
-    <a href="#explain-aloud">17 · Explain it aloud</a>
+    <a href="#explain-aloud">18 · Explain it aloud</a>
   </nav>
   <main id="main">
 
@@ -268,16 +270,20 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <section id="start">
 <h2><span class="num">0 ·</span> How to use this site</h2>
 <p class="tagline">From your first query to production debugging. Concepts, runnable SQL, and fixes for real problems, all on one page.</p>
-<p class="lead">Learn Snowflake with <strong>one small table of orders</strong>. You need a little SQL, and no Snowflake experience. If you already use Snowflake, go straight to <a href="#sf-tasks">Jump to a task</a>.</p>
+<p class="lead">Learn Snowflake with <strong>one small table of orders</strong>. You need a little SQL, and no Snowflake experience. If you already use Snowflake, go straight to <a href="#sf-tasks">Jump to a task</a>, the <a href="#scripts">everyday scripts</a>, or <a href="#sf-new">what changed</a>.</p>
 
 <h3 id="sf-what">What is Snowflake?</h3>
 <p><strong>Snowflake is a database that you rent.</strong> You open it in the browser, load data, and ask questions in SQL. There is no server to install, and no index to create.</p>
 <p>One idea makes it different: <strong>the data and the computers are separate.</strong> The data is stored once. When you need an answer, you switch on computers, and pay only while they run. So the sales team and the nightly load can use the same table at the same time, each with its own computers.</p>
+<figure>
+<svg viewBox="0 0 400 176" width="560" height="246" style="max-width:100%;height:auto" role="img" aria-label="Three separate warehouses use one stored copy of the data. The nightly load has a Medium warehouse, the reports have a Small one, and the analysts' warehouse is off and costs nothing." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="6" y="8" width="120" height="46" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="66.0" y="28.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Nightly load</text><text x="66.0" y="43.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">Medium, running</text><rect x="140" y="8" width="120" height="46" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="200.0" y="28.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Reports</text><text x="200.0" y="43.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">Small, running</text><rect x="274" y="8" width="120" height="46" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6" stroke-dasharray="5 4"/><text x="334.0" y="28.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Analysts</text><text x="334.0" y="43.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">off: costs nothing</text><path d="M66 54L110 112" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M110 112L108.6 105.1L103.8 108.8Z" fill="#4b5973"/><path d="M200 54L200 112" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M200 112L203.0 105.7L197.0 105.7Z" fill="#4b5973"/><path d="M334 54L290 112" stroke="#8a96ad" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M290 112L296.2 108.8L291.4 105.1Z" fill="#8a96ad"/><rect x="70" y="112" width="260" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="200.0" y="134.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">The data, stored once</text><text x="200.0" y="149.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">orders, customers, …</text></svg>
+<figcaption>Three groups, three warehouses, one copy of the data. A heavy load doesn't slow down the reports.</figcaption>
+</figure>
 
 <h3 id="sf-words">Six words you need</h3>
 <table class="three"><thead><tr><th scope="col">Word</th><th scope="col">What it means</th><th scope="col">Example</th></tr></thead><tbody>
 <tr><th scope="row">Warehouse</th><td>The computers that run your queries. <strong>It isn't a place where data is stored</strong></td><td>It starts when you run a query, and stops after a minute without work</td></tr>
-<tr><th scope="row">Credit</th><td>The unit you pay with while a warehouse runs</td><td>The smallest warehouse uses 1 credit per hour</td></tr>
+<tr><th scope="row">Credit</th><td>The unit you pay with while a warehouse runs</td><td>The smallest warehouse uses about 1 credit per hour</td></tr>
 <tr><th scope="row">Database and schema</th><td>Two levels of folders for tables</td><td>In <code>SHOP.SALES.ORDERS</code>, <code>SHOP</code> is the database and <code>SALES</code> is the schema</td></tr>
 <tr><th scope="row">Stage</th><td>A folder for files that you want to load</td><td>You upload <code>orders.csv</code> to the stage <code>my_files</code></td></tr>
 <tr><th scope="row"><code>COPY INTO</code></th><td>The command that loads files from a stage into a table</td><td>Run it twice, and the file is still loaded only once</td></tr>
@@ -285,7 +291,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 </tbody></table>
 
 <h3 id="sf-paths">What should I read?</h3>
-<p><strong>New to Snowflake? Follow these six steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
+<p><strong>New to Snowflake? Follow these seven steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
 <ol>
   <li><a href="#sf-try">Get a free account, and run your first query.</a></li>
   <li><a href="#architecture">Three layers</a> and <a href="#micro-partitions">why a filter makes a query fast</a>. How does Snowflake work?</li>
@@ -293,6 +299,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><a href="#internal-stage">Load your first file.</a></li>
   <li><a href="#batch-recipe">Check a load</a>, and then <a href="#merge">add changes with MERGE</a>.</li>
   <li><a href="#starter">Use your own data.</a> A short SQL file to copy, with five parts to change.</li>
+  <li><a href="#scripts">Everyday scripts.</a> Remove duplicates, fix a wrong row, keep a history, set up a project. Copy one when you need it.</li>
 </ol>
 <p><strong>Come back for the rest when you need it:</strong></p>
 <table class="three"><thead><tr><th scope="col">When you…</th><th scope="col">Read</th><th scope="col">And then</th></tr></thead><tbody>
@@ -303,6 +310,20 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Give people access</th><td><a href="#rbac">Roles and grants</a></td><td><a href="#masking">Hide columns and rows</a>, or <a href="#database-sharing">share with another account</a></td></tr>
 <tr><th scope="row">Deleted or changed the wrong rows</th><td><a href="#recover-table">Undo a bad write or drop</a></td><td><a href="#clone">Make a safety copy next time</a></td></tr>
 <tr><th scope="row">Run Snowflake for others</th><td><a href="#monitoring-routine">What to monitor, and how often</a>, and <a href="#monitoring-mistakes">queries that mislead</a></td><td><a href="#sync-choose">Keep databases in sync</a>, and <a href="#dr-setup">set up regional failover</a></td></tr>
+</tbody></table>
+
+<h3 id="sf-new">You know Snowflake, but were away? What changed</h3>
+<p>Checked with the Snowflake documentation in December 2026:</p>
+<table class="three"><thead><tr><th scope="col">Topic</th><th scope="col">What is new</th><th scope="col">Read</th></tr></thead><tbody>
+<tr><th scope="row">Warehouses</th><td>New standard warehouses are Gen2 where the region offers it: faster, with a higher rate per hour, and with query acceleration switched on</td><td><a href="#credits">Credits</a></td></tr>
+<tr><th scope="row">Adaptive Warehouses <span class="tag ed">Enterprise+</span></th><td>No size and no suspend time to choose. You pay for each query. Only in some regions</td><td><a href="https://docs.snowflake.com/en/user-guide/warehouses-adaptive">Docs</a></td></tr>
+<tr><th scope="row">Interactive warehouses and tables</th><td>For dashboards and apps that need an answer very fast, for many users</td><td><a href="https://docs.snowflake.com/en/user-guide/interactive">Docs</a></td></tr>
+<tr><th scope="row">Snowpipe</th><td>The price is per GB. The number of files no longer costs money</td><td><a href="#snowpipe">Snowpipe</a></td></tr>
+<tr><th scope="row">Shorter SQL</th><td><code>GROUP BY ALL</code>, <code>MERGE … ALL BY NAME</code>, and <code>-&gt;&gt;</code> to use the result of <code>SHOW</code></td><td><a href="#script-short">Shortcuts</a>, <a href="#merge">MERGE</a>, <a href="#result-scan">SHOW</a></td></tr>
+<tr><th scope="row">Releases</th><td><code>CREATE OR ALTER TABLE</code>: write what the table should look like, and keep the data</td><td><a href="#script-deploy">Release script</a></td></tr>
+<tr><th scope="row">New columns in files</th><td><code>ENABLE_SCHEMA_EVOLUTION</code>: <code>COPY</code> adds them to the table</td><td><a href="#script-columns">Script</a></td></tr>
+<tr><th scope="row">AI functions</th><td>New names that start with <code>AI_</code>, such as <code>AI_COMPLETE</code> and <code>AI_TRANSLATE</code></td><td><a href="#ai">Cortex AI</a></td></tr>
+<tr><th scope="row">Backups</th><td>Copies on a schedule that nobody can change, in all editions</td><td><a href="#fail-safe">Fail-safe and backups</a></td></tr>
 </tbody></table>
 
 <h3 id="sf-try">Get an account, and run your first query</h3>
@@ -368,7 +389,7 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <p><strong>How this page works</strong></p>
 <ul>
   <li><strong>Search:</strong> press <kbd>/</kbd> and type a command, feature, symptom, or the text of an error message. Results jump straight to the matching paragraph and open any collapsed block.</li>
-  <li><strong>Navigate:</strong> the sidebar follows the life of a project: <em>Start → Build → Operate → Govern → Extend</em>. Each section opens with quick links to its sub-topics.</li>
+  <li><strong>Navigate:</strong> the sidebar follows the life of a project: <em>Start → Build → Operate → Govern → Extend</em>. After that come the scripts for every day. Each section opens with quick links to its sub-topics.</li>
   <li><strong>Copy and run:</strong> every code block has a <strong>Copy</strong> button. Run <a href="#lab-setup">the lab setup</a> once and most examples work as-is.</li>
   <li><strong>Placeholders</strong> are in <code>YOUR_UPPER_CASE</code> (e.g. <code>YOUR_ETL_WH</code>, <code>your-bucket</code>). Replace them before running.</li>
   <li><strong>Badges:</strong> <span class="tag ed">Enterprise+</span> or <span class="tag ed">Business Critical</span> mark features that need that edition. <span class="tag">Admin</span> marks steps that need an administrator role.</li>
@@ -415,6 +436,21 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <tr><th scope="row"><a href="#iff" data-search="iff case conditional sum flag bucket ilike try_to_number try_cast safe cast qualify">Use IFF, ILIKE, TRY_ casts, QUALIFY</a></th><td><code>SQL patterns</code></td></tr>
 <tr><th scope="row"><a href="#cross-region-dr" data-search="failover failback disaster recovery dr region outage us-east us-west replication automatic snapshot lag rpo refresh data loss replay watermark">Fail over to another region</a></th><td><code>FAILOVER GROUP</code></td></tr>
 <tr><th scope="row"><a href="#query-lineage" data-search="lineage dependencies job run audit python query history">Trace which tables a job touched</a></th><td><code>QUERY_HISTORY + Python</code></td></tr>
+<tr><th scope="row"><a href="#script-dedupe" data-search="duplicate rows remove delete double">Remove duplicate rows</a></th><td><code>QUALIFY + INSERT OVERWRITE</code></td></tr>
+<tr><th scope="row"><a href="#script-fix" data-search="update safely transaction rollback correct wrong value">Correct a few wrong rows safely</a></th><td><code>BEGIN … COMMIT</code></td></tr>
+<tr><th scope="row"><a href="#script-checks" data-search="data quality test check null unique">Check a table for bad data</a></th><td><code>COUNT_IF + UNION ALL</code></td></tr>
+<tr><th scope="row"><a href="#script-history" data-search="scd2 slowly changing dimension history versions">Keep the history of changes (SCD type 2)</a></th><td><code>UPDATE + INSERT</code></td></tr>
+<tr><th scope="row"><a href="#script-backfill" data-search="backfill reload days loop">Load or correct old days again</a></th><td><code>WHILE loop</code></td></tr>
+<tr><th scope="row"><a href="#script-columns" data-search="add column alter table schema evolution rename">Add or rename a column</a></th><td><code>ALTER TABLE</code></td></tr>
+<tr><th scope="row"><a href="#script-find" data-search="find column which table who uses ddl">Find a column, and who uses a table</a></th><td><code>INFORMATION_SCHEMA.COLUMNS</code></td></tr>
+<tr><th scope="row"><a href="#script-running" data-search="cancel kill stop running query">See what is running, and stop it</a></th><td><code>SYSTEM$CANCEL_QUERY</code></td></tr>
+<tr><th scope="row"><a href="#script-project" data-search="new project database roles warehouse setup">Set up a new project</a></th><td><code>CREATE ROLE + GRANT</code></td></tr>
+<tr><th scope="row"><a href="#script-people" data-search="new user onboarding leaver disable">Give a new person access, or remove it</a></th><td><code>CREATE USER</code></td></tr>
+<tr><th scope="row"><a href="#script-devcopy" data-search="test environment copy production clone">Make a test copy of production</a></th><td><code>CREATE DATABASE … CLONE</code></td></tr>
+<tr><th scope="row"><a href="#script-deploy" data-search="deploy release ci cd git create or alter">Release changes from a folder of SQL files</a></th><td><code>CREATE OR ALTER</code></td></tr>
+<tr><th scope="row"><a href="#script-python" data-search="python load csv pandas write_pandas">Load a file with Python</a></th><td><code>write_pandas</code></td></tr>
+<tr><th scope="row"><a href="#from-other-db" data-search="sql server oracle postgres mysql migrate difference">Move from SQL Server, Oracle, or PostgreSQL</a></th><td><code>What is different</code></td></tr>
+<tr><th scope="row"><a href="#sf-new" data-search="new features gen2 adaptive what changed">Catch up after a break</a></th><td><code>What changed</code></td></tr>
 <tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 </section>
@@ -453,8 +489,13 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 </tbody></table>
 
 <h3 id="micro-partitions">Micro-partitions and pruning</h3>
-<p>Snowflake automatically splits every table into immutable <strong>micro-partitions</strong> (50–500 MB uncompressed each) and records the min/max values of every column in each one. A filter such as <code>WHERE order_date = '2025-03-01'</code> lets Snowflake skip every partition whose range cannot match. This is called <strong>pruning</strong>. There are no indexes to create or partitions to manage. Your job is to write filters that allow pruning (see <a href="#query-filter-test">filter test</a>) and, for very large tables, to consider <a href="#storage-tuning">clustering</a>.</p>
+<p>Snowflake cuts every table into small files, called <strong>micro-partitions</strong>. Each one holds 50 to 500 MB of data, before compression. For each file, Snowflake remembers the smallest and the largest value of every column.</p>
+<p>With a filter such as <code>WHERE order_date = '2025-03-01'</code>, it skips every file that can't hold a match. This is called <strong>pruning</strong>. You create no index and no partitions. Your job is to write filters that allow pruning (see <a href="#query-filter-test">filter test</a>). Only for very large tables, consider <a href="#storage-tuning">clustering</a>.</p>
 <p><strong>See it with three small parts.</strong> The table is split into three, and you ask for <code>WHERE order_date = '2025-03-12'</code>:</p>
+<figure>
+<svg viewBox="0 0 400 150" width="560" height="210" style="max-width:100%;height:auto" role="img" aria-label="The filter asks for 12 March. File 1 holds 1 to 9 March and is skipped. File 2 holds 10 to 19 March and is read. File 3 holds 20 to 31 March and is skipped." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><text x="200" y="18" font-size="13" font-weight="700" text-anchor="middle" fill="#284586">WHERE order_date = '2025-03-12'</text><path d="M200 26L200 54" stroke="#2e8b57" stroke-width="2" fill="none"/><path d="M200 54L203.0 47.7L197.0 47.7Z" fill="#2e8b57"/><rect x="6" y="56" width="120" height="50" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6" stroke-dasharray="5 4"/><text x="66.0" y="78.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">1 to 9 March</text><text x="66.0" y="93.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">file 1</text><rect x="140" y="56" width="120" height="50" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="200.0" y="78.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">10 to 19 March</text><text x="200.0" y="93.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">file 2</text><rect x="274" y="56" width="120" height="50" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6" stroke-dasharray="5 4"/><text x="334.0" y="78.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">20 to 31 March</text><text x="334.0" y="93.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">file 3</text><text x="66" y="126" font-size="12" font-weight="400" text-anchor="middle" fill="#4b5973">skipped</text><text x="200" y="126" font-size="12" font-weight="700" text-anchor="middle" fill="#2e8b57">read</text><text x="334" y="126" font-size="12" font-weight="400" text-anchor="middle" fill="#4b5973">skipped</text></svg>
+<figcaption>Snowflake looks only at the smallest and largest date of each file. It doesn't need to open files 1 and 3.</figcaption>
+</figure>
 <table class="three"><thead><tr><th scope="col">Part</th><th scope="col">Oldest date</th><th scope="col">Newest date</th><th scope="col">Must Snowflake read it?</th></tr></thead><tbody>
 <tr><th scope="row">1</th><td>2025-03-01</td><td>2025-03-09</td><td>No. Every date is too early</td></tr>
 <tr><th scope="row">2</th><td>2025-03-10</td><td>2025-03-19</td><td><strong>Yes.</strong> 12 March can be in here</td></tr>
@@ -469,6 +510,10 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
   <li><strong>The same query again, on data that hasn't changed, needs no warehouse.</strong> Snowflake still has the answer, for 24 hours.</li>
   <li><strong>A similar query is often faster than the first one</strong>, because the warehouse still has the files on its own disk. It loses them when it stops.</li>
 </ul>
+<figure>
+<svg viewBox="0 0 400 236" width="560" height="330" style="max-width:100%;height:auto" role="img" aria-label="Snowflake first asks: is it the same query on unchanged data? If yes, it returns the saved answer without a warehouse. If no, it asks: are the files still on the warehouse's disk? If yes, the query is fast. If no, it reads the files from storage, which is the slowest way." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="6" y="10" width="190" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="101.0" y="32.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">The same query,</text><text x="101.0" y="47.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">and the data hasn't changed?</text><path d="M196 35L254 35" stroke="#2e8b57" stroke-width="2" fill="none"/><path d="M254 35L247.7 32.0L247.7 38.0Z" fill="#2e8b57"/><text x="225" y="28" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">yes</text><rect x="256" y="10" width="138" height="50" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="325.0" y="32.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">The saved answer</text><text x="325.0" y="47.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">no warehouse needed</text><path d="M101 60L101 94" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M101 94L104.0 87.7L98.0 87.7Z" fill="#4b5973"/><text x="112" y="82" font-size="11" font-weight="700" text-anchor="start" fill="#4b5973">no</text><rect x="6" y="96" width="190" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="101.0" y="118.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Files still on the disk</text><text x="101.0" y="133.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">of this warehouse?</text><path d="M196 121L254 121" stroke="#b7791f" stroke-width="2" fill="none"/><path d="M254 121L247.7 118.0L247.7 124.0Z" fill="#b7791f"/><text x="225" y="114" font-size="11" font-weight="700" text-anchor="middle" fill="#b7791f">yes</text><rect x="256" y="96" width="138" height="50" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="325.0" y="118.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Fast</text><text x="325.0" y="133.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the warehouse works</text><path d="M101 146L101 180" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M101 180L104.0 173.7L98.0 173.7Z" fill="#4b5973"/><text x="112" y="168" font-size="11" font-weight="700" text-anchor="start" fill="#4b5973">no</text><rect x="6" y="182" width="190" height="46" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="101.0" y="202.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Read from storage</text><text x="101.0" y="217.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the slowest way</text></svg>
+<figcaption>Snowflake tries the cheapest way first.</figcaption>
+</figure>
 <details class="deep"><summary><strong>Go deeper</strong> · the three caches, and which one your query used</summary>
 <p>Snowflake has three ways to answer a query without reading table files from cloud storage. Two of them live in the <strong>cloud services layer</strong>, which Snowflake runs for you. They work <strong>even when every warehouse is suspended</strong>. Only one lives in your <strong>warehouse</strong>.</p>
 <table>
@@ -557,9 +602,32 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
 <!-- ============================== 2. SQL ============================== -->
 <section id="sql">
 <h2><span class="num">2 ·</span> SQL essentials &amp; gotchas</h2>
-<nav class="section-links" aria-label="In this section"><a href="#qualify">QUALIFY</a> · <a href="#iff">IFF</a> · <a href="#ilike">ILIKE</a> · <a href="#try-functions">TRY_ casts</a> · <a href="#variables">Variables</a> · <a href="#generator">Date spine</a> · <a href="#result-scan">RESULT_SCAN</a> · <a href="#query-json">Semi-structured data</a> · <a href="#clone">Cloning &amp; its storage</a> · <a href="#gotchas">Gotchas</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#from-other-db">From another database</a> · <a href="#qualify">QUALIFY</a> · <a href="#iff">IFF</a> · <a href="#ilike">ILIKE</a> · <a href="#try-functions">TRY_ casts</a> · <a href="#variables">Variables</a> · <a href="#generator">Date spine</a> · <a href="#result-scan">RESULT_SCAN</a> · <a href="#query-json">Semi-structured data</a> · <a href="#clone">Cloning &amp; its storage</a> · <a href="#gotchas">Gotchas</a></nav>
 <div class="glance"><p><strong>In short:</strong> Snowflake is ANSI SQL plus shortcuts. <code>QUALIFY</code> filters window results, <code>IFF</code> is a two-way CASE, <code>TRY_</code> means "NULL instead of error", and <code>:</code> / <code>::</code> walk and cast JSON.</p><p><strong>Think of it as:</strong> a kitchen knife with extra blades. Everything you know still works, and the new blades save time.</p></div>
 <p>Snowflake speaks ANSI SQL, plus a few extensions that save a lot of code.</p>
+
+<h3 id="from-other-db">You know another database? What is different here</h3>
+<p>Most of your SQL runs unchanged. These are the habits to change if you come from SQL Server, Oracle, PostgreSQL, or MySQL:</p>
+<table class="three"><thead><tr><th scope="col">You are used to…</th><th scope="col">In Snowflake</th><th scope="col">Good to know</th></tr></thead><tbody>
+<tr><th scope="row"><code>CREATE INDEX</code></th><td>There is none</td><td>Filter on plain columns. See <a href="#micro-partitions">pruning</a></td></tr>
+<tr><th scope="row"><code>VACUUM</code>, <code>ANALYZE</code>, rebuilding statistics, partitions</th><td>Nothing to do</td><td>Snowflake does this by itself</td></tr>
+<tr><th scope="row">Primary keys that stop duplicates</th><td>They are only a note</td><td>Remove duplicates yourself: <a href="#script-dedupe">script</a></td></tr>
+<tr><th scope="row"><code>'Paid' = 'PAID'</code> is true (SQL Server, MySQL)</th><td>It is false</td><td>Use <code>ILIKE</code>, or <code>LOWER(status) = 'paid'</code></td></tr>
+<tr><th scope="row">An empty text is <code>NULL</code> (Oracle)</th><td>An empty text isn't <code>NULL</code></td><td>Test both, or use <code>NULLIF(name, '')</code></td></tr>
+<tr><th scope="row"><code>first + ' ' + last</code> (SQL Server)</th><td><code>first || ' ' || last</code></td><td>One <code>NULL</code> makes the whole result <code>NULL</code></td></tr>
+<tr><th scope="row"><code>ISNULL</code>, <code>IFNULL</code>, <code>NVL</code></th><td><code>COALESCE(a, b)</code></td><td><code>NVL</code> and <code>IFNULL</code> work, too</td></tr>
+<tr><th scope="row"><code>[Order Id]</code>, or names in backticks</th><td><code>"Order Id"</code></td><td>Better: names without quotes. See <a href="#gotchas">gotchas</a></td></tr>
+<tr><th scope="row"><code>SELECT … INTO #temp</code></th><td><code>CREATE TEMP TABLE t AS SELECT …</code></td><td>It is gone when the session ends</td></tr>
+<tr><th scope="row"><code>IDENTITY</code>, <code>SERIAL</code></th><td><code>AUTOINCREMENT</code></td><td>The numbers have gaps</td></tr>
+<tr><th scope="row"><code>BULK INSERT</code>, <code>\copy</code>, SQL*Loader</th><td>A stage and <code>COPY INTO</code></td><td><a href="#internal-stage">Load a local file</a></td></tr>
+<tr><th scope="row">SQL Server Agent, <code>cron</code></th><td>A task</td><td><a href="#streams-tasks">Streams and tasks</a></td></tr>
+<tr><th scope="row">T-SQL, PL/SQL, PL/pgSQL</th><td>Snowflake Scripting</td><td><a href="#udfs">Procedures</a>. The syntax is close to PL/SQL</td></tr>
+<tr><th scope="row">Linked servers, or one connection per database</th><td><code>SELECT * FROM other_db.sales.orders</code></td><td>All databases of an account can be joined</td></tr>
+<tr><th scope="row">Restore a backup</th><td><code>UNDROP</code>, or read the table as it was an hour ago</td><td><a href="#recover-table">Undo a bad write</a></td></tr>
+<tr><th scope="row">One server for everybody</th><td>One warehouse for each kind of work</td><td>You pay while it runs. See <a href="#credits">credits</a></td></tr>
+</tbody></table>
+
+<p><strong>The biggest change is in how you think.</strong> Many small changes, row by row, are slow and expensive here. Write one statement that changes many rows.</p>
 
 <h3 id="snowflake-sql">Snowflake-specific SQL you will use daily</h3>
 <p>Each pattern below gives a one-line mental model, when to use it, and a realistic example on the lab tables.</p>
@@ -567,6 +635,10 @@ ALTER SESSION SET USE_CACHED_RESULT = FALSE;</code></pre></div>
 
 <h4 id="qualify">QUALIFY: "WHERE for window functions"</h4>
 <p><strong>Use it when</strong> you need the latest row per key (from a change feed or duplicate deliveries), or the top N per group. Without <code>QUALIFY</code> you would wrap the window function in a subquery and filter outside it.</p>
+<figure>
+<svg viewBox="0 0 400 164" width="560" height="230" style="max-width:100%;height:auto" role="img" aria-label="Three orders are numbered inside each status, the newest first. Order 103, paid, gets number 1 and stays. Order 101, paid, gets number 2 and is dropped. Order 102, pending, gets number 1 and stays." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><text x="38" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">order_id</text><text x="117" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">order_date</text><text x="201" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">status</text><text x="269" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#4b5973">number</text><rect x="6" y="28" width="64" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="38.0" y="45" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">103</text><rect x="74" y="28" width="86" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="117.0" y="45" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">2025-04-01</text><rect x="164" y="28" width="74" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="201.0" y="45" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">paid</text><rect x="242" y="28" width="54" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="269.0" y="45" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">1</text><path d="M300 41L326 41" stroke="#2e8b57" stroke-width="2" fill="none"/><path d="M326 41L319.7 38.0L319.7 44.0Z" fill="#2e8b57"/><text x="334" y="45" font-size="12" font-weight="700" text-anchor="start" fill="#2e8b57">keep</text><rect x="6" y="60" width="64" height="26" rx="4" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.2"/><text x="38.0" y="77" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">101</text><rect x="74" y="60" width="86" height="26" rx="4" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.2"/><text x="117.0" y="77" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">2025-03-01</text><rect x="164" y="60" width="74" height="26" rx="4" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.2"/><text x="201.0" y="77" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">paid</text><rect x="242" y="60" width="54" height="26" rx="4" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.2"/><text x="269.0" y="77" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">2</text><text x="334" y="77" font-size="12" font-weight="400" text-anchor="start" fill="#4b5973">drop</text><path d="M6 96H390" stroke="#cdd7e8" stroke-width="1.5" stroke-dasharray="3 4"/><rect x="6" y="106" width="64" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="38.0" y="123" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">102</text><rect x="74" y="106" width="86" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="117.0" y="123" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">2025-03-02</text><rect x="164" y="106" width="74" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="201.0" y="123" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">pending</text><rect x="242" y="106" width="54" height="26" rx="4" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.2"/><text x="269.0" y="123" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">1</text><path d="M300 119L326 119" stroke="#2e8b57" stroke-width="2" fill="none"/><path d="M326 119L319.7 116.0L319.7 122.0Z" fill="#2e8b57"/><text x="334" y="123" font-size="12" font-weight="700" text-anchor="start" fill="#2e8b57">keep</text><text x="6" y="154" font-size="11" font-weight="400" text-anchor="start" fill="#4b5973">Each status starts again at 1</text></svg>
+<figcaption><code>ROW_NUMBER</code> gives each row a number inside its group. <code>QUALIFY … = 1</code> keeps the first.</figcaption>
+</figure>
 <div class="snippet"><div class="snippet-head"><span>SQL · Latest order per status, and the top 2 orders by amount</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT * FROM orders
 QUALIFY ROW_NUMBER() OVER (PARTITION BY status ORDER BY order_date DESC) = 1;
 
@@ -782,6 +854,10 @@ FROM events,
 
 <h3 id="clone">Zero-copy cloning: how it works and what it costs</h3>
 <p><strong>Mental model:</strong> a table is a list of pointers to immutable <a href="#micro-partitions">micro-partitions</a>. <code>CLONE</code> copies the <em>list</em>, not the data. Both tables point to the same files until one of them changes.</p>
+<figure>
+<svg viewBox="0 0 400 176" width="560" height="246" style="max-width:100%;height:auto" role="img" aria-label="The table orders points to files P1, P2 and P3. The clone orders_dev points to the same P1 and P3. After one row was changed in the clone, it points to its own new file P2. Only this new file costs extra storage." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="6" y="8" width="150" height="34" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="81.0" y="29.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">orders</text><rect x="244" y="8" width="150" height="34" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="319.0" y="29.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">orders_dev (clone)</text><path d="M40 42L40 104" stroke="#284586" stroke-width="2" fill="none"/><path d="M40 104L43.0 97.7L37.0 97.7Z" fill="#284586"/><path d="M81 42L130 104" stroke="#284586" stroke-width="2" fill="none"/><path d="M130 104L128.5 97.2L123.7 100.9Z" fill="#284586"/><path d="M120 42L216 104" stroke="#284586" stroke-width="2" fill="none"/><path d="M216 104L212.4 98.0L209.1 103.1Z" fill="#284586"/><path d="M270 42L60 104" stroke="#6a4bb0" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M60 104L66.9 105.1L65.2 99.3Z" fill="#6a4bb0"/><path d="M300 42L236 104" stroke="#6a4bb0" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M236 104L242.6 101.8L238.4 97.4Z" fill="#6a4bb0"/><path d="M345 42L345 104" stroke="#6a4bb0" stroke-width="2" fill="none"/><path d="M345 104L348.0 97.7L342.0 97.7Z" fill="#6a4bb0"/><rect x="6" y="106" width="76" height="36" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="44.0" y="128.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">P1</text><rect x="98" y="106" width="76" height="36" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="136.0" y="128.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">P2</text><rect x="190" y="106" width="76" height="36" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="228.0" y="128.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">P3</text><rect x="307" y="106" width="76" height="36" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="345.0" y="128.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">P2, new</text><text x="136" y="162" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the original files: you pay once</text><text x="345" y="162" font-size="11" font-weight="700" text-anchor="middle" fill="#b7791f">extra storage</text></svg>
+<figcaption>One row was changed in the clone. Only the file with that row is new.</figcaption>
+</figure>
 <div class="snippet"><div class="snippet-head"><span>SQL · Clone, change, and compare</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE TABLE orders_dev CLONE orders;               -- seconds, even for terabytes
 UPDATE orders_dev SET amount = amount * 1.1 WHERE order_id = 101;
 SELECT 'orders' AS t, amount FROM orders WHERE order_id = 101  -- source is unchanged
@@ -789,7 +865,8 @@ UNION ALL
 SELECT 'orders_dev', amount FROM orders_dev WHERE order_id = 101;
 
 -- Clone a point in the past (combines with Time Travel)
-CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
+-- (needs a table that is more than one day old, so it is switched off here)
+-- CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 -- Whole environments: CREATE DATABASE dev_db CLONE prod_db;</code></pre></div>
 <div class="explain" data-explain="56139f4b20"><p class="explain-head">What this does</p><p>Makes an instant copy of a table, changes the copy, and shows the original is untouched.</p>
 <p><strong>When to use it:</strong> Before you test a risky change, or when a developer needs real data to work with and must not touch production.</p>
@@ -801,7 +878,7 @@ CREATE OR REPLACE TABLE orders_yesterday CLONE orders AT (OFFSET =&gt; -86400);
 <tbody>
 <tr><td>orders</td><td>120.00</td></tr>
 <tr><td>orders_dev</td><td>132.00</td></tr>
-</tbody></table><p>Production still says 120.00. If the test goes wrong, drop <code>orders_dev</code>; nothing needs undoing.</p><p>The <code>orders_yesterday</code> line needs a table that is more than a day old. On a practice table you created today, it fails because there is no "yesterday" to go back to.</p></div></details></div><!--/explain-->
+</tbody></table><p>Production still says 120.00. If the test goes wrong, drop <code>orders_dev</code>; nothing needs undoing.</p><p>The <code>orders_yesterday</code> line needs a table that is more than a day old. On a practice table you created today, there is no "yesterday" to go back to, so the line starts with <code>--</code>.</p></div></details></div><!--/explain-->
 
 <h4 id="clone-when">When to use a clone, and when not to</h4>
 <table>
@@ -1178,7 +1255,7 @@ LIST @orders_in;   -- empty or "access denied"? See troubleshooting below</code>
 
 SELECT * FROM TABLE(INFER_SCHEMA(LOCATION =&gt; '@orders_in/parquet/', FILE_FORMAT =&gt; 'parquet_fmt'));
 
-CREATE TABLE IF NOT EXISTS orders_parquet USING TEMPLATE (
+CREATE TABLE orders_parquet USING TEMPLATE (
   SELECT ARRAY_AGG(OBJECT_CONSTRUCT(*))
   FROM TABLE(INFER_SCHEMA(LOCATION =&gt; '@orders_in/parquet/', FILE_FORMAT =&gt; 'parquet_fmt'))
 );
@@ -1229,7 +1306,7 @@ FROM orders_json_raw;</code></pre></div>
 </details>
 
 <h3 id="snowpipe">Snowpipe: load continuously as files arrive</h3>
-<p>A <strong>pipe</strong> wraps a <code>COPY</code> statement. With <code>AUTO_INGEST</code>, S3 event notifications trigger loads within about a minute, on serverless compute (no warehouse needed). Use batch <code>COPY</code> on a schedule for large daily drops and backfills.</p>
+<p>A <strong>pipe</strong> wraps a <code>COPY</code> statement. With <code>AUTO_INGEST</code>, S3 event notifications trigger loads within about a minute. You need no warehouse. You pay <strong>for each GB that is loaded</strong>, not for time and not for the number of files. For CSV and JSON, the size <em>before</em> compression counts. Use batch <code>COPY</code> on a schedule for large daily drops and backfills.</p>
 <div class="snippet"><div class="snippet-head"><span>SQL · Auto-ingest pipe from S3</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE TRANSIENT TABLE IF NOT EXISTS orders_landing LIKE orders;
 
 CREATE PIPE IF NOT EXISTS orders_pipe AUTO_INGEST = TRUE AS
@@ -1241,7 +1318,7 @@ ALTER PIPE orders_pipe REFRESH;    -- queue files staged in the last 7 days that
 <div class="explain" data-explain="d5fc4139eb"><p class="explain-head">What this does</p><p>Loads new files automatically within about a minute of them landing in S3, using Snowpipe.</p>
 <p><strong>When to use it:</strong> When files arrive at any time and people want the data within minutes. For one large delivery a night, a scheduled <code>COPY INTO</code> is simpler.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>Creates a transient landing table with the same columns as <code>orders</code>.</li><li>Creates a pipe: a saved <code>COPY INTO</code> that runs each time S3 reports a new file (<code>AUTO_INGEST = TRUE</code>). It's billed as serverless compute.</li><li><code>SHOW PIPES</code> shows the pipe's <code>notification_channel</code>, an SQS queue ARN. Add it as an event notification on your S3 bucket; that's what tells Snowpipe a file arrived.</li><li><code>SYSTEM$PIPE_STATUS</code> shows whether the pipe is running and how many files are waiting.</li><li><code>REFRESH</code> loads files added in the last 7 days that the pipe missed, for example ones that arrived before the notification was set up.</li></ol>
+<ol><li>Creates a transient landing table with the same columns as <code>orders</code>.</li><li>Creates a pipe: a saved <code>COPY INTO</code> that runs each time S3 reports a new file (<code>AUTO_INGEST = TRUE</code>). It needs no warehouse.</li><li><code>SHOW PIPES</code> shows the pipe's <code>notification_channel</code>, an SQS queue ARN. Add it as an event notification on your S3 bucket; that's what tells Snowpipe a file arrived.</li><li><code>SYSTEM$PIPE_STATUS</code> shows whether the pipe is running and how many files are waiting.</li><li><code>REFRESH</code> loads files added in the last 7 days that the pipe missed, for example ones that arrived before the notification was set up.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
 <p>A shop uploads <code>orders_1412.csv</code> to S3 at 14:12. S3 tells Snowpipe, and the rows are in <code>orders_landing</code> at about 14:13. Nobody ran anything.</p><p>Rows not arriving? <code>SYSTEM$PIPE_STATUS</code> returns something like <code>{"executionState":"RUNNING","pendingFileCount":0}</code>. Running with nothing pending means Snowpipe was never told about the file, so check the bucket's event notification. Then run <code>REFRESH</code> to pick up what was missed.</p></div></details></div><!--/explain-->
 <p>For row-level streaming from Kafka or applications, with latency in seconds and no files, use <strong>Snowpipe Streaming</strong> (the Kafka connector or the Streaming SDK).</p>
@@ -1411,10 +1488,14 @@ SELECT * FROM orders ORDER BY order_id;</code></pre></div>
 <tr><td>103</td><td>40.00</td><td>Deleted (seq 2)</td><td><em>gone</em></td></tr>
 <tr><td>104</td><td><em>missing</em></td><td>New</td><td>89.50</td></tr>
 </tbody></table><p>Run the <code>MERGE</code> again and nothing changes. Suppose an old message arrives late and says order 101 costs 125.00 (seq 2). It is ignored, because the table already holds seq 3.</p></div></details></div><!--/explain-->
-<div class="callout"><p><strong>Why each piece matters:</strong> without <code>QUALIFY</code>, two source rows for one key make the MERGE fail with <a href="#common-errors">"Duplicate row detected"</a>. Without the <code>source_seq</code> check, replaying an old batch overwrites newer data. To stop a late delete event from recreating a row, keep tombstones (the last delete sequence for each key).</p></div>
+<div class="callout"><p><strong>Why each piece matters:</strong> without <code>QUALIFY</code>, two source rows for one key make the MERGE fail with <a href="#common-errors">"Duplicate row detected"</a>. Without the <code>source_seq</code> check, replaying an old batch overwrites newer data. To stop a late delete event from recreating a row, keep tombstones (the last delete sequence for each key).</p><p><strong>Many columns?</strong> If both sides have exactly the same column names, write <code>UPDATE ALL BY NAME</code> and <code>INSERT ALL BY NAME</code>, and leave out the lists.</p></div>
 
 <h3 id="streams-tasks">Streams + Tasks: incremental processing on a schedule</h3>
 <p>A <strong>stream</strong> tracks the rows that changed in a table since it was last consumed. A <strong>task</strong> runs SQL on a schedule, or when a stream has data. Together they build CDC pipelines.</p>
+<figure>
+<svg viewBox="0 0 400 134" width="560" height="188" style="max-width:100%;height:auto" role="img" aria-label="Snowpipe adds rows to the table orders_landing. The stream remembers which rows are new. Every 5 minutes, the task merges them into the table orders. After that, the stream is empty again." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="4" y="20" width="92" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="50.0" y="42.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">orders_landing</text><text x="50.0" y="57.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">new rows arrive</text><path d="M96 45L108 45" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M108 45L101.7 42.0L101.7 48.0Z" fill="#4b5973"/><rect x="110" y="20" width="84" height="50" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="152.0" y="42.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Stream</text><text x="152.0" y="57.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">what is new?</text><path d="M194 45L206 45" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M206 45L199.7 42.0L199.7 48.0Z" fill="#4b5973"/><rect x="208" y="20" width="88" height="50" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="252.0" y="42.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Task</text><text x="252.0" y="57.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">every 5 minutes</text><path d="M296 45L308 45" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M308 45L301.7 42.0L301.7 48.0Z" fill="#4b5973"/><rect x="310" y="20" width="86" height="50" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="353.0" y="42.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">orders</text><text x="353.0" y="57.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">up to date</text><path d="M252 70V98H152V80" stroke="#4b5973" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M152 72L147.500 81L156.500 81Z" fill="#4b5973"/><text x="202" y="118" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">after the MERGE commits, the stream is empty again</text></svg>
+<figcaption>The stream says what changed. The task decides when to work.</figcaption>
+</figure>
 <div class="snippet"><div class="snippet-head"><span>SQL · Landing table → stream → task → orders</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE TRANSIENT TABLE IF NOT EXISTS orders_landing LIKE orders;
 CREATE STREAM IF NOT EXISTS orders_landing_stream ON TABLE orders_landing APPEND_ONLY = TRUE;
 
@@ -1716,8 +1797,6 @@ BEGIN
   DELETE FROM orders_landing WHERE order_date &lt; DATEADD('day', -1 * :days, CURRENT_DATE());
   deleted := SQLROWCOUNT;
   RETURN deleted || ' rows deleted';
-EXCEPTION
-  WHEN OTHER THEN RETURN 'Failed: ' || SQLERRM;
 END;
 $$;
 
@@ -1725,7 +1804,7 @@ CALL purge_landing(30);   -- needs orders_landing from the Snowpipe or Streams e
 <div class="explain" data-explain="40ad606fe5"><p class="explain-head">What this does</p><p>Creates a SQL function, a Python function, and a stored procedure, and uses them. A function calculates a value inside a query. A procedure performs an action, such as deleting rows.</p>
 <p><strong>When to use it:</strong> Write a function when the same formula appears in several queries. Write a procedure for a job with steps. If you can do it with plain SQL or a SQL function, do that: it is usually faster than Python.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li><code>net_amount</code> (SQL): removes tax from an amount: amount ÷ (1 + tax rate).</li><li><code>normalize_status</code> (Python 3.11): trims spaces and lowercases a status; a NULL becomes an empty string.</li><li>The <code>SELECT</code> applies both to every order, with 8% tax.</li><li><code>purge_landing</code> (Snowflake Scripting): deletes landing rows older than the given number of days, then returns how many it deleted. If anything fails, it returns the error message instead of raising it.</li><li><code>CALL purge_landing(30)</code> deletes rows older than 30 days.</li></ol>
+<ol><li><code>net_amount</code> (SQL): removes tax from an amount: amount ÷ (1 + tax rate).</li><li><code>normalize_status</code> (Python 3.11): trims spaces and lowercases a status; a NULL becomes an empty string.</li><li>The <code>SELECT</code> applies both to every order, with 8% tax.</li><li><code>purge_landing</code> (Snowflake Scripting): deletes landing rows older than the given number of days, then returns how many it deleted. If the delete fails, the <code>CALL</code> fails too, with the error message.</li><li><code>CALL purge_landing(30)</code> deletes rows older than 30 days.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (with the practice data):</p>
 <table>
 <thead><tr><th scope="col">order_id</th><th scope="col">net_amount(amount, 0.08)</th><th scope="col">normalize_status(status)</th></tr></thead>
@@ -1733,7 +1812,7 @@ CALL purge_landing(30);   -- needs orders_landing from the Snowpipe or Streams e
 <tr><td>101</td><td>111.11</td><td>paid</td></tr>
 <tr><td>102</td><td>69.91</td><td>pending</td></tr>
 <tr><td>103</td><td>37.04</td><td>paid</td></tr>
-</tbody></table><p>If the tax formula changes, you change it in one place. <code>CALL purge_landing(30);</code> answers with text such as <code>1200 rows deleted</code>.</p><p><strong>Careful:</strong> this procedure returns "Failed: …" as normal text. If a task calls it, the task shows <code>SUCCEEDED</code> even when the delete failed. In a scheduled job, use <code>RAISE</code> so that the failure is visible (<a href="#sync-many-tables">example</a>).</p></div></details></div><!--/explain-->
+</tbody></table><p>If the tax formula changes, you change it in one place. <code>CALL purge_landing(30);</code> answers with text such as <code>1200 rows deleted</code>.</p><p><strong>Careful:</strong> don't catch an error only to return it as text. A task that calls the procedure would then show <code>SUCCEEDED</code>, even when the delete failed. If you must clean up first, end the handler with <code>RAISE</code> (<a href="#sync-many-tables">example</a>).</p></div></details></div><!--/explain-->
 <p>Procedures run with the owner's rights by default (<code>EXECUTE AS OWNER</code>). Use <code>EXECUTE AS CALLER</code> when the procedure must respect the caller's privileges. Inside Snowflake Scripting, prefix variables with <code>:</code> when you use them in SQL.</p>
 
 <h3 id="clients">Choose a client: Python, Snowpark, Spark, or dbt</h3>
@@ -1854,6 +1933,10 @@ snow stage copy ./orders.csv @orders_local</code></pre></div>
 
 <h3 id="slow-query">Find why a query ran slowly</h3>
 <p>Get the run window from your scheduler. In Snowsight <strong>Monitoring → Query History</strong>, filter by time, warehouse, and query tag, then open the slowest statement. (<a href="#slow-job-history">SQL version</a>.) Its time breaks down into four parts:</p>
+<figure>
+<svg viewBox="0 0 400 250" width="560" height="350" style="max-width:100%;height:auto" role="img" aria-label="A slow query is either waiting or working. Waiting in the queue: add clusters or warehouses. Waiting for a lock: let one job write at a time. Working and reading too much: fix the filter. Working and spilling to disk: use less data or a larger size." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="130" y="6" width="140" height="40" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="200.0" y="30.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">The query is slow</text><path d="M170 46L104 74" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M104 74L111.0 74.3L108.6 68.7Z" fill="#4b5973"/><path d="M230 46L296 74" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M296 74L291.4 68.7L289.0 74.3Z" fill="#4b5973"/><rect x="24" y="76" width="150" height="40" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="99.0" y="100.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">It waits</text><rect x="226" y="76" width="150" height="40" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="301.0" y="100.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">It works</text><path d="M70 116L48 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M48 146L54.2 142.7L49.3 139.1Z" fill="#4b5973"/><path d="M130 116L146 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M146 146L145.7 139.0L140.3 141.9Z" fill="#4b5973"/><path d="M270 116L252 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M252 146L257.9 142.2L252.6 139.0Z" fill="#4b5973"/><path d="M330 116L350 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M350 146L349.0 139.1L344.0 142.4Z" fill="#4b5973"/><rect x="4" y="148" width="92" height="44" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="50.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">in the queue</text><text x="50.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">queued</text><rect x="102" y="148" width="92" height="44" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="148.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">for a lock</text><text x="148.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">blocked</text><rect x="206" y="148" width="92" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="252.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">reads too much</text><text x="252.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">most partitions</text><rect x="304" y="148" width="92" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="350.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">no memory left</text><text x="350.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">it spills</text><text x="50" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">more clusters</text><text x="50" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">or warehouses</text><text x="148" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">one writer</text><text x="148" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">at a time</text><text x="252" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">a better</text><text x="252" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">filter</text><text x="350" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">less data, or</text><text x="350" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">one size larger</text></svg>
+<figcaption>Always ask first: does it wait, or does it work? A larger warehouse is the first thing to try in only one of the four cases.</figcaption>
+</figure>
 <table class="timing">
 <thead><tr><th scope="col">Time spent in</th><th scope="col">Meaning</th><th scope="col">Next step</th></tr></thead>
 <tbody>
@@ -2717,7 +2800,7 @@ ALTER TASK daily_warehouse_health_task RESUME;</code></pre></div>
 <tr><th scope="row">X-Large</th><td>16</td><td>Large backfills</td></tr>
 <tr><th scope="row">2X-Large to 6X-Large</th><td>32, 64, 128, 256, 512</td><td>Very large, well-parallelized jobs</td></tr>
 </tbody></table>
-<p>These are the rates for standard warehouses: each size step doubles the hourly rate. Gen2 and Snowpark-optimized warehouses use higher rates. Check the rate table for your account type.</p>
+<p>Each size step doubles the hourly rate. These are the rates for the first generation (Gen1). <strong>Gen2</strong> does more work per hour and uses more credits per hour. New standard warehouses are now Gen2 where the region offers it. To see yours, run <code>SHOW WAREHOUSES</code> and look at <code>resource_constraint</code>. The exact rates are in the <a href="https://www.snowflake.com/legal-files/CreditConsumptionTable.pdf">Service Consumption Table</a>. The examples below use Gen1.</p>
 
 <p><strong>How the billing clock works</strong></p>
 <ul>
@@ -2749,7 +2832,7 @@ ALTER TASK daily_warehouse_health_task RESUME;</code></pre></div>
 <thead><tr><th scope="col">What</th><th scope="col">How it's billed</th></tr></thead>
 <tbody>
 <tr><th scope="row">Cloud services (query compilation, metadata, login)</th><td>Credits, but only the part above 10% of that day's warehouse credits is billed. Usually close to zero.</td></tr>
-<tr><th scope="row">Serverless features: Snowpipe, automatic clustering, search optimization, materialized view refresh, serverless tasks, Cortex</th><td>Credits at each feature's own serverless rate, used in the background with no warehouse running. Easy to miss, so check them separately (query below). <a href="#resource-monitor">Resource monitors</a> don't cover them; use Budgets.</td></tr>
+<tr><th scope="row">Serverless features: Snowpipe, automatic clustering, search optimization, materialized view refresh, serverless tasks, Cortex</th><td>Credits at each feature's own rate, used in the background with no warehouse running. Snowpipe has a price per GB; most others are paid by time. Easy to miss, so check them separately (query below). <a href="#resource-monitor">Resource monitors</a> don't cover them; use Budgets.</td></tr>
 <tr><th scope="row">Storage, including Time Travel and Fail-safe copies</th><td>Not credits: a flat price per TB per month.</td></tr>
 <tr><th scope="row">Data transfer</th><td>Not credits: a price per TB moved out of a region or cloud.</td></tr>
 </tbody></table>
@@ -2835,6 +2918,10 @@ ORDER BY credits DESC;</code></pre></div>
 <h3 id="scale-up-out">Scale up vs. scale out</h3>
 <div class="callout" role="note"><p><strong>Not sure? Look at the Query Profile first.</strong> One slow query: go <strong>up</strong> one size. Many queries waiting: go <strong>out</strong> with more clusters.</p></div>
 <p><strong>Mental model:</strong> a warehouse is a cluster of servers. <strong>Scaling up</strong> swaps it for a bigger cluster, so each query gets more power. <strong>Scaling out</strong> adds more clusters of the same size alongside it, so more queries run at once. They fix different problems, so look at where the time went first (<a href="#slow-query">queued or executing?</a>).</p>
+<figure>
+<svg viewBox="0 0 400 196" width="560" height="274" style="max-width:100%;height:auto" role="img" aria-label="Scale up: one Small cluster becomes one Large cluster, for one heavy query. Scale out: one Small cluster becomes three Small clusters, for many users at the same time." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><text x="96" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#6a4bb0">Scale up</text><text x="300" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#284586">Scale out</text><rect x="10" y="72" width="54" height="36" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="37.0" y="94.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">S</text><path d="M66 90L90 90" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M90 90L83.7 87.0L83.7 93.0Z" fill="#4b5973"/><rect x="92" y="34" width="100" height="112" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="142.0" y="94.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">L</text><path d="M206 26V186" stroke="#cdd7e8" stroke-width="1.5"/><rect x="220" y="72" width="54" height="36" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="247.0" y="94.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">S</text><path d="M276 90L300 90" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M300 90L293.7 87.0L293.7 93.0Z" fill="#4b5973"/><rect x="306" y="34" width="80" height="32" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="346.0" y="54.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">S</text><rect x="306" y="74" width="80" height="32" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="346.0" y="94.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">S</text><rect x="306" y="114" width="80" height="32" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="346.0" y="134.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">S</text><text x="100" y="168" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">one heavy query</text><text x="100" y="184" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">needs more power</text><text x="302" y="168" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">many queries</text><text x="302" y="184" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">wait in the queue</text></svg>
+<figcaption>Bigger, or more of the same. They fix different problems.</figcaption>
+</figure>
 <table class="compare">
 <thead><tr><th scope="col"></th><th scope="col">Scale up (bigger size)</th><th scope="col">Scale out (more clusters)</th></tr></thead>
 <tbody>
@@ -2901,7 +2988,7 @@ ALTER WAREHOUSE YOUR_BI_WH SET
 <p class="tip">Change one thing at a time and measure the same job before and after. Scale down again if the bigger size didn't cut the runtime roughly in half.</p>
 
 <h3 id="query-acceleration">Query Acceleration Service <span class="tag ed">Enterprise+</span></h3>
-<p>For warehouses that mostly run fine but sometimes get an outlier query that scans far more data than usual (ad-hoc analysts, large filtered scans). Instead of permanently sizing up for the outliers, Snowflake offloads parts of those scans to serverless compute, billed separately.</p>
+<p>For a warehouse that is usually fine, but sometimes gets one query that reads far more data than the others. You needn't make the whole warehouse larger for it. Snowflake adds extra compute for the reading part of that query, and bills it separately. <strong>On a new Gen2 warehouse, it is already on.</strong></p>
 <details class="deep"><summary><strong>Go deeper</strong> · check whether it would help, then turn it on</summary>
 <div class="snippet"><div class="snippet-head"><span>SQL · Check eligibility, then enable</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Would this past query have benefited?
 SELECT PARSE_JSON(SYSTEM$ESTIMATE_QUERY_ACCELERATION('&lt;query_id&gt;'));
@@ -3070,6 +3157,10 @@ ALTER WAREHOUSE YOUR_WH SET WAREHOUSE_SIZE = 'XSMALL';</code></pre></div>
 
 <h3 id="rbac">Roles and grants (RBAC)</h3>
 <p>Privileges are granted to <strong>roles</strong>, roles are granted to users and to other roles, and every session runs as one primary role (plus any secondary roles). Use the system roles only for their intended jobs:</p>
+<figure>
+<svg viewBox="0 0 400 178" width="560" height="249" style="max-width:100%;height:auto" role="img" aria-label="Maria has the role ANALYST. ANALYST has the role ORDERS_READ. ORDERS_READ has three rights: USAGE on the database, USAGE on the schema, and SELECT on the tables. ANALYST may also use the warehouse." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="4" y="20" width="80" height="44" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="44.0" y="39.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Maria</text><text x="44.0" y="54.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the user</text><path d="M84 42L112 42" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M112 42L105.7 39.0L105.7 45.0Z" fill="#4b5973"/><rect x="114" y="20" width="110" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="169.0" y="39.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">ANALYST</text><text x="169.0" y="54.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the job</text><path d="M224 42L252 42" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M252 42L245.7 39.0L245.7 45.0Z" fill="#4b5973"/><rect x="254" y="20" width="142" height="44" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="325.0" y="39.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">ORDERS_READ</text><text x="325.0" y="54.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">what may be read</text><path d="M169 64L169 112" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M169 112L172.0 105.7L166.0 105.7Z" fill="#4b5973"/><rect x="104" y="114" width="130" height="44" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="169.0" y="133.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">USAGE</text><text x="169.0" y="148.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">on the warehouse</text><path d="M325 64L325 92" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M325 92L328.0 85.7L322.0 85.7Z" fill="#4b5973"/><rect x="254" y="94" width="142" height="76" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="325" y="114" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">USAGE on the database</text><text x="325" y="136" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">USAGE on the schema</text><text x="325" y="158" font-size="12" font-weight="400" text-anchor="middle" fill="#20283a">SELECT on the tables</text></svg>
+<figcaption>Rights go to roles, and roles go to people. If one link is missing, Maria sees "does not exist or not authorized".</figcaption>
+</figure>
 <table>
 <thead><tr><th scope="col">Role</th><th scope="col">Use for</th></tr></thead>
 <tbody>
@@ -3520,7 +3611,7 @@ UNDROP TABLE orders_recovery_fixed;   -- also UNDROP SCHEMA / DATABASE</code></p
 </ul>
 
 <h3 id="fail-safe">Fail-safe</h3>
-<p>After Time Travel ends, permanent tables enter a fixed <strong>7-day Fail-safe</strong>. Only Snowflake Support can recover data from it, on a best-effort basis, and it is not meant for routine restores. Transient and temporary tables have no Fail-safe. Use a long enough Time Travel retention, plus clones or re-loadable sources, as your real backup strategy. For immutable point-in-time copies, use <strong>snapshots / backups</strong> where your account offers them.</p>
+<p>After Time Travel ends, permanent tables enter a fixed <strong>7-day Fail-safe</strong>. Only Snowflake Support can recover data from it, on a best-effort basis, and it is not meant for routine restores. Transient and temporary tables have no Fail-safe. Use a long enough Time Travel retention, plus clones or re-loadable sources, as your real backup strategy. For copies that can't be changed, use <a href="https://docs.snowflake.com/en/user-guide/backups">backups</a>: a schedule makes them, and they expire by themselves. All editions have them. A lock that even an administrator can't remove needs Business Critical.</p>
 
 <h3 id="cross-region-dr">Cross-region disaster recovery <span class="tag ed">Business Critical</span></h3>
 <p><strong>Scenario:</strong> production runs in <strong>AWS us-east-1</strong>. If that whole region goes down, a standby account in <strong>us-west-2</strong> must take over reads and writes, and applications must reconnect without code changes.</p>
@@ -3759,16 +3850,16 @@ SELECT column1 AS review FROM VALUES
 SELECT review,
        SNOWFLAKE.CORTEX.SENTIMENT(review)                          AS sentiment,   -- -1 to 1
        AI_CLASSIFY(review, ['shipping', 'support', 'product']):labels AS topics,
-       SNOWFLAKE.CORTEX.TRANSLATE(review, 'en', 'de')              AS german
+       AI_TRANSLATE(review, 'en', 'de')                            AS german
 FROM reviews;
 
-SELECT AI_COMPLETE('claude-sonnet-4-5',     -- any model available in your region
+SELECT AI_COMPLETE('claude-sonnet-5',       -- any model available in your region
                    'Summarize in one sentence: ' || LISTAGG(review, ' ')) AS summary
 FROM reviews;</code></pre></div>
 <div class="explain" data-explain="ee8bb4386e"><p class="explain-head">What this does</p><p>Runs Snowflake's built-in AI functions on text in a table: sentiment, topics, translation, and a summary.</p>
 <p><strong>When to use it:</strong> When you have a lot of text, such as reviews, tickets, or emails, and want to count or sort it without reading everything.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>Creates a temporary table with two customer reviews.</li><li>For each review: <code>SENTIMENT</code> scores it from −1 (negative) to 1 (positive); <code>AI_CLASSIFY</code> picks which of shipping, support, and product it's about; <code>TRANSLATE</code> translates it from English to German.</li><li>The last query joins all reviews with <code>LISTAGG</code> and asks a language model with <code>AI_COMPLETE</code> to summarize them in one sentence.</li><li>Each function is billed in credits by the amount of text processed, so test on a small sample first.</li></ol>
+<ol><li>Creates a temporary table with two customer reviews.</li><li>For each review: <code>SENTIMENT</code> scores it from −1 (negative) to 1 (positive); <code>AI_CLASSIFY</code> picks which of shipping, support, and product it's about; <code>AI_TRANSLATE</code> translates it from English to German.</li><li>The last query joins all reviews with <code>LISTAGG</code> and asks a language model with <code>AI_COMPLETE</code> to summarize them in one sentence.</li><li>Each function is billed in credits by the amount of text processed, so test on a small sample first.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (made-up numbers):</p>
 <table>
 <thead><tr><th scope="col">review</th><th scope="col">sentiment</th><th scope="col">topics</th></tr></thead>
@@ -3793,9 +3884,415 @@ FROM reviews;</code></pre></div>
 </div>
 </section>
 
+<!-- ============================== 16. EVERYDAY SCRIPTS ============================== -->
+<section id="scripts">
+<h2><span class="num">16 ·</span> Everyday scripts</h2>
+<nav class="section-links" aria-label="In this section"><a href="#scripts-day">A normal day</a> · <a href="#scripts-setup">Practice data</a> · <a href="#scripts-fix">Check and correct</a> · <a href="#scripts-query">Questions</a> · <a href="#scripts-change">Change a table</a> · <a href="#scripts-look">Look around</a> · <a href="#scripts-team">Projects and people</a> · <a href="#scripts-release">Release and load</a></nav>
+<div class="glance"><p><strong>In short:</strong> copy a script, change the names, and run it in a development database first. Look at the rows before you change them, and keep a safety copy.</p><p><strong>Think of it as:</strong> a toolbox. You don't learn it by heart. You know what is in it.</p></div>
+
+<h3 id="scripts-day">A normal day, and where to look</h3>
+<table class="three"><thead><tr><th scope="col">When</th><th scope="col">The question</th><th scope="col">Use</th></tr></thead><tbody>
+<tr><th scope="row">09:00</th><td>Did the loads run last night?</td><td><a href="#task-troubleshooting">Task runs</a>, <a href="#check-file-load">file loads</a>, <a href="#health-check">health check</a></td></tr>
+<tr><th scope="row">09:15</th><td>Is the new data good?</td><td><a href="#script-checks">Check a table</a></td></tr>
+<tr><th scope="row">09:30</th><td>An order is there twice</td><td><a href="#script-dedupe">Remove duplicates</a></td></tr>
+<tr><th scope="row">10:00</th><td>"The report is slow today"</td><td><a href="#script-running">What is running now?</a> Then <a href="#slow-query">why is it slow?</a></td></tr>
+<tr><th scope="row">11:00</th><td>A new question from the business</td><td><a href="#script-windows">Running totals</a>, <a href="#script-asof">the price on that day</a>, <a href="#script-short">shortcuts</a></td></tr>
+<tr><th scope="row">13:00</th><td>The source has a new column</td><td><a href="#script-columns">Add a column</a>, then <a href="#script-backfill">load old days again</a></td></tr>
+<tr><th scope="row">14:00</th><td>"What did this customer look like in March?"</td><td><a href="#script-history">Keep a history</a></td></tr>
+<tr><th scope="row">15:00</th><td>"I can't see the table"</td><td><a href="#check-access">Check the rights</a>, or <a href="#script-people">give a person access</a></td></tr>
+<tr><th scope="row">16:00</th><td>Release a change</td><td><a href="#script-deploy">Run a folder of SQL files</a></td></tr>
+<tr><th scope="row">Any time</th><td>Oh no, I deleted the wrong rows</td><td><a href="#recover-table">Undo it</a>. Do it the same day</td></tr>
+</tbody></table>
+
+<h3 id="scripts-setup">Practice data for this topic</h3>
+<p>Run this once, in a development database. Order 2 is there twice, because its amount changed:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Six rows to practise with</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE SCHEMA IF NOT EXISTS SCRIPTS_LAB;
+USE SCHEMA SCRIPTS_LAB;
+
+CREATE OR REPLACE TABLE sales AS
+SELECT column1::NUMBER AS order_id, column2::VARCHAR AS customer, column3::DATE AS order_date,
+       column4::NUMBER(12, 2) AS amount, column5::VARCHAR AS status, column6::TIMESTAMP AS loaded_at
+FROM VALUES
+  (1, 'Ana', '2026-03-01', 100, 'paid', '2026-03-01 08:00:00'),
+  (2, 'Ben', '2026-03-01',  80, 'paid', '2026-03-01 08:00:00'),
+  (2, 'Ben', '2026-03-01',  85, 'paid', '2026-03-02 08:00:00'),   -- order 2 again, with a new amount
+  (3, 'Ana', '2026-03-02',  40, 'open', '2026-03-02 08:00:00'),
+  (4, 'Cy',  '2026-03-04',  60, 'paid', '2026-03-04 08:00:00'),
+  (5, 'Ana', '2026-03-05',  50, 'paid', '2026-03-05 08:00:00');</code></pre></div>
+
+<h3 id="scripts-fix">Check and correct data</h3>
+<h4 id="script-checks">Check a table: one line for each rule</h4>
+<p>Run it after each load. Every rule counts its problems, so 0 is always good. Add your own rules in the same way.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Five checks in one result</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>WITH checks AS (
+  SELECT 'table is empty' AS check_name, IFF(COUNT(*) = 0, 1, 0) AS problems FROM sales
+  UNION ALL
+  SELECT 'key is missing',      COUNT_IF(order_id IS NULL)              FROM sales
+  UNION ALL
+  SELECT 'key is there twice',  COUNT(*) - COUNT(DISTINCT order_id)     FROM sales
+  UNION ALL
+  SELECT 'amount below 0',      COUNT_IF(amount &lt; 0)                    FROM sales
+  UNION ALL
+  SELECT 'unknown status',      COUNT_IF(status NOT IN ('paid', 'open')) FROM sales
+)
+SELECT check_name, problems, IFF(problems = 0, 'ok', 'LOOK') AS result
+FROM checks
+ORDER BY problems DESC, check_name;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">CHECK_NAME          PROBLEMS  RESULT
+key is there twice         1  LOOK
+amount below 0             0  ok
+key is missing             0  ok
+table is empty             0  ok
+unknown status             0  ok</pre>
+<p>To check by itself every night, put this query into an <a href="#alerts">alert</a>.</p>
+<h4 id="script-dedupe">Remove duplicate rows, and keep the newest</h4>
+<p>Use it when the same file was loaded twice, or when a source sends every change as a new row.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Look, copy, keep the newest</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Which keys are there more than once?
+SELECT order_id, COUNT(*) AS copies
+FROM sales
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;
+
+-- 2. A safety copy. It is instant, and costs nothing at first
+CREATE OR REPLACE TABLE sales_before_fix CLONE sales;
+
+-- 3. From the copy, put back only the newest row for each key
+INSERT OVERWRITE INTO sales
+SELECT * FROM sales_before_fix
+QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY loaded_at DESC) = 1;
+
+SELECT order_id, amount FROM sales ORDER BY order_id;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">ORDER_ID  AMOUNT
+       1  100.00
+       2   85.00      &lt;- the newest one
+       3   40.00
+       4   60.00
+       5   50.00</pre>
+<p>Something wrong? <code>INSERT OVERWRITE INTO sales SELECT * FROM sales_before_fix;</code> puts the old rows back. If all is well, drop the copy after a few days.</p>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> this repairs the table once. Find out why the rows came twice, and use <a href="#merge">MERGE</a> in the load. Then they can't come back.</p></div>
+<h4 id="script-fix">Correct a few rows safely</h4>
+<p>Use it when somebody asks you to change data by hand. Nobody else sees the change before <code>COMMIT</code>.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Look, change, check, then keep</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Look first. Use the same WHERE as in the UPDATE
+SELECT * FROM sales WHERE order_id = 3;
+
+-- 2. Change it inside a transaction
+BEGIN;
+UPDATE sales SET status = 'paid' WHERE order_id = 3;
+SELECT status, COUNT(*) AS orders FROM sales GROUP BY status;
+
+-- 3. Is the count right? Then keep it. If not, run ROLLBACK
+COMMIT;</code></pre></div>
+<p>Step 1 shows one row. After the change, the check shows 5 paid orders and no open ones. If you see a different number, run <code>ROLLBACK;</code>, and nothing has happened.</p>
+<p>Write down who asked, and why. Better still, correct it in the source, or the next load brings the old value back.</p>
+
+<h3 id="scripts-query">Answer common questions</h3>
+<h4 id="script-windows">Running total, and days since the last order</h4>
+<p>Use it for "how much so far?" and "how long ago?". A window function looks at other rows, and still keeps every row.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Total so far, and days between orders</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>SELECT customer, order_date, amount,
+       SUM(amount) OVER (PARTITION BY customer ORDER BY order_date
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_so_far,
+       DATEDIFF('day', LAG(order_date) OVER (PARTITION BY customer ORDER BY order_date),
+                order_date) AS days_since_last
+FROM sales
+ORDER BY customer, order_date;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">CUSTOMER  ORDER_DATE  AMOUNT  TOTAL_SO_FAR  DAYS_SINCE_LAST
+Ana       2026-03-01  100.00        100.00             NULL
+Ana       2026-03-02   40.00        140.00                1
+Ana       2026-03-05   50.00        190.00                3
+Ben       2026-03-01   85.00         85.00             NULL
+Cy        2026-03-04   60.00         60.00             NULL</pre>
+<p>For the last 7 rows only, write <code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code>. Days without orders have no row, so for "the last 7 days", first <a href="#generator">make a row for every day</a>.</p>
+<h4 id="script-asof">The rate or price that was valid on that day</h4>
+<p>Use it for exchange rates, price lists, and sensor data. <code>ASOF JOIN</code> finds the last row <strong>before or at</strong> the date.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Each order with the rate of its day</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE OR REPLACE TABLE euro_rate AS
+SELECT column1::DATE AS valid_from, column2::NUMBER(6, 4) AS rate
+FROM VALUES ('2026-02-28', 0.9200), ('2026-03-03', 0.9300);
+
+SELECT s.order_id, s.order_date, s.amount, r.valid_from, ROUND(s.amount * r.rate, 2) AS amount_eur
+FROM sales s
+ASOF JOIN euro_rate r
+  MATCH_CONDITION (s.order_date &gt;= r.valid_from)
+ORDER BY s.order_id;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">ORDER_ID  ORDER_DATE  AMOUNT  VALID_FROM  AMOUNT_EUR
+       1  2026-03-01  100.00  2026-02-28       92.00
+       2  2026-03-01   85.00  2026-02-28       78.20
+       3  2026-03-02   40.00  2026-02-28       36.80
+       4  2026-03-04   60.00  2026-03-03       55.80
+       5  2026-03-05   50.00  2026-03-03       46.50</pre>
+<p>One rate for each currency or product? Add <code>ON s.currency = r.currency</code> after <code>MATCH_CONDITION</code>.</p>
+<h4 id="script-short">Shortcuts that save typing</h4>
+<p>Five small things that experienced people use every day:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Five shortcuts</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Group by every column that isn't summed
+SELECT customer, status, SUM(amount) AS total FROM sales GROUP BY ALL ORDER BY ALL;
+
+-- All columns, except one
+SELECT * EXCLUDE (loaded_at) FROM sales;
+
+-- The status of each customer's newest order, without a window function
+SELECT customer, MAX_BY(status, order_date) AS last_status FROM sales GROUP BY customer;
+
+-- Reuse a name that you made one line above
+SELECT amount * 0.08 AS tax, amount + tax AS with_tax FROM sales;
+
+-- One column for each status
+SELECT * FROM (SELECT customer, status, amount FROM sales)
+PIVOT (SUM(amount) FOR status IN ('paid', 'open'));</code></pre></div>
+<p>The first one is the most useful: with <code>GROUP BY ALL</code>, you never again forget a column in the list. For a pivot over every status, write <code>IN (ANY ORDER BY status)</code>.</p>
+
+<h3 id="scripts-change">Change a table</h3>
+<h4 id="script-history">Keep the history: what did it look like in March?</h4>
+<p>A normal table shows only today. Here, each change adds a new row, and the old row gets an end date. The usual name is <strong>slowly changing dimension, type 2</strong> (SCD2).</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Close the old version, add the new one</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- The history: one row for each version of a customer
+CREATE TABLE IF NOT EXISTS customer_history (
+  customer_id NUMBER, city VARCHAR,
+  valid_from DATE, valid_to DATE, is_current BOOLEAN
+);
+
+-- Today's list from the source. In real life, this is your staging table
+CREATE OR REPLACE TEMP TABLE customer_today AS
+SELECT column1::NUMBER AS customer_id, column2::VARCHAR AS city, column3::DATE AS seen_on
+FROM VALUES (1, 'Boston', '2026-03-01'), (2, 'Denver', '2026-03-01');
+
+BEGIN;
+-- 1. Close the old version, if something changed
+UPDATE customer_history h
+SET valid_to = t.seen_on, is_current = FALSE
+FROM customer_today t
+WHERE h.customer_id = t.customer_id AND h.is_current
+  AND h.city IS DISTINCT FROM t.city;          -- add your other columns with OR
+
+-- 2. Add a new version, for new and for changed customers
+INSERT INTO customer_history (customer_id, city, valid_from, valid_to, is_current)
+SELECT t.customer_id, t.city, t.seen_on, NULL, TRUE
+FROM customer_today t
+LEFT JOIN customer_history h ON h.customer_id = t.customer_id AND h.is_current
+WHERE h.customer_id IS NULL;
+COMMIT;
+
+SELECT * FROM customer_history ORDER BY customer_id, valid_from;</code></pre></div>
+<p>On 5 March, the list says customer 2 moved to Miami, and customer 3 is new. Run the script again with that list:</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">CUSTOMER_ID  CITY    VALID_FROM  VALID_TO    IS_CURRENT
+          1  Boston  2026-03-01  NULL        TRUE
+          2  Denver  2026-03-01  2026-03-05  FALSE
+          2  Miami   2026-03-05  NULL        TRUE
+          3  Austin  2026-03-05  NULL        TRUE</pre>
+<p>Run it twice with the same list, and nothing changes. To ask about one day: <code>WHERE valid_from &lt;= '2026-03-03' AND (valid_to &gt; '2026-03-03' OR valid_to IS NULL)</code>.</p>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> today's list must have each customer only once. This script also doesn't notice when a customer disappears from the list.</p></div>
+<h4 id="script-backfill">Load or correct old days again</h4>
+<p>Use it when a rule changed, or some days are wrong. Each day is deleted and added again <strong>in one step</strong>, so you can stop and repeat it at any time.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · One day after the other</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>CREATE TABLE IF NOT EXISTS daily_sales (order_date DATE, orders NUMBER, revenue NUMBER(12, 2));
+
+EXECUTE IMMEDIATE $$
+DECLARE
+  d        DATE DEFAULT '2026-03-01';      -- CHANGE: the first day
+  last_day DATE DEFAULT '2026-03-05';      -- CHANGE: the last day
+BEGIN
+  WHILE (d &lt;= last_day) DO
+    BEGIN TRANSACTION;
+    DELETE FROM daily_sales WHERE order_date = :d;
+    INSERT INTO daily_sales
+      SELECT order_date, COUNT(*), SUM(amount) FROM sales WHERE order_date = :d GROUP BY order_date;
+    COMMIT;
+    d := DATEADD('day', 1, d);
+  END WHILE;
+  RETURN 'Done';
+EXCEPTION
+  WHEN OTHER THEN
+    ROLLBACK;      -- undo the half-finished day
+    RAISE;         -- and show the error
+END;
+$$;</code></pre></div>
+<p>Only a few days, or a small table? Then you need no loop. One <code>DELETE</code> and one <code>INSERT</code> for the whole period is faster. The loop helps when one day already takes minutes.</p>
+<h4 id="script-columns">Add, fill, rename, or remove a column</h4>
+<p>These commands keep the data and the rights. <code>CREATE OR REPLACE TABLE</code> doesn't.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Change the columns</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- 1. Add the column. It is instant, and old rows show NULL
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS country VARCHAR;
+
+-- 2. Fill the old rows
+UPDATE sales SET country = 'US' WHERE country IS NULL;
+
+-- 3. Rename or remove a column
+ALTER TABLE sales RENAME COLUMN country TO country_code;
+ALTER TABLE sales DROP COLUMN country_code;</code></pre></div>
+<p><strong>The files get new columns now and then?</strong> Run <code>ALTER TABLE sales SET ENABLE_SCHEMA_EVOLUTION = TRUE;</code>. Then <code>COPY INTO</code> with <code>MATCH_BY_COLUMN_NAME</code> adds new columns by itself. The role needs the right <code>EVOLVE SCHEMA</code> on the table, or must own it.</p>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> views that were made with <code>SELECT *</code> don't show the new column, and can fail. Create them again. Before you rename a column, find out <a href="#script-find">who uses the table</a>.</p></div>
+
+<h3 id="scripts-look">Look around in a database you don't know</h3>
+<h4 id="script-find">Find a column, see how a table was made, and who uses it</h4>
+<p>Use it on your first day in a new team, and before you change or drop anything.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Three questions about a table</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Which tables have a column like this?
+SELECT table_schema, table_name, column_name, data_type
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE column_name ILIKE '%email%'
+ORDER BY table_schema, table_name;
+
+-- How was this table or view made?
+SELECT GET_DDL('TABLE', 'SALES');
+
+-- Who read this table in the last 30 days? (Enterprise edition; up to 3 hours late)
+SELECT a.user_name, COUNT(DISTINCT a.query_id) AS queries, MAX(a.query_start_time) AS last_read
+FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY a,
+     LATERAL FLATTEN(INPUT =&gt; a.base_objects_accessed) o
+WHERE a.query_start_time &gt;= DATEADD('day', -30, CURRENT_TIMESTAMP())
+  AND o.value:"objectName"::VARCHAR = 'YOUR_DB.YOUR_SCHEMA.SALES'      -- CHANGE
+GROUP BY a.user_name
+ORDER BY queries DESC;</code></pre></div>
+<h4 id="script-running">What is running now, and how do I stop it?</h4>
+<p>Use it when a warehouse is full, or when you started a query by mistake.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · See it, and stop it</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- What is running now, and for how long?
+SELECT query_id, user_name, warehouse_name,
+       DATEDIFF('minute', start_time, CURRENT_TIMESTAMP()) AS minutes, LEFT(query_text, 80) AS sql_start
+FROM TABLE(INFORMATION_SCHEMA.QUERY_HISTORY(RESULT_LIMIT =&gt; 1000))
+WHERE execution_status IN ('RUNNING', 'QUEUED', 'BLOCKED')
+ORDER BY start_time;
+
+-- Stop one query
+SELECT SYSTEM$CANCEL_QUERY('PASTE_THE_QUERY_ID');
+
+-- Stop everything on one warehouse. Other people's queries, too!
+-- ALTER WAREHOUSE YOUR_WH ABORT ALL QUERIES;</code></pre></div>
+<p>You see your own queries. To see and stop those of others, your role needs the rights <code>MONITOR</code> and <code>OPERATE</code> on the warehouse. In Snowsight, the same list is under <strong>Monitoring → Query History</strong>.</p>
+
+<h3 id="scripts-team">Projects and people</h3>
+<h4 id="script-project">Set up a new project</h4>
+<p>One database, two schemas, one small warehouse, and two roles: one that reads, and one that builds. An administrator runs it once for each environment (<code>SHOP_DEV</code>, <code>SHOP_PROD</code>).</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Database, warehouse, and roles</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- CHANGE: replace SHOP_DEV everywhere with the name of your project and environment
+USE ROLE SYSADMIN;
+CREATE DATABASE IF NOT EXISTS SHOP_DEV;
+CREATE SCHEMA   IF NOT EXISTS SHOP_DEV.RAW;       -- as delivered
+CREATE SCHEMA   IF NOT EXISTS SHOP_DEV.CORE;      -- clean tables that people use
+CREATE WAREHOUSE IF NOT EXISTS SHOP_DEV_WH
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  STATEMENT_TIMEOUT_IN_SECONDS = 1800;
+
+USE ROLE USERADMIN;
+CREATE ROLE IF NOT EXISTS SHOP_DEV_READ;
+CREATE ROLE IF NOT EXISTS SHOP_DEV_WRITE;
+
+USE ROLE SECURITYADMIN;
+-- People who read: the clean tables only
+GRANT USAGE  ON WAREHOUSE SHOP_DEV_WH                   TO ROLE SHOP_DEV_READ;
+GRANT USAGE  ON DATABASE SHOP_DEV                       TO ROLE SHOP_DEV_READ;
+GRANT USAGE  ON SCHEMA SHOP_DEV.CORE                    TO ROLE SHOP_DEV_READ;
+GRANT SELECT ON ALL TABLES    IN SCHEMA SHOP_DEV.CORE   TO ROLE SHOP_DEV_READ;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA SHOP_DEV.CORE   TO ROLE SHOP_DEV_READ;
+GRANT SELECT ON ALL VIEWS     IN SCHEMA SHOP_DEV.CORE   TO ROLE SHOP_DEV_READ;
+GRANT SELECT ON FUTURE VIEWS  IN SCHEMA SHOP_DEV.CORE   TO ROLE SHOP_DEV_READ;
+
+-- People and jobs that build: everything above, and they may create objects
+GRANT ROLE SHOP_DEV_READ TO ROLE SHOP_DEV_WRITE;
+GRANT USAGE ON SCHEMA SHOP_DEV.RAW TO ROLE SHOP_DEV_WRITE;
+GRANT CREATE TABLE, CREATE VIEW, CREATE STAGE, CREATE FILE FORMAT, CREATE STREAM, CREATE TASK
+  ON ALL SCHEMAS IN DATABASE SHOP_DEV TO ROLE SHOP_DEV_WRITE;
+
+GRANT ROLE SHOP_DEV_WRITE TO ROLE SYSADMIN;       -- so that admins can manage what it creates</code></pre></div>
+<p>Why two roles? Then you never think about single tables again. A new analyst gets <code>SHOP_DEV_READ</code>. A new developer, and the service user of the pipeline, get <code>SHOP_DEV_WRITE</code>. To run <a href="#streams-tasks">tasks</a>, that role also needs <code>GRANT EXECUTE TASK ON ACCOUNT</code>, from an account administrator.</p>
+<h4 id="script-people">Somebody joins, or leaves</h4>
+<p>If your company uses single sign-on, users often arrive by themselves. Then you need only the <code>GRANT</code>.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Give access, look, and switch off</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Somebody joins
+USE ROLE USERADMIN;
+CREATE USER IF NOT EXISTS MARIA
+  TYPE = PERSON EMAIL = 'maria@example.com'
+  DEFAULT_ROLE = SHOP_DEV_READ DEFAULT_WAREHOUSE = SHOP_DEV_WH;
+USE ROLE SECURITYADMIN;
+GRANT ROLE SHOP_DEV_READ TO USER MARIA;
+
+-- What may this person do?
+SHOW GRANTS TO USER MARIA;
+
+-- Somebody leaves: switch the user off first. Drop it later
+ALTER USER MARIA SET DISABLED = TRUE;</code></pre></div>
+<p>Never use a person's user for a job. When that person leaves, the job stops. Create a <a href="#auth">service user</a>.</p>
+<h4 id="script-devcopy">A test copy of production</h4>
+<p>Use it to test a change with real sizes and real mistakes in the data. The role needs rights on both databases.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Copy, hide personal data, give access</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- A full copy of production, in seconds
+CREATE OR REPLACE DATABASE SHOP_TEST CLONE SHOP_PROD;
+
+-- Hide personal data before anybody uses the copy
+UPDATE SHOP_TEST.CORE.CUSTOMERS
+SET email = 'user' || customer_id || '@example.com', phone = NULL;
+
+-- Give the team access to the copy
+GRANT USAGE ON DATABASE SHOP_TEST TO ROLE SHOP_DEV_READ;
+GRANT USAGE ON SCHEMA SHOP_TEST.CORE TO ROLE SHOP_DEV_READ;
+GRANT SELECT ON ALL TABLES IN SCHEMA SHOP_TEST.CORE TO ROLE SHOP_DEV_READ;</code></pre></div>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> the copy holds real customer data until your <code>UPDATE</code> has run, so grant access last. The old values also stay in <a href="#recover-table">Time Travel</a> for a while. If your rules are strict, use <a href="#masking">masking policies</a> in production. The clone keeps them.</p></div>
+
+<h3 id="scripts-release">Release changes, and load files with a script</h3>
+<h4 id="script-deploy">Release: a folder of SQL files, run in order</h4>
+<p>Keep every table and view as a file in Git. The same files build <code>SHOP_DEV</code> and <code>SHOP_PROD</code>. <code>CREATE OR ALTER</code> compares the file with the real table, and changes only what is different.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · sql/01_sales.sql</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- sql/01_sales.sql: what the table should look like. Safe to run again
+CREATE OR ALTER TABLE SHOP_&lt;% env %&gt;.CORE.SALES (
+  order_id   NUMBER NOT NULL,
+  customer   VARCHAR,
+  order_date DATE,
+  amount     NUMBER(12, 2),
+  country    VARCHAR            -- new in this release
+);</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Terminal · deploy.sh</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>#!/bin/sh
+# deploy.sh: run every file in the folder sql/, in order. Stop at the first error
+# Use: ./deploy.sh DEV     The connection in the Snowflake CLI has the same name
+ENVIRONMENT="$1"
+[ -n "$ENVIRONMENT" ] || { echo "Which environment? DEV or PROD"; exit 1; }
+for file in sql/*.sql; do
+  echo "Running $file"
+  snow sql -c "$ENVIRONMENT" -f "$file" -D "env=$ENVIRONMENT" || exit 1
+done
+echo "All files are done"</code></pre></div>
+<p>You need the <a href="#cli">Snowflake CLI</a>, with one connection called <code>DEV</code> and one called <code>PROD</code>. Your build server runs the same line, <code>./deploy.sh PROD</code>, after each merge.</p>
+<div class="callout warn" role="note"><p><strong>Watch out:</strong> a column that isn't in the file is <strong>removed</strong> from the table, with its data. A renamed column looks like one removed and one new. Rename with <code>ALTER TABLE</code> first, and always try <code>DEV</code> before <code>PROD</code>.</p></div>
+<h4 id="script-python">Load a file with Python, and check it</h4>
+<p>Use it when a file must be changed in Python first, or comes from an API. For plain files, <a href="#internal-stage">a stage and COPY INTO</a> is simpler.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · load_file.py</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>import os
+import pandas as pd
+import snowflake.connector
+from snowflake.connector.pandas_tools import write_pandas
+
+FILE = "sales.csv"                 # CHANGE
+TABLE = "SALES_FROM_FILE"          # CHANGE
+
+rows = pd.read_csv(FILE)
+rows.columns = [name.strip().upper() for name in rows.columns]     # so nobody needs quotes later
+if rows.empty:
+    raise SystemExit(f"{FILE} has no rows. Nothing was loaded.")
+
+with snowflake.connector.connect(
+    account=os.environ["SF_ACCOUNT"],
+    user=os.environ["SF_USER"],
+    private_key_file=os.environ["SF_KEY_FILE"],      # a service user signs in with a key, not a password
+    role=os.environ["SF_ROLE"],
+    warehouse=os.environ["SF_WAREHOUSE"],
+    database=os.environ["SF_DATABASE"],
+    schema=os.environ["SF_SCHEMA"],
+    session_parameters={"QUERY_TAG": "load_file"},   # so you can find this job in the history
+) as conn:
+    write_pandas(conn, rows, TABLE, auto_create_table=True, overwrite=True)
+    loaded = conn.cursor().execute(f"SELECT COUNT(*) FROM {TABLE}").fetchone()[0]
+
+if loaded != len(rows):
+    raise SystemExit(f"The file has {len(rows)} rows, but the table has {loaded}.")
+print(f"{loaded} rows from {FILE} are in {TABLE}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>pip install "snowflake-connector-python[pandas]"</code>, set the seven <code>SF_…</code> variables, and then <code>python load_file.py</code>.</p>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">3 rows from sales.csv are in SALES_FROM_FILE</pre>
+<p>It replaces the whole table each time. To add rows instead, use <code>overwrite=False</code>. The other way round, from a query to a file, is one line: <code>conn.cursor().execute("SELECT …").fetch_pandas_all().to_csv("report.csv", index=False)</code>.</p>
+
+<p><strong>How this was tested:</strong> the scripts for practice data, checks, duplicates, corrections, running totals, <code>ASOF JOIN</code>, shortcuts, history, and columns ran in <a href="https://github.com/tekumara/fakesnow">fakesnow</a>, a free program that imitates Snowflake on a laptop, and gave the results on this page. So did <code>load_file.py</code>. <code>deploy.sh</code> ran with a stand-in for <code>snow</code>. The other scripts follow the Snowflake documentation, and were <strong>not run</strong>: the backfill loop, finding and stopping queries, projects, people, the test copy, and <code>CREATE OR ALTER</code>. Try them in a development account first.</p>
+<p class="sources"><a href="https://docs.snowflake.com/en/sql-reference/constructs/asof-join">ASOF JOIN</a> · <a href="https://docs.snowflake.com/en/sql-reference/constructs/group-by">GROUP BY</a> · <a href="https://docs.snowflake.com/en/sql-reference/constructs/pivot">PIVOT</a> · <a href="https://docs.snowflake.com/en/user-guide/data-load-schema-evolution">Schema evolution</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/create-or-alter">CREATE OR ALTER</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-scripting/loops">Loops</a> · <a href="https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql">snow sql</a></p>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
+<details><summary>You remove duplicates today, and tomorrow they are back. What did you forget?</summary><p>The load. Change it to a <code>MERGE</code> on the key, so that the same row can't be added twice.</p></details>
+<details><summary>A customer moved from Denver to Miami. Which rows does the history table have?</summary><p>Two: Denver with an end date, and Miami without one. A query for one day finds the right city.</p></details>
+<details><summary>You remove a column from the file <code>01_sales.sql</code>, and release it. What happens?</summary><p><code>CREATE OR ALTER</code> removes the column from the table, with its data. For a while, you can still read the old version with Time Travel.</p></details>
+</div>
+</section>
+
 <!-- ============================== 16. REFERENCE ============================== -->
 <section id="reference">
-<h2><span class="num">16 ·</span> Cheat sheet &amp; production checklist</h2>
+<h2><span class="num">17 ·</span> Cheat sheet &amp; production checklist</h2>
 
 <h3 id="cheat-sheet">Commands you will type every week</h3>
 <div class="snippet"><div class="snippet-head"><span>SQL · Cheat sheet</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code>-- Context
@@ -3856,7 +4353,7 @@ SELECT * FROM t AT (OFFSET =&gt; -3600);   UNDROP TABLE t;   CREATE TABLE t2 CLO
 </section>
 
 <section id="explain-aloud">
-<h2><span class="num">17 ·</span> Explain it aloud</h2>
+<h2><span class="num">18 ·</span> Explain it aloud</h2>
 <p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
 <h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
 <details><summary>How is Snowflake built, and why does it matter?</summary><p><strong>It can sound like this:</strong> It has three layers. The data is stored once, in small compressed parts. Virtual warehouses do the work, and each team can have its own. On top, the cloud services plan queries and check access. Because storage and compute are separate, a large load doesn't slow down the reports, and a warehouse costs nothing while it sleeps.</p>
