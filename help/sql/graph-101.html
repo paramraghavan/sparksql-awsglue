@@ -352,6 +352,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-fraud-why" data-search="fraud theory concept ring mule beginner why graph">Understand why a graph finds fraud</a></th><td><code>(Gus)--phone--(Hana)</code></td></tr>
 <tr><th scope="row"><a href="#g101-starter" data-search="starter template own project implementation copy python build">Build a graph from my own tables</a></th><td><code>starter.py</code></td></tr>
 <tr><th scope="row"><a href="#g101-node-or" data-search="modeling design node property">Decide: node, relationship, or property</a></th><td><code>Table</code></td></tr>
+<tr><th scope="row"><a href="#g101-expire" data-search="expire expiry ttl delete old nodes sliding window 7 days retention cleanup city card">Keep only the last 7 days</a></th><td><code>duration('P7D')</code></td></tr>
 <tr><th scope="row"><a href="#g101-convert-tables" data-search="primary key foreign key composite convert rdbms">Turn tables and keys into a graph</a></th><td><code>Keys become constraints</code></td></tr>
 <tr><th scope="row"><a href="#g101-batches" data-search="batch load python idempotent">Load many rows safely</a></th><td><code>UNWIND … MERGE</code></td></tr>
 <tr><th scope="row"><a href="#g101-csv" data-search="load csv file import folder loans">Load a small CSV file</a></th><td><code>LOAD CSV</code></td></tr>
@@ -364,6 +365,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#g101-work-all" data-search="alert design all fraud rules schedule queue decide score measure investigator">Raise alerts for every kind of fraud</a></th><td><code>rule → alert → decision → score</code></td></tr>
 <tr><th scope="row"><a href="#g101-mortgage" data-search="mortgage loan alert alerts investigator nightly case">Create fraud alerts for loans</a></th><td><code>(:Alert)-[:ABOUT]->(:Loan)</code></td></tr>
 <tr><th scope="row"><a href="#g101-cards" data-search="credit card fraud alert stream streaming kafka s3 live real time daily monthly shop retailer merchant consumer dispute skimming">Find credit card fraud, live and from S3</a></th><td><code>card_alerts.py</code></td></tr>
+<tr><th scope="row"><a href="#g101-cards-cities" data-search="impossible travel far away cities distance speed two places same day card used">Check a card used in several cities</a></th><td><code>point.distance(…)</code></td></tr>
+<tr><th scope="row"><a href="#g101-cards-flag" data-search="flag mark tag risky shop device store high risk sms text message notify customer alert twilio sns">Mark a risky shop or device, and send an SMS</a></th><td><code>risk_until</code></td></tr>
 <tr><th scope="row"><a href="#g101-profile" data-search="slow query profile index db hits">Find out why a query is slow</a></th><td><code>PROFILE</code></td></tr>
 <tr><th scope="row"><a href="#g101-algos" data-search="community pagerank gds algorithm">Find groups or important nodes</a></th><td><code>WCC, PageRank</code></td></tr>
 <tr><th scope="row"><a href="#g101-lineage" data-search="lineage impact downstream upstream">Find what depends on a table</a></th><td><code>Lineage</code></td></tr>
@@ -1189,6 +1192,37 @@ SET p.city = 'Dallas'</code></pre></div>
   <li>When an address changes, close the old link (<code>until</code>) and add a new one. Don't overwrite it. An old address can be the missing connection.</li>
   <li>Save when a fraud was <strong>confirmed</strong>, not only that it was. You need it for <a href="#g101-ml">honest training data</a>.</li>
 </ul>
+<h3 id="g101-expire">Keep only the last 7 days</h3>
+<p><strong>In short:</strong> the query decides what counts, and a scheduled job deletes the rest. Neo4j doesn't delete old nodes by itself.</p>
+<p>Example: in which cities was this card used in the last 7 days? Each payment is a node with a <code>city</code> and a time, <code>at</code>. The 7 days end <em>now</em>, so they move forward all the time. This is a <strong>sliding window</strong>.</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. A card with five payments <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">CREATE INDEX payment_at IF NOT EXISTS FOR (p:Payment) ON (p.at);
+
+// id, city, days ago
+UNWIND [['w-1', 'Boston', 1], ['w-2', 'Austin', 3], ['w-3', 'Miami', 6],
+        ['w-4', 'Denver', 9], ['w-5', 'Seattle', 30]] AS row
+MERGE (c:Card {id: 'try-Eva'})
+MERGE (p:Payment {id: 'try-' + row[0]})
+  SET p.city = row[1], p.at = localdatetime() - duration({days: row[2]})
+MERGE (c)-[:MADE]-&gt;(p);</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. Ask: only the last 7 days <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card {id: 'try-Eva'})-[:MADE]-&gt;(p:Payment)
+WHERE p.at &gt;= localdatetime() - duration('P7D')
+WITH p ORDER BY p.at DESC
+RETURN count(p) AS payments, collect(DISTINCT p.city) AS cities;</code></pre></div>
+<pre class="explain-out" tabindex="0">payments  cities
+3         ["Boston", "Austin", "Miami"]</pre>
+<p>Denver and Seattle are still in the graph, but they don't count. Now delete them:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Clean up: delete what is older <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (p:Payment)
+WHERE p.at &lt; localdatetime() - duration('P7D')
+  AND p.id STARTS WITH 'try-'     // only for practice
+CALL (p) { DETACH DELETE p } IN TRANSACTIONS OF 10000 ROWS;</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> in Neo4j Browser, one part at a time. Put <code>:auto</code> in front of part 3. At work, remove the <code>try-</code> line, and start the job each hour or each night, for example from Airflow.</p>
+<table class="three"><thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Without it</th></tr></thead><tbody>
+<tr><th scope="row">The <code>WHERE</code> in the query</th><td>Makes the answer exact</td><td>Payments that wait for the next cleanup are counted, too</td></tr>
+<tr><th scope="row">The cleanup job</th><td>Keeps the graph small</td><td>The answers are right, but the graph grows forever</td></tr>
+</tbody></table>
+<div class="callout warn" role="note"><p><strong>Before you delete:</strong> keep the full history in your data lake, for audits and for training models. And keep as many days as your <strong>longest</strong> rule needs. The <a href="#g101-cards">copied-card rule</a> looks back 30 days from the first bad payment, so 7 days would hide that fraud.</p></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 4. Remove the example <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (n:Card|Payment) WHERE n.id STARTS WITH 'try-' DETACH DELETE n;</code></pre></div>
+<p class="tip">The <code>apoc</code> plugin can also delete nodes at a time you save on them (TTL, "time to live"). You must switch it on first. It runs on a schedule too, so keep the <code>WHERE</code>.</p>
 <h3 id="g101-supernode">Popular nodes (supernodes)</h3>
 <p>A <strong>supernode</strong> is a normal node with <strong>far more links than other nodes of its kind</strong>. It isn't a special type, and you don't create it on purpose: it grows as the data grows. Think of a person with 12 friends, and a star with 10 million followers. Both are one node.</p>
 <table class="three"><thead><tr><th scope="col">In our data</th><th scope="col">A normal node</th><th scope="col">A supernode</th></tr></thead><tbody>
@@ -2873,7 +2907,7 @@ still to decide: 3</pre>
 <details class="deep"><summary>Credit cards · Load payments, run the rules and save alerts</summary>
 <h3 id="g101-cards">Example: credit card fraud, live and from S3</h3>
 <p><strong>In short:</strong> one payment may look normal. Many complaints together can show where the cards were copied. Neo4j saves which card paid where, and walks back from each complaint to the shops the cards have in common.</p>
-<nav class="section-links" aria-label="In this example"><a href="#g101-cards-idea">The idea</a> · <a href="#g101-cards-try">Try it</a> · <a href="#g101-cards-who">Who does what?</a> · <a href="#g101-cards-problem">The problem</a> · <a href="#g101-cards-speeds">Three speeds</a> · <a href="#g101-cards-load">Load</a> · <a href="#g101-cards-live">Live</a> · <a href="#g101-cards-daily">Daily</a> · <a href="#g101-cards-monthly">Monthly</a> · <a href="#g101-cards-result">The result</a> · <a href="#g101-cards-work">At your company</a></nav>
+<nav class="section-links" aria-label="In this example"><a href="#g101-cards-idea">The idea</a> · <a href="#g101-cards-try">Try it</a> · <a href="#g101-cards-who">Who does what?</a> · <a href="#g101-cards-problem">The problem</a> · <a href="#g101-cards-speeds">Three speeds</a> · <a href="#g101-cards-load">Load</a> · <a href="#g101-cards-live">Live</a> · <a href="#g101-cards-daily">Daily</a> · <a href="#g101-cards-monthly">Monthly</a> · <a href="#g101-cards-result">The result</a> · <a href="#g101-cards-flag">Mark and SMS</a> · <a href="#g101-cards-work">At your company</a></nav>
 <h4 id="g101-cards-idea">How does Neo4j help here?</h4>
 <p>Birch Card is an invented credit card company. In February, many card owners complain: "I didn't make this payment." Each bad payment is at a different shop, often online. One complaint alone says little.</p>
 <p>Now follow each of these cards <strong>back in time</strong>. Where did it pay in person, before the bad payment? Many of them were at one small fuel station:</p>
@@ -3086,6 +3120,17 @@ RETURN DISTINCT c.id AS about, 'two places' AS rule, toString(date(p.at)) AS day
 <pre class="explain-out" tabindex="0">Allowed distance = 50 + 900 × 40 / 60 = 650 km
 Actual distance  = 2,844 km     → flag C-42</pre>
 <p>For comparison, C-9’s L-13 and L-14 are ten hours apart. The allowance rises to 9,050 km, enough for Seattle to Miami. That pair passes without an alert.</p>
+<p id="g101-cards-cities"><strong>What if the cities are a day or two apart?</strong> Then distance proves nothing. At 900 km/h, a plane reaches the other side of the world in about 22 hours. So use two rules:</p>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">How strong is it?</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><th scope="row">Two cities, too far apart for the time</th><td>Strong. Nobody can travel that fast</td><td>Alert at once, with Rule 2</td></tr>
+<tr><th scope="row">Four or more cities in two days</th><td>Weak. It may be a truck driver, or a holiday</td><td>Don't alert on this alone. Alert if a second sign is there, such as a new device or a high amount</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Cypher · Many cities in two days <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (c:Card)-[:MADE]-&gt;(p:Payment)-[:AT]-&gt;(s:Shop)
+WHERE NOT p.online AND p.at &gt;= localdatetime() - duration('P2D')
+WITH c, collect(DISTINCT s.city) AS cities
+WHERE size(cities) &gt;= 4
+RETURN c.id AS card, cities;</code></pre></div>
+<p>Both rules count only payments <strong>in person</strong>. The city of a web shop doesn't tell you where the customer is.</p>
 <p><strong>Rule 3 · Have other cards disputed payments on this device?</strong></p>
 <div class="snippet"><div class="snippet-head"><span>Cypher · A device linked to disputed payments <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND $ids AS id
 MATCH (c:Card)-[:MADE]-&gt;(p:Payment {id: id})-[:ON]-&gt;(d:OnlineDevice)
@@ -3270,6 +3315,81 @@ S-52 Gift Card Hut   one device, many people   6 people use one device, and pay 
 <tr><th scope="row">Warn the customer, or block the <strong>next</strong> payment</th><td>The Spark stream above</td><td>Seconds: the wait for the next batch, plus the work. In the lab, a tiny batch took 0.1 to 0.5 seconds</td></tr>
 <tr><th scope="row">Stop <strong>this</strong> payment, while the customer waits</th><td>A small service that asks the graph directly, as in <a href="#g101-check">the payment check</a></td><td>Milliseconds. Spark isn't made for this</td></tr>
 </tbody></table>
+<h4 id="g101-cards-flag">Step 5: mark a risky shop or device, and ask the customer</h4>
+<p><strong>In short:</strong> yes, put a mark on the shop or device node. A daily job sets it. Each new payment looks for it. If it is there, save an alert, and another program sends the SMS. Neo4j doesn't send messages.</p>
+<pre class="explain-out" tabindex="0">each day      disputes ------&gt; mark the shop or device
+each payment  payment -------&gt; marked? --yes--&gt; alert --&gt; SMS: "Was this you?"
+the answer    YES or NO -----&gt; close the alert, or block the card</pre>
+<p>Rule 3 above counts the disputes again for each payment. With a mark, the live check reads only one property. That is faster, and it works for shops, too.</p>
+<p><strong>Try it.</strong> At a small radio shop, 6 of 12 cards have a dispute. At a big mall, it is 6 of 100. Four of the mall's bad payments came from one tablet:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 1. Two shops and a tablet <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND [['try-Radio', 12], ['try-Mall', 100]] AS row
+UNWIND range(1, row[1]) AS i
+MERGE (s:Shop {id: row[0]})
+MERGE (c:Card {id: row[0] + '-card-' + i})
+MERGE (p:Payment {id: row[0] + '-pay-' + i})
+  SET p.at = localdatetime() - duration('P20D'),
+      p.disputed_on = CASE WHEN i &lt;= 6 THEN date() - duration('P5D') END
+MERGE (c)-[:MADE]-&gt;(p)
+MERGE (p)-[:AT]-&gt;(s)
+FOREACH (x IN CASE WHEN row[0] = 'try-Mall' AND i &lt;= 4 THEN [1] ELSE [] END |
+  MERGE (d:OnlineDevice {id: 'try-Tablet'})
+  MERGE (p)-[:ON]-&gt;(d));</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 2. Each day: set the mark <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (x:Shop|OnlineDevice)&lt;-[:AT|ON]-(p:Payment)&lt;-[:MADE]-(c:Card)
+WHERE p.at &gt;= localdatetime() - duration('P60D')
+  AND x.id STARTS WITH 'try-'     // only for practice
+WITH x, count(DISTINCT c) AS cards,
+     count(DISTINCT CASE WHEN p.disputed_on IS NOT NULL THEN c END) AS disputed
+WHERE disputed &gt;= 3 AND disputed &gt;= 0.1 * cards
+SET x.risk_until = date() + duration('P30D'),
+    x.risk_reason = disputed + ' of ' + cards + ' cards have a dispute'
+RETURN x.id AS marked, x.risk_reason AS reason
+ORDER BY marked;</code></pre></div>
+<pre class="explain-out" tabindex="0">marked      reason
+try-Radio   6 of 12 cards have a dispute
+try-Tablet  4 of 4 cards have a dispute</pre>
+<p>The mall isn't marked: 6 of 100 is less than 10%. The mark is a <strong>date</strong>, not only "yes". If the disputes stop, the job doesn't renew it, and it ends by itself.</p>
+<p>Now three new payments arrive. Ana pays at the radio shop. Ben pays at the mall, from the tablet. Cara pays at the mall, in person:</p>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 3. Three new payments <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND [['Ana', 'try-Radio', null], ['Ben', 'try-Mall', 'try-Tablet'], ['Cara', 'try-Mall', null]] AS row
+MATCH (s:Shop {id: row[1]})
+MERGE (c:Card {id: 'try-' + row[0]})
+MERGE (p:Payment {id: 'try-new-' + row[0]}) SET p.at = localdatetime()
+MERGE (c)-[:MADE]-&gt;(p)
+MERGE (p)-[:AT]-&gt;(s)
+WITH p, row WHERE row[2] IS NOT NULL
+MATCH (d:OnlineDevice {id: row[2]})
+MERGE (p)-[:ON]-&gt;(d);</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 4. Each payment: is the shop or device marked? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">UNWIND ['try-new-Ana', 'try-new-Ben', 'try-new-Cara'] AS id     // at work: $ids
+MATCH (c:Card)-[:MADE]-&gt;(p:Payment {id: id})-[:AT|ON]-&gt;(x)
+WHERE x.risk_until &gt;= date()
+MERGE (a:Alert {key: p.id + ' / risky place'})
+  ON CREATE SET a.rule = 'risky place', a.status = 'new',
+                a.reason = x.id + ': ' + x.risk_reason
+MERGE (a)-[:ABOUT]-&gt;(c)
+RETURN c.id AS card, a.reason AS reason
+ORDER BY card;</code></pre></div>
+<pre class="explain-out" tabindex="0">card     reason
+try-Ana  try-Radio: 6 of 12 cards have a dispute
+try-Ben  try-Tablet: 4 of 4 cards have a dispute</pre>
+<p>Cara gets no alert. The key contains the payment, so the same payment never makes two alerts. In the lab, this query would be one more rule in <code>on_batch</code>.</p>
+<p><strong>Send the SMS.</strong> A small program reads the new alerts and calls an SMS service, such as Amazon SNS or Twilio. <strong>This part wasn't tested here</strong>, because it needs your own account:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Ask the customer</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">new = run("MATCH (a:Alert {rule: 'risky place', status: 'new'})-[:ABOUT]-&gt;(c:Card) RETURN a.key AS key, c.id AS card")
+for alert in new.to_dict("records"):
+    phone = phone_of(alert["card"])          # from your customer system, not from the graph
+    sns.publish(PhoneNumber=phone, Message="Did you just use your card? Reply YES or NO.")
+    run("MATCH (a:Alert {key: $key}) SET a.status = 'asked'", key=alert["key"])</code></pre></div>
+<table class="three"><thead><tr><th scope="col">The answer</th><th scope="col">What to do</th><th scope="col">What the graph learns</th></tr></thead><tbody>
+<tr><th scope="row">NO</th><td>Block the card, and open a case</td><td>Set <code>disputed_on</code> on the payment. The next daily job counts it</td></tr>
+<tr><th scope="row">YES</th><td>Close the alert</td><td>Save "false alarm". Too many of them? The limits are too low</td></tr>
+<tr><th scope="row">No answer</th><td>Decide by the amount: wait, or hold the next payment</td><td>Nothing yet</td></tr>
+</tbody></table>
+<div class="callout warn" role="note"><p><strong>Watch out</strong></p>
+<ul>
+  <li><strong>An SMS doesn't stop the payment.</strong> To stop it, check the mark <em>before</em> you approve, as in <a href="#g101-check">the payment check</a>.</li>
+  <li><strong>Don't name the shop as a thief.</strong> It may be a victim, too. Ask only about the payment.</li>
+  <li><strong>Copied cards need another rule.</strong> At Corner Fuel, the disputes are at <em>other</em> shops, so this job doesn't mark it. Set the mark from the <a href="#g101-cards-daily">copied-card alert</a>.</li>
+</ul></div>
+<div class="snippet"><div class="snippet-head"><span>Cypher · 5. Clean up <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="cypher">MATCH (a:Alert) WHERE a.key STARTS WITH 'try-' DETACH DELETE a;
+MATCH (n:Card|Shop|Payment|OnlineDevice) WHERE n.id STARTS WITH 'try-' DETACH DELETE n;</code></pre></div>
 <h4>Use real S3 and a real stream</h4>
 <p>Only the first lines change. The rest of the job stays the same. <strong>These lines weren't tested here</strong>, because they need your own account:</p>
 <div class="snippet"><div class="snippet-head"><span>Python · From files that keep arriving in S3</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">payments = (spark.readStream.schema(PAYMENT)
@@ -3924,6 +4044,7 @@ RETURN a.id, b.id</pre><p><code>a.id &lt; b.id</code> gives each pair once.</p><
 <details><summary>What is the difference between WHERE and HAVING in Cypher?</summary><p>There is no HAVING. You group in <code>WITH</code>, and a <code>WHERE</code> after it filters the groups.</p></details>
 <details><summary>How do you keep the feature store and the live check in step?</summary><p>Define each feature once, in one query or file. Save values with their date and version. In training, use the saved values as of that day. Compare a sample of live values with the table each day.</p></details>
 <details><summary>How do you know that the graph is worth its cost?</summary><p>Compare on the same cases and the same days: the rules you have today, the model without the graph, and the model with it. Count the frauds found for the number of cases the team can check.</p></details>
+<details><summary>How do you keep a sliding window of 7 days in a graph?</summary><p>Save the time on each payment, with an index. Every query filters on the last 7 days, so the answer is exact. A scheduled job deletes older payments in batches, so the graph stays small. The full history stays in the data lake. <a href="#g101-expire">See the example</a>.</p></details>
 <details><summary>How do you explain an alert?</summary><p>Show the path: "this customer uses the same device as three confirmed frauds, and joined in the same week". A picture of five nodes is often clearer than a score.</p></details>
 <h3 id="g101-tasks">Practice tasks</h3>
 <p class="tip"><strong>More data to play with:</strong> type <code>:guide movies</code> in Neo4j Browser for a small graph of films and actors. Neo4j has <a href="https://neo4j.com/docs/getting-started/appendix/example-data/">more examples</a>, such as a shop and a recommendation graph. Load them into an empty database.</p>
