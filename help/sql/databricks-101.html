@@ -118,6 +118,12 @@
   .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .figs .diagram { margin-block: .9rem 0; }
   @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+
+  table.three.glossary th { white-space: normal; overflow-wrap: normal; }
+  @media (max-width: 600px) {
+    #db101-practice table.three th:first-child { width: 33%; overflow-wrap: normal; hyphens: manual; }
+    #db101-practice table.three th, #db101-practice table.three td { padding: 7px 6px; font-size: 14px; }
+  }
 </style>
 <style id="ux-css">
 /* ---- Shared site layer: site tabs, one topic at a time, previous/next, at-a-glance, smart search ---- */
@@ -287,11 +293,12 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <p>Do it yourself</p>
     <a href="#db101-usecases">12 · Build a small project, step by step</a>
     <a href="#db101-more">13 · Four more everyday tasks</a>
+    <a href="#db101-scripts">14 · Everyday scripts</a>
     <p>Review</p>
-    <a href="#db101-refresher">14 · Refresher: what changed, and common mistakes</a>
-    <a href="#db101-practice">15 · Practice, videos, and glossary</a>
+    <a href="#db101-refresher">15 · Refresher: what changed, and common mistakes</a>
+    <a href="#db101-practice">16 · Practice, videos, and glossary</a>
     <p>Say it</p>
-    <a href="#explain-aloud">16 · Explain it aloud</a>
+    <a href="#explain-aloud">17 · Explain it aloud</a>
     <p>More</p>
     <a href="./pyspark-101.html">PySpark 101 →</a>
     <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Guide →</a>
@@ -314,7 +321,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Job</th><td>Work that runs on a schedule, and tells you if it fails</td><td>Every day at 6:00</td></tr>
 </tbody></table>
 <h3 id="db101-paths">What should I read?</h3>
-<p><strong>New to Databricks? Follow these six steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
+<p><strong>New to Databricks? Follow these seven steps, in this order.</strong> At the end, you can load, clean, and show your own data:</p>
 <ol>
   <li><a href="#db101-why">Why a lakehouse.</a> What problem does Databricks solve?</li>
   <li><a href="#db101-free">Get a free account</a>, and <a href="#db101-first-query">run your first query.</a></li>
@@ -322,6 +329,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
   <li><a href="#db101-medallion">Bronze, Silver, Gold.</a> Follow one order from raw data to a report.</li>
   <li><a href="#db101-usecases">Build a small project</a>, use cases 1 to 5. Two small files become a chart that updates every day.</li>
   <li><a href="#db101-starter">Use your own data.</a> A short notebook to copy, with five parts to change.</li>
+  <li><a href="#db101-scripts">Everyday scripts.</a> Remove duplicates, undo a mistake, find a failed job. Copy one when you need it. Then test yourself with the <a href="#db101-exercises">exercises</a>.</li>
 </ol>
 <p><strong>The shop appears in two separate exercises.</strong> Topics 1 to 11 explain the ideas with four orders, in tables such as <code>shop.silver.orders</code>. In topics 12 and 13 you load your own two files, into new tables in <code>workspace.shop_demo</code>.</p>
 <p><strong>Come back for the rest when you need it:</strong></p>
@@ -372,6 +380,24 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-cost" data-search="cost dbu bill expensive">Find out what costs money</a></th><td><code>Compute table</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc-errors" data-search="error failed fix problem">Fix an error in the project</a></th><td><code>Error table</code></td></tr>
 <tr><th scope="row"><a href="#db101-names" data-search="renamed delta live tables dlt workflows lakeflow">Find the new name of an old product</a></th><td><code>Old and new names</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-dedupe" data-search="duplicate rows remove double">Remove duplicate rows</a></th><td><code>row_number + INSERT OVERWRITE</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-fix" data-search="wrong value update undo restore">Correct a few rows, and undo it</a></th><td><code>UPDATE, RESTORE</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-checks" data-search="data quality test null unique">Check a table for bad data</a></th><td><code>count_if + UNION ALL</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-backfill" data-search="backfill reload day range">Build old days again</a></th><td><code>REPLACE WHERE</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-columns" data-search="add column rename drop column mapping">Add, rename, or remove a column</a></th><td><code>ALTER TABLE</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-forget" data-search="gdpr privacy delete person purge vacuum">Delete a person's data for good</a></th><td><code>DELETE, REORG, VACUUM</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-json" data-search="json nested explode array">Read JSON with a list inside</a></th><td><code>from_json + explode</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-find" data-search="find column which table who uses">Find a column, and who uses a table</a></th><td><code>information_schema, lineage</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-failed" data-search="failed jobs last night error monitoring">See which jobs failed</a></th><td><code>system.lakeflow</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-cost" data-search="cost per job dbu bill expensive">See what each job costs</a></th><td><code>system.billing</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-slow" data-search="slow query history performance spill">Find the slowest queries</a></th><td><code>system.query.history</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-project" data-search="new project catalog grants setup">Set up a new project</a></th><td><code>CREATE CATALOG + GRANT</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-clone" data-search="test copy clone production">Make a test copy of a table</a></th><td><code>SHALLOW CLONE</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-deploy" data-search="deploy release bundle ci cd git">Release a change</a></th><td><code>databricks bundle deploy</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-many" data-search="many tables loop python load">Load many tables with one script</a></th><td><code>for … saveAsTable</code></td></tr>
+<tr><th scope="row"><a href="#db101-s-api" data-search="api rest request secret token">Read data from a web service</a></th><td><code>requests + secrets</code></td></tr>
+<tr><th scope="row"><a href="#db101-from-snowflake" data-search="snowflake migrate difference">Move from Snowflake</a></th><td><code>Names compared</code></td></tr>
+<tr><th scope="row"><a href="#db101-exercises" data-search="exercise practice tasks solutions">Practise with small exercises</a></th><td><code>Eight exercises</code></td></tr>
 <tr><th scope="row"><a href="#explain-aloud" data-search="speak spoken answer practice questions follow-up explain mock">Practice explaining it aloud</a></th><td><code>Five questions</code></td></tr>
 </tbody></table>
 </section>
@@ -595,6 +621,30 @@ display(top_pickups)</code></pre></div>
 <tr><td><code>ORDER BY amount</code></td><td><code>NULL</code> comes first</td><td>PostgreSQL and Oracle put it last. Add <code>NULLS LAST</code></td></tr>
 <tr><td><code>SELECT TOP 2</code>, <code>[name]</code></td><td>syntax error</td><td>Write <code>LIMIT 2</code>, and <code>`name`</code> with backticks</td></tr>
 </tbody></table>
+<h3 id="db101-from-snowflake">If you come from Snowflake</h3>
+<p>The ideas are close, and most of your SQL runs. <code>QUALIFY</code>, <code>ILIKE</code>, <code>::</code>, <code>IFF</code>, and <code>GROUP BY ALL</code> work here, too. The names change:</p>
+<table class="three"><thead><tr><th scope="col">In Snowflake</th><th scope="col">On Databricks</th><th scope="col">What is different</th></tr></thead><tbody>
+<tr><th scope="row">Database, schema, table</th><td>Catalog, schema, table</td><td>Same three parts</td></tr>
+<tr><th scope="row">Warehouse</th><td><a href="#db101-bi">SQL warehouse</a> for SQL. Other <a href="#db101-compute">compute</a> for Python and jobs</td><td>Size and clusters work in the same way</td></tr>
+<tr><th scope="row">Credit</th><td>DBU</td><td>With classic compute, your cloud provider also bills the machines</td></tr>
+<tr><th scope="row">Stage</th><td><a href="#db101-managed">Volume</a></td><td>You see the files under a path, <code>/Volumes/…</code></td></tr>
+<tr><th scope="row"><code>COPY INTO</code>, Snowpipe</th><td><code>COPY INTO</code>, <a href="#db101-auto-loader">Auto Loader</a></td><td>Auto Loader runs in your job or pipeline</td></tr>
+<tr><th scope="row">Stream, task, and <code>MERGE</code></th><td><a href="#db101-pipelines">Pipeline</a> with AUTO CDC</td><td>For fixed times, a <a href="#db101-jobs">job</a></td></tr>
+<tr><th scope="row">Dynamic table</th><td>Materialized view, or streaming table</td><td>See <a href="#db101-which-table">four kinds of tables</a></td></tr>
+<tr><th scope="row"><code>AT (OFFSET => …)</code></th><td><code>VERSION AS OF</code>, <code>TIMESTAMP AS OF</code></td><td>7 days by default. There is no Fail-safe after it</td></tr>
+<tr><th scope="row">Zero-copy clone</th><td><code>SHALLOW CLONE</code></td><td>You clone a table, not a whole database. See <a href="#db101-s-clone">test copy</a></td></tr>
+<tr><th scope="row">Micro-partitions, clustering key</th><td>Files, <a href="#db101-layout">liquid clustering</a></td><td>The files are in open formats, often in your own bucket</td></tr>
+<tr><th scope="row">Role</th><td><a href="#db101-grants">Group</a></td><td>A person has all rights of all their groups at the same time. You don't switch roles</td></tr>
+<tr><th scope="row">Masking policy, row access policy</th><td><a href="#db101-mask">Column mask, row filter</a></td><td>A function, connected to the table</td></tr>
+<tr><th scope="row"><code>ACCOUNT_USAGE</code></th><td><a href="#db101-s-operate">System tables</a></td><td>In the catalog <code>system</code></td></tr>
+</tbody></table>
+<p><strong>Three traps for your SQL:</strong></p>
+<ul>
+  <li><code>"name"</code> in double quotes is a <strong>text</strong> here, not a column. For a column, use backticks: <code>`name`</code>.</li>
+  <li><code>DATEADD('day', 1, d)</code> becomes <code>dateadd(DAY, 1, d)</code>, without quotes.</li>
+  <li><code>ORDER BY</code> puts <code>NULL</code> first. Snowflake puts it last. Add <code>NULLS LAST</code>.</li>
+</ul>
+<p>The other way round? The <a href="./snowflake-guide.html#from-other-db">Snowflake guide</a> has a table like this one.</p>
 <h3 id="db101-from-pyspark">If you come from PySpark elsewhere</h3>
 <p>For example from your own computer, Amazon EMR, or AWS Glue. The DataFrame code is the same. What is around it changes:</p>
 <table class="three"><thead><tr><th scope="col">You may expect</th><th scope="col">On Databricks</th><th scope="col">What to do</th></tr></thead><tbody>
@@ -1080,6 +1130,10 @@ SELECT current_catalog(), current_schema();
 SELECT * FROM orders;          -- means shop.silver.orders</code></pre></div>
 <p class="tip">This is handy while you explore. In jobs, write the full name, so the code can't read the wrong table.</p>
 <h3 id="db101-grants">Give a team access</h3>
+<figure class="diagram">
+<svg viewBox="0 0 400 116" width="560" height="162" style="max-width:100%;height:auto" role="img" aria-label="Three doors, one after the other. USE CATALOG opens the catalog shop. USE SCHEMA opens the schema gold. SELECT lets you read the rows of the table." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="2" y="16" width="112" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="58.0" y="38.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">USE CATALOG</text><text x="58.0" y="53.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">opens shop</text><path d="M114 41L142 41" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M142 41L135.7 38.0L135.7 44.0Z" fill="#4b5973"/><rect x="144" y="16" width="112" height="50" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="200.0" y="38.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">USE SCHEMA</text><text x="200.0" y="53.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">opens shop.gold</text><path d="M256 41L284 41" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M284 41L277.7 38.0L277.7 44.0Z" fill="#4b5973"/><rect x="286" y="16" width="112" height="50" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="342.0" y="38.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">SELECT</text><text x="342.0" y="53.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">reads the rows</text><text x="58" y="88" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">door 1</text><text x="200" y="88" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">door 2</text><text x="342" y="88" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">the data</text></svg>
+<figcaption>Three rights, one after the other. If one is missing, the person sees a permission error.</figcaption>
+</figure>
 <div class="snippet"><div class="snippet-head"><span>SQL · Let analysts read the Gold tables <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">GRANT USE CATALOG ON CATALOG shop      TO `analysts`;
 GRANT USE SCHEMA  ON SCHEMA  shop.gold TO `analysts`;
 GRANT SELECT      ON SCHEMA  shop.gold TO `analysts`;
@@ -1376,6 +1430,10 @@ def daily_revenue():
 <tr><th scope="row">A result that comes from other tables</th><td>Materialized view</td><td>Daily revenue</td></tr>
 </tbody></table>
 <p><strong>Example: the same file, run twice by mistake.</strong> With <code>INSERT INTO</code>, every row is there twice. With <code>INSERT OVERWRITE</code>, <code>REPLACE WHERE</code>, or <code>MERGE</code> on the key, the table is the same as after the first run. Choose one of these when a job may be started again.</p>
+<figure class="diagram">
+<svg viewBox="0 0 400 150" width="560" height="210" style="max-width:100%;height:auto" role="img" aria-label="The table has one block for each day, 1 to 4 March. REPLACE WHERE takes out the block of 3 March and puts in a new one, in one step. The other days are not touched." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="2" y="20" width="90" height="40" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="47.0" y="44.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">March 1</text><rect x="104" y="20" width="90" height="40" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="149.0" y="44.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">March 2</text><rect x="308" y="20" width="90" height="40" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="353.0" y="44.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">March 4</text><rect x="206" y="20" width="90" height="40" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="251.0" y="37.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">March 3</text><text x="251.0" y="52.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">wrong</text><rect x="206" y="94" width="90" height="40" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="251.0" y="111.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">March 3</text><text x="251.0" y="126.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">new and right</text><path d="M251 94L251 64" stroke="#2e8b57" stroke-width="2" fill="none"/><path d="M251 64L248.0 70.3L254.0 70.3Z" fill="#2e8b57"/><text x="196" y="118" font-size="11" font-weight="700" text-anchor="end" fill="#2e8b57">swapped in one step</text></svg>
+<figcaption>Only the day that you name is replaced. Run it again, and the result is the same.</figcaption>
+</figure>
 <div class="callout warn"><p><strong>Watch out:</strong> <code>REPLACE WHERE</code> deletes the rows that match your condition and then adds the new ones. If a new row doesn't match the condition, the command normally stops and changes nothing. If your file for March has only half of March, the other half is gone.</p></div>
 <h3 id="db101-choose-silver">MERGE, AUTO CDC, or materialized view?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose AUTO CDC for changes, and a materialized view for results.</strong> Write your own MERGE only if neither fits.</p></div>
@@ -1997,6 +2055,10 @@ SELECT * FROM workspace.shop_demo.city_state ORDER BY city_id;</code></pre></div
 <tr><th scope="row">Good</th><td>Simple, small, easy to join</td><td>Answers "what was true on that day?"</td></tr>
 <tr><th scope="row">Less good</th><td>Old reports can change</td><td>More rows, and joins need the date</td></tr>
 </tbody></table>
+<figure class="diagram">
+<svg viewBox="0 0 400 190" width="560" height="266" style="max-width:100%;height:auto" role="img" aria-label="Time runs from January to May. With SCD1 there is one row for Ana, Denver, for the whole time, so both sales count for Denver. With SCD2 there are two rows: Austin until 10 March and Denver after it, so the February sale of 100 dollars counts for Austin and the April sale of 50 dollars counts for Denver." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><text x="4" y="58" font-size="12" font-weight="700" text-anchor="start" fill="#20283a">SCD1</text><rect x="60" y="38" width="330" height="32" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="232" y="58" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Denver</text><text x="4" y="112" font-size="12" font-weight="700" text-anchor="start" fill="#20283a">SCD2</text><rect x="60" y="92" width="170" height="32" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="100" y="112" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Austin</text><rect x="232" y="92" width="158" height="32" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="268" y="112" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Denver</text><path d="M155 26V134" stroke="#2e8b57" stroke-width="2" stroke-dasharray="4 3"/><path d="M310 26V134" stroke="#2e8b57" stroke-width="2" stroke-dasharray="4 3"/><text x="155" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">sale: $100</text><text x="310" y="18" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">sale: $50</text><text x="155" y="150" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">February 10</text><text x="231" y="166" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">March 10: Ana moves</text><text x="310" y="150" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">April 5</text><path d="M231 126V154" stroke="#4b5973" stroke-width="1.5"/></svg>
+<figcaption>Follow a green line down. In SCD1 it always meets Denver. In SCD2 it meets the city of that day.</figcaption>
+</figure>
 <ol><li>Make both customer tables, the updates, and Ana's two sales.</li></ol>
 <div class="snippet"><div class="snippet-head"><span>SQL · Example data for SCD1 and SCD2 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- The same two customers in both tables
 CREATE OR REPLACE TABLE workspace.shop_demo.customers_scd1 AS
@@ -2232,8 +2294,452 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 
 </section>
 
+<section id="db101-scripts">
+<h2><span class="num">14 ·</span> Everyday scripts</h2>
+<div class="glance"><p><strong>In short:</strong> copy a script, change the names, and run it in a development catalog first. Look at the rows before you change them, and note the version of the table.</p><p><strong>Think of it as:</strong> a toolbox. You don't learn it by heart. You know what is in it.</p></div>
+<nav class="section-links" aria-label="In this section"><a href="#db101-s-day">A normal day</a> · <a href="#db101-s-setup">Practice data</a> · <a href="#db101-s-correct">Check and correct</a> · <a href="#db101-s-questions">Questions</a> · <a href="#db101-s-change">Change a table</a> · <a href="#db101-s-operate">Look around: failures, cost, speed</a> · <a href="#db101-s-team">Projects and copies</a> · <a href="#db101-s-release">Release and load</a></nav>
+
+<h3 id="db101-s-day">A normal day, and where to look</h3>
+<table class="three"><thead><tr><th scope="col">When</th><th scope="col">The question</th><th scope="col">Use</th></tr></thead><tbody>
+<tr><th scope="row">09:00</th><td>Did the jobs run last night?</td><td><a href="#db101-s-failed">Failed jobs</a>, then <strong>Repair run</strong> in the <a href="#db101-jobs">job</a></td></tr>
+<tr><th scope="row">09:15</th><td>Is the new data good?</td><td><a href="#db101-s-checks">Check a table</a></td></tr>
+<tr><th scope="row">09:30</th><td>An order is there twice</td><td><a href="#db101-s-dedupe">Remove duplicates</a></td></tr>
+<tr><th scope="row">10:00</th><td>"The dashboard is slow today"</td><td><a href="#db101-s-slow">Slowest queries</a>, and <a href="#db101-slow-dash">what to check</a></td></tr>
+<tr><th scope="row">11:00</th><td>A new question from the business</td><td><a href="#db101-s-windows">Running totals</a>, <a href="#db101-s-json">JSON</a>, <a href="#db101-s-short">shortcuts</a></td></tr>
+<tr><th scope="row">13:00</th><td>The source has a new column</td><td><a href="#db101-s-columns">Add a column</a>, then <a href="#db101-s-backfill">build old days again</a></td></tr>
+<tr><th scope="row">14:00</th><td>"Where did this customer live in March?"</td><td><a href="#db101-uc8">Keep history with SCD2</a></td></tr>
+<tr><th scope="row">15:00</th><td>"I can't see the table"</td><td><a href="#db101-grants">Check the three rights</a></td></tr>
+<tr><th scope="row">16:00</th><td>Release a change</td><td><a href="#db101-s-deploy">Deploy a bundle</a></td></tr>
+<tr><th scope="row">Once a month</th><td>What did all this cost?</td><td><a href="#db101-s-cost">Cost of each job</a></td></tr>
+<tr><th scope="row">Any time</th><td>Oh no, I changed the wrong rows</td><td><a href="#db101-s-fix">Undo it</a>. Do it the same day</td></tr>
+</tbody></table>
+
+<h3 id="db101-s-setup">Practice data for this topic</h3>
+<p>Run this once. Order 2 is there twice, because its amount changed. If your catalog isn't called <code>workspace</code>, change the name everywhere.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Six rows to practise with <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE SCHEMA IF NOT EXISTS workspace.scripts_lab;
+
+CREATE OR REPLACE TABLE workspace.scripts_lab.sales AS
+SELECT * FROM VALUES
+  (1, 'Ana', DATE'2026-03-01', 100.00, 'paid', TIMESTAMP'2026-03-01 08:00:00'),
+  (2, 'Ben', DATE'2026-03-01',  80.00, 'paid', TIMESTAMP'2026-03-01 08:00:00'),
+  (2, 'Ben', DATE'2026-03-01',  85.00, 'paid', TIMESTAMP'2026-03-02 08:00:00'),  -- order 2 again, with a new amount
+  (3, 'Ana', DATE'2026-03-02',  40.00, 'open', TIMESTAMP'2026-03-02 08:00:00'),
+  (4, 'Cy',  DATE'2026-03-04',  60.00, 'paid', TIMESTAMP'2026-03-04 08:00:00'),
+  (5, 'Ana', DATE'2026-03-05',  50.00, 'paid', TIMESTAMP'2026-03-05 08:00:00')
+  AS s(order_id, customer, order_date, amount, status, loaded_at);</code></pre></div>
+
+<h3 id="db101-s-correct">Check and correct data</h3>
+<h4 id="db101-s-checks">Check a table: one line for each rule</h4>
+<p>Run it after each load. Every rule counts its problems, so 0 is always good. Add your own rules in the same way.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Five checks in one result <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH checks AS (
+  SELECT 'table is empty' AS check_name, if(count(*) = 0, 1, 0) AS problems FROM workspace.scripts_lab.sales
+  UNION ALL
+  SELECT 'key is missing',     count_if(order_id IS NULL)               FROM workspace.scripts_lab.sales
+  UNION ALL
+  SELECT 'key is there twice', count(*) - count(DISTINCT order_id)      FROM workspace.scripts_lab.sales
+  UNION ALL
+  SELECT 'amount below 0',     count_if(amount &lt; 0)                     FROM workspace.scripts_lab.sales
+  UNION ALL
+  SELECT 'unknown status',     count_if(status NOT IN ('paid', 'open')) FROM workspace.scripts_lab.sales
+)
+SELECT check_name, problems, if(problems = 0, 'ok', 'LOOK') AS result
+FROM checks
+ORDER BY problems DESC, check_name;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|check_name        |problems|result|
+|key is there twice|1       |LOOK  |
+|amount below 0    |0       |ok    |
+|key is missing    |0       |ok    |
+|table is empty    |0       |ok    |
+|unknown status    |0       |ok    |</pre>
+<p>To stop a job when a rule breaks, use <a href="#db101-check"><code>assert_true</code></a>. In a pipeline, use <a href="#db101-expect">expectations</a>.</p>
+<h4 id="db101-s-dedupe">Remove duplicate rows, and keep the newest</h4>
+<p>Use it when the same file was loaded twice, or when a source sends every change as a new row.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Look, note the version, keep the newest <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- 1. Which keys are there more than once?
+SELECT order_id, count(*) AS copies
+FROM workspace.scripts_lab.sales
+GROUP BY order_id
+HAVING count(*) &gt; 1;
+
+-- 2. Note the newest version number. It is your way back
+DESCRIBE HISTORY workspace.scripts_lab.sales LIMIT 1;
+
+-- 3. Keep only the newest row for each key
+INSERT OVERWRITE workspace.scripts_lab.sales
+SELECT * EXCEPT (rn)
+FROM (
+  SELECT *, row_number() OVER (PARTITION BY order_id ORDER BY loaded_at DESC) AS rn
+  FROM workspace.scripts_lab.sales
+)
+WHERE rn = 1;
+
+SELECT order_id, amount FROM workspace.scripts_lab.sales ORDER BY order_id;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|order_id|amount|
+|1       |100.00|
+|2       |85.00 |   &lt;- the newest one
+|3       |40.00 |
+|4       |60.00 |
+|5       |50.00 |</pre>
+<p>Something wrong? <code>RESTORE TABLE … TO VERSION AS OF</code> and your number brings the old rows back.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> this repairs the table once. Find out why the rows came twice, and use <a href="#db101-uc3">MERGE</a> in the load. Then they can't come back.</p></div>
+<h4 id="db101-s-fix">Correct a few rows, and undo it if you were wrong</h4>
+<p>Use it when somebody asks you to change data by hand.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Look, note the version, change, check <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- 1. Look first. Use the same WHERE as in the UPDATE
+SELECT * FROM workspace.scripts_lab.sales WHERE order_id = 3;
+
+-- 2. Note the newest version number
+DESCRIBE HISTORY workspace.scripts_lab.sales LIMIT 1;
+
+-- 3. Change it, and check
+UPDATE workspace.scripts_lab.sales SET status = 'paid' WHERE order_id = 3;
+SELECT status, count(*) AS orders FROM workspace.scripts_lab.sales GROUP BY status;</code></pre></div>
+<p>Step 1 shows one row. After the change, there are 5 paid orders and no open ones. A different number? Then go back:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Undo <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- CHANGE the number: the version from step 2
+RESTORE TABLE workspace.scripts_lab.sales TO VERSION AS OF 1;</code></pre></div>
+<div class="callout warn"><p><strong>Watch out:</strong> others see your change at once. There is no <code>ROLLBACK</code> after a single <code>UPDATE</code>. And <code>RESTORE</code> also takes away what others wrote after you. So look at <code>DESCRIBE HISTORY</code> again before you run it.</p></div>
+<p>Correct the source as well, or the next load brings the old value back.</p>
+
+<h3 id="db101-s-questions">Answer common questions</h3>
+<h4 id="db101-s-windows">Running total, and days since the last order</h4>
+<p>Use it for "how much so far?" and "how long ago?". A window function looks at other rows, and still keeps every row.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Total so far, and days between orders <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT customer, order_date, amount,
+       sum(amount) OVER (PARTITION BY customer ORDER BY order_date
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_so_far,
+       datediff(order_date, lag(order_date) OVER (PARTITION BY customer ORDER BY order_date)) AS days_since_last
+FROM workspace.scripts_lab.sales
+ORDER BY customer, order_date;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|customer|order_date|amount|total_so_far|days_since_last|
+|Ana     |2026-03-01|100.00|100.00      |NULL           |
+|Ana     |2026-03-02|40.00 |140.00      |1              |
+|Ana     |2026-03-05|50.00 |190.00      |3              |
+|Ben     |2026-03-01|85.00 |85.00       |NULL           |
+|Cy      |2026-03-04|60.00 |60.00       |NULL           |</pre>
+<h4 id="db101-s-json">Read JSON that has a list inside</h4>
+<p>Use it for answers from web services, and for events. <code>from_json</code> gives the text a shape. <code>explode</code> makes one row for each item of the list.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · One row for each item <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH arrived AS (
+  SELECT '{"order_id": 9, "customer": {"name": "Eva", "city": "Reno"},
+           "items": [{"sku": "cup", "qty": 2}, {"sku": "tea", "qty": 1}]}' AS body
+),
+typed AS (
+  SELECT from_json(body, 'order_id INT, customer STRUCT&lt;name: STRING, city: STRING&gt;,
+                          items ARRAY&lt;STRUCT&lt;sku: STRING, qty: INT&gt;&gt;') AS o
+  FROM arrived
+)
+SELECT o.order_id, o.customer.city AS city, item.sku, item.qty
+FROM typed
+LATERAL VIEW explode(o.items) AS item;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|order_id|city|sku|qty|
+|9       |Reno|cup|2  |
+|9       |Reno|tea|1  |</pre>
+<p>Does the shape of the JSON change often? Store it as <a href="https://docs.databricks.com/aws/en/semi-structured/variant">VARIANT</a> with <code>parse_json</code>. You can then read it with a path, such as <code>body:customer.city::STRING</code>.</p>
+<h4 id="db101-s-short">Shortcuts that save typing</h4>
+<p>Six small things that experienced people use every day:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Six shortcuts <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- Group by every column that isn't summed
+SELECT customer, status, sum(amount) AS total FROM workspace.scripts_lab.sales GROUP BY ALL ORDER BY ALL;
+
+-- All columns, except one
+SELECT * EXCEPT (loaded_at) FROM workspace.scripts_lab.sales;
+
+-- The status of each customer's newest order, without a window function
+SELECT customer, max_by(status, order_date) AS last_status FROM workspace.scripts_lab.sales GROUP BY customer;
+
+-- Count two things in one query
+SELECT count(*) AS orders, count(*) FILTER (WHERE amount &gt;= 60) AS large_orders FROM workspace.scripts_lab.sales;
+
+-- Reuse a name that you made one line above
+SELECT amount * 0.08 AS tax, amount + tax AS with_tax FROM workspace.scripts_lab.sales;
+
+-- One column for each status
+SELECT * FROM (SELECT customer, status, amount FROM workspace.scripts_lab.sales)
+PIVOT (sum(amount) FOR status IN ('paid', 'open'));</code></pre></div>
+<p>On Databricks, you can also filter on a window function without a subquery: <code>QUALIFY row_number() OVER (…) = 1</code>.</p>
+
+<h3 id="db101-s-change">Change a table</h3>
+<h4 id="db101-s-backfill">Build old days again</h4>
+<p>Use it when a rule changed, or some days are wrong. The old rows of these days go, and the new ones come, <strong>in one step</strong>.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Replace a few days <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE TABLE IF NOT EXISTS workspace.scripts_lab.sales_per_day (order_date DATE, orders BIGINT, revenue DECIMAL(12, 2));
+
+INSERT INTO workspace.scripts_lab.sales_per_day
+REPLACE WHERE order_date BETWEEN DATE'2026-03-01' AND DATE'2026-03-04'      -- CHANGE: the days to build again
+SELECT order_date, count(*), sum(amount)
+FROM workspace.scripts_lab.sales
+WHERE order_date BETWEEN DATE'2026-03-01' AND DATE'2026-03-04'              -- the same days
+GROUP BY order_date;
+
+SELECT * FROM workspace.scripts_lab.sales_per_day ORDER BY order_date;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|order_date|orders|revenue|
+|2026-03-01|2     |185.00 |
+|2026-03-02|1     |40.00  |
+|2026-03-04|1     |60.00  |</pre>
+<p>A second run gives the same three rows. In a job, use a parameter for the day: <code>REPLACE WHERE order_date = :run_date</code>. Then the same code does the daily run and the repair. For yesterday, give the job parameter the value <code>{{(job.start_time - 1.day).iso_date}}</code>.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> both conditions must name the same days. If the query finds no rows, the old days are deleted, and nothing takes their place.</p></div>
+<h4 id="db101-s-columns">Add, fill, rename, or remove a column</h4>
+<p>These commands keep the data, the rights, and the history.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Change the columns <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- 1. Add the column. Old rows show NULL
+ALTER TABLE workspace.scripts_lab.sales ADD COLUMNS (country STRING COMMENT 'Two letters');
+
+-- 2. Fill the old rows
+UPDATE workspace.scripts_lab.sales SET country = 'US' WHERE country IS NULL;
+
+-- 3. To rename or remove columns, switch on column mapping once for each table
+ALTER TABLE workspace.scripts_lab.sales SET TBLPROPERTIES ('delta.columnMapping.mode' = 'name');
+ALTER TABLE workspace.scripts_lab.sales RENAME COLUMN country TO country_code;
+ALTER TABLE workspace.scripts_lab.sales DROP COLUMN country_code;</code></pre></div>
+<p><strong>The source sends new columns now and then?</strong> Add <code>WITH SCHEMA EVOLUTION</code> to your <code>MERGE</code>, or <code>.option("mergeSchema", "true")</code> to your write. The table then grows by itself.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> a renamed column breaks every query, dashboard, and stream that uses the old name. First find out <a href="#db101-s-find">who uses the table</a>.</p></div>
+<h4 id="db101-s-forget">Delete a person's data for good</h4>
+<p>Use it for a privacy request. A <code>DELETE</code> alone leaves the old files in storage.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Delete, write new files, clean up <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- 1. Delete the person in every table and layer that has them
+DELETE FROM workspace.scripts_lab.sales WHERE customer = 'Cy';
+
+-- 2. Write the files again without the rows that are only marked as deleted
+REORG TABLE workspace.scripts_lab.sales APPLY (PURGE);
+
+-- 3. After the waiting time (7 days by default), remove the old files
+VACUUM workspace.scripts_lab.sales;</code></pre></div>
+<p>Start with Bronze. Otherwise the next full rebuild brings the person back. Remember copies, exported files, and the landing folder. If rows must always go after a fixed time, look at <a href="https://docs.databricks.com/aws/en/security/privacy/gdpr-delta">automatic deletion</a>.</p>
+
+<h3 id="db101-s-operate">Look around: users, failures, cost, and speed</h3>
+<p>Databricks writes down what happens, in <strong>system tables</strong>. They are in the catalog <code>system</code>, and you read them with SQL. An account administrator must give you access first. The data arrives with a delay, so for what is running <em>now</em>, use the pages <strong>Jobs &amp; Pipelines</strong> and <strong>Query History</strong>. There you can also stop a run or a query.</p>
+<h4 id="db101-s-find">Find a column, see how a table was made, and who uses it</h4>
+<p>Use it on your first day in a new team, and before you change or drop anything.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Three questions about a table <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- Which tables have a column like this?
+SELECT table_catalog, table_schema, table_name, column_name, data_type
+FROM system.information_schema.columns
+WHERE column_name ILIKE '%email%'
+ORDER BY ALL;
+
+-- How was this table made?
+SHOW CREATE TABLE workspace.scripts_lab.sales;
+
+-- What read this table in the last 30 days: jobs, notebooks, dashboards?
+SELECT entity_type, entity_id, created_by, max(event_time) AS last_read, count(*) AS reads
+FROM system.access.table_lineage
+WHERE source_table_full_name = 'workspace.scripts_lab.sales'        -- CHANGE
+  AND event_date &gt;= current_date() - INTERVAL 30 DAYS
+GROUP BY ALL
+ORDER BY last_read DESC;</code></pre></div>
+<h4 id="db101-s-failed">Which jobs failed since yesterday?</h4>
+<p>Use it each morning, or as an alert.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Runs that didn't succeed <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH job_names AS (
+  SELECT * EXCEPT (rn) FROM (
+    SELECT workspace_id, job_id, name,
+           row_number() OVER (PARTITION BY workspace_id, job_id ORDER BY change_time DESC) AS rn
+    FROM system.lakeflow.jobs
+  ) WHERE rn = 1
+)
+SELECT n.name, r.run_id, r.result_state, r.termination_code, r.period_end_time AS ended_at
+FROM system.lakeflow.job_run_timeline AS r
+LEFT JOIN job_names AS n USING (workspace_id, job_id)
+WHERE r.period_end_time &gt;= current_timestamp() - INTERVAL 1 DAY      -- CHANGE: how far back
+  AND r.result_state &lt;&gt; 'SUCCEEDED'       -- rows without a result are still running
+ORDER BY ended_at DESC;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|name        |run_id|result_state|termination_code   |ended_at           |
+|daily_orders|900   |FAILED      |RUN_EXECUTION_ERROR|2026-12-21 06:04:10|</pre>
+<p><code>jobs</code> has one row for each <em>change</em> of a job. That is why the first part keeps only the newest row.</p>
+<h4 id="db101-s-cost">What does each job cost?</h4>
+<p>Use it once a month, and after a big change.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · The 20 most expensive jobs <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH job_names AS (
+  SELECT * EXCEPT (rn) FROM (
+    SELECT workspace_id, job_id, name,
+           row_number() OVER (PARTITION BY workspace_id, job_id ORDER BY change_time DESC) AS rn
+    FROM system.lakeflow.jobs
+  ) WHERE rn = 1
+),
+cost AS (
+  SELECT u.workspace_id, u.usage_metadata.job_id AS job_id,
+         count(DISTINCT u.usage_metadata.job_run_id) AS runs,
+         sum(u.usage_quantity) AS dbus,
+         sum(u.usage_quantity * p.pricing.default) AS list_cost
+  FROM system.billing.usage AS u
+  JOIN system.billing.list_prices AS p
+    ON  u.cloud = p.cloud AND u.sku_name = p.sku_name
+    AND u.usage_start_time &gt;= p.price_start_time
+    AND (u.usage_end_time &lt;= p.price_end_time OR p.price_end_time IS NULL)
+  WHERE u.billing_origin_product = 'JOBS'
+    AND u.usage_date &gt;= current_date() - INTERVAL 30 DAYS            -- CHANGE: the period
+  GROUP BY ALL
+)
+SELECT n.name, c.runs, round(c.dbus, 1) AS dbus, round(c.list_cost, 2) AS list_cost,
+       round(c.list_cost / c.runs, 2) AS cost_per_run
+FROM cost AS c
+LEFT JOIN job_names AS n USING (workspace_id, job_id)
+ORDER BY list_cost DESC
+LIMIT 20;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|name        |runs|dbus|list_cost|cost_per_run|
+|daily_orders|2   |10.0|5.00     |2.50        |
+|prices      |1   |1.0 |0.50     |0.50        |</pre>
+<p>These are list prices, without your discount. With classic compute, your cloud provider also bills the machines. Jobs on a SQL warehouse or on an all-purpose cluster aren't in this list. Look at <strong>cost per run</strong>: did it grow, or does the job only run more often?</p>
+<h4 id="db101-s-slow">Which queries are slow, and why?</h4>
+<p>Use it when people say "it is slow". It covers SQL warehouses and serverless compute.</p>
+<figure class="diagram">
+<svg viewBox="0 0 400 250" width="560" height="350" style="max-width:100%;height:auto" role="img" aria-label="Slow work is either waiting or working. Waiting for computers to start: use serverless. Waiting in a queue: add clusters. Working and reading too much: a better filter or clustering. Working with one very long task or with spill: fix the key or use fewer columns." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="130" y="6" width="140" height="40" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="200.0" y="30.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">It is slow</text><path d="M170 46L104 74" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M104 74L111.0 74.3L108.6 68.7Z" fill="#4b5973"/><path d="M230 46L296 74" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M296 74L291.4 68.7L289.0 74.3Z" fill="#4b5973"/><rect x="24" y="76" width="150" height="40" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="99.0" y="100.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">It waits</text><rect x="226" y="76" width="150" height="40" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="301.0" y="100.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">It works</text><path d="M70 116L48 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M48 146L54.2 142.7L49.3 139.1Z" fill="#4b5973"/><path d="M130 116L146 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M146 146L145.7 139.0L140.3 141.9Z" fill="#4b5973"/><path d="M270 116L252 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M252 146L257.9 142.2L252.6 139.0Z" fill="#4b5973"/><path d="M330 116L350 146" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M350 146L349.0 139.1L344.0 142.4Z" fill="#4b5973"/><rect x="4" y="148" width="92" height="44" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="50.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">for a start</text><text x="50.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">compute was off</text><rect x="102" y="148" width="92" height="44" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="148.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">in the queue</text><text x="148.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">many people</text><rect x="206" y="148" width="92" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="252.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">reads too much</text><text x="252.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">few files skipped</text><rect x="304" y="148" width="92" height="44" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="350.0" y="167.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">one large step</text><text x="350.0" y="182.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">skew, or spill</text><text x="50" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">serverless, or</text><text x="50" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">start it earlier</text><text x="148" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">more</text><text x="148" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">clusters</text><text x="252" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">a filter, or</text><text x="252" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">clustering</text><text x="350" y="212" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">fewer columns,</text><text x="350" y="228" font-size="11" font-weight="700" text-anchor="middle" fill="#2e8b57">an even key</text></svg>
+<figcaption>Ask first: does it wait, or does it work? Larger compute is rarely the first answer.</figcaption>
+</figure>
+<div class="snippet"><div class="snippet-head"><span>SQL · The 20 slowest queries of today <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT statement_id, executed_by, start_time,
+       round(total_duration_ms / 1000)               AS seconds,
+       round((waiting_for_compute_duration_ms
+              + waiting_at_capacity_duration_ms) / 1000) AS waited,
+       read_rows, produced_rows,
+       round(spilled_local_bytes / 1e9, 1)           AS spilled_gb,
+       round(100 * pruned_files / nullif(pruned_files + read_files, 0)) AS files_skipped_percent
+FROM system.query.history
+WHERE start_time &gt;= current_timestamp() - INTERVAL 1 DAY             -- CHANGE: how far back
+ORDER BY total_duration_ms DESC
+LIMIT 20;</code></pre></div>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Do this</th></tr></thead><tbody>
+<tr><th scope="row"><code>waited</code> is most of <code>seconds</code></th><td>No compute, or a queue</td><td>Let the warehouse add clusters, or use serverless</td></tr>
+<tr><th scope="row"><code>files_skipped_percent</code> is low, and <code>read_rows</code> is far above <code>produced_rows</code></th><td>It reads much, and keeps little</td><td>Filter on a plain column. Then use <a href="#db101-layout">liquid clustering</a></td></tr>
+<tr><th scope="row"><code>spilled_gb</code> is above 0</th><td>Memory was too small, so data went to disk</td><td>Fewer columns and rows before the join. Then a larger size</td></tr>
+<tr><th scope="row">None of these</th><td>A join makes too many rows, or one key has most of them</td><td>Open the query profile, and look at the largest step</td></tr>
+</tbody></table>
+<h4 id="db101-s-health">How big are my tables, and when did they last change?</h4>
+<p>Use it for a schema that you take over. Many small files, or a table that nobody has changed for a year, are worth a question.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · One line for each table <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">SCHEMA = "workspace.scripts_lab"      # CHANGE
+
+rows = []
+for table in spark.sql(f"SHOW TABLES IN {SCHEMA}").where("NOT isTemporary").collect():
+    name = f"{SCHEMA}.{table.tableName}"
+    try:
+        d = spark.sql(f"DESCRIBE DETAIL {name}").first()
+        h = spark.sql(f"DESCRIBE HISTORY {name} LIMIT 1").first()
+        rows.append((table.tableName, spark.table(name).count(), d.numFiles, d.sizeInBytes, h.operation, str(h.timestamp)[:16]))
+    except Exception as error:        # a view has no files, so it lands here
+        rows.append((table.tableName, None, None, None, "skipped: " + str(error)[:40], None))
+
+report = spark.createDataFrame(
+    rows, "table_name STRING, row_count LONG, files LONG, bytes LONG, last_change STRING, changed_at STRING")
+report.orderBy("changed_at").show(100, False)</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|table_name   |row_count|files|bytes|last_change                      |changed_at      |
+|customers    |2        |1    |733  |CREATE OR REPLACE TABLE AS SELECT|2026-12-21 11:52|
+|sales_per_day|3        |1    |1140 |WRITE                            |2026-12-21 11:52|
+|sales_test   |5        |1    |2487 |UPDATE                           |2026-12-21 11:52|</pre>
+
+<h3 id="db101-s-team">Projects and copies</h3>
+<h4 id="db101-s-project">Set up a new project</h4>
+<p>One catalog, three schemas, a folder for files, and two groups: one that reads, and one that builds. Run it once for each environment (<code>shop_dev</code>, <code>shop_prod</code>).</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Catalog, schemas, and rights <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- CHANGE: replace shop_dev with the name of your project and environment
+CREATE CATALOG IF NOT EXISTS shop_dev;
+CREATE SCHEMA  IF NOT EXISTS shop_dev.bronze;      -- as received
+CREATE SCHEMA  IF NOT EXISTS shop_dev.silver;      -- clean
+CREATE SCHEMA  IF NOT EXISTS shop_dev.gold;        -- ready to use
+CREATE VOLUME  IF NOT EXISTS shop_dev.bronze.landing;   -- where files arrive
+
+-- People who read: only Gold
+GRANT USE CATALOG ON CATALOG shop_dev      TO `shop_readers`;
+GRANT USE SCHEMA, SELECT ON SCHEMA shop_dev.gold TO `shop_readers`;
+
+-- People and jobs that build: everything in this catalog
+GRANT USE CATALOG, USE SCHEMA, SELECT, MODIFY, CREATE SCHEMA, CREATE TABLE,
+      CREATE MATERIALIZED VIEW, CREATE VOLUME, READ VOLUME, WRITE VOLUME
+  ON CATALOG shop_dev TO `shop_builders`;
+
+SHOW GRANTS ON CATALOG shop_dev;</code></pre></div>
+<p>An administrator creates the two groups first. A new analyst joins <code>shop_readers</code>. A new developer joins <code>shop_builders</code>, and in production only the <a href="#db101-prod">service principal</a> does. After that, nobody needs rights on single tables.</p>
+<h4 id="db101-s-clone">A test copy of a table</h4>
+<p>Use it to test a change with real sizes and real mistakes in the data.</p>
+<figure class="diagram">
+<svg viewBox="0 0 400 170" width="560" height="238" style="max-width:100%;height:auto" role="img" aria-label="A shallow clone is a new table that points to the files of the original. Only changed rows get new files. A deep clone copies all the files." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><text x="98" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#6a4bb0">Shallow clone</text><text x="302" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#284586">Deep clone</text><rect x="4" y="28" width="88" height="34" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="48.0" y="49.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">original</text><rect x="104" y="28" width="88" height="34" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="148.0" y="49.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">copy</text><path d="M48 62L48 104" stroke="#284586" stroke-width="2" fill="none"/><path d="M48 104L51.0 97.7L45.0 97.7Z" fill="#284586"/><path d="M130 62L74 104" stroke="#6a4bb0" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M74 104L80.9 102.7L77.2 97.8Z" fill="#6a4bb0"/><path d="M160 62L160 104" stroke="#6a4bb0" stroke-width="2" fill="none"/><path d="M160 104L163.0 97.7L157.0 97.7Z" fill="#6a4bb0"/><rect x="4" y="106" width="96" height="34" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="52.0" y="127.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">files</text><rect x="122" y="106" width="72" height="34" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="158.0" y="127.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">changes</text><path d="M200 26V160" stroke="#cdd7e8" stroke-width="1.5"/><rect x="208" y="28" width="88" height="34" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="252.0" y="49.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">original</text><rect x="308" y="28" width="88" height="34" rx="7" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.6"/><text x="352.0" y="49.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">copy</text><path d="M252 62L252 104" stroke="#284586" stroke-width="2" fill="none"/><path d="M252 104L255.0 97.7L249.0 97.7Z" fill="#284586"/><path d="M352 62L352 104" stroke="#6a4bb0" stroke-width="2" fill="none"/><path d="M352 104L355.0 97.7L349.0 97.7Z" fill="#6a4bb0"/><rect x="208" y="106" width="88" height="34" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="252.0" y="127.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">files</text><rect x="308" y="106" width="88" height="34" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="352.0" y="127.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">all files again</text><text x="98" y="160" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">seconds, for tests</text><text x="302" y="160" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">longer, stands alone</text></svg>
+<figcaption>Shallow for a quick test. Deep if the copy must live on without the original.</figcaption>
+</figure>
+<div class="snippet"><div class="snippet-head"><span>SQL · Copy, change, compare <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- For a quick test: a copy that uses the same files. It takes seconds
+CREATE OR REPLACE TABLE workspace.scripts_lab.sales_test SHALLOW CLONE workspace.scripts_lab.sales;
+
+-- Change the copy as much as you like. The original stays as it is
+UPDATE workspace.scripts_lab.sales_test SET customer = concat('customer ', order_id);
+
+SELECT 'original' AS which, min(customer) AS a_name FROM workspace.scripts_lab.sales
+UNION ALL
+SELECT 'test copy', min(customer) FROM workspace.scripts_lab.sales_test;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|which    |a_name    |
+|original |Ana       |
+|test copy|customer 1|</pre>
+<p>Must the copy live on when the original is gone? Write <code>DEEP CLONE</code>. It copies the files, so it takes longer and costs storage.</p>
+<div class="callout warn"><p><strong>Watch out:</strong> a copy of production holds real personal data. Hide it, as the <code>UPDATE</code> does here, before you give others access. The old version stays in the history for a while.</p></div>
+
+<h3 id="db101-s-release">Release changes, and load data with a script</h3>
+<h4 id="db101-s-deploy">Release: from Git to production</h4>
+<p>Keep notebooks, SQL files, and the <a href="#db101-bundle">description of the job</a> in one bundle. The same files go to development and to production.</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Check, try in development, release <span class="tag db">Databricks</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="bash">databricks auth login --host https://YOUR-WORKSPACE.cloud.databricks.com   # once
+databricks bundle init                        # once: makes the folders and databricks.yml
+
+databricks bundle validate -t dev             # is everything written correctly?
+databricks bundle deploy   -t dev             # copy it to development
+databricks bundle run daily_orders -t dev     # run the job there, and look at the result
+
+databricks bundle plan     -t prod            # what would change in production?
+databricks bundle deploy   -t prod</code></pre></div>
+<p><code>dev</code> and <code>prod</code> are the names of the targets in <code>databricks.yml</code>. Let your build server run the last two lines after a merge, and not a person.</p>
+<h4 id="db101-s-many">Load many small tables with one script</h4>
+<p>Use it for a folder full of lists. If one table fails, the others are still loaded, and the job fails at the end, so that you notice.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · A list of tables <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">PLACE = "workspace.scripts_lab"       # CHANGE: where the tables go
+TABLES = {                            # CHANGE: the folder of each source, and its key
+    "customers": ("/Volumes/workspace/scripts_lab/landing/customers", "customer_id"),
+    "products":  ("/Volumes/workspace/scripts_lab/landing/products", "product_id"),
+}
+
+failed = {}
+for name, (folder, key) in TABLES.items():
+    try:
+        new = spark.read.option("header", "true").csv(folder).dropDuplicates([key])
+        assert new.count() &gt; 0, f"no rows in {folder}"
+        new.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{PLACE}.{name}")
+        print(f"{name}: {spark.table(f'{PLACE}.{name}').count()} rows")
+    except Exception as error:        # go on with the other tables
+        failed[name] = str(error)[:200]
+
+if failed:
+    raise RuntimeError(f"These tables were not loaded: {failed}")</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">customers: 2 rows
+RuntimeError: These tables were not loaded: {'products': '[PATH_NOT_FOUND] …'}</pre>
+<p>Here the folder for <code>products</code> was missing on purpose. For large tables, use a <strong>For each</strong> task in a job: it runs several at the same time, and you can repair only the one that failed.</p>
+<h4 id="db101-s-api">Read data from a web service</h4>
+<p>Use it when there is no <a href="#db101-which-ingest">connector</a>. Keep the answer as it came, and clean it in the next step.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Ask, wait if it is busy, and save <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import json
+import time
+import requests
+
+URL = "https://api.example.com/v1/rates"                     # CHANGE
+TABLE = "workspace.scripts_lab.rates_raw"                    # CHANGE
+token = dbutils.secrets.get(scope="shop", key="rates_api")   # CHANGE. Never write it in the code
+
+for attempt in (1, 2, 3):
+    answer = requests.get(URL, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+    if answer.status_code not in (429, 500, 502, 503, 504):
+        break
+    time.sleep(5 * attempt)           # the service is busy: wait, and try again
+answer.raise_for_status()
+
+# Keep the answer as it came. Clean it in the next step
+spark.createDataFrame([(URL, json.dumps(answer.json()))], "source STRING, body STRING") \
+    .selectExpr("*", "current_timestamp() AS loaded_at") \
+    .write.mode("append").saveAsTable(TABLE)
+print(f"{spark.table(TABLE).count()} answers in {TABLE}")</code></pre></div>
+<p>Store the token once, from your terminal: <code>databricks secrets create-scope shop</code>, then <code>databricks secrets put-secret shop rates_api</code>. On Free Edition, only some internet addresses can be reached.</p>
+
+<p><strong>How this was tested:</strong> scripts with the label <span class="tag">Tested</span> ran on Spark 4.0.1 and Delta Lake 4.0.0, as on the rest of this page. The script for the web service asked a small test server, which was "busy" the first time. The queries for failed jobs, cost, slow queries, and users ran on invented rows with the same column names, because system tables exist only on Databricks. The results you see for them are from those rows.</p>
+<div class="asked" role="note"><p class="asked-head">Check yourself</p>
+<ul>
+<li><strong>You remove duplicates today, and tomorrow they are back. What did you forget?</strong> The load. Change it to a <code>MERGE</code> on the key, so that the same row can't be added twice.</li>
+<li><strong>Your UPDATE changed 50,000 rows instead of 5. What do you do?</strong> Tell the others, look for the version before it in <code>DESCRIBE HISTORY</code>, check that nobody wrote after you, and run <code>RESTORE</code>.</li>
+<li><strong>A job costs twice as much as last month. What do you look at first?</strong> The number of runs, and the cost per run. More runs is a question of schedule. A higher cost per run is a question of data or code.</li>
+<li><strong>You deleted a customer with DELETE. Is the data gone?</strong> No. Run <code>REORG … APPLY (PURGE)</code>, then <code>VACUUM</code> after the waiting time. And look in Bronze, in copies, and in the landing folder.</li>
+</ul></div>
+<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/admin/system-tables/">System tables</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/jobs-cost">Job cost</a> · <a href="https://docs.databricks.com/aws/en/admin/system-tables/query-history">Query history</a> · <a href="https://docs.databricks.com/aws/en/delta/selective-overwrite">REPLACE WHERE</a> · <a href="https://docs.databricks.com/aws/en/delta/column-mapping">Rename and drop columns</a> · <a href="https://docs.databricks.com/aws/en/delta/clone">Clone</a> · <a href="https://docs.databricks.com/aws/en/security/privacy/gdpr-delta">Delete personal data</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands">Bundle commands</a> · <a href="https://docs.databricks.com/aws/en/jobs/for-each">For each</a> · <a href="https://docs.databricks.com/aws/en/security/secrets/">Secrets</a></p>
+
+</section>
+
 <section id="db101-refresher">
-<h2><span class="num">14 ·</span> Refresher: what changed, and common mistakes</h2>
+<h2><span class="num">15 ·</span> Refresher: what changed, and common mistakes</h2>
 <p class="lead">For people who already know Databricks. Read this first if you have been away from it for a year or two.</p>
 <h3 id="db101-summary">The whole page in six lines</h3>
 <table><thead><tr><th scope="col">Idea</th><th scope="col">What to remember</th></tr></thead><tbody>
@@ -2269,6 +2775,9 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <tr><th scope="row"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/">ABAC policies</a></th><td>One masking or filter rule for many tables, based on tags</td><td>Plan your tags first</td></tr>
 <tr><th scope="row"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/query-based-overview">Query-based connectors</a></th><td>Copies from a database without a gateway</td><td><a href="#db101-cdc">Deletes are missed by default</a></td></tr>
 <tr><th scope="row">Managed Iceberg tables</th><td><code>CREATE TABLE … USING ICEBERG</code> in Unity Catalog</td><td>Use it when other tools need Iceberg</td></tr>
+<tr><th scope="row"><a href="https://docs.databricks.com/aws/en/admin/system-tables/">System views</a></th><td>Every user can read their own part of the system tables, such as the runs of their jobs</td><td>Needs Runtime 19 or newer</td></tr>
+<tr><th scope="row">Search optimization</th><td>Makes <code>LIKE</code>, <code>ILIKE</code>, and <code>contains</code> faster on large tables</td><td>Managed tables, Runtime 19 or newer. General since December 2026</td></tr>
+<tr><th scope="row"><a href="https://docs.databricks.com/aws/en/security/privacy/gdpr-delta">Automatic deletion by age</a></th><td>Removes rows when a date column is older than your limit</td><td>Not at an exact time. Needs predictive optimization</td></tr>
 </tbody></table>
 <h3 id="db101-changed">Habits to update</h3>
 <table class="three"><thead><tr><th scope="col">What you may remember</th><th scope="col">What to do now</th><th scope="col">Why</th></tr></thead><tbody>
@@ -2301,9 +2810,182 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 </section>
 
 <section id="db101-practice">
-<h2><span class="num">15 ·</span> Practice, videos, and glossary</h2>
-<h3 id="db101-tasks">Practice tasks</h3>
-<p>Answer each one before you open it. The first two use the tables from <a href="#db101-one-order">topic 6</a>.</p>
+<h2><span class="num">16 ·</span> Practice, videos, and glossary</h2>
+<div class="glance"><p><strong>In short:</strong> reading isn't enough. Do the exercises, build one small project, and then explain it to somebody.</p><p><strong>Think of it as:</strong> learning to drive. The book helps, but you learn it on the road.</p></div>
+<nav class="section-links" aria-label="In this section"><a href="#db101-plan">Your plan</a> · <a href="#db101-exercises">Exercises</a> · <a href="#db101-projects">Projects</a> · <a href="#db101-tasks">Questions</a> · <a href="#db101-ready">Are you ready?</a> · <a href="#db101-videos">Videos</a> · <a href="#db101-glossary">Glossary</a></nav>
+
+<h3 id="db101-plan">Choose your plan</h3>
+<table class="three"><thead><tr><th scope="col">You are…</th><th scope="col">Do this, in this order</th><th scope="col">You can stop when</th></tr></thead><tbody>
+<tr><th scope="row">New to Databricks</th><td>The <a href="#db101-usecases">small project</a>, exercises 1 to 4, and the first video</td><td>You load a file, clean it, and show a chart without looking at the page</td></tr>
+<tr><th scope="row">Good at SQL</th><td><a href="#db101-from-sql">What is different</a>, exercises 5 to 8, and project A</td><td>You can say why a <code>MERGE</code> is safer than an <code>INSERT</code></td></tr>
+<tr><th scope="row">Good at PySpark</th><td><a href="#db101-from-pyspark">What is different</a>, <a href="#db101-pipeline-code">a pipeline in Python</a>, and project B</td><td>Your job runs twice, and the result is the same</td></tr>
+<tr><th scope="row">Back after a break</th><td>The <a href="#db101-refresher">refresher</a>, the twelve questions, and the <a href="#db101-scripts">everyday scripts</a></td><td>Nothing in <a href="#db101-names">the list of new names</a> surprises you</td></tr>
+<tr><th scope="row">Preparing to explain it</th><td>The twelve questions, then <a href="#explain-aloud">Explain it aloud</a></td><td>You can talk for one minute about each, with an example</td></tr>
+</tbody></table>
+<p>A little every day works better than one long day. Half an hour is enough for two exercises.</p>
+
+<h3 id="db101-exercises">Eight exercises</h3>
+<p>Each takes 5 to 15 minutes. Try it first, and then open the solution. You can use <a href="#db101-free">Free Edition</a>. Run this once, to make three small tables:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Data for the exercises <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">CREATE SCHEMA IF NOT EXISTS workspace.practice;
+
+CREATE OR REPLACE TABLE workspace.practice.customers AS
+SELECT * FROM VALUES (1, 'Ana', 'Boston'), (2, 'Ben', 'Austin'), (3, 'Cy', 'Boston'), (4, 'Dee', 'Reno')
+  AS c(customer_id, name, city);
+
+CREATE OR REPLACE TABLE workspace.practice.orders AS
+SELECT * FROM VALUES
+  (101, 1, DATE'2026-03-01', 100.00, 'paid'),
+  (102, 2, DATE'2026-03-01',  80.00, 'paid'),
+  (103, 1, DATE'2026-03-03',  40.00, 'cancelled'),
+  (104, 3, DATE'2026-03-03',  60.00, 'paid'),
+  (105, 9, DATE'2026-03-05',  30.00, 'paid')        -- nobody knows customer 9
+  AS o(order_id, customer_id, order_date, amount, status);
+
+CREATE OR REPLACE TABLE workspace.practice.payments AS
+SELECT * FROM VALUES (101, 60.00), (101, 40.00), (102, 80.00), (104, 50.00), (105, 30.00)
+  AS p(order_id, paid);</code></pre></div>
+<p>A few of these rows aren't what you expect, on purpose. Real data is like that, too.</p>
+<details id="db101-ex1"><summary>Exercise 1. Sales by city</summary>
+<p><strong>Your task:</strong> Add up the paid orders for each city. The total of all cities must be $270.</p>
+<p><strong>Hint:</strong> If your total is $240, a row got lost in the join. Which kind of join keeps every order?</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 1 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT coalesce(c.city, 'unknown') AS city, sum(o.amount) AS sales
+FROM workspace.practice.orders AS o
+LEFT JOIN workspace.practice.customers AS c ON c.customer_id = o.customer_id
+WHERE o.status = 'paid'
+GROUP BY ALL
+ORDER BY sales DESC;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|city   |sales |
+|Boston |160.00|
+|Austin |80.00 |
+|unknown|30.00 |</pre>
+<p><strong>What you learn:</strong> an inner join drops orders whose customer is missing. Always compare the total before and after a join.</p></details></details>
+<details id="db101-ex2"><summary>Exercise 2. Who never ordered?</summary>
+<p><strong>Your task:</strong> List the customers without any order.</p>
+<p><strong>Hint:</strong> There is a join that keeps only the rows <em>without</em> a match.</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 2 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT c.name
+FROM workspace.practice.customers AS c
+LEFT ANTI JOIN workspace.practice.orders AS o ON o.customer_id = c.customer_id;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|name|
+|Dee |</pre>
+<p><strong>What you learn:</strong> <code>LEFT ANTI JOIN</code> finds what is missing. Turn it around, and you find order 105, whose customer nobody knows.</p></details></details>
+<details id="db101-ex3"><summary>Exercise 3. Clean three messy amounts</summary>
+<p><strong>Your task:</strong> Turn <code>' 80 '</code>, <code>'1,200.50'</code>, and <code>'n/a'</code> into numbers. The query must not stop.</p>
+<p><strong>Hint:</strong> Take away what doesn't belong there. Then use the cast that gives <code>NULL</code> instead of an error.</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 3 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT CAST(try_cast(replace(trim(amount), ',', '') AS DECIMAL(10, 2)) AS DECIMAL(10, 2)) AS amount, amount AS as_it_came
+FROM VALUES (' 80 '), ('1,200.50'), ('n/a') AS t(amount);</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|amount |as_it_came|
+|80.00  | 80       |
+|1200.50|1,200.50  |
+|NULL   |n/a       |</pre>
+<p><strong>What you learn:</strong> <code>try_cast</code> keeps the load running. The <code>NULL</code> is your list of questions for the source.</p></details></details>
+<details id="db101-ex4"><summary>Exercise 4. The newest status of each order</summary>
+<p><strong>Your task:</strong> Four events arrive, for two orders. Show one row for each order, with its newest status.</p>
+<p><strong>Hint:</strong> Number the rows inside each order, the newest first.</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 4 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT order_id, status
+FROM (
+  SELECT *, row_number() OVER (PARTITION BY order_id ORDER BY changed_at DESC) AS rn
+  FROM VALUES (1, 'open', 10), (1, 'paid', 12), (2, 'open', 11), (1, 'sent', 15)
+    AS e(order_id, status, changed_at)
+)
+WHERE rn = 1
+ORDER BY order_id;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|order_id|status|
+|1       |sent  |
+|2       |open  |</pre>
+<p><strong>What you learn:</strong> this is the most useful pattern of all. You need it in every Silver table.</p></details></details>
+<details id="db101-ex5"><summary>Exercise 5. Find the bug: sales are too high</summary>
+<p><strong>Your task:</strong> The paid orders add up to $270. This query says $370. Find out why, repair it, and say how much money is still missing.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · The query with the bug <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- It should be 270, but it says 370. Why?
+SELECT sum(o.amount) AS sales
+FROM workspace.practice.orders AS o
+JOIN workspace.practice.payments AS p ON p.order_id = o.order_id
+WHERE o.status = 'paid';</code></pre></div>
+<p><strong>Hint:</strong> How many payments does order 101 have? What does the join do to its row?</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 5 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">WITH paid AS (                       -- first, one row for each order
+  SELECT order_id, sum(paid) AS paid
+  FROM workspace.practice.payments
+  GROUP BY order_id
+)
+SELECT sum(o.amount) AS sales, sum(p.paid) AS paid, sum(o.amount - p.paid) AS still_open
+FROM workspace.practice.orders AS o
+LEFT JOIN paid AS p ON p.order_id = o.order_id
+WHERE o.status = 'paid';</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|sales |paid  |still_open|
+|270.00|260.00|10.00     |</pre>
+<p><strong>What you learn:</strong> a join to a table with several rows for each key repeats your rows. First make one row for each key, and then join. This is the most common wrong number in reports.</p></details></details>
+<details id="db101-ex6"><summary>Exercise 6. Show the days without sales, too</summary>
+<p><strong>Your task:</strong> List the sales of each day from March 1 to March 5. Days without sales must show 0.</p>
+<p><strong>Hint:</strong> The orders table can't give you a day that isn't in it. Make the list of days first.</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 6 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT d.day, coalesce(sum(o.amount), 0) AS sales
+FROM (SELECT explode(sequence(DATE'2026-03-01', DATE'2026-03-05')) AS day) AS d
+LEFT JOIN workspace.practice.orders AS o ON o.order_date = d.day AND o.status = 'paid'
+GROUP BY d.day
+ORDER BY d.day;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|day       |sales |
+|2026-03-01|180.00|
+|2026-03-02|0.00  |
+|2026-03-03|60.00 |
+|2026-03-04|0.00  |
+|2026-03-05|30.00 |</pre>
+<p><strong>What you learn:</strong> without the list, a chart draws a line straight over the missing days, and nobody notices that a load failed. The condition on <code>status</code> belongs in the <code>ON</code> part. In a <code>WHERE</code>, it would remove the empty days again.</p></details></details>
+<details id="db101-ex7"><summary>Exercise 7. Load a change, twice</summary>
+<p><strong>Your task:</strong> Two rows arrive: order 102 now costs $85, and order 106 is new. Load them so that a second run changes nothing.</p>
+<p><strong>Hint:</strong> <code>INSERT</code> would add them again. Which command compares the key first?</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 7. Run it two times <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">MERGE INTO workspace.practice.orders AS t
+USING (SELECT * FROM VALUES
+         (102, 2, DATE'2026-03-01', 85.00, 'paid'),       -- a correction
+         (106, 4, DATE'2026-03-06', 20.00, 'paid')        -- a new order
+       AS n(order_id, customer_id, order_date, amount, status)) AS s
+ON t.order_id = s.order_id
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;
+
+SELECT count(*) AS orders, sum(amount) AS total FROM workspace.practice.orders;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|orders|total |
+|6     |335.00|</pre>
+<p><strong>What you learn:</strong> after both runs, there are 6 orders. That is what <em>idempotent</em> means: safe to repeat.</p></details></details>
+<details id="db101-ex8"><summary>Exercise 8. Break it, and bring it back</summary>
+<p><strong>Your task:</strong> Run this mistake on purpose. Then bring the table back.</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · The mistake <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">UPDATE workspace.practice.orders SET status = 'cancelled';      -- oh no: the WHERE is missing</code></pre></div>
+<p><strong>Hint:</strong> Every change made a new version. Look for the last good one.</p>
+<details><summary>Show the solution</summary>
+<div class="snippet"><div class="snippet-head"><span>SQL · Solution 8 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">DESCRIBE HISTORY workspace.practice.orders;                     -- find the version before the UPDATE
+
+RESTORE TABLE workspace.practice.orders TO VERSION AS OF 2;     -- CHANGE: your number
+
+SELECT status, count(*) AS orders FROM workspace.practice.orders GROUP BY status;</code></pre></div>
+<p class="lesson-out"><strong>You see:</strong></p>
+<pre class="explain-out" tabindex="0">|status   |orders|
+|cancelled|1     |
+|paid     |5     |</pre>
+<p><strong>What you learn:</strong> you now know what to do on the bad day. Your version number can differ from the 2 used here: it depends on how often you ran exercise 7.</p></details></details>
+<p>All solutions ran on Spark 4.0.1 and Delta Lake 4.0.0. The results are real. When you are done: <code>DROP SCHEMA workspace.practice CASCADE;</code></p>
+
+<h3 id="db101-projects">Three projects, with data that is already there</h3>
+<p>Every workspace has the catalog <code>samples</code>. You can read it, but not change it, so write your results to your own schema.</p>
+<table class="three"><thead><tr><th scope="col">Project</th><th scope="col">What you build</th><th scope="col">Done when</th></tr></thead><tbody>
+<tr><th scope="row"><strong>A. Taxi report</strong><br>1 to 2 hours. <code>samples.nyctaxi.trips</code></th><td>A Silver table without impossible trips (distance or fare of 0 or less). A Gold table with trips and average fare for each hour of the day. A dashboard with one chart</td><td>You can say how many trips you left out, and why. The chart shows the busiest hour</td></tr>
+<tr><th scope="row"><strong>B. Daily orders</strong><br>half a day. <code>samples.tpch.orders</code> and <code>customer</code></th><td>A job that loads <strong>one</strong> day, given as a parameter, with <a href="#db101-s-backfill">REPLACE WHERE</a>. A second task that <a href="#db101-check">checks the total</a></td><td>You run the same day twice, and the row count stays the same. A wrong total stops the job</td></tr>
+<tr><th scope="row"><strong>C. Your own data</strong><br>one day</th><td>Something that you know, such as your spending or your sports results. Use the <a href="#db101-starter">notebook to copy</a>, then a schedule</td><td>It ran on its own for a week, and you got an email when you broke it on purpose</td></tr>
+</tbody></table>
+<p>Write half a page about each project: what the data is, which choice you made, and what went wrong. That page is the best preparation for talking about it.</p>
+
+<h3 id="db101-tasks">Twelve questions to think about</h3>
+<p>Answer each one before you open it. Say it aloud, or write one sentence. The first two use the tables from <a href="#db101-one-order">topic 6</a>.</p>
 <details><summary>1. You run the Silver and Gold steps a second time by mistake. What changes?</summary><p>Nothing in the data. The newest event for each order isn't newer than what Silver has, so <code>MERGE</code> reports 0 changed rows. Gold is replaced with the same values.</p></details>
 <details><summary>2. An old event for order 101 arrives late: $95, with seq 2. What should happen?</summary><p>Nothing, because Silver already has <code>seq</code> 5. Test it with the code below, then run the Silver step again. In the test for this page, <code>MERGE</code> reported 0 changed rows and order 101 stayed at $120.</p><div class="snippet"><div class="snippet-head"><span>SQL · A late event arrives <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">INSERT INTO shop.bronze.order_events VALUES
   (101, 'Ana', '2026-03-01', '95.00', 'paid', 'UPDATE', 2);</code></pre></div></details>
@@ -2318,56 +3000,130 @@ DROP SCHEMA workspace.shop_demo CASCADE;</code></pre></div>
 <details><summary>11. A PySpark job from EMR starts with SparkSession.builder, sets executor memory, uses rdd.map, and writes Parquet to S3. What changes for serverless?</summary><p>Use the <code>spark</code> that is already there. Remove the memory settings. Replace <code>rdd.map</code> with DataFrame functions. Write with <code>saveAsTable</code> to a Unity Catalog table. Then run it as a task in a Lakeflow job.</p></details>
 <details><summary>12. Explain the whole platform in one minute.</summary><p>One possible answer: "Orders start in a database. Lakeflow Connect copies the changes to a Bronze Delta table. A pipeline cleans them into Silver and adds them up in Gold. A job runs this every morning and checks the totals. Unity Catalog decides who can read each table. People see the result in a dashboard that uses a SQL warehouse."</p></details>
 
+<h3 id="db101-ready">Are you ready for real work?</h3>
+<p>Can you do these without looking? If not, the link takes you to the right place.</p>
+<ul>
+  <li>Load a folder of files, so that no file is loaded twice. <a href="#db101-uc2">Use case 2</a></li>
+  <li>Say what one row means in each of your tables, and prove that the key is unique. <a href="#db101-s-checks">Checks</a></li>
+  <li>Repeat a failed load without making duplicates. <a href="#db101-uc3">Use case 3</a></li>
+  <li>Undo a wrong change. <a href="#db101-s-fix">Undo</a></li>
+  <li>Build one old day again. <a href="#db101-s-backfill">Old days</a></li>
+  <li>Give a team access to Gold, and only to Gold. <a href="#db101-grants">Rights</a></li>
+  <li>Find out why last night's job failed, and run only that part again. <a href="#db101-s-failed">Failed jobs</a></li>
+  <li>Say what your job costs for each run. <a href="#db101-s-cost">Cost</a></li>
+</ul>
+
 <h3 id="db101-videos">Videos worth watching</h3>
-<table class="three"><thead><tr><th scope="col">Topic</th><th scope="col">Video</th><th scope="col">Start at</th></tr></thead><tbody>
-<tr><th scope="row">Databricks overview</th><td><a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=287s">Databricks Was HARD Until I Learned These 21 CONCEPTS</a>, Ansh Lamba</td><td>4:47</td></tr>
-<tr><th scope="row">Compute</th><td><a href="https://www.youtube.com/watch?v=3OpSN-gM_8I&amp;t=36s">Databricks Clusters: Types, Use Cases, and Costs</a>, DataBeli</td><td>0:36</td></tr>
-<tr><th scope="row">Delta Lake</th><td><a href="https://www.youtube.com/watch?v=MvVuLks11cE">Delta Lake Deepest Dive</a>, DataBeli</td><td>0:00</td></tr>
-<tr><th scope="row">Medallion and data models</th><td><a href="https://www.youtube.com/watch?v=kZjAJkDs3so&amp;t=317s">Data Modeling 101 for Data Lakehouse Demystified</a>, Databricks</td><td>5:17</td></tr>
-<tr><th scope="row">Unity Catalog</th><td><a href="https://www.youtube.com/watch?v=ORMH3pQG8yM&amp;t=178s">Getting Started with Unity Catalog</a>, Databricks</td><td>2:58</td></tr>
-<tr><th scope="row">Changes from SQL Server</th><td><a href="https://www.youtube.com/watch?v=g1srOFsD59I&amp;t=305s">Ingest SQL Server Data with Lakeflow Connect</a>, Thomas Hass</td><td>5:05</td></tr>
-<tr><th scope="row">SQL warehouses</th><td><a href="https://www.youtube.com/watch?v=4rD_7Px54tA&amp;t=1528s">Introduction to Databricks SQL</a>, Databricks</td><td>25:28</td></tr>
+<p>Watch one, and then do something with it on the same day. The links start at the useful part. Lengths and dates are from YouTube, in December 2026.</p>
+<p><strong>Only half an hour?</strong> Take the Unity Catalog video and the first 15 minutes of the one about compute. <strong>A free weekend?</strong> Take the long course, one chapter at a time.</p>
+<table class="three"><thead><tr><th scope="col">Video</th><th scope="col">What you get</th><th scope="col">Watch, and then do</th></tr></thead><tbody>
+<tr><th scope="row">Databricks overview<br><a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=287s">Databricks Was HARD Until I Learned These 21 CONCEPTS</a>, Ansh Lamba</th><td>A full course: 4 hours, November 2026. Starts at 4:47. Useful chapters: <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=505s">Unity Catalog</a>, <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=2161s">Delta tables</a>, <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=3872s">Auto Loader</a>, <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=6987s">medallion</a>, <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=8873s">jobs</a>, <a href="https://www.youtube.com/watch?v=6ZodbPtp2Fs&amp;t=9429s">pipelines</a></td><td>Watch one chapter, then read the topic with the same name here. For beginners</td></tr>
+<tr><th scope="row">Compute<br><a href="https://www.youtube.com/watch?v=3OpSN-gM_8I&amp;t=36s">Databricks Clusters: Types, Use Cases, and Costs</a>, DataBeli</th><td>23 minutes, January 2026. Starts at 0:36. All-purpose, job, and SQL warehouse first, then a demo of each. <a href="https://www.youtube.com/watch?v=3OpSN-gM_8I&amp;t=954s">Classic or serverless</a> is at 15:54</td><td>Look at the compute in your workspace. Which one is on now, and does it stop by itself? <a href="#db101-cost">What drives the bill</a></td></tr>
+<tr><th scope="row">Delta Lake<br><a href="https://www.youtube.com/watch?v=MvVuLks11cE">Delta Lake Deepest Dive</a>, DataBeli</th><td>29 minutes, November 2025. Starts at 0:00. The log, ACID, old versions, and <code>MERGE</code>, with a demo</td><td><a href="#db101-try">Change a price, and look at the old one</a>. Then exercise 8</td></tr>
+<tr><th scope="row">Medallion and data models<br><a href="https://www.youtube.com/watch?v=kZjAJkDs3so&amp;t=317s">Data Modeling 101 for Data Lakehouse Demystified</a>, Databricks</th><td>38 minutes, July 2025. Starts at 5:17. A conference talk about Bronze, Silver, Gold, and table design</td><td>Draw the three layers for data from your work. <a href="#db101-star">Where the star schema fits</a></td></tr>
+<tr><th scope="row">Unity Catalog<br><a href="https://www.youtube.com/watch?v=ORMH3pQG8yM&amp;t=178s">Getting Started with Unity Catalog</a>, Databricks</th><td>10 minutes, March 2026. Starts at 2:58. A walk through the screens for rights and data</td><td>Open a table in Catalog Explorer. Who may read it? What reads it? <a href="#db101-grants">Rights</a></td></tr>
+<tr><th scope="row">Changes from SQL Server<br><a href="https://www.youtube.com/watch?v=g1srOFsD59I&amp;t=305s">Ingest SQL Server Data with Lakeflow Connect</a>, Thomas Hass</th><td>15 minutes, July 2025. Starts at 5:05, with the setup in SQL Server. <a href="https://www.youtube.com/watch?v=g1srOFsD59I&amp;t=687s">The test with changed rows</a> is at 11:27</td><td>Answer the questions in <a href="#db101-uc10">use case 10</a> for a database at your work</td></tr>
+<tr><th scope="row">SQL warehouses<br><a href="https://www.youtube.com/watch?v=4rD_7Px54tA&amp;t=1528s">Introduction to Databricks SQL</a>, Databricks</th><td>42 minutes, July 2025. Starts at 25:28. A conference talk for people who work with SQL</td><td>Build the dashboard of <a href="#db101-uc4">use case 4</a></td></tr>
 </tbody></table>
-<p class="tip">Older videos use <a href="#db101-names">older product names</a>. The ideas are the same.</p>
+<p class="tip">Older videos use <a href="#db101-names">older product names</a>, and buttons may have moved. The ideas are the same. If a video and the <a href="https://docs.databricks.com/aws/en/">documentation</a> disagree, believe the documentation.</p>
 <h3 id="db101-glossary">Glossary</h3>
-<table class="glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody>
-<tr><th scope="row">ACID</th><td>Atomic, consistent, isolated, durable: four promises that make changes to a table safe. See <a href="#db101-acid-letters">topic 5</a></td></tr>
-<tr><th scope="row">Auto Loader</th><td>Loads each new file from cloud storage once</td></tr>
-<tr><th scope="row">BI</th><td>Business intelligence: reports and dashboards</td></tr>
-<tr><th scope="row">CDC</th><td>Change data capture: finding what was added, changed, or deleted</td></tr>
-<tr><th scope="row">Checkpoint</th><td>The saved position that lets a stream continue where it stopped</td></tr>
-<tr><th scope="row">Commit</th><td>The moment a change becomes part of the table</td></tr>
-<tr><th scope="row">Data lake</th><td>Cheap storage for files of any kind</td></tr>
-<tr><th scope="row">Data warehouse</th><td>A system of clean tables for fast reports</td></tr>
-<tr><th scope="row">Deletion vector</th><td>A small file that marks rows as deleted, so the data file need not be rewritten at once</td></tr>
-<tr><th scope="row">DBU</th><td>Databricks Unit: the unit Databricks uses for billing</td></tr>
-<tr><th scope="row">ETL, ELT</th><td>Extract, transform, load. ELT loads the raw data first and cleans it afterwards</td></tr>
-<tr><th scope="row">Expectation</th><td>A data-quality rule in a pipeline</td></tr>
-<tr><th scope="row">Grain</th><td>What one row in a table stands for, such as one order or one day</td></tr>
-<tr><th scope="row">Idempotent</th><td>Safe to run twice: the result is the same</td></tr>
-<tr><th scope="row">Lakehouse</th><td>Data lake + data warehouse: safe tables on cheap storage</td></tr>
-<tr><th scope="row">Lineage</th><td>A map of which tables and jobs feed which others</td></tr>
-<tr><th scope="row">Liquid clustering</th><td>Keeps similar rows together in files, so queries can skip the rest</td></tr>
-<tr><th scope="row">Materialized view</th><td>A stored query result that can be refreshed</td></tr>
-<tr><th scope="row">Metastore</th><td>The top level of Unity Catalog, where the information about your data is kept</td></tr>
-<tr><th scope="row">Object storage</th><td>Storage for files in the cloud, such as Amazon S3</td></tr>
-<tr><th scope="row">OLTP, OLAP</th><td>OLTP: many small changes, such as checkout. OLAP: large questions, such as yearly sales</td></tr>
-<tr><th scope="row">Photon</th><td>A fast query engine built by Databricks</td></tr>
-<tr><th scope="row">SCD</th><td>Slowly changing dimension. Type 1 keeps the latest value, and Type 2 keeps history</td></tr>
-<tr><th scope="row">Pipeline</th><td>Steps that move and clean data, kept up to date for you</td></tr>
-<tr><th scope="row">Service principal</th><td>An account for a program instead of a person</td></tr>
-<tr><th scope="row">Spark Connect</th><td>The way notebooks and tools send work to Spark over a connection</td></tr>
-<tr><th scope="row">Streaming table</th><td>A table that handles each new row once</td></tr>
-<tr><th scope="row">Transaction</th><td>One or more changes that happen completely or not at all</td></tr>
-<tr><th scope="row">Volume</th><td>A place for files in Unity Catalog</td></tr>
-<tr><th scope="row">Widget</th><td>An input field in a notebook, also used as a parameter in jobs</td></tr>
+<p>Each word with one example, mostly from the shop on this page. The picture shows how the important ones belong together:</p>
+<figure class="diagram">
+<svg viewBox="0 0 400 190" width="560" height="266" style="max-width:100%;height:auto" role="img" aria-label="A job decides when everything runs. Files or a database are the source. Auto Loader brings them into Bronze. A pipeline makes Silver and Gold. A SQL warehouse reads Gold for the dashboard. Unity Catalog decides who may use what." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><rect x="2" y="6" width="396" height="30" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="200.0" y="25.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Job: decides when all of this runs</text><rect x="2" y="56" width="68" height="46" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="36.0" y="76.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Source</text><text x="36.0" y="91.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">files, apps</text><rect x="84" y="56" width="68" height="46" rx="7" fill="#fde7df" stroke="#b3471f" stroke-width="1.6"/><text x="118.0" y="76.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Bronze</text><text x="118.0" y="91.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">as it came</text><rect x="166" y="56" width="68" height="46" rx="7" fill="#f2f4f8" stroke="#8a96ad" stroke-width="1.6"/><text x="200.0" y="76.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Silver</text><text x="200.0" y="91.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">clean</text><rect x="248" y="56" width="68" height="46" rx="7" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/><text x="282.0" y="76.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Gold</text><text x="282.0" y="91.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">answers</text><rect x="330" y="56" width="68" height="46" rx="7" fill="#e9f6ee" stroke="#2e8b57" stroke-width="1.6"/><text x="364.0" y="76.0" font-size="11" font-weight="700" text-anchor="middle" fill="#20283a">Dashboard</text><text x="364.0" y="91.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">charts</text><path d="M70 79L83 79" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M83 79L76.7 76.0L76.7 82.0Z" fill="#4b5973"/><path d="M152 79L165 79" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M165 79L158.7 76.0L158.7 82.0Z" fill="#4b5973"/><path d="M234 79L247 79" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M247 79L240.7 76.0L240.7 82.0Z" fill="#4b5973"/><path d="M316 79L329 79" stroke="#4b5973" stroke-width="2" fill="none"/><path d="M329 79L322.7 76.0L322.7 82.0Z" fill="#4b5973"/><text x="77" y="120" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6a4bb0">Auto Loader</text><text x="200" y="120" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6a4bb0">pipeline, or MERGE</text><text x="323" y="120" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6a4bb0">SQL warehouse</text><rect x="2" y="134" width="396" height="46" rx="7" fill="#edf3ff" stroke="#284586" stroke-width="1.6"/><text x="200.0" y="154.0" font-size="12" font-weight="700" text-anchor="middle" fill="#20283a">Unity Catalog: who may use which table</text><text x="200.0" y="169.0" font-size="11" font-weight="400" text-anchor="middle" fill="#4b5973">all the tables are Delta tables, in cloud storage</text></svg>
+<figcaption>Most words in the glossary have a place in this picture. Yellow, top: when. Purple: what does the work. Blue: what keeps order.</figcaption>
+</figure>
+<h4>Data and tables</h4>
+<table class="three glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Data lake</th><td>Cheap storage for files of any kind</td><td>A bucket with click logs and photos</td></tr>
+<tr><th scope="row">Data warehouse</th><td>A system of clean tables for fast reports</td><td>Finance compares sales by month</td></tr>
+<tr><th scope="row">Lakehouse</th><td>Data lake + data warehouse: safe tables on cheap storage</td><td><a href="#db101-formula">One orders table for reports and for machine learning</a></td></tr>
+<tr><th scope="row">Object storage</th><td>Storage for files in the cloud, such as Amazon S3</td><td>Files in S3. It knows nothing about rows</td></tr>
+<tr><th scope="row">Parquet</th><td>A file format that stores data by column. Small, and quick to read</td><td>One file with 10,000 orders</td></tr>
+<tr><th scope="row">Delta Lake</th><td>Parquet files plus a log of every change. Together they work like a database table</td><td><a href="#db101-delta">The table <code>shop.silver.orders</code></a></td></tr>
+<tr><th scope="row">Iceberg</th><td>Another open table format, with the same idea as Delta</td><td><a href="#db101-always-delta">For tools that expect Iceberg</a></td></tr>
+<tr><th scope="row">Grain</th><td>What one row in a table stands for, such as one order or one day</td><td><code>orders</code>: one order. <code>daily_revenue</code>: one day</td></tr>
+<tr><th scope="row">Fact, dimension</th><td>A fact is something that happened. A dimension describes who, what, and where</td><td><a href="#db101-star">A sale is a fact. The customer is a dimension</a></td></tr>
+<tr><th scope="row">Medallion</th><td>Three steps from raw to ready: Bronze, Silver, Gold</td><td><a href="#db101-medallion">As it came, clean, daily totals</a></td></tr>
+<tr><th scope="row">Managed, external table</th><td>Managed: Databricks looks after the files. External: you do</td><td><a href="#db101-managed">Choose managed</a></td></tr>
+<tr><th scope="row">View</th><td>A saved query. It stores no data</td><td><code>paid_orders</code>, a filter on <code>orders</code></td></tr>
+<tr><th scope="row">Materialized view</th><td>A stored query result that can be refreshed</td><td><a href="#db101-which-table">The daily total, calculated once for 200 readers</a></td></tr>
+<tr><th scope="row">Streaming table</th><td>A table that handles each new row once</td><td>Bronze, filled with new files only</td></tr>
+<tr><th scope="row">Volume</th><td>A place for files in Unity Catalog</td><td>The folder <code>landing</code>, where CSV files arrive</td></tr>
+</tbody></table>
+<h4>Changing data</h4>
+<table class="three glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Transaction</th><td>One or more changes that happen completely or not at all</td><td>Five files are added, or none</td></tr>
+<tr><th scope="row">ACID</th><td>Atomic, consistent, isolated, durable: four promises that make changes to a table safe. See <a href="#db101-acid-letters">topic 5</a></td><td>A load fails at row 9,000. The table has none of the rows</td></tr>
+<tr><th scope="row">Commit</th><td>The moment a change becomes part of the table</td><td>One new entry in the log</td></tr>
+<tr><th scope="row">MERGE, upsert</th><td>Change the row if the key is there, add it if it isn't</td><td><a href="#db101-uc3">Order 1 gets its new price, order 5 is added</a></td></tr>
+<tr><th scope="row">Idempotent</th><td>Safe to run twice: the result is the same</td><td><a href="#db101-ex7">Exercise 7</a>: run the load twice, and still have 6 orders</td></tr>
+<tr><th scope="row">Time travel</th><td>Reading a table as it was before. 7 days by default</td><td><a href="#db101-try">The price before the change</a></td></tr>
+<tr><th scope="row">Deletion vector</th><td>A small file that marks rows as deleted, so the data file need not be rewritten at once</td><td>Order 102 is marked. Its file stays until it is written again</td></tr>
+<tr><th scope="row">OPTIMIZE</th><td>Puts many small files together into larger ones</td><td>1,000 small files become 10</td></tr>
+<tr><th scope="row">VACUUM</th><td>Removes old files that no version needs any more</td><td><a href="#db101-s-forget">The last step of a privacy request</a></td></tr>
+<tr><th scope="row">Liquid clustering</th><td>Keeps similar rows together in files, so queries can skip the rest</td><td>Orders of one day are in few files, so a query for one day is quick</td></tr>
+<tr><th scope="row">Predictive optimization</th><td>Databricks runs <code>OPTIMIZE</code> and <code>VACUUM</code> for you, on managed tables</td><td>You do nothing</td></tr>
+<tr><th scope="row">Schema evolution</th><td>The table may get new columns when the data has them</td><td><a href="#db101-evolve">The shop starts to send <code>coupon_code</code></a></td></tr>
+<tr><th scope="row">SCD</th><td>Slowly changing dimension. Type 1 keeps the latest value, and Type 2 keeps history</td><td><a href="#db101-uc8">Ana moves from Austin to Denver</a></td></tr>
+<tr><th scope="row">Clone</th><td>A copy of a table. Shallow: uses the same files. Deep: copies them</td><td><a href="#db101-s-clone">A test copy in seconds</a></td></tr>
+</tbody></table>
+<h4>Moving data</h4>
+<table class="three glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">ETL, ELT</th><td>Extract, transform, load. ELT loads the raw data first and cleans it afterwards</td><td><code>abc</code> is loaded into Bronze, and sorted out in Silver</td></tr>
+<tr><th scope="row">CDC</th><td>Change data capture: finding what was added, changed, or deleted</td><td>"Order 102 was deleted"</td></tr>
+<tr><th scope="row">Auto Loader</th><td>Loads each new file from cloud storage once</td><td>100 files are in the folder, and only the 3 new ones are read</td></tr>
+<tr><th scope="row">Checkpoint</th><td>The saved position that lets a stream continue where it stopped</td><td>60 files are done. Start with file 61</td></tr>
+<tr><th scope="row">Pipeline</th><td>Steps that move and clean data, kept up to date for you</td><td><a href="#db101-pipelines">Bronze, Silver, and Gold in one file</a></td></tr>
+<tr><th scope="row">Expectation</th><td>A data-quality rule in a pipeline</td><td><code>amount IS NOT NULL</code>. One row was dropped</td></tr>
+<tr><th scope="row">Lakeflow</th><td>The name for the tools that bring data in, clean it, and run it on a schedule</td><td><a href="#db101-ingest">Connect, pipelines, and jobs</a></td></tr>
+<tr><th scope="row">Batch, streaming</th><td>Batch: at set times. Streaming: all the time, or whenever something new is there</td><td><a href="#db101-batch-stream">Nightly sales, or a stolen card</a></td></tr>
+<tr><th scope="row">Backfill</th><td>Building old days again</td><td><a href="#db101-s-backfill">March was wrong, so you load March again</a></td></tr>
+</tbody></table>
+<h4>Computers and cost</h4>
+<table class="three glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Cluster, driver, worker</th><td>A group of machines. The driver plans, and the workers do the work</td><td>One driver and four workers</td></tr>
+<tr><th scope="row">Serverless</th><td>Databricks chooses and starts the machines</td><td><a href="#db101-serverless">Starts in seconds</a></td></tr>
+<tr><th scope="row">SQL warehouse</th><td>Compute for SQL. It stores nothing, although the name sounds like it</td><td><a href="#db101-bi">The dashboard uses one</a></td></tr>
+<tr><th scope="row">DBU</th><td>Databricks Unit: the unit Databricks uses for billing</td><td>4 DBUs an hour, for 10 hours, are 40 DBUs</td></tr>
+<tr><th scope="row">Photon</th><td>A fast query engine built by Databricks</td><td>Your SQL runs faster, and you change nothing</td></tr>
+<tr><th scope="row">Spark Connect</th><td>The way notebooks and tools send work to Spark over a connection</td><td>A wrong column name shows up late, at the first action</td></tr>
+<tr><th scope="row">Shuffle</th><td>Rows travel between machines, so that equal keys meet</td><td>A <code>GROUP BY customer</code>. Often the slow part</td></tr>
+<tr><th scope="row">Skew</th><td>One key has most of the rows, so one worker does most of the work</td><td>Half of all orders belong to one large customer</td></tr>
+<tr><th scope="row">Spill</th><td>The memory is full, so data goes to disk for a while. Slow</td><td><a href="#db101-s-slow">The column <code>spilled_gb</code></a></td></tr>
+</tbody></table>
+<h4>Order, rights, and running it</h4>
+<table class="three glossary"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row">Unity Catalog</th><td>The list of all data, with the rights and the history of use</td><td><a href="#db101-unity">Analysts read Gold, not Bronze</a></td></tr>
+<tr><th scope="row">Catalog, schema</th><td>The first two parts of a name. A catalog holds schemas, and a schema holds tables</td><td>In <code>shop.silver.orders</code>: <code>shop</code> and <code>silver</code></td></tr>
+<tr><th scope="row">Metastore</th><td>The top level of Unity Catalog, where the information about your data is kept</td><td>One for each region. You rarely see it</td></tr>
+<tr><th scope="row">Lineage</th><td>A map of which tables and jobs feed which others</td><td><a href="#db101-lineage">Who notices if you rename <code>amount</code>?</a></td></tr>
+<tr><th scope="row">Column mask, row filter</th><td>Rules that hide values or rows, depending on who asks</td><td><a href="#db101-mask">The name shows as <code>***</code></a></td></tr>
+<tr><th scope="row">Service principal</th><td>An account for a program instead of a person</td><td>The daily job goes on when its author leaves the company</td></tr>
+<tr><th scope="row">Job, task</th><td>A job runs tasks in order, at a set time. A task is one step</td><td><a href="#db101-jobs">Load, check, refresh the dashboard</a></td></tr>
+<tr><th scope="row">Repair run</th><td>Runs only the failed tasks again, and those after them</td><td>Task 4 of 6 failed</td></tr>
+<tr><th scope="row">Bundle</th><td>The job, its code, and its settings as files in Git</td><td><a href="#db101-s-deploy">The same files for dev and prod</a></td></tr>
+<tr><th scope="row">System tables</th><td>Tables in which Databricks writes down runs, queries, and cost</td><td><a href="#db101-s-cost">What did each job cost?</a></td></tr>
+<tr><th scope="row">Widget</th><td>An input field in a notebook, also used as a parameter in jobs</td><td>The field <code>run_date</code></td></tr>
+<tr><th scope="row">BI</th><td>Business intelligence: reports and dashboards</td><td>Power BI, Tableau, AI/BI dashboards</td></tr>
+<tr><th scope="row">OLTP, OLAP</th><td>OLTP: many small changes, such as checkout. OLAP: large questions, such as yearly sales</td><td>Checkout is OLTP. The yearly report is OLAP</td></tr>
+</tbody></table>
+<h4 id="db101-mixups">Words that are easy to mix up</h4>
+<table class="three"><thead><tr><th scope="col">These two</th><th scope="col">The difference</th><th scope="col">Remember</th></tr></thead><tbody>
+<tr><th scope="row">Data warehouse, SQL warehouse</th><td>A whole system for reports. Or only the computer that runs SQL</td><td>A SQL warehouse stores nothing</td></tr>
+<tr><th scope="row">Job, pipeline</th><td>A job decides <em>when</em> things run. A pipeline knows <em>how</em> the tables are built</td><td>A job can start a pipeline</td></tr>
+<tr><th scope="row">Serverless, compute type</th><td>Serverless says who runs the machines. It isn't one more type</td><td>Notebooks, jobs, pipelines, and warehouses can all be serverless</td></tr>
+<tr><th scope="row">Table, volume</th><td>A table has rows and columns. A volume has files</td><td>CSV files go into a volume, and then into a table</td></tr>
+<tr><th scope="row">Time travel, SCD2</th><td>Old versions for some days. Or history that you keep on purpose</td><td>For "last year", you need SCD2</td></tr>
+<tr><th scope="row">OPTIMIZE, VACUUM</th><td>One makes better files. The other removes old ones</td><td>Only <code>VACUUM</code> shortens how far you can go back</td></tr>
+<tr><th scope="row">Auto Loader, file trigger</th><td>One knows which files are new. The other only starts the job</td><td>They work well together</td></tr>
+<tr><th scope="row">Schema, schema</th><td>A group of tables. Or the columns and types of one table</td><td>Listen to the rest of the sentence</td></tr>
 </tbody></table>
 <p class="sources">Next: <a href="./pyspark-101.html">PySpark 101</a> to learn the code, then the <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Developer Guide</a> for daily work.</p>
 
 </section>
 
 <section id="explain-aloud">
-<h2><span class="num">16 ·</span> Explain it aloud</h2>
+<h2><span class="num">17 ·</span> Explain it aloud</h2>
 <p>Practice for a design review, or for a spoken test with a person or an AI. Speak for about one minute: <strong>the answer, the reason, an example, the limit, and how you checked</strong>. Then open the text and compare. Use your own words and your own examples, and don't learn it by heart.</p>
 <h3 id="explain-aloud-questions">Five questions, and what may come next</h3>
 <details><summary>What is a lakehouse, and what does Delta Lake add?</summary><p><strong>It can sound like this:</strong> A lakehouse keeps the data in files in cheap cloud storage, but works like a warehouse. Delta Lake makes that possible. Next to the Parquet files there is a log, and each change is one entry in it. So a write happens completely or not at all, readers see one consistent version, and I can go back to an older one.</p>
