@@ -320,6 +320,7 @@ The script reads these pages in `help/sql`:
 | `graph-101.html` | Graph 101 |
 | `snowflake-guide.html` | Snowflake |
 | `pyspark-dataframe-cheatsheet.html` | PySpark & Databricks |
+| `python-101.html` | Python 101 |
 | `pyspark-101.html` | PySpark 101 |
 | `sql.html` | SQL |
 

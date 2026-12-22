@@ -371,8 +371,11 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#ml101-asof" data-search="point in time feature leakage as of join">Build features without looking into the future</a></th><td><code>As-of date</code></td></tr>
 <tr><th scope="row"><a href="#ml101-leak" data-search="leakage too good auc data leak">Find out why my result is too good</a></th><td><code>Leak</code></td></tr>
 <tr><th scope="row"><a href="#ml101-split" data-search="train test split time gap">Split into train and test</a></th><td><code>Split by time</code></td></tr>
-<tr><th scope="row"><a href="#ml101-metrics" data-search="metric precision recall auc average precision">Choose the right measure</a></th><td><code>Precision, recall, AUC</code></td></tr>
-<tr><th scope="row"><a href="#ml101-threshold" data-search="threshold cutoff capacity">Decide where to draw the line</a></th><td><code>Threshold</code></td></tr>
+<tr><th scope="row"><a href="#ml101-metrics" data-search="metric precision recall auc average precision pr-auc f1 rmse mae r2 r squared mean squared error">Choose the right measure</a></th><td><code>Precision, recall, AUC</code></td></tr>
+<tr><th scope="row"><a href="#ml101-threshold" data-search="threshold cutoff capacity cost value class_weight balanced imbalanced rare 0.5">Decide where to draw the line</a></th><td><code>Threshold</code></td></tr>
+<tr><th scope="row"><a href="#ml101-l13" data-search="hyperparameter tuning tune settings randomizedsearchcv gridsearchcv cross-validation learning rate">Tune the settings of a model</a></th><td><code>RandomizedSearchCV</code></td></tr>
+<tr><th scope="row"><a href="#ml101-l19" data-search="feature importance permutation explain shap why reasons coefficients">See which features matter</a></th><td><code>permutation_importance</code></td></tr>
+<tr><th scope="row"><a href="#ml101-uc3" data-search="anomaly outlier unusual isolation forest fraud no labels unsupervised">Find odd rows, with or without labels</a></th><td><code>IsolationForest</code></td></tr>
 <tr><th scope="row"><a href="#ml101-batch" data-search="batch scoring inference predict">Score every row each night</a></th><td><code>mortgage_5_score.py</code></td></tr>
 <tr><th scope="row"><a href="#ml101-drift" data-search="drift monitoring psi input change">Check if the data has changed</a></th><td><code>PSI</code></td></tr>
 <tr><th scope="row"><a href="#ml101-retrain" data-search="retrain model version replace">Train again safely</a></th><td><code>Compare old and new</code></td></tr>
@@ -596,6 +599,19 @@ print("test: ", len(test), "loans,", test[label].sum(), "yes")</code></pre></div
 test:  10283 loans, 500 yes</pre>
 <p>All the loans we want to find are now in one number: <strong>500 yes</strong> in the test. The team can make 400 calls. Nobody can find all 500, so the question is how many they reach.</p>
 <details class="try"><summary><strong>Try it:</strong> Is the share of yes the same in both years?</summary><p>No: 3.8% in 2024 and 4.9% in 2025. Times got harder. The test shows you this only because you split by time. A random split would have mixed the years and hidden it.</p></details>
+<span id="ml101-deep-random"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · my table has no dates. How do I split it?</summary>
+<p>If time plays no role, split at random. Use <code>stratify</code>: it keeps the same share of yes in both parts. This matters when yes is rare. If one person or loan has several rows, keep all of them in the same part.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · A random split with the same share of yes <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.model_selection import train_test_split
+
+one_year = loans[loans.year == 2024]
+learn, check = train_test_split(one_year, test_size=0.25, random_state=0,
+                                stratify=one_year[label])
+print(f"yes in learn {learn[label].mean():.2%}, yes in check {check[label].mean():.2%}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">yes in learn 3.77%, yes in check 3.76%</pre>
+<p>If you will use the model on the future, split by time, as in this lesson.</p>
+</details>
 <h3 id="ml101-l5">Lesson 5 · The baseline: what must we beat?</h3>
 <p><strong>The idea.</strong> A result means nothing by itself. Compare it with something simple: phoning at random, and the rule that people use today.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 5 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">CALLS = 400
@@ -810,6 +826,42 @@ depth  6  five results [0.81 0.73 0.68 0.72 0.71]  average 0.73
 depth 10  five results [0.7  0.66 0.63 0.57 0.59]  average 0.63</pre>
 <p><strong>What it tells you.</strong> Four questions in a row has the best average, 0.76. We chose it without looking at 2025. Also look at the five results in one line: they go from 0.73 to 0.84. A small difference between two models may be only luck.</p>
 <details class="try"><summary><strong>Try it:</strong> Compare 3, 4, and 5 questions. Which one do you choose?</summary><p>The averages are 0.75, 0.76, and 0.75. That is the same, within luck. Choose the smallest tree, because it is the easiest to explain.</p></details>
+<span id="ml101-deep-tune"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · how do I tune several settings at once?</summary>
+<p>Boosted trees have many settings. Trying every combination takes long. <code>RandomizedSearchCV</code> tries a random sample of them, and checks each one with cross-validation.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Try 20 of 108 combinations <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import RandomizedSearchCV, cross_val_score
+
+trees = HistGradientBoostingClassifier(random_state=0)
+search = RandomizedSearchCV(trees, {
+    "learning_rate": [0.02, 0.05, 0.1],
+    "max_iter": [50, 100, 200],                 # how many trees
+    "max_leaf_nodes": [4, 8, 16, 31],           # how large each tree is
+    "min_samples_leaf": [20, 50, 100],
+}, n_iter=20, cv=5, scoring="roc_auc", random_state=0,
+    n_jobs=-1)                                  # -1: use all cores
+search.fit(train[features], train[label])       # training loans only
+
+def average_auc(m):
+    return cross_val_score(m, train[features], train[label],
+                           cv=5, scoring="roc_auc", n_jobs=-1).mean()
+
+print(f"trees, no tuning     {average_auc(trees):.3f}")
+print(f"trees, best of 20    {search.best_score_:.3f}")
+print(f"logistic regression  {average_auc(model):.3f}")
+print(search.best_params_)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">trees, no tuning     0.756
+trees, best of 20    0.805
+logistic regression  0.814
+{'min_samples_leaf': 20, 'max_leaf_nodes': 4, 'max_iter': 200, 'learning_rate': 0.02}</pre>
+<p>Tuning helped the trees, from 0.756 to 0.805. The simple model is still ahead with 0.814, and it needed no tuning. <strong>So tune last, and not for long.</strong> <a href="#ml101-l9">Better features</a> often help more. The best result of 20 tries is also a little lucky, so expect slightly less on new loans.</p>
+<table class="three"><thead><tr><th scope="col">Model</th><th scope="col">Settings to try first</th><th scope="col">Simpler model</th></tr></thead><tbody>
+<tr><th scope="row">Logistic regression</th><td><code>C</code></td><td>Smaller <code>C</code></td></tr>
+<tr><th scope="row">Boosted trees</th><td><code>learning_rate</code>, <code>max_iter</code>, <code>max_leaf_nodes</code>, <code>min_samples_leaf</code></td><td>Fewer and smaller trees, more rows in each leaf</td></tr>
+<tr><th scope="row">Random forest</th><td><code>min_samples_leaf</code>, <code>max_features</code>, <code>max_depth</code></td><td>More rows in each leaf, less depth</td></tr>
+</tbody></table>
+</details>
 <h3 id="ml101-l14">Lesson 14 · Many trees, and a fair contest</h3>
 <p><strong>The idea.</strong> One tree is unsteady. Many trees together are better. A <strong>random forest</strong> lets many trees vote. <strong>Boosted trees</strong> are built one after the other, and each one corrects the mistakes so far. Let all four models compete on the same loans.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 14 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
@@ -966,6 +1018,29 @@ rate              5.08 -0.00
 credit_score    723.00 -0.00</pre>
 <p><strong>What it tells you.</strong> In words: "This loan is 30 days late now, and it was late in 10 of the last 12 months. A large part of the income also goes to debts." The credit score of 723 is average, so it doesn't push at all.</p>
 <details class="try"><summary><strong>Try it:</strong> Does this prove that the debts <em>cause</em> the trouble?</summary><p>No. The model finds things that happen together. If you want to know the cause, you need an experiment, or much more careful study. A model can say who may need help, but not what will help.</p></details>
+<span id="ml101-deep-matter"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · which features matter for all loans, not only this one?</summary>
+<p>Mix up the values of one feature, so that they no longer belong to the right loan. How much does the AUC fall? A large fall means the model needs that feature. This is called <strong>permutation importance</strong>, and it works with every model.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · How much worse is the model without each feature? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.inspection import permutation_importance
+
+drop = permutation_importance(model, test[features], test[label], scoring="roc_auc",
+                              n_repeats=20, random_state=0)
+print(pd.Series(drop.importances_mean, index=features).sort_values(ascending=False).round(3))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">credit_score      0.111
+days_late_now     0.041
+dti               0.027
+times_late_12m    0.021
+ltv               0.007
+is_broker         0.000
+rate             -0.000</pre>
+<p>Over all loans, the credit score matters most. For loan 1729, it didn't push at all. Both are true: most loans aren't late, so the credit score has to sort them. <strong>"What matters overall" and "why this loan" are two questions.</strong></p>
+<ul>
+  <li><strong>Zero doesn't mean useless.</strong> Another feature may say the same thing. The rate says little that the other features don't.</li>
+  <li><strong>One feature far above all others?</strong> Look for a <a href="#ml101-l18">leak</a>.</li>
+  <li><strong>One prediction, with trees?</strong> Weights don't exist there. Use <a href="#ml101-job-next">SHAP</a>.</li>
+</ul>
+</details>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>A test for a rare disease is 99% accurate. Is it good?</strong> You can't tell. If 1 in 1,000 people has it, "always no" is 99.9% accurate.</li>
@@ -1002,6 +1077,38 @@ wrong by, if we always say the average: 1.76
 wrong by, with the model:               0.24</pre>
 <p><strong>What it tells you.</strong> If we always say the average rate, we are wrong by 1.76 points. With the model, we are wrong by 0.24. We test only on loans that started after the training date. The rate of a loan doesn't change in this data, so a loan the model has already seen would give away the answer.</p>
 <details class="try"><summary><strong>Try it:</strong> Use only <code>month_number</code>. How important is the credit score?</summary><p>The error goes from 0.24 to 0.33. Most of the difference between rates comes from <em>when</em> the loan began. The credit score makes the answer finer.</p></details>
+<span id="ml101-deep-errors"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · what are RMSE and R²?</summary>
+<p>Three numbers for the same guesses:</p>
+<ul>
+  <li><strong>MAE</strong> (mean absolute error): how far off we are, on average. Start with this one.</li>
+  <li><strong>RMSE</strong> (root mean squared error): the same unit, but big mistakes count much more.</li>
+  <li><strong>R²</strong>: 1 is perfect. 0 is no better than always saying the average of these loans. It can be below 0.</li>
+</ul>
+<p>To see the difference, we make 20 of the 2,252 guesses very wrong:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · The same guesses, and then 20 big mistakes <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+
+for table in (train, test):
+    table["month_number"] = (table.start_month.dt.year - 2022) * 12 + table.start_month.dt.month
+    table["score_filled"] = table.credit_score.fillna(700)
+new_loans = test[~test.loan_id.isin(train.loan_id)]
+inputs = ["score_filled", "month_number"]
+guess = LinearRegression().fit(train[inputs], train.rate).predict(new_loans[inputs])
+
+def measure(name, guess):
+    print(f"{name:16} MAE {mean_absolute_error(new_loans.rate, guess):.2f}"
+          f"   RMSE {root_mean_squared_error(new_loans.rate, guess):.2f}"
+          f"   R² {r2_score(new_loans.rate, guess):.2f}")
+
+measure("the model", guess)
+worse = guess.copy()
+worse[:20] += 5                                 # 20 of the guesses are 5 points too high
+measure("20 big mistakes", worse)</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">the model        MAE 0.24   RMSE 0.30   R² 0.75
+20 big mistakes  MAE 0.28   RMSE 0.55   R² 0.14</pre>
+<p>The MAE hardly moves. The RMSE almost doubles, and R² falls from 0.75 to 0.14. So choose <strong>MAE</strong> if every point counts the same, and <strong>RMSE</strong> if one big mistake is worse than many small ones. If RMSE is much larger than MAE, look at the worst guesses first.</p>
+</details>
 <h3 id="ml101-l21">Lesson 21 · Find groups, without a label</h3>
 <p><strong>The idea.</strong> So far we always had the right answers to learn from. That is called <strong>supervised learning</strong>. Without a label, a computer can still put similar loans together. This is called <strong>clustering</strong>, a kind of <strong>unsupervised learning</strong>.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 21 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.cluster import KMeans
@@ -1021,6 +1128,25 @@ group
 <figure class="diagram"><img src="./ml-101/groups.svg" width="760" height="320" loading="lazy" alt="500 dots by credit score and loan share of the house value, in three colors. One group has high credit scores, one has low loan shares, and one has low scores and high loan shares."><figcaption>The colors were found by the computer. Nobody told it what a risky loan is.</figcaption></figure>
 <p><strong>What it tells you.</strong> Group 1 has loans that are small compared with the house. Group 2 has high credit scores. Group 0 has lower scores and higher rates. The method never saw the label, but group 0 goes late most often (6%). <strong>The computer finds the groups. A person must give them names, and decide if they are useful.</strong></p>
 <details class="try"><summary><strong>Try it:</strong> Ask for four groups. Are they "more correct" than three?</summary><p>There is no correct number, because there is no right answer to compare with. With four, you get a group with high <code>dti</code>. Choose the number that helps somebody do their work.</p></details>
+<span id="ml101-deep-groups"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · is there a number that helps me choose?</summary>
+<p>The <strong>silhouette score</strong> asks: is each loan closer to its own group than to the next one? 1 means clearly apart. Around 0 means the groups touch.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Compare 2 to 6 groups <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+facts = ["credit_score", "dti", "ltv", "rate"]
+ready = make_pipeline(SimpleImputer(strategy="median"), StandardScaler()).fit_transform(train[facts])
+for k in range(2, 7):
+    groups = KMeans(k, n_init=10, random_state=0).fit_predict(ready)
+    print(k, "groups:", round(silhouette_score(ready, groups), 2))</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">2 groups: 0.2
+3 groups: 0.18
+4 groups: 0.18
+5 groups: 0.18
+6 groups: 0.17</pre>
+<p>All the scores are low and almost the same. So these loans don't form clear groups. K-means still gives you three, because you asked for three. They can be useful to describe the loans, but don't treat the borders as real.</p>
+</details>
 <h3 id="ml101-l22">Lesson 22 · Save it, and use it</h3>
 <p><strong>The idea.</strong> Training is done once. Using the model happens every month. In between, the model is <strong>a file</strong>. This is the step that makes it useful.</p>
 <div class="snippet"><div class="snippet-head"><span>Python · Lesson 22 <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import joblib
@@ -1500,10 +1626,12 @@ rule: late now, then often late           0.325        0.309              0.260 
 <tr><th scope="row">Precision</th><td>Of those we picked, how many were real?</td><td>Each pick costs time or money</td></tr>
 <tr><th scope="row">Recall</th><td>Of the real ones, how many did we pick?</td><td>A miss is expensive or dangerous</td></tr>
 <tr><th scope="row">Precision and recall at the top 5%</th><td>The same, for the number the team can handle</td><td>There is a worklist. <strong>Show this one to the business</strong></td></tr>
-<tr><th scope="row">Average precision</th><td>How good is the order, mostly near the top?</td><td>Comparing models when yes is rare</td></tr>
+<tr><th scope="row">F1</th><td>One number made of precision and recall</td><td>A report asks for it. It ignores what each mistake costs you</td></tr>
+<tr><th scope="row">Average precision (often called PR AUC)</th><td>How good is the order, mostly near the top?</td><td>Comparing models when yes is rare</td></tr>
 <tr><th scope="row">ROC AUC</th><td>If I take one yes and one no, how often is the yes higher?</td><td>Comparing models. 0.5 is a coin flip, 1 is perfect. It can look good when yes is rare</td></tr>
 <tr><th scope="row">Calibration</th><td>When it says 20%, does it happen 20% of the time?</td><td>The chance itself is used, for a price or a risk</td></tr>
 <tr><th scope="row">Mean absolute error</th><td>How far off are we, on average?</td><td>The answer is a number, such as packs or dollars</td></tr>
+<tr><th scope="row">RMSE</th><td>The same, but big mistakes count more</td><td>One big mistake is worse than many small ones. <a href="#ml101-deep-errors">See the difference</a></td></tr>
 </tbody></table>
 <h3 id="ml101-threshold">Where do you draw the line?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose the number of cases your team can check.</strong> If they can make 1,500 calls, take the 1,500 highest chances. You don't need a formula to start.</p></div>
@@ -1520,6 +1648,67 @@ rule: late now, then often late           0.325        0.309              0.260 
 Example: a call costs $20, and helping in time saves $400.
 Call when  chance × 400 &gt; 20,  so when the chance is above 5%.</code></pre></div>
 <p class="tip">This works only if the chances are honest. Check the <a href="#ml101-uc2">calibration</a> first.</p>
+<span id="ml101-deep-cost"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · find the line from your costs, with code</summary>
+<p>The formula gives 5%. Does the data agree? Try several lines on the <em>training</em> loans, and count the dollars. Each loan needs a chance from a model that hasn't seen it. <code>cross_val_predict</code> does that. This example uses the loans from the lessons, and it assumes that every call to a loan in trouble saves $400.</p>
+<div class="snippet"><div class="snippet-head"><span>Python · What is each line worth? <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from sklearn.model_selection import cross_val_predict
+
+CALL, SAVED = 20, 400        # dollars: one call, and helping in time
+
+def value(really, chance, line):
+    called = chance &gt;= line
+    return int(SAVED * really[called].sum() - CALL * called.sum())
+
+# each training loan gets its chance from a model that has not seen it
+practice = cross_val_predict(model, train[features], train[label],
+                             cv=5, method="predict_proba")[:, 1]
+lines = [0.02, 0.03, 0.05, 0.08, 0.10, 0.20, 0.50]
+for line in lines:
+    calls = (practice &gt;= line).sum()
+    print(f"call above {line:.2f}: {calls:5} calls,"
+          f" value ${value(train[label], practice, line):7,}")
+best = max(lines, key=lambda line: value(train[label], practice, line))
+chance = model.predict_proba(test[features])[:, 1]
+print(f"best line in training: {best}")
+print(f"new loans, line {best}: ${value(test[label], chance, best):,}")
+print(f"new loans, line 0.5:  ${value(test[label], chance, 0.5):,}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">call above 0.02:  4382 calls, value $ 30,760
+call above 0.03:  2890 calls, value $ 45,400
+call above 0.05:  1433 calls, value $ 46,940
+call above 0.08:   650 calls, value $ 42,600
+call above 0.10:   433 calls, value $ 37,740
+call above 0.20:   185 calls, value $ 31,500
+call above 0.50:    89 calls, value $ 21,420
+best line in training: 0.05
+new loans, line 0.05: $68,420
+new loans, line 0.5:  $27,000</pre>
+<p>The data agrees: 5% is the best of these lines. On the new loans, it is worth $68,420. The usual 0.5 gives $27,000, because it calls almost nobody. <strong>0.5 is only a default, not a decision.</strong> And if the team can make only 400 calls, that limit decides, not the formula. scikit-learn can also search for the line: <code>TunedThresholdClassifierCV</code>.</p>
+</details>
+<span id="ml101-deep-balanced"></span>
+<details class="deep"><summary><strong>Go deeper</strong> · should I use class_weight="balanced" when yes is rare?</summary>
+<p>Many examples do. It makes each rare yes count more during training. Here is what it changes, and what it doesn't:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · The same model, normal and balanced <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">balanced = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+                         LogisticRegression(class_weight="balanced"))
+balanced.fit(train[features], train[label])
+for name, m in {"normal": model, "balanced": balanced}.items():
+    chance = m.predict_proba(test[features])[:, 1]
+    found = test.assign(chance=chance).nlargest(400, "chance")[label].sum()
+    print(f"{name:9} AUC {roc_auc_score(test[label], chance):.3f}"
+          f"  found in 400 calls: {found}"
+          f"  average chance {chance.mean():.1%}")
+print(f"really late: {test[label].mean():.1%}")</code></pre></div>
+<p class="run-it"><strong>Run it:</strong> <code>python deeper_3_choose_and_explain.py</code>.</p>
+<pre class="explain-out" tabindex="0">normal    AUC 0.779  found in 400 calls: 144  average chance 3.9%
+balanced  AUC 0.779  found in 400 calls: 143  average chance 36.5%
+really late: 4.9%</pre>
+<p>The order is just as good: the same AUC, and 143 loans found against 144. But the chances are no longer honest. The balanced model says 36.5% on average, and only 4.9% really go late.</p>
+<ul>
+  <li><strong>You need a list of the highest chances?</strong> It makes little difference here.</li>
+  <li><strong>You use the chance itself, for a cost or a price?</strong> Don't balance. Move the line, as above.</li>
+  <li><strong>You balance anyway?</strong> Choose the line again, or <a href="#ml101-uc2">calibrate</a>. Never show these numbers as real chances.</li>
+</ul>
+</details>
 <h3 id="ml101-save">Save the model and its description</h3>
 <div class="snippet"><div class="snippet-head"><span>Python · A model file, a description, and a sample <span class="tag">Tested</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">VERSION = "2025-10-01"                       # name it after the day you trained it
 joblib.dump(models["logistic"], f"model_{VERSION}.joblib")
@@ -1540,7 +1729,7 @@ train[NUMBERS + WORDS].to_parquet("training_sample.parquet")      # for monitori
   <li><strong>Recall went up and precision went down. Is that worse?</strong> Not always. It happens whenever you pick more rows. Compare models at the same number of picks.</li>
   <li><strong>What do you show to a manager?</strong> "With the same 1,531 calls, we reach 509 loans in trouble. Today's rule reaches about 500." Then say what one is worth.</li>
 </ul></div>
-<p class="sources">Docs: <a href="https://scikit-learn.org/stable/common_pitfalls.html">common pitfalls</a> · <a href="https://scikit-learn.org/stable/modules/compose.html">pipelines</a> · <a href="https://scikit-learn.org/stable/model_persistence.html">saving models</a> · <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">all the measures</a> · <a href="https://scikit-learn.org/stable/modules/calibration.html">calibration</a></p>
+<p class="sources">Docs: <a href="https://scikit-learn.org/stable/common_pitfalls.html">common pitfalls</a> · <a href="https://scikit-learn.org/stable/modules/compose.html">pipelines</a> · <a href="https://scikit-learn.org/stable/model_persistence.html">saving models</a> · <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">all the measures</a> · <a href="https://scikit-learn.org/stable/modules/calibration.html">calibration</a> · <a href="https://scikit-learn.org/stable/modules/grid_search.html">tuning</a> · <a href="https://scikit-learn.org/stable/modules/classification_threshold.html">moving the line</a> · <a href="https://scikit-learn.org/stable/modules/permutation_importance.html">permutation importance</a></p>
 
 </section>
 
@@ -1997,6 +2186,20 @@ rule: busy hour, then size    67 fraud in 100 reviews, 50% of all fraud
 unusual (no labels)           33 fraud in 100 reviews, 25% of all fraud
 learned from labels           74 fraud in 100 reviews, 56% of all fraud</pre>
 <p>One good feature, "many payments in the last hour", did most of the work. The rule went from 4 to 67. The model added 7 more.</p></div></details></div><!--/explain-->
+<h4 id="ml101-labels-or-not">Do you have past answers? That decides the method</h4>
+<table class="three"><thead><tr><th scope="col"></th><th scope="col">Learned from labels</th><th scope="col">Looks for unusual rows</th></tr></thead><tbody>
+<tr><th scope="row">You need</th><td>Past payments marked "fraud" or "not fraud"</td><td>Only past payments</td></tr>
+<tr><th scope="row">It asks</th><td>How much does this look like past fraud?</td><td>How different is this from normal?</td></tr>
+<tr><th scope="row">It finds</th><td>Kinds of fraud that you have seen before</td><td>Also new kinds, if they look odd</td></tr>
+<tr><th scope="row">It misses</th><td>New kinds of fraud</td><td>Fraud that looks normal. It also flags a real holiday trip</td></tr>
+</tbody></table>
+<p>Many teams move from one to the other:</p>
+<ol>
+  <li><strong>No labels yet:</strong> use rules and "unusual" scores. People check the top of the list.</li>
+  <li><strong>Save each answer.</strong> It becomes a label.</li>
+  <li><strong>Enough fraud cases, often a few hundred:</strong> train a model on the labels, and compare it with the rules.</li>
+  <li><strong>Keep the "unusual" score running</strong> next to it, for fraud that nobody has seen before.</li>
+</ol>
 <details class="deep"><summary><strong>Go deeper</strong> · where fraud labels really come from</summary>
 <ul>
   <li><strong>They are late.</strong> A customer may report a payment weeks later. Until then it counts as "not fraud". Leave out the newest weeks, as with any label that isn't finished.</li>
@@ -2165,6 +2368,11 @@ Sorted by the model: 62%, and 97.0% of those are right
 Sent to a person:    38%</pre>
 <p>Alone, the model is right 87% of the time. With a line at 0.80, it handles 62% of the pages, and 97% of those are right. Save the answers people give: they are new training data.</p></div></details></div><!--/explain-->
 <p class="tip">A language model can also sort documents, with no training. It costs more for each page and is slower. Try both on the same 200 documents, and compare.</p>
+<table class="three"><thead><tr><th scope="col">Way to sort text</th><th scope="col">Start here when</th><th scope="col">Be careful</th></tr></thead><tbody>
+<tr><th scope="row">TF-IDF and logistic regression, as above</th><td>You have a few hundred labeled examples for each kind</td><td>It knows only words it has seen</td></tr>
+<tr><th scope="row"><a href="#ml101-embeddings">Embeddings</a> and logistic regression</th><td>People write the same thing in many ways</td><td>You need an embedding model, also when you score</td></tr>
+<tr><th scope="row">A language model with your list of kinds</th><td>You have few or no labels, or the kinds change often</td><td>Cost, speed, and private data. Its answer is a prediction too, so test it on labeled documents</td></tr>
+</tbody></table>
 <h3 id="ml101-embeddings">Two ways to turn text into numbers</h3>
 <table class="three"><thead><tr><th scope="col"></th><th scope="col">By words (TF-IDF)</th><th scope="col">By meaning (embeddings)</th></tr></thead><tbody>
 <tr><th scope="row">How</th><td>Counts words, and gives rare ones more weight</td><td>A trained model gives each text a list of a few hundred numbers</td></tr>
@@ -3060,7 +3268,7 @@ print(roc_auc_score(test[label], chance))                 # 5 measure</code></pr
 <tr><th scope="row">No baseline</th><td>"Is 0.79 good?" Nobody knows</td><td><a href="#ml101-baseline">Compare with today's rule</a></td></tr>
 <tr><th scope="row">Accuracy for rare events</th><td>99% right, finds nothing</td><td><a href="#ml101-metrics">Precision and recall at the top</a></td></tr>
 <tr><th scope="row">Preparing before the split</th><td>Averages include the test rows</td><td><a href="#ml101-pipeline">Put the steps in a pipeline</a></td></tr>
-<tr><th scope="row">Balancing the classes, then trusting the chances</th><td>Says 40%, happens 5%</td><td>Leave the classes as they are and move the line, or calibrate again</td></tr>
+<tr><th scope="row">Balancing the classes, then trusting the chances</th><td>Says 40%, happens 5%</td><td><a href="#ml101-deep-balanced">Leave the classes as they are and move the line</a>, or calibrate again</td></tr>
 <tr><th scope="row">Rows with an unfinished label count as "no"</th><td>The newest months look safe</td><td><a href="#ml101-label">Remove them</a></td></tr>
 <tr><th scope="row">Features written twice</th><td>Scores differ between test and use</td><td><a href="#ml101-api">One place for each feature</a></td></tr>
 <tr><th scope="row">Choosing settings on the test set</th><td>A little better each time, but not in use</td><td>A separate validation period</td></tr>
@@ -3296,7 +3504,7 @@ WATCH    inputs moved? expected = actual? Train again, compare, switch</code></p
 <script type="module" id="ux-js">
 // ---- Shared site layer: site tabs, one topic at a time, previous/next, smart search ----
 const SITE = [
-  ["index.html", "Home"], ["sql.html", "SQL"], ["pyspark-101.html", "PySpark 101"],
+  ["index.html", "Home"], ["sql.html", "SQL"], ["python-101.html", "Python 101"], ["pyspark-101.html", "PySpark 101"],
   ["pyspark-dataframe-cheatsheet.html", "PySpark & Databricks"], ["databricks-101.html", "Databricks 101"], ["ml-101.html", "ML 101"], ["graph-101.html", "Graph 101"], ["aws-101.html", "AWS 101"], ["aws-guide.html", "AWS"],
   ["snowflake-guide.html", "Snowflake"],
 ];

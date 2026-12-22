@@ -23,6 +23,7 @@ Practical, copy-ready guides for everyday work, for beginners and experienced de
 | Guide | What's in it |
 |---|---|
 | [SQL](help/sql/sql.html) | SQL cheat sheet and interview practice, with a practice database |
+| [Python 101](help/sql/python-101.html) | Your first Python programs, for students and beginners, with quick lookup and interview questions for developers (Part 1: setup, values, strings, loops, collections, functions) |
 | [PySpark 101](help/sql/pyspark-101.html) | Step-by-step PySpark for SQL users, with a [notebook](help/sql/pyspark-101.ipynb) |
 | [PySpark & Databricks](help/sql/pyspark-dataframe-cheatsheet.html) | DataFrame recipes, performance, and Databricks |
 | [Data Engineering with ML 101](help/sql/ml-101.html) | Machine learning for students and for SQL and Python developers, on a laptop: 22 lessons with one example, then use cases, with [labs](help/sql/ml-101/labs) from mortgages, hospitals, and pharmacies |

@@ -15,6 +15,7 @@ PAGES = {  # file → (page label shown in results)
     "aws-101.html": "AWS 101",
     "snowflake-guide.html": "Snowflake",
     "pyspark-dataframe-cheatsheet.html": "PySpark & Databricks",
+    "python-101.html": "Python 101",
     "pyspark-101.html": "PySpark 101",
     "databricks-101.html": "Databricks 101",
     "ml-101.html": "ML 101",

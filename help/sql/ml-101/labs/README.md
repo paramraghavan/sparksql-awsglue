@@ -22,6 +22,7 @@ All data is invented. The labs run on a laptop, with no cloud account.
 | `python mlflow_example.py` | Keep a record of training runs (optional install) |
 | `python deeper_1_luck.py` | Go deeper: is the model better than the rule, or lucky? |
 | `python deeper_2_recalibrate.py` | Go deeper: correct chances that are too low |
+| `python deeper_3_choose_and_explain.py` | Go deeper: tune settings, draw the line by cost, and see which features matter |
 | `python case_1_medicine_refills.py` | Who is running out of medicine? SQL only |
 | `python case_2_readmission.py` | Who may come back to hospital? |
 | `python case_3_card_fraud.py` | Which card payments look wrong? |

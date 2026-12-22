@@ -26,7 +26,7 @@ jobs:
       - name: Verify practice workbook files
         shell: bash
         run: |
-          expected=(index.html sql.html pyspark-101.html pyspark-101.ipynb pyspark-101-examples.md pyspark-dataframe-cheatsheet.html snowflake-guide.html aws-guide.html aws-101.html databricks-101.html databricks-incremental-orders.ipynb databricks-incremental-load.ipynb ml-101.html graph-101.html search-index.json sql_practice.db)
+          expected=(index.html sql.html python-101.html pyspark-101.html pyspark-101.ipynb pyspark-101-examples.md pyspark-dataframe-cheatsheet.html snowflake-guide.html aws-guide.html aws-101.html databricks-101.html databricks-incremental-orders.ipynb databricks-incremental-load.ipynb ml-101.html graph-101.html search-index.json sql_practice.db)
           shopt -s dotglob nullglob
           files=()
           for f in help/sql/*; do
