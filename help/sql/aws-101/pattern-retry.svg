@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Wait longer after each try, with a random time</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#b42318">Without: everyone tries again after exactly 1 second</text>
+<text x="14" y="72" font-size="13" text-anchor="start" font-weight="400" fill="#4b5973">1,000 clients</text>
+<line x1="150" y1="90" x2="660" y2="90" stroke="#8a97ad" stroke-width="1.4"/>
+<rect x="170" y="42" width="22" height="48" fill="#b42318" opacity=".8"/>
+<rect x="290" y="42" width="22" height="48" fill="#b42318" opacity=".8"/>
+<rect x="410" y="42" width="22" height="48" fill="#b42318" opacity=".8"/>
+<rect x="530" y="42" width="22" height="48" fill="#b42318" opacity=".8"/>
+<text x="180" y="108" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">0 s</text>
+<text x="301" y="108" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">1 s</text>
+<text x="421" y="108" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">2 s</text>
+<text x="541" y="108" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">3 s</text>
+<text x="616" y="72" font-size="13" text-anchor="middle" font-weight="700" fill="#b42318">down again</text>
+<text x="14" y="150" font-size="14" text-anchor="start" font-weight="700" fill="#2f7d4f">With: wait up to 0.5, 1, 2, 4 seconds, chosen at random</text>
+<text x="14" y="204" font-size="13" text-anchor="start" font-weight="400" fill="#4b5973">1,000 clients</text>
+<line x1="150" y1="222" x2="660" y2="222" stroke="#8a97ad" stroke-width="1.4"/>
+<rect x="170" y="174" width="22" height="48" fill="#b42318" opacity=".8"/>
+<rect x="205" y="206" width="9" height="16" fill="#2f7d4f" opacity=".8"/>
+<rect x="217" y="207" width="9" height="15" fill="#2f7d4f" opacity=".8"/>
+<rect x="228" y="206" width="9" height="16" fill="#2f7d4f" opacity=".8"/>
+<rect x="240" y="207" width="9" height="15" fill="#2f7d4f" opacity=".8"/>
+<rect x="251" y="208" width="9" height="14" fill="#2f7d4f" opacity=".8"/>
+<rect x="263" y="207" width="9" height="15" fill="#2f7d4f" opacity=".8"/>
+<rect x="275" y="205" width="9" height="17" fill="#2f7d4f" opacity=".8"/>
+<rect x="286" y="206" width="9" height="16" fill="#2f7d4f" opacity=".8"/>
+<rect x="298" y="207" width="9" height="15" fill="#2f7d4f" opacity=".8"/>
+<rect x="309" y="209" width="9" height="13" fill="#2f7d4f" opacity=".8"/>
+<rect x="321" y="208" width="9" height="14" fill="#2f7d4f" opacity=".8"/>
+<rect x="333" y="210" width="9" height="12" fill="#2f7d4f" opacity=".8"/>
+<rect x="344" y="210" width="9" height="12" fill="#2f7d4f" opacity=".8"/>
+<rect x="356" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="367" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="379" y="208" width="9" height="14" fill="#2f7d4f" opacity=".8"/>
+<rect x="391" y="209" width="9" height="13" fill="#2f7d4f" opacity=".8"/>
+<rect x="402" y="209" width="9" height="13" fill="#2f7d4f" opacity=".8"/>
+<rect x="414" y="210" width="9" height="12" fill="#2f7d4f" opacity=".8"/>
+<rect x="425" y="212" width="9" height="10" fill="#2f7d4f" opacity=".8"/>
+<rect x="437" y="212" width="9" height="10" fill="#2f7d4f" opacity=".8"/>
+<rect x="449" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="460" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="472" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="483" y="211" width="9" height="11" fill="#2f7d4f" opacity=".8"/>
+<rect x="495" y="215" width="9" height="7" fill="#2f7d4f" opacity=".8"/>
+<rect x="507" y="213" width="9" height="9" fill="#2f7d4f" opacity=".8"/>
+<rect x="518" y="213" width="9" height="9" fill="#2f7d4f" opacity=".8"/>
+<rect x="530" y="214" width="9" height="8" fill="#2f7d4f" opacity=".8"/>
+<rect x="541" y="216" width="9" height="6" fill="#2f7d4f" opacity=".8"/>
+<rect x="553" y="215" width="9" height="7" fill="#2f7d4f" opacity=".8"/>
+<rect x="565" y="217" width="9" height="5" fill="#2f7d4f" opacity=".8"/>
+<rect x="576" y="214" width="9" height="8" fill="#2f7d4f" opacity=".8"/>
+<rect x="588" y="214" width="9" height="8" fill="#2f7d4f" opacity=".8"/>
+<rect x="599" y="216" width="9" height="6" fill="#2f7d4f" opacity=".8"/>
+<rect x="611" y="217" width="9" height="5" fill="#2f7d4f" opacity=".8"/>
+<rect x="623" y="215" width="9" height="7" fill="#2f7d4f" opacity=".8"/>
+<rect x="634" y="217" width="9" height="5" fill="#2f7d4f" opacity=".8"/>
+<text x="180" y="240" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">0 s</text>
+<text x="440" y="196" font-size="13" text-anchor="middle" font-weight="700" fill="#2f7d4f">small, spread out: the service recovers</text>
+<text x="340" y="264" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Also set a timeout, and stop after a few tries.</text>
+<text x="340" y="288" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Bars show how many clients call at the same moment.</text>
+</svg>

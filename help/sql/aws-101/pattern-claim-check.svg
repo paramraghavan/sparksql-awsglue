@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 276" width="680" height="276" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Send a ticket, not the data</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="276" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">Like a coat check: hand over the ticket, not the coat</text>
+<g class="box"><rect x="14" y="110" width="130" height="58" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="79.0" y="136.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Sender</text>
+<text x="79.0" y="152.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">has 5 MB</text>
+</g>
+<g class="box"><rect x="275" y="42" width="130" height="58" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="340.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">S3 bucket</text>
+<text x="340.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">keeps the 5 MB</text>
+</g>
+<g class="box"><rect x="275" y="178" width="130" height="58" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="340.0" y="204.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Queue</text>
+<text x="340.0" y="220.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">ticket: “file 17”</text>
+</g>
+<g class="box"><rect x="536" y="110" width="130" height="58" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="601.0" y="136.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Worker</text>
+<text x="601.0" y="152.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">needs the 5 MB</text>
+</g>
+<polyline points="79,110 79,71 275,71" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="180" y="62" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">1  store the data</text>
+<polyline points="79,168 79,207 275,207" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="180" y="226" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">2  send the ticket</text>
+<polyline points="405,207 601,207 601,168" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="500" y="226" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">3  get the ticket</text>
+<polyline points="405,71 601,71 601,110" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="500" y="62" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">4  fetch the data</text>
+<text x="340" y="146" font-size="13" text-anchor="middle" font-weight="700" fill="#20283a">The queue only carries about 100 bytes</text>
+<text x="340" y="264" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Delete the data later than the longest time a message can wait.</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>How the patterns work together in one system</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">One system, many patterns: files come in, reports come out</text>
+<g class="box"><rect x="14" y="40" width="130" height="58" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="79.0" y="66.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Upload</text>
+<text x="79.0" y="82.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">a file in S3</text>
+</g>
+<g class="box"><rect x="188" y="40" width="130" height="58" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="253.0" y="66.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Queue</text>
+<text x="253.0" y="82.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">holds the work</text>
+</g>
+<g class="box"><rect x="362" y="40" width="130" height="58" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="427.0" y="66.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Worker</text>
+<text x="427.0" y="82.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">one job at a time</text>
+</g>
+<g class="box"><rect x="536" y="40" width="130" height="58" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="601.0" y="66.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Reports</text>
+<text x="601.0" y="82.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">read finished data</text>
+</g>
+<polyline points="144,69 188,69" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="318,69 362,69" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="492,69 536,69" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="79" y="120" font-size="12.5" text-anchor="middle" font-weight="700" fill="#284586">Claim check</text>
+<text x="79" y="136" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">big data stays in S3</text>
+<text x="253" y="120" font-size="12.5" text-anchor="middle" font-weight="700" fill="#284586">Queue + worker</text>
+<text x="253" y="136" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">takes the rush</text>
+<text x="427" y="120" font-size="12.5" text-anchor="middle" font-weight="700" fill="#284586">Idempotent, retries,</text>
+<text x="427" y="136" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">cache-aside</text>
+<text x="601" y="120" font-size="12.5" text-anchor="middle" font-weight="700" fill="#284586">Publish at the end</text>
+<text x="601" y="136" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">only complete data</text>
+<rect x="14" y="156" width="652" height="108" rx="10" fill="#f7f8fb" stroke="#cdd7e8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="24" y="174" font-size="12.5" text-anchor="start" font-weight="700" fill="#4b5973">Around everything</text>
+<g class="box"><rect x="30" y="186" width="190" height="58" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="125.0" y="212.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Configuration</text>
+<text x="125.0" y="228.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">settings per stage</text>
+</g>
+<g class="box"><rect x="245" y="186" width="190" height="58" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="340.0" y="212.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Accounts + network</text>
+<text x="340.0" y="228.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">keep things apart</text>
+</g>
+<g class="box"><rect x="460" y="186" width="190" height="58" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="555.0" y="212.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Central logs</text>
+<text x="555.0" y="228.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">who did what</text>
+</g>
+<text x="340" y="288" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">You don't need all of them. Add each one when you have its problem.</text>
+</svg>

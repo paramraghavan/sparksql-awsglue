@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 268" width="680" height="268" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Three layers of data</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="268" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">Keep the original. Clean a copy. Build reports from the clean copy.</text>
+<g class="box"><rect x="14" y="52" width="150" height="78" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="89.0" y="80.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Raw</text>
+<text x="89.0" y="96.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">exactly as it came</text>
+<text x="89.0" y="112.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">CSV, JSON</text>
+</g>
+<g class="box"><rect x="198" y="52" width="150" height="78" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="273.0" y="80.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Clean</text>
+<text x="273.0" y="96.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">checked, no doubles</text>
+<text x="273.0" y="112.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">Parquet</text>
+</g>
+<g class="box"><rect x="382" y="52" width="150" height="78" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="457.0" y="80.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Curated</text>
+<text x="457.0" y="96.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">ready for reports</text>
+<text x="457.0" y="112.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">Iceberg tables</text>
+</g>
+<g class="box"><rect x="566" y="52" width="100" height="78" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="616.0" y="88.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">People</text>
+<text x="616.0" y="104.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">reports, ML</text>
+</g>
+<polyline points="164,91 198,91" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="348,91 382,91" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="532,91 566,91" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="89,130 89,172 273,172 273,130" fill="none" stroke="#b42318" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#r)"/>
+<text x="181" y="192" font-size="13" text-anchor="middle" font-weight="700" fill="#b42318">Mistake in the cleaning code?</text>
+<text x="181" y="209" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Fix it, and build again from raw</text>
+<text x="500" y="172" font-size="13" text-anchor="middle" font-weight="700" fill="#2f7d4f">Parquet: a query reads only</text>
+<text x="500" y="189" font-size="13" text-anchor="middle" font-weight="700" fill="#2f7d4f">the columns it needs, so it</text>
+<text x="500" y="206" font-size="13" text-anchor="middle" font-weight="700" fill="#2f7d4f">is faster and costs less</text>
+<text x="340" y="256" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Never change the raw data. It is your only way back.</text>
+</svg>

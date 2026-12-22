@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 326" width="680" height="326" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>One shared way out for many networks</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="326" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#b42318">Without: each network has its own way out</text>
+<g class="box"><rect x="14" y="36" width="66" height="44" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="47.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 1</text>
+</g>
+<g class="box"><rect x="102" y="36" width="54" height="44" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="129.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">NAT</text>
+</g>
+<polyline points="80,58 102,58" fill="none" stroke="#b42318" stroke-width="1.7" marker-end="url(#r)"/>
+<g class="box"><rect x="180" y="36" width="66" height="44" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="213.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 2</text>
+</g>
+<g class="box"><rect x="268" y="36" width="54" height="44" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="295.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">NAT</text>
+</g>
+<polyline points="246,58 268,58" fill="none" stroke="#b42318" stroke-width="1.7" marker-end="url(#r)"/>
+<g class="box"><rect x="346" y="36" width="66" height="44" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="379.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 3</text>
+</g>
+<g class="box"><rect x="434" y="36" width="54" height="44" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="461.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">NAT</text>
+</g>
+<polyline points="412,58 434,58" fill="none" stroke="#b42318" stroke-width="1.7" marker-end="url(#r)"/>
+<g class="box"><rect x="512" y="36" width="66" height="44" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="545.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 4</text>
+</g>
+<g class="box"><rect x="600" y="36" width="54" height="44" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="1.4"/>
+<text x="627.0" y="63.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">NAT</text>
+</g>
+<polyline points="578,58 600,58" fill="none" stroke="#b42318" stroke-width="1.7" marker-end="url(#r)"/>
+<text x="340" y="100" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Four exits to pay for, watch and protect</text>
+<text x="14" y="136" font-size="14" text-anchor="start" font-weight="700" fill="#2f7d4f">With: they share one</text>
+<g class="box"><rect x="14" y="152" width="90" height="28" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="59.0" y="171.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 1</text>
+</g>
+<polyline points="104,166 134,166 134,220 166,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<g class="box"><rect x="14" y="188" width="90" height="28" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="59.0" y="207.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 2</text>
+</g>
+<polyline points="104,202 134,202 134,220 166,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<g class="box"><rect x="14" y="224" width="90" height="28" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="59.0" y="243.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 3</text>
+</g>
+<polyline points="104,238 134,238 134,220 166,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<g class="box"><rect x="14" y="260" width="90" height="28" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="59.0" y="279.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">VPC 4</text>
+</g>
+<polyline points="104,274 134,274 134,220 166,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<g class="box"><rect x="166" y="186" width="150" height="68" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="241.0" y="217.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Transit Gateway</text>
+<text x="241.0" y="233.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">connects them</text>
+</g>
+<g class="box"><rect x="362" y="186" width="140" height="68" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="432.0" y="217.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Shared exit</text>
+<text x="432.0" y="233.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">NAT and firewall</text>
+</g>
+<g class="box"><rect x="548" y="186" width="118" height="68" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="607.0" y="225.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Internet</text>
+</g>
+<polyline points="316,220 362,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="502,220 548,220" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="430" y="280" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">dev and prod still can't talk to each other</text>
+<text x="340" y="314" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Cheaper from about 4 networks. Below that, the hub itself costs more.</text>
+</svg>

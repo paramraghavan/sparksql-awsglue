@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 262" width="680" height="262" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>An API without servers</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="262" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">Nothing runs until somebody calls. You pay for each call.</text>
+<g class="box"><rect x="14" y="42" width="130" height="58" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="79.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">App</text>
+<text x="79.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">POST /orders</text>
+</g>
+<g class="box"><rect x="188" y="42" width="130" height="58" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="253.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">API Gateway</text>
+<text x="253.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">checks the login</text>
+</g>
+<g class="box"><rect x="362" y="42" width="130" height="58" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="427.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Lambda</text>
+<text x="427.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">your code</text>
+</g>
+<g class="box"><rect x="536" y="42" width="130" height="58" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="601.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">DynamoDB</text>
+<text x="601.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">saves the order</text>
+</g>
+<polyline points="144,71 188,71" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<polyline points="318,71 362,71" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<polyline points="492,71 536,71" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="135" y="136" font-size="13.5" text-anchor="middle" font-weight="700" fill="#20283a">Night</text>
+<text x="135" y="169" font-size="16" text-anchor="middle" font-weight="400" fill="#4b5973">—</text>
+<text x="135" y="198" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">0 calls</text>
+<text x="335" y="136" font-size="13.5" text-anchor="middle" font-weight="700" fill="#20283a">Normal day</text>
+<rect x="320" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="335" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<text x="335" y="198" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">a few copies</text>
+<text x="535" y="136" font-size="13.5" text-anchor="middle" font-weight="700" fill="#20283a">Big sale</text>
+<rect x="468" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="482" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="498" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="512" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="528" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="542" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="558" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="572" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<rect x="588" y="150" width="11" height="26" rx="2" fill="#2f7d4f"/>
+<text x="535" y="198" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">hundreds of copies</text>
+<text x="340" y="226" font-size="13" text-anchor="middle" font-weight="700" fill="#284586">AWS starts and stops the copies of your code for you</text>
+<text x="340" y="250" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">Busy all day, every day? Then containers can be cheaper.</text>
+</svg>

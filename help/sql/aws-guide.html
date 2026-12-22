@@ -115,6 +115,23 @@
 
   .diagram { margin-block: .9rem; }
   .diagram img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .pattern-pic img { width: 100%; max-width: 680px; }
+  .pic-scroll { overflow-x: auto; }
+  @media (min-width: 701px) {
+    .pattern-index tr > :first-child { width: 19%; }
+    .pattern-index tr > :nth-child(2) { width: 21%; }
+  }
+  .blocks { margin: 0; padding-left: 1.1rem; }
+  .blocks li + li { margin-top: .55rem; }
+  .blocks .does { display: block; }
+  @media (max-width: 700px) {   /* phones: one card for each pattern, so the text gets the full width */
+    .pattern-index, .pattern-index tbody, .pattern-index tr, .pattern-index th, .pattern-index td { display: block; }
+    .pattern-index thead { display: none; }
+    .pattern-index tr { margin-bottom: 1rem; }
+    .pattern-index tbody tr > * { width: auto; min-width: 0; }
+  }
+  .why tr > :first-child { width: 8rem; overflow-wrap: normal; }
+  @media (max-width: 520px) { .pattern-pic img { width: 580px; max-width: none; } }   /* phones: keep the words readable, swipe sideways */
   .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .figs .diagram { margin-block: .9rem 0; }
   @media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr); } }
@@ -6242,35 +6259,139 @@ aws logs tail /aws/lambda/etl-ingest --since 5m --region $NEW --follow</code></p
 <!-- ============================== PATTERNS PLAYBOOK ============================== -->
 <section id="patterns">
 <h2><span class="num">22 ·</span> Patterns playbook: the designs used everywhere</h2>
-<nav class="section-links" aria-label="In this section"><a href="#p-index">Index</a> · <a href="#p-publish">Publish atomically</a> · <a href="#p-idempotent">Idempotent consumer</a> · <a href="#p-claim-check">Claim check</a> · <a href="#p-partial-batch">Partial batch failures</a> · <a href="#p-config">Config by environment</a> · <a href="#p-retry">Retries</a> · <a href="#p-cache">Cache-aside</a> · <a href="#p-landing-zone">Landing zone</a> · <a href="#p-hub-spoke">Hub-and-spoke</a> · <a href="#p-central-logs">Central logs</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#p-why">Choose by reason</a> · <a href="#p-index">Index</a> · <a href="#p-publish">Publish atomically</a> · <a href="#p-idempotent">Idempotent consumer</a> · <a href="#p-claim-check">Claim check</a> · <a href="#p-partial-batch">Partial batch failures</a> · <a href="#p-config">Config by environment</a> · <a href="#p-retry">Retries</a> · <a href="#p-cache">Cache-aside</a> · <a href="#p-fan-out">Fan-out</a> · <a href="#p-serverless-api">Serverless API</a> · <a href="#p-medallion">Data lake layers</a> · <a href="#p-saga">Undo steps (saga)</a> · <a href="#p-landing-zone">Landing zone</a> · <a href="#p-hub-spoke">Hub-and-spoke</a> · <a href="#p-central-logs">Central logs</a></nav>
 
-<p class="lead">Most AWS systems are a handful of patterns joined together. The <a href="#arch-patterns">pattern catalog</a> names them; this section gives the ones you'll implement most often, with code you can lift. Each lists when to use it and the mistake to avoid.</p>
+<p class="lead">Most AWS systems are a handful of patterns joined together. The <a href="#arch-patterns">pattern catalog</a> names them; this section gives the ones you'll implement most often, with code you can lift. Each has a picture, the reason to choose it, and the mistake to avoid.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-overview.svg" width="680" height="300" loading="lazy" alt="A file is uploaded to S3, a queue holds the work, a worker does one job at a time, and reports read finished data. Below each step are the patterns it uses. Around everything: configuration, accounts and network, and central logs."></div><figcaption>New to patterns? Start with this picture, then read them one at a time.</figcaption></figure>
+
+<h3 id="p-why">Choose by reason</h3>
+<p>Don't start with a pattern. Start with your problem:</p>
+<table>
+<thead><tr><th scope="col">I want…</th><th scope="col">Look at</th></tr></thead>
+<tbody>
+<tr><th scope="row">Lower cost</th><td><a href="#p-cache">Cache-aside</a>, <a href="#p-serverless-api">serverless API</a>, <a href="#p-medallion">data lake in Parquet</a></td></tr>
+<tr><th scope="row">Better performance</th><td><a href="#p-cache">Cache-aside</a>, <a href="#p-partial-batch">queue + worker</a>, <a href="#p-fan-out">fan-out</a></td></tr>
+<tr><th scope="row">Fewer failures</th><td><a href="#p-retry">Retries</a>, <a href="#p-partial-batch">queue + worker</a>, <a href="#p-saga">workflow with undo</a></td></tr>
+<tr><th scope="row">Correct data</th><td><a href="#p-idempotent">Idempotent consumer</a>, <a href="#p-publish">publish at the end</a></td></tr>
+<tr><th scope="row">Easier maintenance</th><td><a href="#p-config">Configuration by environment</a>, <a href="#p-fan-out">fan-out</a>, <a href="#p-hub-spoke">hub-and-spoke</a></td></tr>
+<tr><th scope="row">Better security</th><td><a href="#p-landing-zone">Separate accounts</a>, <a href="#p-central-logs">central logs</a></td></tr>
+</tbody></table>
+<div class="callout"><p><strong>Learn these five first.</strong> You will meet them in almost every project: <a href="#p-partial-batch">queue + worker</a>, <a href="#p-idempotent">idempotent consumer</a>, <a href="#p-retry">retries</a>, <a href="#p-cache">cache-aside</a> and <a href="#p-publish">publish at the end</a>.</p></div>
 
 <h3 id="p-index">Pattern index</h3>
-<table class="three">
+<p><strong>Building blocks</strong> are the AWS services and settings you put together to make the pattern. For each one you see what it is, and after <em>Here</em>, what it does in this pattern. You often need only some of them: words such as “instead of” show where you choose.</p>
+<table class="pattern-index">
 <thead><tr><th scope="col">Pattern</th><th scope="col">Use it when</th><th scope="col">Building blocks</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="#p-publish">Write, validate, then publish</a></th><td>Readers must never see half-written data.</td><td>S3 prefixes, <code>_SUCCESS</code> or manifest, a pointer object, or Iceberg commits</td></tr>
-<tr><th scope="row"><a href="#p-idempotent">Idempotent consumer</a></th><td>Any at-least-once delivery: S3 events, SQS, SNS, EventBridge, retries.</td><td>DynamoDB conditional writes, S3 conditional writes, Powertools idempotency</td></tr>
-<tr><th scope="row"><a href="#p-claim-check">Claim check</a></th><td>The payload is bigger than the message limit.</td><td>S3 for the data, SQS/SNS/EventBridge/Step Functions for the pointer</td></tr>
-<tr><th scope="row"><a href="#p-partial-batch">Queue + worker with partial failures</a></th><td>Spiky load; one bad message must not fail the batch.</td><td>SQS, Lambda event source mapping, DLQ</td></tr>
-<tr><th scope="row"><a href="#fan-out">Fan-out</a></th><td>One event, many independent consumers.</td><td>SNS → SQS per consumer, or EventBridge rules</td></tr>
-<tr><th scope="row"><a href="#p-config">Configuration by environment</a></th><td>Same code in dev, test, prod, and two Regions.</td><td>Parameter Store paths, Secrets Manager, AppConfig</td></tr>
-<tr><th scope="row"><a href="#p-retry">Timeouts and retries with jitter</a></th><td>Any network call.</td><td>botocore <code>Config</code>, Step Functions <code>Retry</code></td></tr>
-<tr><th scope="row"><a href="#p-cache">Cache-aside</a></th><td>Hot reads of slow or rate-limited data.</td><td>In-process cache, ElastiCache, DAX, CloudFront</td></tr>
-<tr><th scope="row"><a href="#assume-role">Cross-account role</a></th><td>Software in one account needs data in another.</td><td>STS AssumeRole, bucket and key policies, ExternalId</td></tr>
-<tr><th scope="row"><a href="#p-landing-zone">Multi-account landing zone</a></th><td>More than one team, environment, or compliance need.</td><td>Organizations, SCPs, IAM Identity Center, Control Tower</td></tr>
-<tr><th scope="row"><a href="#p-hub-spoke">Hub-and-spoke network</a></th><td>Many VPCs, shared egress, on-premises links.</td><td>Transit Gateway, central NAT and endpoints, Route 53 Resolver</td></tr>
-<tr><th scope="row"><a href="#p-central-logs">Central logging and audit</a></th><td>Investigations need logs nobody in a workload account can delete.</td><td>Organization CloudTrail, log-archive account, S3 Object Lock</td></tr>
-<tr><th scope="row"><a href="#data-lake">Medallion data lake</a></th><td>Raw, cleaned, and curated data with reprocessing.</td><td>S3 raw/clean/curated, Glue, Iceberg, Athena</td></tr>
-<tr><th scope="row"><a href="#ra-orders">Outbox / change data capture</a></th><td>Save and publish an event reliably.</td><td>DynamoDB Streams or an outbox table → EventBridge</td></tr>
-<tr><th scope="row"><a href="#step-functions">Orchestration with compensation</a></th><td>Multi-step work that must undo on failure.</td><td>Step Functions with <code>Catch</code> and compensating steps</td></tr>
-<tr><th scope="row"><a href="#presigned">Direct-to-S3 upload</a></th><td>Clients upload files without passing through your servers.</td><td>Presigned PUT or POST, S3 event on arrival</td></tr>
-<tr><th scope="row"><a href="#region-failover">Active/passive multi-Region</a></th><td>Survive a regional outage within an RTO.</td><td>Replication, Multi-Region Access Points, Route 53, global tables</td></tr>
+<tr><th scope="row"><a href="#p-publish">Write, validate, then publish</a></th><td>Readers must never see half-written data.</td><td><ul class="blocks">
+  <li><strong>S3 prefix</strong>: a folder name in a bucket. <span class="does"><em>Here:</em> Each run writes to its own new folder, so it never touches the data people are reading.</span></li>
+  <li><strong><code>_SUCCESS</code> file or manifest</strong>: a small file written last. A manifest also lists every file in the run. <span class="does"><em>Here:</em> It tells readers that the run is complete. No file means: don't read yet.</span></li>
+  <li><strong>Pointer object</strong>: a tiny file, such as <code>_LATEST</code>, that holds the name of the good run. <span class="does"><em>Here:</em> Changing this one file moves all readers to the new run at once.</span></li>
+  <li><strong>Iceberg table (instead of the three above)</strong>: a table format for files in S3. <span class="does"><em>Here:</em> It does the same job for you: readers see a change only when it is complete.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-idempotent">Idempotent consumer</a></th><td>Any at-least-once delivery: S3 events, SQS, SNS, EventBridge, retries.</td><td><ul class="blocks">
+  <li><strong>DynamoDB conditional write</strong>: a write that works only if a rule is true, such as “this ID isn't here yet”. <span class="does"><em>Here:</em> The first worker saves the message ID and does the work. A repeat is refused, so it is skipped.</span></li>
+  <li><strong>S3 conditional write</strong>: the same idea for files: create the file only if it doesn't exist. <span class="does"><em>Here:</em> Useful when the result is a file and you don't want a separate table.</span></li>
+  <li><strong>Powertools idempotency</strong>: a ready-made part of the Powertools for AWS Lambda library. <span class="does"><em>Here:</em> It writes and checks the DynamoDB record for you, so you write less code.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-claim-check">Claim check</a></th><td>The payload is bigger than the message limit.</td><td><ul class="blocks">
+  <li><strong>S3</strong>: file storage, for data of almost any size. <span class="does"><em>Here:</em> It keeps the large data until the receiver is ready.</span></li>
+  <li><strong>The message</strong>: sent with SQS, SNS, EventBridge or Step Functions. All of them limit the size. <span class="does"><em>Here:</em> It carries only the ticket: the bucket and the file name.</span></li>
+  <li><strong>Lifecycle rule</strong>: an S3 setting that deletes old files by itself. <span class="does"><em>Here:</em> It removes the data after everybody has had time to read it.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-partial-batch">Queue + worker with partial failures</a></th><td>Spiky load; one bad message must not fail the batch.</td><td><ul class="blocks">
+  <li><strong>SQS queue</strong>: a waiting line for messages. <span class="does"><em>Here:</em> It holds the work safely when more arrives than the worker can do.</span></li>
+  <li><strong>Lambda event source mapping</strong>: the link between a queue and a Lambda function. AWS runs it for you. <span class="does"><em>Here:</em> It takes messages in groups, calls your function, and puts back only the ones you report as failed.</span></li>
+  <li><strong>Dead-letter queue (DLQ)</strong>: a second queue for messages that fail again and again. <span class="does"><em>Here:</em> It moves a bad message out of the way and keeps it, so you can find out what is wrong.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-fan-out">Fan-out</a></th><td>One event, many independent consumers.</td><td><ul class="blocks">
+  <li><strong>SNS topic</strong>: a service that copies one message to many receivers. <span class="does"><em>Here:</em> The sender sends once, and doesn't need to know who is listening.</span></li>
+  <li><strong>One SQS queue for each receiver</strong>: a separate waiting line for each team or program. <span class="does"><em>Here:</em> Everyone gets their own copy and works at their own speed. A slow one doesn't stop the others.</span></li>
+  <li><strong>EventBridge rules (instead of SNS)</strong>: filters that look inside an event and choose where to send it. <span class="does"><em>Here:</em> Use them when receivers want only some events, such as orders above $100.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-config">Configuration by environment</a></th><td>Same code in dev, test, prod, and two Regions.</td><td><ul class="blocks">
+  <li><strong>Parameter Store</strong>: a place for settings, with names like folders: <code>/orders/dev/table</code>. <span class="does"><em>Here:</em> Each environment has its own path. The code reads the path for the place it runs in.</span></li>
+  <li><strong>Secrets Manager</strong>: a safe place for passwords and keys. It can also change them on a schedule. <span class="does"><em>Here:</em> Passwords stay out of the code and out of Git.</span></li>
+  <li><strong>AppConfig</strong>: a service that sends out new settings slowly, and can go back if an alarm starts. <span class="does"><em>Here:</em> Use it for settings you change while the program runs, such as turning on a new feature.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-retry">Timeouts and retries with jitter</a></th><td>Any network call.</td><td><ul class="blocks">
+  <li><strong>botocore <code>Config</code></strong>: the settings object for the AWS library in Python (<code>boto3</code>). <span class="does"><em>Here:</em> You set how long to wait for an answer and how many times to try. The random waits are built in.</span></li>
+  <li><strong>Step Functions <code>Retry</code></strong>: a setting on one step of a workflow. <span class="does"><em>Here:</em> It repeats only the failed step, after a longer wait each time, without extra code.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-cache">Cache-aside</a></th><td>Hot reads of slow or rate-limited data.</td><td><ul class="blocks">
+  <li><strong>In-process cache</strong>: a variable in your program's own memory. <span class="does"><em>Here:</em> The fastest and simplest choice. Each running copy of the program has its own, so start here.</span></li>
+  <li><strong>ElastiCache</strong>: a shared memory store (Redis, Valkey or Memcached) that AWS runs. <span class="does"><em>Here:</em> All copies of your program share the same saved answers.</span></li>
+  <li><strong>DAX</strong>: a cache made only for DynamoDB. <span class="does"><em>Here:</em> It makes repeated DynamoDB reads faster with very few code changes.</span></li>
+  <li><strong>CloudFront</strong>: a network of AWS locations around the world that keep copies of web content. <span class="does"><em>Here:</em> It answers users from a place near them, so many requests never reach your servers.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#assume-role">Cross-account role</a></th><td>Software in one account needs data in another.</td><td><ul class="blocks">
+  <li><strong>STS AssumeRole</strong>: a call that gives you temporary keys for a role in another account. <span class="does"><em>Here:</em> Nobody has to create or share long-lasting keys. These stop working after a short time.</span></li>
+  <li><strong>Bucket policy and key policy</strong>: rules attached to the S3 bucket and to its encryption key. <span class="does"><em>Here:</em> If you read the bucket directly, both must allow your role. People often forget the key.</span></li>
+  <li><strong>ExternalId</strong>: an extra code that the other side must send. <span class="does"><em>Here:</em> Use it when the role is for another company. It stops that company from being tricked into opening your account for someone else.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-serverless-api">Serverless API</a></th><td>An API with changing traffic, and no servers to manage.</td><td><ul class="blocks">
+  <li><strong>API Gateway</strong>: the front door of your API. <span class="does"><em>Here:</em> It receives each call, can check the login, and limits how many calls come in.</span></li>
+  <li><strong>Lambda</strong>: runs your code only when it is called. There is no server to look after. <span class="does"><em>Here:</em> It does the work: checks the order, saves it, and returns the answer.</span></li>
+  <li><strong>DynamoDB</strong>: a database that you reach with simple calls and that grows by itself. <span class="does"><em>Here:</em> It saves the data. It fits well because many Lambda copies can use it at once.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-landing-zone">Multi-account landing zone</a></th><td>More than one team, environment, or compliance need.</td><td><ul class="blocks">
+  <li><strong>Organizations</strong>: groups many AWS accounts under one owner, with one bill. <span class="does"><em>Here:</em> It holds the accounts and puts them in groups, such as “production”.</span></li>
+  <li><strong>Service control policies (SCPs)</strong>: limits for a whole account or group. They never give permission; they only set the maximum. <span class="does"><em>Here:</em> They block dangerous actions for everyone there, even for administrators.</span></li>
+  <li><strong>IAM Identity Center</strong>: one sign-in for people, for all accounts. <span class="does"><em>Here:</em> People get short-lived access to the accounts they need, without a separate user in each one.</span></li>
+  <li><strong>Control Tower</strong>: a service that sets up all of the above for you. <span class="does"><em>Here:</em> It creates new accounts with the rules, sign-in and logging already in place.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-hub-spoke">Hub-and-spoke network</a></th><td>Many VPCs, shared egress, on-premises links.</td><td><ul class="blocks">
+  <li><strong>Transit Gateway</strong>: a central router that networks (VPCs) connect to. <span class="does"><em>Here:</em> Each network needs one connection to the hub, not one to every other network.</span></li>
+  <li><strong>Central NAT and firewall</strong>: NAT lets private servers reach the internet, but not the other way round. The firewall checks the traffic. <span class="does"><em>Here:</em> Everything leaves through one place, so you protect and watch one exit.</span></li>
+  <li><strong>Central interface endpoints</strong>: private doors to AWS services, without using the internet. <span class="does"><em>Here:</em> All networks share one set, so you don't pay for a set in each.</span></li>
+  <li><strong>Route 53 Resolver</strong>: the service that turns names into addresses inside your networks. <span class="does"><em>Here:</em> It lets your AWS networks and your office find each other's servers by name.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-central-logs">Central logging and audit</a></th><td>Investigations need logs nobody in a workload account can delete.</td><td><ul class="blocks">
+  <li><strong>Organization CloudTrail</strong>: a record of who did what, in every account. <span class="does"><em>Here:</em> You turn it on once, and new accounts are included automatically.</span></li>
+  <li><strong>Log archive account</strong>: a separate account that only keeps logs. Very few people can enter it. <span class="does"><em>Here:</em> An attacker who takes over another account still can't reach the logs.</span></li>
+  <li><strong>S3 Object Lock</strong>: a setting that stops files from being deleted or changed for a set time. <span class="does"><em>Here:</em> It protects the logs even from someone who has access to the bucket.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-medallion">Medallion data lake</a></th><td>Raw, cleaned, and curated data with reprocessing.</td><td><ul class="blocks">
+  <li><strong>S3 with three folders or buckets</strong>: <code>raw</code>, <code>clean</code> and <code>curated</code>. <span class="does"><em>Here:</em> Each layer has one job, and you can always build the next one again from the one before.</span></li>
+  <li><strong>Glue</strong>: runs Spark jobs without a cluster to manage, and keeps a list of your tables (the Data Catalog). <span class="does"><em>Here:</em> It cleans the data and moves it from layer to layer. Other tools find the tables in its list.</span></li>
+  <li><strong>Iceberg</strong>: a table format for files in S3. <span class="does"><em>Here:</em> You can update or delete single rows, and look at the table as it was yesterday.</span></li>
+  <li><strong>Athena</strong>: runs SQL directly on files in S3. <span class="does"><em>Here:</em> People ask questions without loading the data into a database first.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#ra-orders">Outbox / change data capture</a></th><td>Save and publish an event reliably.</td><td><ul class="blocks">
+  <li><strong>DynamoDB Streams</strong>: a list of every change in a table, in order for each item, kept for 24 hours. <span class="does"><em>Here:</em> The order is saved first. The event is then made from that saved change, so it can't be forgotten.</span></li>
+  <li><strong>Outbox table (for SQL databases)</strong>: a normal table for events that still have to be sent. <span class="does"><em>Here:</em> The order and its event are saved in one transaction: both, or neither. A small job sends them later.</span></li>
+  <li><strong>EventBridge</strong>: receives events and passes them on by rules. <span class="does"><em>Here:</em> It delivers the event to every program that asked for it.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#p-saga">Orchestration with compensation (saga)</a></th><td>Multi-step work that must undo on failure.</td><td><ul class="blocks">
+  <li><strong>Step Functions</strong>: runs a list of steps in order, and remembers where it is. <span class="does"><em>Here:</em> It starts each step, waits for it, and keeps a history you can look at.</span></li>
+  <li><strong><code>Catch</code></strong>: a setting that says where to go when a step fails. <span class="does"><em>Here:</em> It sends the workflow to the undo steps, not just to a stop.</span></li>
+  <li><strong>Compensating steps</strong>: your own small functions that undo one action, such as “give the money back”. <span class="does"><em>Here:</em> They run in the opposite order, for the steps that were already done.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#presigned">Direct-to-S3 upload</a></th><td>Clients upload files without passing through your servers.</td><td><ul class="blocks">
+  <li><strong>Presigned URL (PUT)</strong>: a link that lets someone upload one file for a short time, without an AWS account. <span class="does"><em>Here:</em> The app sends the file straight to S3, so your server doesn't have to carry it.</span></li>
+  <li><strong>Presigned POST</strong>: the same idea for web forms, with extra rules. <span class="does"><em>Here:</em> Use it when you must limit the file size or type.</span></li>
+  <li><strong>S3 event</strong>: a message that S3 sends when a file arrives. <span class="does"><em>Here:</em> It starts the next step, such as checking the file or making a small picture.</span></li>
+</ul></td></tr>
+<tr><th scope="row"><a href="#region-failover">Active/passive multi-Region</a></th><td>Survive a regional outage within an RTO.</td><td><ul class="blocks">
+  <li><strong>Data replication</strong>: S3 or the database copies new data to a second Region. <span class="does"><em>Here:</em> The second Region already has the data when you need it. The last few seconds may be missing.</span></li>
+  <li><strong>DynamoDB global tables</strong>: one table that exists in several Regions, kept the same by AWS. <span class="does"><em>Here:</em> The program in the second Region can read and write at once.</span></li>
+  <li><strong>S3 Multi-Region Access Point</strong>: one address for buckets in several Regions. <span class="does"><em>Here:</em> You switch the traffic to the other bucket without changing the code.</span></li>
+  <li><strong>Route 53</strong>: the DNS service: it turns your website name into an address. It can also check if a site is healthy. <span class="does"><em>Here:</em> When the first Region stops answering, it sends users to the second one.</span></li>
+</ul></td></tr>
 </tbody></table>
 
 <h3 id="p-publish">Write, validate, then publish</h3>
 <p><strong>Problem:</strong> S3 has no rename and no transactions across objects, so a job that dies halfway leaves a partial dataset that readers happily consume. <strong>Pattern:</strong> write each run to a new prefix, validate it, write a marker or manifest last, and point readers at the latest complete run. <strong>Mistake:</strong> writing straight into the live prefix with overwrite, or relying on Spark's "rename" commit for atomicity on S3.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-publish.svg" width="680" height="324" loading="lazy" alt="Without the pattern, a job stops halfway in the live folder and the report shows half the sales. With it, the job writes run 2 to a new folder, a check passes, and a small pointer file called _LATEST is switched to run 2. The report asks the pointer which run to read."></div><figcaption>A pointer is one small object, so switching it is one step. Readers see the old run or the new one, never a mix.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Reliability.</strong> People can always trust what they read, even while a job is running or after it crashed.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>You keep a few old runs, so you pay for a little more storage. A <a href="#s3-lifecycle">lifecycle rule</a> deletes them.</td></tr>
+<tr><th scope="row">Performance</th><td>Readers make one or two tiny extra reads. In return, they never wait for the writer.</td></tr>
+<tr><th scope="row">Maintenance</th><td>Going back is easy: point <code>_LATEST</code> at yesterday's run. Nothing must be repaired by hand.</td></tr>
+<tr><th scope="row">Skip it when</th><td>You use Iceberg or Delta tables. They already work this way.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Publish a run atomically with a manifest and a pointer <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">s3 = boto3.client("s3", region_name=REGION)
 bucket = f"{PREFIX}-lake"
 create_bucket(bucket)
@@ -6305,6 +6426,16 @@ print(read_latest(bucket, "sales", "2026-12-17"))</code></pre></div>
 
 <h3 id="p-idempotent">Idempotent consumer</h3>
 <p><strong>Problem:</strong> S3 events, SQS standard queues, SNS, EventBridge, and Lambda retries all deliver at least once. <strong>Pattern:</strong> record each message's natural key with a conditional write before doing the work; a second delivery finds the record and skips. <strong>Mistake:</strong> using a random UUID as the key (every duplicate gets a new one), or recording completion only after side effects that can't be repeated.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-idempotent.svg" width="680" height="250" loading="lazy" alt="A message arrives twice. The worker asks a DynamoDB list of finished IDs whether it is new. The first time it does the work, the second time it skips it."></div><figcaption>AWS promises to deliver at least once, not exactly once. So the receiver must notice a repeat.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Correctness.</strong> Doing the work twice can cost real money or trust: two charges, two emails, double sales in a report.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>One or two very small DynamoDB writes for each message. That is almost always cheaper than fixing a double payment.</td></tr>
+<tr><th scope="row">Performance</th><td>Adds a few milliseconds to each message.</td></tr>
+<tr><th scope="row">Maintenance</th><td>You can send old messages again without fear. After an outage, this saves hours.</td></tr>
+<tr><th scope="row">Skip it when</th><td>Repeating does no harm anyway, for example when the job writes the same file to the same place.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Process each message at most once with a DynamoDB conditional write <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ddb = boto3.client("dynamodb", region_name=REGION)
 ddb.create_table(TableName=f"{PREFIX}-processed", BillingMode="PAY_PER_REQUEST",
                  AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"}],
@@ -6346,6 +6477,16 @@ duplicate: skipped</pre>
 
 <h3 id="p-claim-check">Claim check</h3>
 <p><strong>Problem:</strong> SQS, SNS, and EventBridge messages and Step Functions state are small (256 KB to 1 MiB). <strong>Pattern:</strong> put the payload in S3 and send only its location. <strong>Mistake:</strong> a lifecycle rule that deletes the payload before a delayed or DLQ'd message is processed; keep payloads longer than the queue's retention.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-claim-check.svg" width="680" height="276" loading="lazy" alt="The sender stores 5 MB in an S3 bucket and sends a small ticket through a queue. The worker gets the ticket from the queue and fetches the data from S3."></div><figcaption>Only the ticket goes through the queue. The data waits in S3.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>A hard limit.</strong> A large message is refused. This is the standard way around it.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>SQS counts each 64 KB of a message as one request. A 1 MB message counts as 16, and a ticket counts as 1. You pay for one S3 write and one read instead.</td></tr>
+<tr><th scope="row">Performance</th><td>One extra trip to S3 for each message. The queue itself stays fast.</td></tr>
+<tr><th scope="row">Maintenance</th><td>The queue never needs a change when the data grows. You must add one lifecycle rule to delete old data.</td></tr>
+<tr><th scope="row">Skip it when</th><td>Your messages are always small, such as an order number.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Send a 5 MB payload through SQS by reference <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import uuid
 
 sqs = boto3.client("sqs", region_name=REGION)
@@ -6378,6 +6519,16 @@ receive_large()</code></pre></div>
 
 <h3 id="p-partial-batch">Queue + worker with partial batch failures</h3>
 <p><strong>Problem:</strong> Lambda reads SQS in batches; by default one bad message makes the whole batch return to the queue and be retried, including the messages that succeeded. <strong>Pattern:</strong> report only the failed message IDs. <strong>Mistake:</strong> no DLQ, or a visibility timeout shorter than six times the function timeout.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-queue.svg" width="680" height="300" loading="lazy" alt="Without a queue, 1,000 orders hit a worker that can do 50 at a time, and orders are lost. With a queue, the worker takes 10 at a time. Nine are done, only the bad one goes back, and after 5 tries it moves to a dead-letter queue with an alarm."></div><figcaption>The queue takes the rush. One bad message can't stop the other nine.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Reliability in a rush.</strong> The sender doesn't need to know if the worker is slow, busy or broken.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>You size the worker for a normal day, not for the busiest minute. And you don't pay to repeat the nine good messages.</td></tr>
+<tr><th scope="row">Performance</th><td>The sender is free at once. The work itself finishes a little later.</td></tr>
+<tr><th scope="row">Maintenance</th><td>You can update or restart the worker without stopping the sender. Bad messages wait in one place, where you can read them.</td></tr>
+<tr><th scope="row">Skip it when</th><td>The caller needs the answer right now, such as a login.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Lambda handler that reports partial batch failures</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Lambda + SQS event source with ReportBatchItemFailures turned on:
 #   aws lambda update-event-source-mapping --uuid &lt;id&gt; --function-response-types ReportBatchItemFailures
 import json
@@ -6401,6 +6552,16 @@ def handler(event, context):
 
 <h3 id="p-config">Configuration by environment (and Region)</h3>
 <p><strong>Problem:</strong> the same code runs in dev, test, prod, and two Regions. <strong>Pattern:</strong> one parameter path per app and environment (<code>/orders/prod/…</code>); the code knows only its app name and environment, set by IaC. Secrets live in Secrets Manager under the same naming. <strong>Mistake:</strong> config in code, in <code>.env</code> files baked into images, or one flat parameter namespace for all environments.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-config.svg" width="680" height="268" loading="lazy" alt="The same code reads /orders/dev, /orders/test or /orders/prod, depending on the setting APP_ENV, and runs with that environment's database and batch size."></div><figcaption>You test exactly the code that later runs in production.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Easy maintenance.</strong> Changing a setting doesn't need a new version of the code.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>Standard parameters in Parameter Store are free. Secrets Manager charges for each secret.</td></tr>
+<tr><th scope="row">Performance</th><td>Read the settings once, at the start. After that, there is no delay.</td></tr>
+<tr><th scope="row">Maintenance</th><td>One place to look, and one naming rule. Each environment's role can read only its own path.</td></tr>
+<tr><th scope="row">Skip it when</th><td>It is a small script with one setting. An environment variable is enough.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · Load all parameters for an app and environment <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">ssm = boto3.client("ssm", region_name=REGION)
 for name, value in {"/orders/dev/db_host": "dev-db.internal", "/orders/dev/batch_size": "500",
                     "/orders/prod/db_host": "prod-db.internal", "/orders/prod/batch_size": "5000"}.items():
@@ -6427,6 +6588,16 @@ print(load_config("orders", ENV))                          # {'db_host': 'dev-db
 
 <h3 id="p-retry">Timeouts and retries with backoff and jitter</h3>
 <p><strong>Problem:</strong> networks and services fail briefly all the time, and many clients retrying in lockstep make an outage worse. <strong>Pattern:</strong> short timeouts, a bounded number of retries, exponentially growing waits with randomness. <strong>Mistake:</strong> your own retry loop around an SDK call that already retries, which multiplies attempts.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-retry.svg" width="680" height="300" loading="lazy" alt="Without random waits, 1,000 clients call again together after 1, 2 and 3 seconds, and the service goes down again. With random waits up to 0.5, 1, 2 and 4 seconds, the calls are small and spread out, and the service recovers."></div><figcaption>The random part is called jitter. It matters as much as the longer waits.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Reliability.</strong> Most network problems last seconds. A calm second try fixes them, and nobody notices.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>A short timeout saves money in Lambda, because you also pay while it waits for an answer that never comes.</td></tr>
+<tr><th scope="row">Performance</th><td>A normal call isn't slower. A failed one takes a few seconds more, but it works.</td></tr>
+<tr><th scope="row">Maintenance</th><td>The AWS SDK already does it. You set two or three numbers.</td></tr>
+<tr><th scope="row">Skip it when</th><td>Trying again can't help (<code>AccessDenied</code>), or the action isn't safe to repeat. Make it <a href="#p-idempotent">idempotent</a> first.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · SDK retries plus a jittered retry for your own conditions</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from botocore.config import Config
 
 cfg = Config(
@@ -6460,6 +6631,16 @@ def with_backoff(fn, attempts=5, base=0.5, cap=20):
 
 <h3 id="p-cache">Cache-aside</h3>
 <p><strong>Problem:</strong> reading the same secret, config, or reference data on every request is slow, costs money, and can hit API rate limits. <strong>Pattern:</strong> check a cache, fall back to the source, store with a TTL. <strong>Mistake:</strong> no TTL (stale forever), or caching errors.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-cache.svg" width="680" height="284" loading="lazy" alt="Your code asks the cache first. If the value is there, it answers at once. If not, the cache is filled from Secrets Manager. Without a cache: 100,000 calls a day, about 15 dollars a month. With it: at most 2,880 calls a day, about 43 cents."></div><figcaption>Prices: $0.05 for 10,000 calls to Secrets Manager, 30 days, 10 running copies of the program. Check the <a href="https://aws.amazon.com/secrets-manager/pricing/">current price</a>.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Performance and cost.</strong> The fastest and cheapest call is the one you don't make.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>Far fewer calls to pay for. A shared cache such as ElastiCache has its own price, so start with memory.</td></tr>
+<tr><th scope="row">Performance</th><td>Reading from memory takes much less than a millisecond. A network call takes several, or more.</td></tr>
+<tr><th scope="row">Maintenance</th><td>One more thing to think about: how old may a value be? Write that number down.</td></tr>
+<tr><th scope="row">Skip it when</th><td>The value must always be the newest, such as an account balance.</td></tr>
+</tbody></table>
 <div class="snippet"><div class="snippet-head"><span>Python · A TTL cache for a Lambda or a long-running job</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">import functools, time
 
 def ttl_cache(seconds):
@@ -6494,7 +6675,73 @@ def get_secret(secret_id):
 </tbody></table>
 <p>The price is that a change takes up to 5 minutes to reach every copy. Choose a time you can accept.</p></div></details></div><!--/explain-->
 
+<h3 id="p-fan-out">Fan-out: one event, many receivers</h3>
+<p><strong>Problem:</strong> several teams need to know about the same event. <strong>Pattern:</strong> send it once to a topic, and give each receiver its own queue. <strong>Mistake:</strong> one queue shared by different receivers. Each message then reaches only one of them.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-fan-out.svg" width="680" height="290" loading="lazy" alt="A shop sends one message to an SNS topic. The topic copies it to three queues: payment is fast, email is slow today, and reports was added last week."></div><figcaption>Each receiver works at its own speed, and fails on its own.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Easy maintenance.</strong> You add a receiver without touching the sender.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>Each copy is one more message to pay for. SNS doesn't charge for delivering to SQS.</td></tr>
+<tr><th scope="row">Performance</th><td>The receivers work at the same time. A slow one doesn't hold up the others.</td></tr>
+<tr><th scope="row">Maintenance</th><td>Teams change their own part without asking each other. Agree on the message format, because everybody depends on it.</td></tr>
+<tr><th scope="row">Skip it when</th><td>There is only one receiver. A single queue is simpler.</td></tr>
+</tbody></table>
+<p><strong>See the code:</strong> <a href="#fan-out">SNS → SQS fan-out</a>. Do receivers need only some of the events? Use <a href="#eventbridge">EventBridge</a> rules.</p>
+
+<h3 id="p-serverless-api">Serverless API</h3>
+<p><strong>Problem:</strong> you need an API, but not servers to look after. <strong>Pattern:</strong> API Gateway receives the call, Lambda runs your code, and DynamoDB stores the data. <strong>Mistake:</strong> doing slow work while the caller waits. Put it on a <a href="#p-partial-batch">queue</a>.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-serverless-api.svg" width="680" height="262" loading="lazy" alt="An app calls API Gateway, which runs Lambda, which saves to DynamoDB, and the answer comes back. At night no copies run, on a normal day two, and during a big sale many."></div><figcaption>The number of copies follows the number of calls.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Cost and maintenance.</strong> You don't pay for quiet hours, and you never update a server.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>You pay for each call, plus a little for storage. Great for a few calls or for sudden peaks. With heavy traffic all day, containers can be cheaper.</td></tr>
+<tr><th scope="row">Performance</th><td>It grows by itself in seconds. The first call after a quiet time is slower (a <em>cold start</em>).</td></tr>
+<tr><th scope="row">Maintenance</th><td>No operating system to update. But you have more small parts, so good logs are important.</td></tr>
+<tr><th scope="row">Skip it when</th><td>A call takes longer than API Gateway allows (29 seconds by default), or traffic is high and steady.</td></tr>
+</tbody></table>
+<p><strong>See the code:</strong> <a href="#serverless-app">A serverless app, end to end</a>.</p>
+
+<h3 id="p-medallion">Data lake in three layers (medallion)</h3>
+<p><strong>Problem:</strong> data arrives messy, and people need clean numbers. <strong>Pattern:</strong> keep the original, make a clean copy, and build report tables from it. <strong>Mistake:</strong> cleaning the original file in place. Then nobody can check or repeat the work.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-medallion.svg" width="680" height="268" loading="lazy" alt="Raw data as it came goes to a clean layer in Parquet, then to a curated layer with Iceberg tables, then to people. If the cleaning code had a mistake, fix it and build again from raw."></div><figcaption>Also called bronze, silver and gold.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>You can always start again.</strong> A mistake in the code is never a disaster, because the original is still there.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>You store the data more than once, but S3 is cheap. Athena charges for the data it reads, so Parquet and partitions often save much more.</td></tr>
+<tr><th scope="row">Performance</th><td>Queries on Parquet read only the columns they need. Reports use small, ready-made tables.</td></tr>
+<tr><th scope="row">Maintenance</th><td>Everybody knows where to look: a strange number in a report can be followed back, layer by layer.</td></tr>
+<tr><th scope="row">Skip it when</th><td>The data is small and already clean in one database. Query it there.</td></tr>
+</tbody></table>
+<p><strong>See the code:</strong> <a href="#data-lake">A data-lake layout that scales</a>. For the last step, use <a href="#p-publish">write, validate, then publish</a>.</p>
+
+<h3 id="p-saga">Workflow that can undo its steps (saga)</h3>
+<p><strong>Problem:</strong> a job has several steps in different systems, and step 3 fails after steps 1 and 2 are done. <strong>Pattern:</strong> Step Functions runs the steps, tries again, and runs an <em>undo</em> step for each one that is finished. <strong>Mistake:</strong> putting all steps in one long Lambda. After a crash, nobody knows how far it got.</p>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-saga.svg" width="680" height="286" loading="lazy" alt="Reserve room, charge card, book flight. The flight fails after three tries, so the workflow gives the money back, frees the room, and tells the person."></div><figcaption>The undo steps run in the opposite order.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Reliability.</strong> The work ends either complete or cleanly undone, never in the middle.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>Standard workflows charge for each step. Waiting is free, but a Lambda function that waits is not.</td></tr>
+<tr><th scope="row">Performance</th><td>Steps that don't need each other can run at the same time.</td></tr>
+<tr><th scope="row">Maintenance</th><td>You see in a picture which step failed, and with which data. Retries are settings, not code.</td></tr>
+<tr><th scope="row">Skip it when</th><td>There are only one or two steps, or thousands of very short runs each second. Use a queue, or an Express workflow.</td></tr>
+</tbody></table>
+<p><strong>See the code:</strong> <a href="#step-functions">Step Functions</a>.</p>
+
 <h3 id="p-landing-zone">Multi-account landing zone</h3>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-landing-zone.svg" width="680" height="312" loading="lazy" alt="A management account on top, with bills and rules only. Below it: a security team group with log archive and audit accounts, a work group with orders-dev and orders-prod, and a group with a network account and a sandbox."></div><figcaption>An account is the strongest wall AWS offers. Use it to keep a problem small.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Security.</strong> A mistake or a stolen key in one account can't touch the others.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>Accounts themselves are free, and each one shows its own costs. Some security services charge for every account.</td></tr>
+<tr><th scope="row">Performance</th><td>No difference for your programs. Each account also has its own service limits, so a busy team can't use up yours.</td></tr>
+<tr><th scope="row">Maintenance</th><td>More accounts need automation. Control Tower creates them with the rules already in place.</td></tr>
+<tr><th scope="row">Skip it when</th><td>You are learning alone. But separate dev and prod early, because it is hard to do later.</td></tr>
+</tbody></table>
 <p>Accounts are the strongest isolation AWS has, so organisations use many. The common layout:</p>
 <table class="three">
 <thead><tr><th scope="col">Account / OU</th><th scope="col">Holds</th><th scope="col">Why</th></tr></thead>
@@ -6513,20 +6760,44 @@ def get_secret(secret_id):
 </ul>
 
 <h3 id="p-hub-spoke">Hub-and-spoke network</h3>
-<ol class="flow">
-  <li>Spoke VPCs<span class="flow-note">one per workload account</span></li>
-  <li>Transit Gateway<span class="flow-note">route tables per segment</span></li>
-  <li>Inspection / egress VPC<span class="flow-note">NAT, firewall</span></li>
-  <li>Shared endpoints<span class="flow-note">interface endpoints, DNS</span></li>
-</ol>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-hub-spoke.svg" width="680" height="326" loading="lazy" alt="Without a hub, four VPCs each have their own NAT gateway. With a hub, four VPCs connect to a Transit Gateway, which leads to one shared exit with NAT and a firewall, and then to the internet."></div><figcaption>One exit means one place to check what leaves your network.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Maintenance and security.</strong> You set up the firewall, the exit and the endpoints once, not once for every network.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>It saves money only from about four networks. See the numbers below.</td></tr>
+<tr><th scope="row">Performance</th><td>One extra stop on the way, so slightly slower. For most programs you won't notice.</td></tr>
+<tr><th scope="row">Maintenance</th><td>A new network needs one connection, not one to every other network.</td></tr>
+<tr><th scope="row">Skip it when</th><td>You have two or three networks. Give each its own exit, or connect them with VPC peering.</td></tr>
+</tbody></table>
+<details><summary>The numbers: when is a hub cheaper?</summary>
+<p>US East (N. Virginia), 730 hours a month, two Availability Zones, without the charges for each GB. A NAT gateway costs $0.045 an hour (about $33 a month). A Transit Gateway connection costs $0.05 an hour ($36.50 a month). The shared exit needs a connection too.</p>
+<table class="three">
+<thead><tr><th scope="col">Networks</th><th scope="col">Each has 2 NAT gateways</th><th scope="col">Hub: 2 shared NAT gateways + connections</th></tr></thead>
+<tbody>
+<tr><th scope="row">3</th><td>$197</td><td>$212</td></tr>
+<tr><th scope="row">4</th><td>$263</td><td>$248</td></tr>
+<tr><th scope="row">10</th><td>$657</td><td>$467</td></tr>
+</tbody></table>
+<p>The hub also charges for each GB that goes through it, so networks that move a lot of data need more of them before it pays off. Check the current prices for <a href="https://aws.amazon.com/vpc/pricing/">NAT gateways</a> and <a href="https://aws.amazon.com/transit-gateway/pricing/">Transit Gateway</a>.</p></details>
 <ul>
-  <li>Spokes have no internet gateway of their own; egress goes through one central NAT and firewall, which is cheaper to run and easier to audit.</li>
+  <li>Spokes have no internet gateway of their own; egress goes through one central NAT and firewall, with a separate Transit Gateway route table for each group. This is easier to audit, and cheaper once you have several networks.</li>
   <li>Interface endpoints live once in the hub and are shared through Route 53 Resolver rules (each endpoint costs per hour per AZ, so you don't want them in every VPC).</li>
   <li>Separate Transit Gateway route tables keep prod and non-prod from talking to each other.</li>
   <li><strong>Mistake:</strong> overlapping CIDRs. Allocate address space centrally (VPC IP Address Manager) before the first VPC.</li>
 </ul>
 
 <h3 id="p-central-logs">Central logging and audit</h3>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/pattern-central-logs.svg" width="680" height="262" loading="lazy" alt="Three workload accounts send their records through CloudTrail to an S3 bucket in a separate log archive account. The bucket is locked against deleting. Athena and alarms search it."></div><figcaption>The logs live in an account that the workload teams can't change.</figcaption></figure>
+<p><strong>Why this pattern?</strong> <strong>Security.</strong> Whoever breaks into an account deletes its logs first. This copy stays.</p>
+<table class="why">
+<thead><tr><th scope="col">Think about</th><th scope="col">What you get, and what you give</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cost</th><td>CloudTrail delivers the first copy of management events for free. You pay for the storage, and for extra data events if you turn them on.</td></tr>
+<tr><th scope="row">Performance</th><td>No effect on your programs. A search covers all accounts at once, so an investigation takes minutes.</td></tr>
+<tr><th scope="row">Maintenance</th><td>Set it up once for the whole organization. New accounts are included automatically.</td></tr>
+<tr><th scope="row">Skip it when</th><td>Never skip it completely. With one account, still send a trail to a locked bucket.</td></tr>
+</tbody></table>
 <ul>
   <li>An <strong>organization trail</strong> in CloudTrail records every account and Region into a bucket in the log-archive account, with S3 Object Lock (compliance mode) and a lifecycle to Glacier.</li>
   <li>Application logs stay in each account's CloudWatch Logs with retention set; subscription filters or Firehose copy what security needs centrally.</li>
@@ -6536,6 +6807,8 @@ def get_secret(secret_id):
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>Why write to a temporary place first, check, and then publish?</summary><p>Readers never see half a result. If the check fails, yesterday's good data is still there.</p></details>
 <details><summary>A service was down for a minute. A thousand clients try again after exactly one second. What is the problem?</summary><p>They all arrive together and bring it down again. Wait longer after each try, and add a random time (<em>jitter</em>).</p></details>
+<details><summary>A colleague wants a Transit Gateway hub for two networks, to save money. Good idea?</summary><p>Not for the money. The hub itself costs more than it saves until you have about four networks. It can still be right if you need one place for the firewall.</p></details>
+<details><summary>A new team also needs every order. How do you add it without changing the shop's code?</summary><p>Fan-out: give the team its own queue on the same SNS topic. The other receivers don't notice.</p></details>
 </div>
 </section>
 

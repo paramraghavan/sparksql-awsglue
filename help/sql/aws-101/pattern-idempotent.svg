@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Handle each message only once</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="250" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">The same message can arrive twice. Write its ID down first.</text>
+<g class="box"><rect x="14" y="72" width="130" height="72" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="79.0" y="97.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Message A</text>
+<text x="79.0" y="113.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">arrives, then</text>
+<text x="79.0" y="129.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">arrives again</text>
+</g>
+<g class="box"><rect x="188" y="72" width="130" height="72" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="253.0" y="105.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Worker</text>
+<text x="253.0" y="121.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">“Is A new?”</text>
+</g>
+<g class="box"><rect x="362" y="72" width="134" height="72" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="429.0" y="105.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">DynamoDB</text>
+<text x="429.0" y="121.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">list of finished IDs</text>
+</g>
+<polyline points="144,108 188,108" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<polyline points="318,108 362,108" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<g class="box"><rect x="536" y="42" width="130" height="58" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="601.0" y="68.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">First time</text>
+<text x="601.0" y="84.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">do the work</text>
+</g>
+<g class="box"><rect x="536" y="118" width="130" height="58" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="601.0" y="144.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Second time</text>
+<text x="601.0" y="160.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">skip it</text>
+</g>
+<polyline points="496,98 514,98 514,71 536,71" fill="none" stroke="#2f7d4f" stroke-width="1.7" marker-end="url(#g)"/>
+<polyline points="496,120 514,120 514,147 536,147" fill="none" stroke="#b42318" stroke-width="1.7" marker-end="url(#r)"/>
+<text x="340" y="196" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Charge a card twice?  Without the list: yes.  With it: no.</text>
+<text x="340" y="238" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">The check and the write are one step, so two workers can't both win.</text>
+</svg>
