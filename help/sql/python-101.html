@@ -291,6 +291,8 @@ pre.out { background: #f7f8fb; color: var(--ink); padding-top: .2rem; }
     <p>Part 4: advanced</p>
     <a href="#py-fast">14 · Faster code: choose a better method</a>
     <a href="#py-together">15 · Do several things at once: threads, processes and asyncio</a>
+    <p>When you're stuck</p>
+    <a href="#py-debug-help">16 · Help and debug: your values, your setup, your code</a>
     <p>More</p>
     <a href="#py-next">What to learn next</a>
   </nav>
@@ -404,6 +406,12 @@ Hello Raj</code></pre></div>
 <tr><th scope="row"><a href="#ad-clues" data-search="algorithm pattern interview binary search sliding window bfs heap stack">Choose a method for a coding question</a></th><td><code>seen = set()</code></td></tr>
 <tr><th scope="row"><a href="#ad-cache" data-search="cache memoize lru_cache remember dynamic programming">Remember results, so that they aren't calculated twice</a></th><td><code>@cache</code></td></tr>
 <tr><th scope="row"><a href="#co-choose" data-search="thread process asyncio parallel concurrent async await gil at the same time">Do several things at the same time</a></th><td><code>pool.map(download, names)</code></td></tr>
+<tr><th scope="row"><a href="#hd-value" data-search="inspect type dir vars globals locals attributes methods object examine builtins">See what a value is and what it can do</a></th><td><code>type(x), dir(x)</code></td></tr>
+<tr><th scope="row"><a href="#hd-setup" data-search="which python environment path interpreter version sys.executable site-packages pip list externally managed break system packages">Check which Python and libraries I use</a></th><td><code>sys.executable</code></td></tr>
+<tr><th scope="row"><a href="#hd-env" data-search="environment variable os.environ export set env settings keyerror server">See which environment variables my program gets</a></th><td><code>os.environ.get("NAME")</code></td></tr>
+<tr><th scope="row"><a href="#hd-path" data-search="pythonpath sys.path own module folder import not found editable install">Import my own file from another folder</a></th><td><code>python -m jobs.report</code></td></tr>
+<tr><th scope="row"><a href="#hd-follow" data-search="trace strace settrace follow lines executed hang hangs stuck freeze faulthandler py-spy">See which lines run, or where it hangs</a></th><td><code>python -m trace --trace</code></td></tr>
+<tr><th scope="row"><a href="#hd-port" data-search="port open network connection refused timeout timed out netcat nc telnet lsof firewall">Check if a port is open</a></th><td><code>nc -zv HOST 8000</code></td></tr>
 </tbody></table>
 </section>
 
@@ -2026,6 +2034,7 @@ len(obj, /)
     Return the number of items in a container.
 
 ['lstrip', 'rstrip', 'strip']</code></pre></div>
+<p>More ways to look inside values, libraries and your setup: <a href="#py-debug-help">topic 16</a>.</p>
 <p><strong>Still stuck? Ask a person.</strong> You get a good answer faster if you give:</p>
 <ol><li><strong>What you want to do,</strong> in one sentence.</li><li><strong>The smallest code</strong> that shows the problem. While you make it smaller, you often find the mistake yourself.</li><li><strong>The full error message,</strong> as text, not as a picture.</li><li><strong>What you expected,</strong> and what you tried.</li></ol>
 <p>Remove passwords and private data first. Good places: the <a href="https://docs.python.org/3/">Python documentation</a>, <a href="https://stackoverflow.com/questions/tagged/python">Stack Overflow</a> (search before you ask) and <a href="https://www.reddit.com/r/learnpython/">r/learnpython</a>. The same four points work for an <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/coding_with_ai.md">AI assistant</a>.</p>
@@ -4484,6 +4493,235 @@ b.csv failed: no reply
 c.csv -&gt; data of c.csv</code></pre></div>
 <p><code>submit</code> starts one call and gives you a <strong>future</strong>: a result that arrives later.</p></details></div>
 <p class="sources">More: <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/handbook/python_concurrency.md">threads, processes and asyncio in the handbook</a> · Docs: <a href="https://docs.python.org/3/library/concurrent.futures.html">concurrent.futures</a> · <a href="https://docs.python.org/3/library/asyncio.html">asyncio</a> · <a href="https://docs.python.org/3/howto/free-threading-python.html">free-threaded Python</a></p>
+</section>
+
+<section id="py-debug-help">
+<h2><span class="num">16 ·</span> Help and debug: your values, your setup, your code</h2>
+<p class="lead">Something doesn't work, and you don't know why. Here you find the command that shows you.</p>
+<nav class="section-links" aria-label="In this topic"><a href="#hd-value">Look inside a value</a> · <a href="#hd-library">Look inside a library</a> · <a href="#hd-setup">Check your Python setup</a> · <a href="#hd-env">Which settings does my program see?</a> · <a href="#hd-path">Python can't find my own file</a> · <a href="#hd-follow">Follow a running program</a> · <a href="#hd-stuck">My program hangs</a> · <a href="#hd-port">Is the port open?</a></nav>
+
+<div class="glance"><p><strong>In short</strong></p><ul><li><strong>What is this value?</strong> <code>type(x)</code>, <code>dir(x)</code>, <code>help(x)</code>.</li><li><strong>Which Python runs my file?</strong> <code>sys.executable</code>. Most setup problems end here.</li><li><strong>Wrong result?</strong> Start with <code>print</code> or <code>breakpoint()</code>, from <a href="#py-debug">Find a bug</a>.</li><li><strong>Which lines ran?</strong> <code>python -m trace</code>. <strong>What did it ask the computer for?</strong> <code>strace</code>, on Linux.</li></ul></div>
+<h3 id="hd-value">Look inside a value</h3>
+<p>You got a value from a library or a file, and don't know what it can do. Ask Python:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code>song = {<span class="syntax-string">"title"</span>: <span class="syntax-string">"Blue Sky"</span>, <span class="syntax-string">"year"</span>: <span class="syntax-literal">2020</span>}
+
+<span class="syntax-call">print</span>(<span class="syntax-call">type</span>(song))                      <span class="syntax-comment"># what is it?</span>
+<span class="syntax-call">print</span>([name <span class="syntax-keyword">for</span> name <span class="syntax-keyword">in</span> <span class="syntax-call">dir</span>(song) <span class="syntax-keyword">if</span> <span class="syntax-keyword">not</span> name.<span class="syntax-call">startswith</span>(<span class="syntax-string">"_"</span>)][:<span class="syntax-literal">4</span>])
+<span class="syntax-call">print</span>(<span class="syntax-call">hasattr</span>(song, <span class="syntax-string">"append"</span>))         <span class="syntax-comment"># can it do this?</span>
+<span class="syntax-call">help</span>(song.get)                         <span class="syntax-comment"># how do I use this part?</span></code></pre><div class="out-head">Output</div><pre class="out"><code>&lt;class 'dict'&gt;
+['clear', 'copy', 'fromkeys', 'get']
+False
+Help on built-in function get:
+
+get(key, default=None, /) method of builtins.dict instance
+    Return the value for key if key is in the dictionary, else default.</code></pre></div>
+<p><code>dir</code> also lists names such as <code>__len__</code>, which Python uses itself. The <code>if</code> leaves them out.</p>
+<table class=""><thead><tr><th scope="col">Type</th><th scope="col">It shows</th></tr></thead><tbody>
+<tr><th scope="row"><code>type(x)</code></th><td>The type: <code>dict</code>, <code>str</code>, a class of your own …</td></tr>
+<tr><th scope="row"><code>dir(x)</code></th><td>All names inside <code>x</code>: its methods and attributes</td></tr>
+<tr><th scope="row"><code>help(x)</code>, <code>help(str.lower)</code></th><td>The description. In the terminal, leave it with <code>q</code></td></tr>
+<tr><th scope="row"><code>vars(x)</code></th><td>The values inside an object of your <a href="#cl-first">own class</a>, as a dictionary</td></tr>
+<tr><th scope="row"><code>dir()</code></th><td>The names you have created here so far</td></tr>
+<tr><th scope="row"><code>globals()</code>, <code>locals()</code></th><td>The names and values of this file, or of this function</td></tr>
+<tr><th scope="row"><code>import builtins; dir(builtins)</code></th><td>Everything that works without an import, such as <code>print</code> and <code>len</code></td></tr>
+</tbody></table>
+<h3 id="hd-library">Look inside a library</h3>
+<p>Python says that a library has no function with that name, but the documentation shows one. Check <strong>which file</strong> you really imported:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> json
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
+
+<span class="syntax-call">print</span>(<span class="syntax-call">Path</span>(json.__file__).parent.name)   <span class="syntax-comment"># or the full path</span>
+<span class="syntax-call">print</span>(<span class="syntax-call">hasattr</span>(json, <span class="syntax-string">"loads"</span>), <span class="syntax-call">hasattr</span>(json, <span class="syntax-string">"decode"</span>))</code></pre><div class="out-head">Output</div><pre class="out"><code>json
+True False</code></pre></div>
+<ul><li><strong>The path is in your own folder?</strong> Your file has the library's name. Rename it.</li><li><strong>The path is in <code>site-packages</code>?</strong> Check the name and the version with <code>python -m pip show NAME</code>. The version may be too old.</li><li><strong>The wrong package?</strong> Two packages can use the same import name. For example, <code>jwt.decode()</code> comes from <code>PyJWT</code>, but there is also a package called <code>jwt</code>. Uninstall both, then install the right one.</li></ul>
+<h3 id="hd-setup">Check your Python setup</h3>
+<p>A computer often has several Pythons. A library goes into <strong>one</strong> of them. Run this file in the place that has the problem: the terminal, the editor or the notebook.</p>
+<div class="snippet"><div class="snippet-head"><span>check_setup.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> sys
+
+<span class="syntax-call">print</span>(sys.version.<span class="syntax-call">split</span>()[<span class="syntax-literal">0</span>])            <span class="syntax-comment"># the version</span>
+<span class="syntax-call">print</span>(sys.executable)                    <span class="syntax-comment"># the Python in use</span>
+<span class="syntax-call">print</span>(sys.prefix != sys.base_prefix)     <span class="syntax-comment"># True: it is a .venv</span></code></pre></div>
+<p>Two places show a different path? Then they use different Pythons. Choose the one in <code>.venv</code> in your editor's settings.</p>
+<table class=""><thead><tr><th scope="col">Type in the terminal</th><th scope="col">It answers</th></tr></thead><tbody>
+<tr><th scope="row"><code>which -a python python3</code></th><td>Mac, Linux: which Pythons can this terminal find? The first one is used</td></tr>
+<tr><th scope="row"><code>where.exe python</code>, <code>py -0</code></th><td>Windows: the same question</td></tr>
+<tr><th scope="row"><code>python -m pip -V</code></th><td>Which Python does this pip install into?</td></tr>
+<tr><th scope="row"><code>python -m pip list -v</code></th><td>What is installed, and where?</td></tr>
+<tr><th scope="row"><code>python -m pip show requests</code></th><td>One library: version, folder, what it needs, and who needs it</td></tr>
+<tr><th scope="row"><code>python -m pip check</code></th><td>Do the installed versions fit together?</td></tr>
+<tr><th scope="row"><code>python -m pip install --dry-run NAME</code></th><td>What would be installed? It changes nothing</td></tr>
+<tr><th scope="row"><code>python -m pip config list</code></th><td>Does pip use a special address or setting?</td></tr>
+<tr><th scope="row"><code>python -m site</code></th><td>In which folders does Python look?</td></tr>
+</tbody></table>
+<p><strong>pip says <code>externally-managed-environment</code>?</strong> This Python belongs to your operating system or to Homebrew, and their own tools need it. Use a <a href="#py-venv"><code>.venv</code></a>. For a program that you only want to run, such as a formatter, use <code>pipx install NAME</code>.</p>
+<p><strong>Does an installed library seem broken?</strong> Install it again: <code>python -m pip install --force-reinstall --no-cache-dir NAME</code>. If that doesn't help, delete <code>.venv</code> and create it again from <a href="#py-requirements"><code>requirements.txt</code></a>. This is often faster than a repair.</p>
+<h3 id="hd-env">Which settings does my program see?</h3>
+<p>It works on your computer, but not on the server? Often, an <strong>environment variable</strong> is missing: a value that is set <a href="#py-env">outside the program</a>. Look at what your program really gets:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> os
+
+os.environ[<span class="syntax-string">"SHOP_MODE"</span>] = <span class="syntax-string">"test"</span>       <span class="syntax-comment"># only for this program</span>
+
+<span class="syntax-call">print</span>(os.environ[<span class="syntax-string">"SHOP_MODE"</span>])
+<span class="syntax-call">print</span>(os.environ.<span class="syntax-call">get</span>(<span class="syntax-string">"SHOP_COLOR"</span>))    <span class="syntax-comment"># not set: None, no error</span>
+<span class="syntax-call">print</span>([name <span class="syntax-keyword">for</span> name <span class="syntax-keyword">in</span> os.environ <span class="syntax-keyword">if</span> name.<span class="syntax-call">startswith</span>(<span class="syntax-string">"SHOP_"</span>)])</code></pre><div class="out-head">Output</div><pre class="out"><code>test
+None
+['SHOP_MODE']</code></pre></div>
+<ul><li><strong><code>KeyError: 'SHOP_COLOR'</code>?</strong> <code>os.environ["SHOP_COLOR"]</code> stops if the variable isn't set. <code>.get("SHOP_COLOR", "blue")</code> gives a default value instead.</li><li><strong>The value is always text.</strong> Write <code>int(os.environ["SHOP_SIZE"])</code> to calculate with it.</li><li><strong>You set it, but Python doesn't see it?</strong> On a Mac or Linux, write <code>export SHOP_MODE=test</code>, without spaces around <code>=</code>. It works only in that terminal, and for programs you start afterwards.</li><li><strong>Print names, not values.</strong> <code>print(dict(os.environ))</code> can also show passwords.</li></ul>
+<h3 id="hd-path">Python can't find my own file</h3>
+<p>Your project has two folders, and a file in one needs a file from the other:</p>
+<div class="snippet"><div class="snippet-head"><span>shop/prices.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">def</span> <span class="syntax-call">with_tax</span>(price):
+    <span class="syntax-keyword">return</span> price * <span class="syntax-literal">1.2</span></code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>jobs/report.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">from</span> shop.prices <span class="syntax-keyword">import</span> with_tax
+
+<span class="syntax-call">print</span>(<span class="syntax-string">f"</span>{<span class="syntax-call">with_tax</span>(<span class="syntax-literal">10</span>):<span class="syntax-string">.2f</span>}<span class="syntax-string">"</span>)</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>python jobs/report.py</code></pre><div class="out-head">Output</div><pre class="out"><code>Traceback (most recent call last):
+  File "jobs/report.py", line 1, in &lt;module&gt;
+    from shop.prices import with_tax
+ModuleNotFoundError: No module named 'shop'</code></pre></div>
+<p><strong>Why?</strong> Python looks in the folder of the file you <strong>start</strong>. That is <code>jobs</code>, and <code>shop</code> isn't in there. Stay in the project folder and start it as a module, with a dot and without <code>.py</code>. Now Python looks in the folder you are in:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>python -m jobs.report</code></pre><div class="out-head">Output</div><pre class="out"><code>12.00</code></pre></div>
+<table class="three"><thead><tr><th scope="col">Way</th><th scope="col">How</th><th scope="col">Good for</th></tr></thead><tbody>
+<tr><th scope="row"><strong>Start as a module</strong></th><td><code>python -m jobs.report</code></td><td>Almost always</td></tr>
+<tr><th scope="row"><strong>Install your project</strong></th><td><code>python -m pip install -e .</code>, once. It needs a <a href="#more-pyproject-toml-exact-versions-and-uv"><code>pyproject.toml</code></a></td><td>A project you keep. Your changes work at once, without a new install</td></tr>
+<tr><th scope="row"><strong>PYTHONPATH</strong></th><td>Mac, Linux: <code>PYTHONPATH=. python jobs/report.py</code><br>PowerShell: <code>$env:PYTHONPATH = "."</code>, then start it</td><td>A quick test, or a server where you can only change settings</td></tr>
+<tr><th scope="row"><strong>sys.path</strong></th><td><code>sys.path.insert(0, "/my/project")</code>, before the import</td><td>Last choice. It breaks when the folder moves</td></tr>
+</tbody></table>
+<p>An empty <code>__init__.py</code> doesn't fix this error. It marks a folder as a package, but doesn't change where Python looks.</p>
+<h3 id="hd-follow">Follow a running program</h3>
+<p>Choose the tool by your question:</p>
+<table class=""><thead><tr><th scope="col">Your question</th><th scope="col">Use</th></tr></thead><tbody>
+<tr><th scope="row">Why is this value wrong?</th><td><a href="#py-debug"><code>breakpoint()</code></a></td></tr>
+<tr><th scope="row">Which lines ran?</th><td><code>python -m trace --trace price.py</code></td></tr>
+<tr><th scope="row">Which functions were called?</th><td><code>python -m trace --listfuncs price.py</code></td></tr>
+<tr><th scope="row">Which import fails or takes long?</th><td><code>python -v price.py</code>, <code>python -X importtime price.py</code></td></tr>
+<tr><th scope="row">It hangs. Where?</th><td>Ctrl+C, <a href="#hd-stuck"><code>faulthandler</code></a>, or <code>py-spy</code></td></tr>
+<tr><th scope="row">Which files does it open?</th><td><a href="#more-which-files-does-my-program-open">An audit hook</a>, or <code>strace</code></td></tr>
+<tr><th scope="row">Which code prints this line?</th><td><a href="#more-which-line-prints-this">A changed <code>print</code></a></td></tr>
+<tr><th scope="row">What does it ask the operating system for?</th><td><a href="#more-strace-see-what-linux-sees"><code>strace</code></a> (Linux)</td></tr>
+</tbody></table>
+<p><strong><code>trace</code> shows each line before it runs.</strong> Here you see that line 3 never ran:</p>
+<div class="snippet"><div class="snippet-head"><span>price.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">def</span> <span class="syntax-call">price</span>(age):
+    <span class="syntax-keyword">if</span> age &lt; <span class="syntax-literal">12</span>:
+        <span class="syntax-keyword">return</span> <span class="syntax-literal">5</span>
+    <span class="syntax-keyword">return</span> <span class="syntax-literal">10</span>
+
+<span class="syntax-call">print</span>(<span class="syntax-call">price</span>(<span class="syntax-literal">30</span>))</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>python -m trace --trace price.py</code></pre><div class="out-head">Output</div><pre class="out"><code> --- modulename: price, funcname: &lt;module&gt;
+price.py(1):  def price(age):
+price.py(6):  print(price(30))
+ --- modulename: price, funcname: price
+price.py(2):      if age &lt; 12:
+price.py(4):      return 10
+10</code></pre></div>
+<p>The number in brackets is the line number. A real program prints thousands of lines, because you also see the libraries. Keep only the lines of your own file:</p>
+<div class="snippet"><div class="snippet-head"><span>Mac or Linux</span><button class="copy" type="button">Copy</button></div><pre><code>python -m trace --trace price.py | grep "^price.py"</code></pre></div>
+<p>In PowerShell, write <code>Select-String "^price.py"</code> instead of the <code>grep</code> part.</p>
+<h3 id="hd-stuck">My program hangs</h3>
+<p>Press <strong>Ctrl+C</strong> first. The traceback shows the line where it was waiting. If nobody sits in front of it, as on a server, let Python write that by itself:</p>
+<div class="snippet"><div class="snippet-head"><span>stuck.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> faulthandler
+<span class="syntax-keyword">from</span> time <span class="syntax-keyword">import</span> sleep
+
+faulthandler.<span class="syntax-call">dump_traceback_later</span>(<span class="syntax-literal">2</span>, exit=<span class="syntax-literal">True</span>)
+
+<span class="syntax-keyword">def</span> <span class="syntax-call">wait_for_reply</span>():
+    <span class="syntax-call">sleep</span>(<span class="syntax-literal">60</span>)      <span class="syntax-comment"># stands for a slow server</span>
+
+<span class="syntax-call">wait_for_reply</span>()</code></pre></div>
+<p>After 2 seconds, it prints <code>Timeout (0:00:02)!</code> and the place, with the latest call first: <code>line 7 in wait_for_reply</code>. In real life, choose a longer time, such as 600.</p>
+<p><strong>It is already running, and you can't change it?</strong> <code>py-spy dump --pid 1234</code> shows where it is now. You must install <code>py-spy</code>, and it often needs <code>sudo</code>. The number is the process ID: find it with <code>ps aux | grep python</code>.</p>
+<h3 id="hd-port">Is the port open?</h3>
+<p>"Connection refused" or "timed out": is the other program running at all? A <strong>port</strong> is a numbered door of a computer. This function knocks:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> socket
+
+<span class="syntax-keyword">def</span> <span class="syntax-call">is_open</span>(host, port):
+    <span class="syntax-keyword">try</span>:
+        <span class="syntax-keyword">with</span> socket.<span class="syntax-call">create_connection</span>((host, port), timeout=<span class="syntax-literal">3</span>):
+            <span class="syntax-keyword">return</span> <span class="syntax-literal">True</span>
+    <span class="syntax-keyword">except</span> OSError <span class="syntax-keyword">as</span> error:
+        <span class="syntax-call">print</span>(<span class="syntax-string">"no:"</span>, <span class="syntax-call">type</span>(error).__name__)
+        <span class="syntax-keyword">return</span> <span class="syntax-literal">False</span>
+
+server = socket.<span class="syntax-call">create_server</span>((<span class="syntax-string">"127.0.0.1"</span>, <span class="syntax-literal">0</span>))   <span class="syntax-comment"># 0: any free port</span>
+port = server.<span class="syntax-call">getsockname</span>()[<span class="syntax-literal">1</span>]
+<span class="syntax-call">print</span>(<span class="syntax-call">is_open</span>(<span class="syntax-string">"127.0.0.1"</span>, port))
+server.<span class="syntax-call">close</span>()
+<span class="syntax-call">print</span>(<span class="syntax-call">is_open</span>(<span class="syntax-string">"127.0.0.1"</span>, port))</code></pre><div class="out-head">Output</div><pre class="out"><code>True
+no: ConnectionRefusedError
+False</code></pre></div>
+<table class="three"><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><th scope="row"><strong>Refused</strong></th><td>The computer answered, but no program listens on this port</td><td>Is the program running? Is the port number right?</td></tr>
+<tr><th scope="row"><strong>Timed out</strong></th><td>No answer. Often, a firewall drops the request</td><td>Firewall, security group, VPN</td></tr>
+<tr><th scope="row"><strong>Name not found</strong> (<code>gaierror</code>)</th><td>The host name is unknown</td><td>Spelling, DNS, VPN</td></tr>
+</tbody></table>
+<p>In the terminal: <code>nc -zv HOST 8000</code> knocks from outside. On the computer itself, <code>lsof -i :8000</code> (Mac) or <code>ss -ltnp</code> (Linux) shows which program listens. If it listens on <code>127.0.0.1</code>, other computers can't reach it.</p>
+<div class="callout warn"><p><strong>Watch out</strong></p><ul><li><strong><code>--break-system-packages</code> does what it says.</strong> It can damage programs of your operating system. Use it only on a system that you can throw away, such as a container.</li><li><strong><code>--no-deps</code> and <code>--force-reinstall</code></strong> can leave versions that don't fit together. Run <code>python -m pip check</code> afterwards.</li><li><strong>A trace can contain passwords and private data.</strong> So can <code>globals()</code> and <code>strace</code> files. Read them before you share them.</li><li><strong>Tracing makes a program much slower.</strong> Use a small input, and remove the hooks when you finish.</li></ul></div>
+<details class="deeper" id="more-which-modules-are-loaded"><summary>Go deeper: which modules are loaded, and from where?</summary><p>Python keeps every loaded module in the dictionary <code>sys.modules</code>. This shows two of them. To see all, loop over <code>list(sys.modules)</code>:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> json
+<span class="syntax-keyword">import</span> sys
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
+
+<span class="syntax-keyword">for</span> name <span class="syntax-keyword">in</span> [<span class="syntax-string">"json"</span>, <span class="syntax-string">"sys"</span>]:
+    path = <span class="syntax-call">getattr</span>(sys.modules[name], <span class="syntax-string">"__file__"</span>, <span class="syntax-literal">None</span>)
+    place = <span class="syntax-call">Path</span>(path).parent.name <span class="syntax-keyword">if</span> path <span class="syntax-keyword">else</span> <span class="syntax-string">"built-in"</span>
+    <span class="syntax-call">print</span>(name, <span class="syntax-string">"-&gt;"</span>, place)</code></pre><div class="out-head">Output</div><pre class="out"><code>json -&gt; json
+sys -&gt; built-in</code></pre></div>
+<p>Some modules, such as <code>sys</code>, are part of Python itself and have no file. For the folders where Python looks, see <a href="#more-where-does-python-look-for-a-module">topic 9</a>.</p></details>
+<details class="deeper" id="more-which-line-prints-this"><summary>Go deeper: which line prints this?</summary><p>A strange line appears in the output, and you don't know who prints it. Replace <code>print</code> for a moment, so that it also shows the file and the line:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> builtins
+<span class="syntax-keyword">import</span> inspect
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
+
+real_print = builtins.print
+
+<span class="syntax-keyword">def</span> <span class="syntax-call">print_with_place</span>(*args, **kwargs):
+    caller = inspect.<span class="syntax-call">currentframe</span>().f_back
+    file = <span class="syntax-call">Path</span>(caller.f_code.co_filename).name
+    <span class="syntax-call">real_print</span>(<span class="syntax-string">f"[</span>{file}<span class="syntax-string">:</span>{caller.f_lineno}<span class="syntax-string">]"</span>, *args, **kwargs)
+
+builtins.print = print_with_place
+
+<span class="syntax-call">print</span>(<span class="syntax-string">"done"</span>)</code></pre><div class="out-head">Output</div><pre class="out"><code>[example.py:14] done</code></pre></div>
+<ul><li>Put it at the top of the file you start. It works for all modules, because each one looks up <code>print</code> when it calls it.</li><li>To undo it: <code>builtins.print = real_print</code>.</li><li>It doesn't see text from <code>logging</code>, <code>sys.stdout.write</code> or C code.</li><li>You only want to keep the output in a file? Run <code>python report.py &gt; output.txt 2&gt;&amp;1</code>, or use a <a href="#py-logging">log</a>.</li></ul></details>
+<details class="deeper" id="more-which-files-does-my-program-open"><summary>Go deeper: which files does my program open?</summary><p>Which settings file does this library really read? Python can call a function of yours each time it opens a file:</p>
+<div class="snippet"><div class="snippet-head"><span>Python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="syntax-keyword">import</span> sys
+<span class="syntax-keyword">from</span> pathlib <span class="syntax-keyword">import</span> Path
+
+<span class="syntax-keyword">def</span> <span class="syntax-call">report</span>(event, args):
+    <span class="syntax-keyword">if</span> event == <span class="syntax-string">"open"</span> <span class="syntax-keyword">and</span> <span class="syntax-call">str</span>(args[<span class="syntax-literal">0</span>]).<span class="syntax-call">endswith</span>(<span class="syntax-string">".csv"</span>):
+        <span class="syntax-call">print</span>(<span class="syntax-string">"opens"</span>, args[<span class="syntax-literal">0</span>])
+
+sys.<span class="syntax-call">addaudithook</span>(report)               <span class="syntax-comment"># before the other imports</span>
+
+<span class="syntax-call">Path</span>(<span class="syntax-string">"sales.csv"</span>).<span class="syntax-call">write_text</span>(<span class="syntax-string">"tea,3"</span>)
+<span class="syntax-keyword">with</span> <span class="syntax-call">open</span>(<span class="syntax-string">"sales.csv"</span>) <span class="syntax-keyword">as</span> file:
+    <span class="syntax-call">print</span>(file.<span class="syntax-call">read</span>())</code></pre><div class="out-head">Output</div><pre class="out"><code>opens sales.csv
+opens sales.csv
+tea,3</code></pre></div>
+<ul><li>Two lines, because the file is opened twice: to write, and to read.</li><li>You may also read about replacing <code>builtins.open</code>. That misses files that are opened with <code>Path</code>. The audit hook sees both.</li><li>Files that C code opens itself are missing in both. On Linux, <code>strace</code> sees them all.</li><li>You can't remove an audit hook. It ends with the program.</li></ul></details>
+<details class="deeper" id="more-which-lines-never-ran"><summary>Go deeper: which lines never ran?</summary><p>Let <code>trace</code> count. It writes a file <code>price.cover</code> next to your program:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>python -m trace --count --missing price.py</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>price.cover</span><button class="copy" type="button">Copy</button></div><pre><code>    1: def price(age):
+    1:     if age &lt; 12:
+&gt;&gt;&gt;&gt;&gt;&gt;         return 5
+    1:     return 10
+
+    1: print(price(30))</code></pre></div>
+<p>The number says how often a line ran. <code>&gt;&gt;&gt;&gt;&gt;&gt;</code> marks a line that never ran: your input didn't reach it, so you haven't tested it. For a whole test suite, <a href="https://coverage.readthedocs.io/">coverage</a> does the same faster.</p></details>
+<details class="deeper" id="more-strace-see-what-linux-sees"><summary>Go deeper: strace: see what Linux sees</summary><p>A program can't open a file or reach a network by itself. It asks the operating system, with a <strong>system call</strong>. <code>strace</code> lists these calls. It knows nothing about your Python lines, so try <code>trace</code> first.</p>
+<table class=""><thead><tr><th scope="col">Command</th><th scope="col">Use it to</th></tr></thead><tbody>
+<tr><th scope="row"><code>strace -f -o calls.txt python report.py</code></th><td>Save all calls in a file, also from child processes (<code>-f</code>)</td></tr>
+<tr><th scope="row"><code>strace -f -e trace=%file python report.py</code></th><td>See only files: which paths does it try?</td></tr>
+<tr><th scope="row"><code>strace -f -e trace=%network python report.py</code></th><td>See only the network: where does it connect to?</td></tr>
+<tr><th scope="row"><code>strace -s 1024 …</code></th><td>Show longer texts. Normally, you see 32 characters</td></tr>
+<tr><th scope="row"><code>strace -f -tt -p 1234</code></th><td>Join a program that is running, and show the times</td></tr>
+</tbody></table>
+<ul><li><strong>File not found?</strong> Look for <code>ENOENT</code> in the lines with <code>openat</code>. <code>EACCES</code> means that you have no permission.</li><li><strong>It hangs?</strong> Look at the last line. <code>connect</code> or <code>recvfrom</code>: it waits for the network. <code>futex</code>: often, one thread waits for another.</li><li><strong>What does it print?</strong> <code>write(1, …</code> is the normal output, and <code>write(2, …</code> is the error output.</li><li>It exists only on Linux, and you may have to install it. In a container, it may need extra rights.</li></ul></details>
+<div class="check"><p class="check-head">Check yourself</p><p class="check-how">Answer first, then open.</p><details><summary>You installed a library, but the program says "No module named …". What do you check first?</summary><p>Whether both use the same Python. Compare <code>sys.executable</code> in the program with <code>python -m pip -V</code> in the terminal.</p></details>
+<details><summary>Your program works in the editor, but not in the terminal. Why?</summary><p>They probably use different Pythons, or start in a different folder. Print <code>sys.executable</code> and <code>Path.cwd()</code> in both.</p></details>
+<details><summary>Interview: what is the difference between <code>trace</code> and <code>strace</code>?</summary><p><code>trace</code> belongs to Python and shows the Python lines that run. <code>strace</code> is a Linux tool and shows what a program asks the operating system for, such as opening files. It works for programs in any language.</p></details>
+<details><summary>Interview: a job on a server hangs, and you can't restart it. What do you do?</summary><p>Find the process ID, then <code>py-spy dump --pid …</code> to see the Python line. If it waits for something outside, <code>strace -p</code> or a port check shows what. Then add a <strong>timeout</strong> to that call.</p></details>
+</div>
+<p class="sources">More: <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/self-help.md">help, dir and operators</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/check-my-python-setup.md">setup checklist</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/env.md">environment variables and module paths</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/pip-install-errors.md">pip errors</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/python_module_path_setup.md">module paths</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/break_system_packages.md">--break-system-packages</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/debugging-with-python.md">debugging</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/trace.md">trace</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/strace.md">strace</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/file_trace.md">file access</a> · <a href="https://github.com/paramraghavan/beginners-py-learn/blob/main/quick101/setup-and-debugging/override_buildin_print.md">replace print</a> · Docs: <a href="https://docs.python.org/3/library/trace.html">trace</a> · <a href="https://docs.python.org/3/library/faulthandler.html">faulthandler</a> · <a href="https://docs.python.org/3/library/pdb.html">pdb</a> · <a href="https://packaging.python.org/en/latest/specifications/externally-managed-environments/">externally managed Python</a> · <a href="https://github.com/benfred/py-spy">py-spy</a></p>
 </section>
 
 <section id="py-next">
