@@ -464,6 +464,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#network-debug" data-search="cannot connect timeout network vpc security group nacl route nat endpoint">Debug a connection timeout</a></th><td><code>Network checklist</code></td></tr>
 <tr><th scope="row"><a href="#cost-explorer" data-search="cost bill spend expensive cost explorer budget">Find what is costing money</a></th><td><code>ce.get_cost_and_usage</code></td></tr>
 <tr><th scope="row"><a href="#testing" data-search="test pytest moto mock unit stubber">Unit-test AWS code</a></th><td><code>@mock_aws</code></td></tr>
+<tr><th scope="row"><a href="#ssm-or-kms" data-search="ssm or kms parameter store securestring which one difference encrypt setting secret">Choose between SSM and KMS</a></th><td><code>put_parameter / kms.encrypt</code></td></tr>
+<tr><th scope="row"><a href="#s3-kms" data-search="s3 kms encrypt bucket own key sse-kms customer managed key bucket key generatedatakey decrypt">Encrypt an S3 bucket with your own KMS key</a></th><td><code>put_bucket_encryption</code></td></tr>
 <tr><th scope="row"><a href="#cross-account" data-search="cross account s3 kms bucket policy key policy share data another account external id confused deputy">Read S3 data in another account (with KMS)</a></th><td><code>Bucket + key + role policies</code></td></tr>
 <tr><th scope="row"><a href="#s3-restore" data-search="restore undo bad write rollback overwrite deleted files point in time versioning time travel failed emr job">Undo a bad write to S3 (point-in-time restore)</a></th><td><code>list_object_versions + copy</code></td></tr>
 <tr><th scope="row"><a href="#s3-replication" data-search="replicate replication cross region same region copy bucket disaster recovery dr rtc">Replicate a bucket to another Region</a></th><td><code>put-bucket-replication</code></td></tr>
@@ -2629,7 +2631,7 @@ s3.put_bucket_policy(Bucket=safe, Policy=json.dumps(deny_http))</code></pre></di
 <div class="explain" data-explain="f469fdb0ff"><p class="explain-head">What this does</p><p>Locks down a bucket: keeps old versions, encrypts by default, blocks public access, and refuses unencrypted (HTTP) requests.</p>
 <p><strong>When to use it:</strong> For every bucket that holds data you can't replace.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
-<ol><li>Creates the bucket and turns on <strong>versioning</strong>, so overwrites and deletes keep the previous version.</li><li>Turns on default encryption with KMS, and a bucket key to reduce KMS request costs.</li><li>Blocks every form of public access.</li><li>Writes the same file twice and lists its versions: there are 2. You restore an old one by copying that version over the current one.</li><li>Adds a bucket policy that denies any request not made over HTTPS. In the lab, moto treats every request as HTTP, so later writes to this bucket fail there; on real AWS, normal HTTPS calls work.</li></ol>
+<ol><li>Creates the bucket and turns on <strong>versioning</strong>, so overwrites and deletes keep the previous version.</li><li>Turns on default encryption with KMS, and a bucket key to reduce KMS request costs. To use your own key, see <a href="#s3-kms">KMS with S3</a>.</li><li>Blocks every form of public access.</li><li>Writes the same file twice and lists its versions: there are 2. You restore an old one by copying that version over the current one.</li><li>Adds a bucket policy that denies any request not made over HTTPS. In the lab, moto treats every request as HTTP, so later writes to this bucket fail there; on real AWS, normal HTTPS calls work.</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (output from the lab; your IDs will differ):</p>
 <pre class="explain-out" tabindex="0">2 versions; restore one with copy_object(CopySource={..., 'VersionId': id})</pre>
 <p>Someone uploads an empty file over <code>prices.csv</code>. Without versioning, the prices are gone. With it, the good version is still there and you copy it back.</p>
@@ -3967,8 +3969,65 @@ aws emr-serverless get-job-run --application-id 00abc123 --job-run-id 00xyz --qu
 <!-- ============================== SECURITY ============================== -->
 <section id="security">
 <h2><span class="num">12 ·</span> Secrets, encryption, and security services</h2>
-<nav class="section-links" aria-label="In this section"><a href="#secrets">Secrets &amp; config</a> · <a href="#kms">KMS</a> · <a href="#security-services">Security services</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#ssm-or-kms">SSM or KMS?</a> · <a href="#secrets">Secrets &amp; config</a> · <a href="#kms">KMS</a> · <a href="#s3-kms">KMS with S3</a> · <a href="#security-services">Security services</a></nav>
 <p class="lead">Never put secrets in code, environment files in Git, or AMIs. Store them in a managed service, encrypt everything, and let AWS watch for threats.</p>
+
+<h3 id="ssm-or-kms">SSM or KMS: which one do I need?</h3>
+<p>People often ask “SSM or KMS?”, but the two do different jobs, and they often work together:</p>
+<ul>
+  <li><strong>SSM Parameter Store keeps a value.</strong> You save a setting under a name, and your program reads it later. (SSM is short for Systems Manager. Parameter Store is one part of it.)</li>
+  <li><strong>KMS keeps a key.</strong> The key locks (encrypts) and opens (decrypts) data that is stored <em>somewhere else</em>: in SSM, S3, a database or a disk.</li>
+</ul>
+<div class="callout" role="note"><p><strong>The short answer.</strong> “Where do I put this setting?” → <strong>SSM</strong>. “How do I lock this data, and who may open it?” → <strong>KMS</strong>. “Where do I put this secret setting?” → <strong>both</strong>: an SSM <code>SecureString</code>, which KMS locks for you.</p></div>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/ssm-or-kms.svg" width="680" height="356" loading="lazy" alt="Three cases. One: a normal setting such as batch_size is kept in Parameter Store, without KMS. Two: a secret setting such as partner_key is kept in Parameter Store, and KMS locks and opens it. Three: two million files are kept in S3, and KMS locks and opens them."></div><figcaption>The middle box keeps the data. The right box keeps the key.</figcaption></figure>
+<p><strong>Example: one online shop.</strong> Its program needs six things. Each has a best place:</p>
+<table class="three">
+<thead><tr><th scope="col">What the shop has</th><th scope="col">Where it goes</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">How many orders to load at once: <code>500</code></th><td>SSM, type <code>String</code></td><td>Not a secret. Free, and you can change it without changing the code.</td></tr>
+<tr><th scope="row">A partner's API key that you change by hand</th><td>SSM, type <code>SecureString</code></td><td>A small secret. SSM keeps it, and KMS locks it.</td></tr>
+<tr><th scope="row">The database password</th><td><a href="#secrets">Secrets Manager</a> (also locked by KMS)</td><td>It can change the password by itself, on a schedule. SSM can't.</td></tr>
+<tr><th scope="row">2 million order files</th><td>S3, locked with a <a href="#s3-kms">KMS key</a></td><td>Far too big for SSM. The key decides who can open the files.</td></tr>
+<tr><th scope="row">A card token in one column of a database</th><td>Your database, locked with <code>kms.encrypt</code> in your code</td><td>Even someone who can read the whole table can't read the token.</td></tr>
+<tr><th scope="row">The database's own disk</th><td>RDS storage encryption, with a KMS key</td><td>You only choose the key when you create the database. No code.</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · The same shop: SSM alone, SSM with KMS, and KMS alone <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">kms = boto3.client("kms", region_name=REGION)
+ssm = boto3.client("ssm", region_name=REGION)
+key_arn = kms.create_key(Description="orders app: settings and card tokens")["KeyMetadata"]["Arn"]
+path = f"/{PREFIX}/orders"
+
+# 1. A normal setting. SSM keeps it. No key needed.
+ssm.put_parameter(Name=f"{path}/batch_size", Value="500", Type="String")
+
+# 2. A secret setting. SSM keeps it, and KMS locks it.
+ssm.put_parameter(Name=f"{path}/partner_key", Value="demo-key-1", Type="SecureString", KeyId=key_arn)
+
+# 3. One secret value in your own database. KMS locks it, and YOU must keep the result.
+locked = kms.encrypt(KeyId=key_arn, Plaintext=b"card-token-123")["CiphertextBlob"]
+row = {"order_id": 1001, "card_token": locked}      # save this row in your database
+
+print(ssm.get_parameter(Name=f"{path}/batch_size")["Parameter"]["Value"])
+print(ssm.get_parameter(Name=f"{path}/partner_key", WithDecryption=True)["Parameter"]["Value"])
+print(kms.decrypt(CiphertextBlob=row["card_token"])["Plaintext"])</code></pre></div>
+<div class="explain" data-explain="ssmorkms01"><p class="explain-head">What this does</p><p>Saves a normal setting, a secret setting, and one locked value, so you can see which service does what.</p>
+<p><strong>When to use it:</strong> When you are not sure where a value belongs. Find the line that looks like yours.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Creates one KMS key.</li><li><strong>SSM alone:</strong> saves <code>batch_size</code> as normal text.</li><li><strong>SSM with KMS:</strong> saves <code>partner_key</code> as a <code>SecureString</code>. <code>KeyId</code> says which key locks it. If you leave it out, AWS uses its own key, <code>aws/ssm</code>.</li><li><strong>KMS alone:</strong> locks a card token. KMS gives you the locked bytes and forgets them. If you don't save them, they are gone.</li><li>Reads all three back. For the secret setting you must say <code>WithDecryption=True</code>. Without it, you get the locked text.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (output from the lab):</p>
+<pre class="explain-out" tabindex="0">500
+demo-key-1
+b'card-token-123'</pre>
+<p>This prints secrets only to show that it works. In a real program, never print or log them.</p></div></details></div><!--/explain-->
+<table class="three">
+<thead><tr><th scope="col"></th><th scope="col">SSM Parameter Store</th><th scope="col">KMS</th></tr></thead>
+<tbody>
+<tr><th scope="row">Keeps your data?</th><td>Yes</td><td>No. It keeps only the key</td></tr>
+<tr><th scope="row">Size</th><td>4 KB for each value (8 KB if you pay for the advanced type)</td><td>4 KB if you call it yourself. Services such as S3 lock files of any size with it</td></tr>
+<tr><th scope="row">Your program asks</th><td>“Give me the value of <code>/orders/prod/batch_size</code>”</td><td>“Lock this” or “open this”</td></tr>
+<tr><th scope="row">Permission to read</th><td><code>ssm:GetParameter</code>, and <code>kms:Decrypt</code> if the value is locked with your own key</td><td><code>kms:Decrypt</code></td></tr>
+<tr><th scope="row">Cost</th><td>Standard values are free</td><td>$1 a month for each key you create, and $0.03 for 10,000 calls (the first 20,000 a month are free)</td></tr>
+</tbody></table>
+<div class="callout" role="note"><p><strong>Watch out.</strong> <code>AccessDenied</code> when you read a <code>SecureString</code>, although <code>ssm:GetParameter</code> is allowed? Then the role may open the drawer, but not the lock. Add <code>kms:Decrypt</code> for that key.</p></div>
 
 <h3 id="secrets">Secrets Manager vs Parameter Store</h3>
 <div class="glance" role="note"><p><strong>What it is:</strong> Store secrets and config outside your code: Secrets Manager (rotation) or Parameter Store.</p><p><strong>Use it for:</strong> Database passwords, API keys, feature flags, environment-specific settings.</p><p><strong>Not for:</strong> Large files or data (store them in S3).</p></div>
@@ -4031,7 +4090,7 @@ print(plain)
 dk = kms.generate_data_key(KeyId=key_id, KeySpec="AES_256")
 print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextBlob']")</code></pre></div>
 <div class="explain" data-explain="3b8725814a"><p class="explain-head">What this does</p><p>Creates a KMS encryption key, encrypts and decrypts a small value, and generates a data key for encrypting larger data yourself.</p>
-<p><strong>When to use it:</strong> When you must encrypt something yourself, such as a card token in a database. For files in S3, just turn on <a href="#s3-protect">bucket encryption</a>.</p>
+<p><strong>When to use it:</strong> When you must encrypt something yourself, such as a card token in a database. For files in S3, don't do this yourself: let the <a href="#s3-kms">bucket use the key</a>.</p>
 <details class="explain-more" open><summary>Step by step, with an example</summary>
 <ol><li>Creates a KMS key and gives it a friendly alias.</li><li>Encrypts a short value with that key. The <strong>encryption context</strong> (<code>app=orders</code>) must be given again to decrypt, which prevents reusing the ciphertext elsewhere.</li><li>Decrypts it and prints the original value.</li><li><code>generate_data_key</code> returns a 256-bit key twice: in plain form, to encrypt your data locally, and encrypted by KMS. You store only the encrypted copy and ask KMS to decrypt it when needed (envelope encryption).</li></ol>
 <div class="explain-example"><p><strong>Example</strong> (output from the lab; your IDs will differ):</p>
@@ -4039,6 +4098,140 @@ print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextB
 32 byte key to use locally; store only dk['CiphertextBlob']</pre>
 <p>KMS encrypts at most 4 KB directly. For a 2 GB file, use the data key: encrypt the file with it on your machine, store the <em>encrypted</em> key next to the file, and forget the plain one.</p>
 <p>If you decrypt with the context <code>app=billing</code>, KMS refuses, although the key is right.</p></div></details></div><!--/explain-->
+
+<h3 id="s3-kms">Use KMS with an S3 bucket</h3>
+<p>S3 already locks every new file for free, with keys that S3 manages itself. Use your own KMS key when you want a <strong>second lock that you control</strong>: a person then needs permission for the bucket <em>and</em> for the key.</p>
+<h4>Step 1: choose the kind of lock</h4>
+<table>
+<thead><tr><th scope="col"></th><th scope="col">S3's own keys (SSE-S3)</th><th scope="col">AWS's KMS key (<code>aws/s3</code>)</th><th scope="col">Your own KMS key</th></tr></thead>
+<tbody>
+<tr><th scope="row">Choose it when</th><td>The data isn't sensitive, or the bucket's own rules are enough</td><td>You want each use of the key in CloudTrail, without managing a key</td><td>Customer, health or payment data, or another account must read it</td></tr>
+<tr><th scope="row">You decide who can open files</th><td>No, only the bucket's rules</td><td>No, you can't change this key's rules</td><td><strong>Yes</strong>, in the key policy</td></tr>
+<tr><th scope="row">Other AWS accounts can read</th><td>Yes</td><td>No</td><td>Yes, if <a href="#cross-account">you allow it</a></td></tr>
+<tr><th scope="row">You can switch the key off</th><td>No</td><td>No</td><td>Yes. Then nobody can read the files</td></tr>
+<tr><th scope="row">Cost of the key</th><td>Free</td><td>No monthly price, but you pay for calls</td><td>$1 a month, and you pay for calls</td></tr>
+</tbody></table>
+<div class="callout" role="note"><p><strong>Not sure?</strong> Keep S3's own keys for normal data: there is nothing to do. For sensitive data, make <strong>your own</strong> key. The one in the middle is rarely the best choice, because you can't change it or share it.</p></div>
+<h4>Step 2: see what happens to a file</h4>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/kms-s3-flow.svg" width="680" height="420" loading="lazy" alt="Upload: your program sends a file to S3. S3 asks KMS for a data key, locks the file with it, and saves the locked file and a locked copy of the data key in the bucket. Download: S3 reads both, asks KMS to open the data key, KMS checks that the role may use the key, S3 opens the file and sends the normal file to your program."></div><figcaption>Why two keys? KMS never sees your file, which may be very large. It only locks and opens the small data key. This is called <em>envelope encryption</em>.</figcaption></figure>
+<h4>Step 3: know what is locked, and what isn't</h4>
+<figure class="diagram pattern-pic"><div class="pic-scroll" tabindex="0"><img src="./aws-101/kms-s3-stored.svg" width="680" height="268" loading="lazy" alt="For the file 2026/12/orders-1001.csv, the content of the file and the data key are locked. The file name, folder, size, date, tags and metadata are not locked by KMS."></div><figcaption>KMS locks what is <em>inside</em> the file, not the label on it.</figcaption></figure>
+<p>So <code>customers/ana-lopez-diabetes.csv</code> is a bad file name, even in a locked bucket. Use a number: <code>customers/1001.csv</code>.</p>
+<h4>Step 4: set it up</h4>
+<div class="snippet"><div class="snippet-head"><span>Python · A bucket that locks every new file with your own key <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">kms = boto3.client("kms", region_name=REGION)
+s3 = boto3.client("s3", region_name=REGION)
+
+# 1. Make your own key, give it a name, and let AWS renew it every year
+key_arn = kms.create_key(Description="Locks the order files")["KeyMetadata"]["Arn"]
+kms.create_alias(AliasName=f"alias/{PREFIX}-orders-files", TargetKeyId=key_arn)
+kms.enable_key_rotation(KeyId=key_arn)
+
+# 2. Make a bucket, and tell it to use this key for every new file
+bucket = f"{PREFIX}-orders"
+s3.create_bucket(Bucket=bucket)          # outside us-east-1, add CreateBucketConfiguration
+s3.put_bucket_encryption(Bucket=bucket, ServerSideEncryptionConfiguration={"Rules": [{
+    "ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": key_arn},
+    "BucketKeyEnabled": True}]})         # far fewer calls to KMS, so a lower bill
+
+# 3. Save and read a file. Nothing here mentions KMS: S3 does the locking and opening.
+s3.put_object(Bucket=bucket, Key="2026/12/orders-1001.csv", Body=b"order_id,amount\n1001,25.00\n")
+print(s3.get_object(Bucket=bucket, Key="2026/12/orders-1001.csv")["Body"].read().decode())
+
+# 4. Check that the file really uses your key
+info = s3.head_object(Bucket=bucket, Key="2026/12/orders-1001.csv")
+print(info["ServerSideEncryption"], "| my key:", info["SSEKMSKeyId"] == key_arn)</code></pre></div>
+<div class="explain" data-explain="s3kms00001"><p class="explain-head">What this does</p><p>Makes a KMS key and a bucket, and tells the bucket to lock every new file with that key. Then it saves a file, reads it, and checks which key was used.</p>
+<p><strong>When to use it:</strong> For a bucket with sensitive data, before the first file goes in.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Creates the key and gives it a friendly name (an <em>alias</em>). <code>enable_key_rotation</code> makes new key material every year. Old files still open, and you change nothing. The first two renewals each add $1 a month to the price.</li><li>Creates the bucket and sets its default lock. <code>BucketKeyEnabled</code> lets S3 reuse one key for a short time, so it calls KMS much less often.</li><li>Saves and reads a file in the normal way. <strong>Your code doesn't change</strong>, and neither do Athena, Glue or Spark jobs. Only their roles need the new permission from step 5.</li><li><code>head_object</code> shows how the file is locked. Check this once, because a wrong setting gives no error.</li></ol>
+<div class="explain-example"><p><strong>Example</strong> (output from the lab):</p>
+<pre class="explain-out" tabindex="0">order_id,amount
+1001,25.00
+
+aws:kms | my key: True</pre>
+<p>If you see <code>AES256</code> instead, the file uses S3's own keys. If you see <code>my key: False</code>, it uses another KMS key, often <code>aws/s3</code>.</p></div></details></div><!--/explain-->
+<h4>Step 5: give permission for both locks</h4>
+<table class="three">
+<thead><tr><th scope="col">The role wants to…</th><th scope="col">Permission for the bucket</th><th scope="col">Permission for the key</th></tr></thead>
+<tbody>
+<tr><th scope="row">Read files</th><td><code>s3:GetObject</code></td><td><code>kms:Decrypt</code></td></tr>
+<tr><th scope="row">Upload files</th><td><code>s3:PutObject</code></td><td><code>kms:GenerateDataKey</code></td></tr>
+<tr><th scope="row">Upload large files in parts</th><td><code>s3:PutObject</code></td><td><code>kms:GenerateDataKey</code> <strong>and</strong> <code>kms:Decrypt</code></td></tr>
+<tr><th scope="row">Only see the list of files</th><td><code>s3:ListBucket</code></td><td>None</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>JSON · Policy for a role that reads and writes the locked files <span class="tag db">AWS account</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="text">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SeeTheList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::shop-orders"
+    },
+    {
+      "Sid": "ReadAndWriteTheFiles",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::shop-orders/*"
+    },
+    {
+      "Sid": "UseTheKeyButOnlyThroughS3",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "arn:aws:kms:us-east-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+      "Condition": {"StringEquals": {"kms:ViaService": "s3.us-east-1.amazonaws.com"}}
+    }
+  ]
+}</code></pre></div>
+<div class="explain" data-explain="s3kms00002"><p class="explain-head">What this does</p><p>Lets a role read and write the files in one bucket, and use one key to do it.</p>
+<p><strong>When to use it:</strong> Attach it to the role of a program or job in the <em>same</em> account. For another account, also change the <a href="#cross-account">bucket policy and the key policy</a>.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>The first two parts open the bucket: see the list, and read and write files.</li><li>The third part opens the key. Use the key's full ARN here, not its alias.</li><li><code>kms:ViaService</code> means: only when S3 asks. The role can't use the key for anything else.</li><li>The key has its own policy too. A key made with the code above trusts your account, so this policy is enough. If your company wrote a stricter key policy, the role must be allowed there as well.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>: a colleague gets a new role and tries to use the bucket.</p>
+<table>
+<thead><tr><th scope="col">The role has</th><th scope="col">List the files</th><th scope="col">Read a file</th></tr></thead>
+<tbody>
+<tr><td>Bucket permissions only</td><td>Works</td><td><code>AccessDenied</code>: the key is missing</td></tr>
+<tr><td>Key permission only</td><td><code>AccessDenied</code></td><td><code>AccessDenied</code>: the bucket is missing</td></tr>
+<tr><td>Both</td><td>Works</td><td>Works</td></tr>
+</tbody></table>
+<p>“I can see the file, but I can't open it” almost always means that the key permission is missing.</p></div></details></div><!--/explain-->
+<h4>Step 6: don't forget the old files</h4>
+<p>The new setting is only for <strong>new</strong> files. Files that were there before keep their old lock. Change them like this:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Move the old files to your key <span class="tag">Lab</span></span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python"># Uses bucket, key_arn and s3 from the example above
+s3.put_object(Bucket=bucket, Key="2026/old.csv", Body=b"x", ServerSideEncryption="AES256")   # an "old" file, for the lab
+
+for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix="2026/"):
+    for obj in page.get("Contents", []):
+        info = s3.head_object(Bucket=bucket, Key=obj["Key"])
+        if info.get("SSEKMSKeyId") == key_arn:
+            continue                                   # already uses your key
+        s3.update_object_encryption(
+            Bucket=bucket, Key=obj["Key"],
+            ObjectEncryption={"SSEKMS": {"KMSKeyArn": key_arn, "BucketKeyEnabled": True}})
+        print("changed", obj["Key"])</code></pre></div>
+<div class="explain" data-explain="s3kms00003"><p class="explain-head">What this does</p><p>Looks at every file under a folder, and changes the ones that don't use your key yet.</p>
+<p><strong>When to use it:</strong> Once, after you changed the lock of a bucket that already has files.</p>
+<details class="explain-more" open><summary>Step by step, with an example</summary>
+<ol><li>Saves one “old” file with S3's own keys, only so that you can see it change. Leave this line out in real life.</li><li>Lists the files, page by page, and asks how each one is locked.</li><li>Skips files that already use your key, so you can run it again safely.</li><li><code>update_object_encryption</code> changes the lock without copying the file, so the date and the storage class stay the same. It is a newer call: if Python doesn't know it, update <code>boto3</code>.</li></ol>
+<div class="explain-example"><p><strong>Example</strong>: a file from last year, saved with S3's own keys (output from the lab):</p>
+<pre class="explain-out" tabindex="0">changed 2026/old.csv</pre>
+<p>It can't change files that are protected with Object Lock, and with versioning on, it changes only the newest version. The role needs a few more rights: see the <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html">AWS page</a>. For millions of files, use <a href="#s3-copy-tools">S3 Batch Operations</a>.</p></div></details></div><!--/explain-->
+<h4>What does it cost?</h4>
+<p>Example: a bucket whose files are read 100 million times a month.</p>
+<table class="three">
+<thead><tr><th scope="col"></th><th scope="col">Calls to KMS</th><th scope="col">Price for a month</th></tr></thead>
+<tbody>
+<tr><th scope="row">Without a bucket key</th><td>100 million</td><td>about $300, plus $1 for the key</td></tr>
+<tr><th scope="row">With <code>BucketKeyEnabled</code></th><td>up to 99% fewer</td><td>as little as about $3, plus $1 for the key</td></tr>
+</tbody></table>
+<p>So always turn the bucket key on. How much you save depends on how the files are read. Check the <a href="https://aws.amazon.com/kms/pricing/">current price</a>.</p>
+<div class="callout" role="note"><p><strong>Watch out:</strong></p>
+<ul>
+  <li><strong>An upload can choose another lock.</strong> <code>aws s3 cp --sse aws:kms</code> without a key uses <code>aws/s3</code>, not your key. The easiest rule: say nothing about encryption when you upload, and let the bucket decide.</li>
+  <li><strong>Never delete the key while files use it.</strong> They can't be opened again, by anyone, not even by AWS. If you want to stop access, <em>disable</em> the key. You can turn it on again.</li>
+  <li><strong>The key must be in the same Region as the bucket.</strong> A copy in a second Region needs a key there too.</li>
+</ul></div>
 
 <h3 id="security-services">Security services to turn on</h3>
 <table>
@@ -4055,6 +4248,9 @@ print(len(dk["Plaintext"]), "byte key to use locally; store only dk['CiphertextB
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>Is a password safe in an environment variable of a Lambda function?</summary><p>Not really. Everybody who may read the function's settings can see it. Store it in Secrets Manager, and let the function's role read it.</p></details>
 <details><summary>What happens to your data if a KMS key is deleted?</summary><p>Everything encrypted with it is lost for good. That is why AWS waits 7 to 30 days first. Disable a key before you think about deleting it.</p></details>
+<details><summary>You must store a page size of 100 and a partner's API key. SSM or KMS?</summary><p>SSM for both. The page size is a <code>String</code>. The API key is a <code>SecureString</code>: SSM keeps it, and KMS locks it.</p></details>
+<details><summary>A role can list the files in a bucket, but can't read them. What do you check first?</summary><p>The key. The role needs <code>kms:Decrypt</code> for the KMS key that locks the files.</p></details>
+<details><summary>You turned on KMS for a bucket today. Are last year's files locked with your key?</summary><p>No, only new files. Last year's files keep their old lock until you change them.</p></details>
 </div>
 </section>
 
