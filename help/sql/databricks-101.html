@@ -857,7 +857,7 @@ SELECT * FROM shop.silver.orders_parquet;</code></pre></div>
 </ul>
 <h3 id="db101-evolve">When the source adds a column</h3>
 <p>A Delta table refuses data that doesn't fit. This is called <strong>schema enforcement</strong>. Sometimes the new column is welcome, and then you allow it on purpose. That is <strong>schema evolution</strong>.</p>
-<p><strong>Example:</strong> the shop starts to send <code>coupon_code</code>. Without any setting, the load stops, and you find out on the first day. After you agree to the change, you allow it with <code>mergeSchema</code> or add the column yourself. Older orders then show <code>NULL</code>, because nobody recorded a coupon for them. The code is in the <a href="./pyspark-dataframe-cheatsheet.html#delta-schema">PySpark guide</a>.</p>
+<p><strong>Example:</strong> the shop starts to send <code>coupon_code</code>. Without any setting, the load stops, and you find out on the first day. After you agree to the change, you allow it with <code>mergeSchema</code> or add the column yourself. Older orders then show <code>NULL</code>, because nobody recorded a coupon for them. The code is in the <a href="./pyspark-dataframe-cheatsheet.html#delta-schema">PySpark guide</a>. For renamed columns, changed types, and the steps for a whole pipeline, see <a href="./pyspark-dataframe-cheatsheet.html#schema-drift">schema drift</a>.</p>
 <h3 id="db101-layout">Keeping tables fast</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose a managed table with <code>CLUSTER BY AUTO</code>.</strong> Databricks then picks the columns and does the housekeeping. Don't start with partitions.</p></div>
 <ul>
@@ -1067,7 +1067,7 @@ WHERE order_id IN (201, 202);</code></pre></div>
 <p>You can now correct the one row and run the insert again, without first looking for rows that got in.</p></div></details></div><!--/explain-->
 </details>
 <h3 id="db101-star">Where the star schema fits</h3>
-<p>Medallion and star schema answer different questions, so you can use both. Medallion says <strong>how clean</strong> the data is. A star schema says <strong>how tables are shaped</strong> for reports: a <strong>fact</strong> table in the middle holds events with numbers, and <strong>dimension</strong> tables around it describe who, what, and where.</p>
+<p>Medallion and star schema answer different questions, so you can use both. Medallion says <strong>how clean</strong> the data is. A star schema says <strong>how tables are shaped</strong> for reports: a <strong>fact</strong> table in the middle holds events with numbers, and <strong>dimension</strong> tables around it describe who, what, and where. For other shapes, see <a href="./sql.html#sql-star-snowflake">star schema or snowflake schema?</a></p>
 <figure class="diagram"><img src="./databricks-101/architecture-data-warehouse.png" width="1200" height="437" loading="lazy" alt="A data warehouse with three steps, Stage, Core, and Marts, between source systems and consumers."><figcaption>A traditional warehouse has steps too. Stage is close to Bronze, Core to Silver, and Marts to Gold.</figcaption></figure>
 <table class="three"><thead><tr><th scope="col">Question</th><th scope="col">Traditional warehouse</th><th scope="col">Medallion lakehouse</th></tr></thead><tbody>
 <tr><th scope="row">What happens to raw data?</th><td>The staging area is often cleared after each load</td><td>Bronze usually keeps it</td></tr>

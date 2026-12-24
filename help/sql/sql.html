@@ -4241,12 +4241,232 @@ DROP TABLE workbook_practice_orders;</code></pre>
                 <tbody>
                     <tr id="sql-interview-view"><td>View and materialized view</td><td>A view stores a query definition. A materialized view stores query results and refreshes them. Use a materialized daily revenue total when repeated aggregation is costly and its refresh schedule meets the freshness requirement.</td></tr>
                     <tr id="sql-interview-routines"><td>Function and procedure</td><td>Use a function to return a value or table a query can consume, such as a price conversion. Use a procedure for a reusable sequence of steps, such as validating a batch and updating a target. In Databricks, call a supported SQL procedure with <code>CALL</code>. Check transaction and side-effect rules for your engine.</td></tr>
-                    <tr id="sql-interview-normalization"><td>Normalization and denormalization</td><td>Put individual products in order-line rows (1NF), store order-level attributes with the order rather than its composite line key (2NF), and put customer attributes in the customer table (3NF). An analytics table may copy a customer segment into a published dataset to simplify reporting. Define how those copies are maintained.</td></tr>
+                    <tr id="sql-interview-normalization"><td>Normalization and denormalization</td><td>Put individual products in order-line rows (1NF), store order-level attributes with the order rather than its composite line key (2NF), and put customer attributes in the customer table (3NF). An analytics table may copy a customer segment into a published dataset to simplify reporting. Define how those copies are maintained. See <a href="#sql-star-snowflake">star schema or snowflake schema?</a></td></tr>
                     <tr id="sql-interview-indexes"><td>Clustered and nonclustered indexes</td><td>In SQL Server, a clustered index contains the table rows at its leaf level, so a table has at most one. A nonclustered index is a separate lookup structure with row locators. In Databricks, liquid clustering helps organize table files for skipping. Use the terminology of the engine you are discussing.</td></tr>
                     <tr id="sql-interview-trigger"><td>Triggers</td><td>A trigger runs automatically for a configured event. An <code>AFTER UPDATE</code> trigger can add an audit row using the old and new salary. Account for hidden work on writes and document the trigger alongside the table.</td></tr>
                 </tbody>
             </table></div>
             <p><a href="https://docs.databricks.com/aws/en/sql/mv-st/materialized" target="_blank" rel="noopener noreferrer">Materialized views</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-procedure" target="_blank" rel="noopener noreferrer">Databricks procedures</a> · <a href="https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described" target="_blank" rel="noopener noreferrer">SQL Server indexes</a> · <a href="https://docs.databricks.com/aws/en/tables/clustering" target="_blank" rel="noopener noreferrer">Liquid clustering</a> · <a href="https://www.sqlite.org/lang_createtrigger.html" target="_blank" rel="noopener noreferrer">SQLite triggers</a></p>
+
+            <h2 id="sql-star-snowflake">Star schema or snowflake schema?</h2>
+            <p>Both are ways to arrange tables for reports. In the middle is a <strong>fact table</strong>: one row for each event, with numbers, such as a sale. Around it are <strong>dimension tables</strong>: who, what, where and when.</p>
+            <ul>
+                <li><strong>Star:</strong> each dimension is one table. The product table also holds the category name.</li>
+                <li><strong>Snowflake:</strong> a dimension is split into more tables. The category gets its own table.</li>
+            </ul>
+            <div class="result-scroll"><svg viewBox="0 0 860 270" role="img" aria-labelledby="schema-pic-title" style="display:block;width:100%;max-width:860px;min-width:600px;height:auto" font-family="system-ui, sans-serif"><title id="schema-pic-title">Star schema: sales joins directly to product, customer and date. Snowflake schema: product also joins to category, and customer to city.</title><rect width="860" height="270" fill="#fff"/><text x="170" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#20283a">Star</text><text x="620" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#20283a">Snowflake</text><path d="M362 12V258" stroke="#cdd7e8"/><path d="M170 140L170 80" stroke="#5b6b86" stroke-width="1.5"/><path d="M170 160L75 216" stroke="#5b6b86" stroke-width="1.5"/><path d="M170 160L265 216" stroke="#5b6b86" stroke-width="1.5"/><rect x="90" y="40" width="160" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="170" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">product</text><text x="170" y="75" text-anchor="middle" font-size="12" fill="#4b5973">name, category</text><rect x="110" y="124" width="120" height="44" rx="7" fill="#fff4dc" stroke="#b7791f" stroke-width="1.5"/><text x="170" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">sales</text><text x="170" y="159" text-anchor="middle" font-size="12" fill="#4b5973">fact table</text><rect x="10" y="212" width="140" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="80" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">customer</text><text x="80" y="247" text-anchor="middle" font-size="12" fill="#4b5973">name, city</text><rect x="190" y="212" width="140" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="260" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">date</text><text x="260" y="247" text-anchor="middle" font-size="12" fill="#4b5973">day, month</text><path d="M620 140L620 80" stroke="#5b6b86" stroke-width="1.5"/><path d="M620 62L780 62" stroke="#5b6b86" stroke-width="1.5"/><path d="M620 160L525 216" stroke="#5b6b86" stroke-width="1.5"/><path d="M620 160L715 216" stroke="#5b6b86" stroke-width="1.5"/><path d="M525 234L440 234" stroke="#5b6b86" stroke-width="1.5"/><rect x="550" y="40" width="140" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="620" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">product</text><text x="620" y="75" text-anchor="middle" font-size="12" fill="#4b5973">name</text><rect x="730" y="40" width="120" height="44" rx="7" fill="#e9f7ef" stroke="#3a9a63" stroke-width="1.5"/><text x="790" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">category</text><text x="790" y="75" text-anchor="middle" font-size="12" fill="#4b5973">name</text><rect x="560" y="124" width="120" height="44" rx="7" fill="#fff4dc" stroke="#b7791f" stroke-width="1.5"/><text x="620" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">sales</text><text x="620" y="159" text-anchor="middle" font-size="12" fill="#4b5973">fact table</text><rect x="480" y="212" width="130" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="545" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">customer</text><text x="545" y="247" text-anchor="middle" font-size="12" fill="#4b5973">name</text><rect x="376" y="212" width="80" height="44" rx="7" fill="#e9f7ef" stroke="#3a9a63" stroke-width="1.5"/><text x="416" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">city</text><text x="416" y="247" text-anchor="middle" font-size="12" fill="#4b5973">name</text><rect x="645" y="212" width="140" height="44" rx="7" fill="#e9f0ff" stroke="#4a6fc4" stroke-width="1.5"/><text x="715" y="231" text-anchor="middle" font-size="14" font-weight="700" fill="#20283a">date</text><text x="715" y="247" text-anchor="middle" font-size="12" fill="#4b5973">day, month</text></svg></div>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Star</th><th scope="col">Snowflake</th></tr></thead>
+                <tbody>
+                    <tr><td>Joins for sales per category</td><td>One: sales → product</td><td>Two: sales → product → category</td></tr>
+                    <tr><td>Repeated text</td><td>The category name is on every product. Column-based warehouses compress this well</td><td>Each category name is stored once</td></tr>
+                    <tr><td>Rename a category</td><td>Update many product rows</td><td>Update one row</td></tr>
+                    <tr><td>Easy for report users?</td><td>Yes: fewer tables</td><td>Harder: more tables to find and join</td></tr>
+                    <tr><td>Use it when</td><td>You build reports. <strong>Start here</strong></td><td>Several tables share the same details, or a dimension is very large and its details change often</td></tr>
+                </tbody>
+            </table></div>
+            <div class="note"><strong>Note: a snowflake is more normalized than a star.</strong> Normalized means that each detail is stored only once. A star repeats some details on purpose, to save joins. For most reports, a snowflake is <strong>over-normalized</strong>: you get more joins and save very little space. It's worth it only when you have a clear reason to split a dimension. See <a href="#sql-why-schema">why one over the other</a>.</div>
+            <p><strong>Snowflake the product isn't a snowflake schema.</strong> They only share a name. You can use either design in Snowflake, Databricks, Redshift or PostgreSQL.</p>
+            <p>Run this SQLite example in the practice editor. It builds both designs with temporary tables, then removes them.</p>
+            <p class="sql-question">Show total sales for each category, first with a star schema and then with a snowflake schema.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre id="schema-star-snowflake-demo"><code>SAVEPOINT schema_demo;
+CREATE TEMP TABLE fact_sales (sale_id INTEGER, product_id INTEGER, amount INTEGER);
+INSERT INTO fact_sales VALUES (1, 10, 6), (2, 10, 4), (3, 20, 3), (4, 30, 12);
+
+-- Star: the category name is in the product table
+CREATE TEMP TABLE star_product (product_id INTEGER, product TEXT, category TEXT);
+INSERT INTO star_product VALUES
+  (10, 'Notebook', 'Paper'), (20, 'Card', 'Paper'), (30, 'Mug', 'Kitchen');
+
+-- Snowflake: the category name is in its own table
+CREATE TEMP TABLE snow_category (category_id INTEGER, category TEXT);
+CREATE TEMP TABLE snow_product (product_id INTEGER, product TEXT, category_id INTEGER);
+INSERT INTO snow_category VALUES (1, 'Paper'), (2, 'Kitchen');
+INSERT INTO snow_product VALUES (10, 'Notebook', 1), (20, 'Card', 1), (30, 'Mug', 2);
+
+-- Star: one join
+SELECT p.category, SUM(f.amount) AS total
+FROM fact_sales AS f
+JOIN star_product AS p ON p.product_id = f.product_id
+GROUP BY p.category
+ORDER BY p.category;
+
+-- Snowflake: two joins, same answer
+SELECT c.category, SUM(f.amount) AS total
+FROM fact_sales AS f
+JOIN snow_product AS p ON p.product_id = f.product_id
+JOIN snow_category AS c ON c.category_id = p.category_id
+GROUP BY c.category
+ORDER BY c.category;
+
+ROLLBACK TO schema_demo;
+RELEASE schema_demo;</code></pre>
+</details>
+            <p>Both queries return Kitchen 12 and Paper 13. The design changes how you write the query, not the answer. For a star built from cleaned data, see <a href="./databricks-101.html#db101-star">Where the star schema fits</a> in Databricks 101.</p>
+            <p><strong>Watch out: totals that are too high.</strong> Each sale must match exactly one row in a dimension. If a product is in the product table twice, its sales are counted twice. Check for repeated keys before you join.</p>
+
+            <h2 id="sql-other-schemas">Other schema types: galaxy, one big table, Data Vault</h2>
+            <p>Most reports need only a star. These are the other names you will hear. To compare them, see <a href="#sql-choose-schema">which one to choose, and why</a>.</p>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col" style="min-width:8.5rem">Type</th><th scope="col">What it looks like</th><th scope="col">Use it when</th><th scope="col">Watch out</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Galaxy</strong> (fact constellation)</td><td>Several fact tables share dimensions: sales and returns both use product and date</td><td>You compare different events, such as sales and returns</td><td>Don't join two fact tables row by row. Add up each one first, then join the totals</td></tr>
+                    <tr><td><strong>Starflake</strong></td><td>A star with only one or two dimensions split</td><td>Only one dimension has a good reason to be split</td><td>Write down why that one is different</td></tr>
+                    <tr><td><strong>One big table</strong></td><td>Facts and details already joined in one wide table</td><td>One dashboard or model reads the same columns again and again</td><td>Details are copied to many rows, so a change means rebuilding it</td></tr>
+                    <tr><td><strong>Normalized</strong> (3NF)</td><td>Each detail is stored once, in many linked tables</td><td>An app adds and changes rows all day, such as a shop or a bank</td><td>Reports need many joins</td></tr>
+                    <tr><td><strong>Data Vault</strong></td><td>Hubs hold the keys, links hold the connections, and satellites hold the details with their history</td><td>Many source systems, and you must show where each value came from</td><td>Many tables. People still need a star on top for reports</td></tr>
+                </tbody>
+            </table></div>
+            <h2 id="sql-choose-schema">Which schema should you choose, and why?</h2>
+            <p>Every design trades one thing for another. <strong>Copy a detail</strong> into more rows, and reading is easy but changing it is work. <strong>Store it once</strong>, and changing it is easy but reading needs more joins.</p>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col" style="min-width:7rem">Type</th><th scope="col">Joins for a report</th><th scope="col">Copied details</th><th scope="col">Rename one category</th><th scope="col">Add a new source system</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>One big table</strong></td><td>None</td><td>Most: on every sale</td><td>Change every sale in it</td><td>Rebuild the table</td></tr>
+                    <tr><td><strong>Star</strong></td><td>Few</td><td>Some: on every product</td><td>Change its products</td><td>Match its keys to your dimensions</td></tr>
+                    <tr><td><strong>Snowflake</strong></td><td>More</td><td>Few</td><td>Change one row</td><td>Match its keys to your dimensions</td></tr>
+                    <tr><td><strong>Normalized</strong> (3NF)</td><td>Many</td><td>Almost none</td><td>Change one row</td><td>Often change several tables</td></tr>
+                    <tr><td><strong>Data Vault</strong></td><td>Most</td><td>Keys, and every old version</td><td>Add one row. The old name stays as history</td><td>Add tables. The old ones don't change</td></tr>
+                </tbody>
+            </table></div>
+            <p>A galaxy is several stars, and a starflake is between star and snowflake, so they aren't in the table.</p>
+            <h3 id="sql-why-schema">Why one over the other?</h3>
+            <ul>
+                <li><strong>Star over snowflake: the extra tables save almost nothing.</strong> Take 100 million sales and 10,000 products. A 10-letter category name on every product is about 100 KB. To save that, every report by category would need one more join.</li>
+                <li><strong>Snowflake over star: two tables need different levels.</strong> Sales are per product, but the sales <em>targets</em> are per category. With a separate category table, both can use the same list of categories.</li>
+                <li><strong>Star over one big table: many questions, and details that change.</strong> The same category name on 100 million sales is about 1 GB before compression. A new name means changing all the sales in that category, not only a few products.</li>
+                <li><strong>One big table over star: one busy dashboard.</strong> It always reads the same columns, so do the joins once and save the result. Build it <em>from</em> the star, so you can always build it again.</li>
+                <li><strong>Galaxy over one fact table: the events are different.</strong> One sale can have two returns. Put them in one row, and the sale is counted twice. Use two fact tables that share product and date.</li>
+                <li><strong>Normalized over star: many small changes.</strong> A customer moves house, and the app changes one row. No other copy can be wrong. That's why shops and banks use it for their apps, and not for reports.</li>
+                <li><strong>Data Vault over star: many sources, and strict rules on history.</strong> You can add a system without changing old tables, and show what each system said on any day. For one or two sources, it's too much work.</li>
+            </ul>
+            <h3 id="sql-pick-schema">Choose in four questions</h3>
+            <ol>
+                <li><strong>Does an app add and change rows all day?</strong> Use normalized tables.</li>
+                <li><strong>Is it for reports?</strong> Use a star. If you have several kinds of events, add more fact tables, and you have a galaxy.</li>
+                <li><strong>Do two tables need the same detail at different levels, or is one dimension very large?</strong> Split only that dimension.</li>
+                <li><strong>Is one report still too slow or too hard to use?</strong> Build one big table from the star for it.</li>
+            </ol>
+            <p>Think about Data Vault only when many systems feed the warehouse and somebody will check its history.</p>
+            <p><strong>Watch out: don't choose by speed alone.</strong> How fast a design is depends on your data and your database. Run your three most important queries on both designs, and compare.</p>
+
+            <h3 id="sql-same-question">The same question in each design</h3>
+            <p>"How much did we sell in each category?" Every design gives the same answer. What changes is how much work the query is:</p>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col" style="min-width:8.5rem">Type</th><th scope="col">Path to the answer</th><th scope="col">Joins</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>One big table</strong></td><td>sales</td><td>0</td></tr>
+                    <tr><td><strong>Star</strong></td><td>sales → product</td><td>1</td></tr>
+                    <tr><td><strong>Snowflake</strong></td><td>sales → product → category</td><td>2</td></tr>
+                    <tr><td><strong>Normalized</strong> (3NF)</td><td>order line → product → category. A date or a customer needs more joins, through the order</td><td>2 or more</td></tr>
+                    <tr><td><strong>Data Vault</strong></td><td>link → sale details, product key, and the <em>newest</em> product details</td><td>3, and a step to find the newest row</td></tr>
+                </tbody>
+            </table></div>
+            <p>The star and snowflake queries are <a href="#sql-star-snowflake">in the example above</a>. This one shows the other three.</p>
+            <p class="sql-question">Show total sales for each category from one big table, from normalized tables, and from a small Data Vault.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre id="schema-designs-demo"><code>SAVEPOINT design_demo;
+
+-- One big table: everything is on the sale
+CREATE TEMP TABLE big_sales (sale_id INTEGER, product TEXT, category TEXT, amount INTEGER);
+INSERT INTO big_sales VALUES
+  (1, 'Notebook', 'Paper', 6), (2, 'Notebook', 'Paper', 4),
+  (3, 'Card', 'Paper', 3), (4, 'Mug', 'Kitchen', 12);
+
+-- Normalized (3NF): each fact is stored once
+CREATE TEMP TABLE categories (category_id INTEGER, category TEXT);
+CREATE TEMP TABLE products (product_id INTEGER, product TEXT, category_id INTEGER);
+CREATE TEMP TABLE sales_lines (order_id INTEGER, product_id INTEGER, amount INTEGER);
+INSERT INTO categories VALUES (1, 'Paper'), (2, 'Kitchen');
+INSERT INTO products VALUES (10, 'Notebook', 1), (20, 'Card', 1), (30, 'Mug', 2);
+INSERT INTO sales_lines VALUES (1, 10, 6), (2, 10, 4), (3, 20, 3), (4, 30, 12);
+
+-- Data Vault: keys, links, and details with history
+CREATE TEMP TABLE hub_product (product_key INTEGER);
+CREATE TEMP TABLE sat_product (product_key INTEGER, load_date TEXT, product TEXT, category TEXT);
+CREATE TEMP TABLE link_sale (sale_key INTEGER, product_key INTEGER);
+CREATE TEMP TABLE sat_sale (sale_key INTEGER, load_date TEXT, amount INTEGER);
+INSERT INTO hub_product VALUES (10), (20), (30);
+INSERT INTO sat_product VALUES
+  (10, '2025-01-01', 'Notebook', 'Office'),   -- the old category stays as history
+  (10, '2025-02-01', 'Notebook', 'Paper'),
+  (20, '2025-01-01', 'Card', 'Paper'), (30, '2025-01-01', 'Mug', 'Kitchen');
+INSERT INTO link_sale VALUES (1, 10), (2, 10), (3, 20), (4, 30);
+INSERT INTO sat_sale VALUES
+  (1, '2025-03-01', 6), (2, '2025-03-01', 4), (3, '2025-03-02', 3), (4, '2025-03-02', 12);
+
+-- One big table: no join
+SELECT category, SUM(amount) AS total
+FROM big_sales
+GROUP BY category
+ORDER BY category;
+
+-- Normalized: follow the links from line to product to category
+SELECT c.category, SUM(l.amount) AS total
+FROM sales_lines AS l
+JOIN products AS p ON p.product_id = l.product_id
+JOIN categories AS c ON c.category_id = p.category_id
+GROUP BY c.category
+ORDER BY c.category;
+
+-- Data Vault: first find the newest details of each product
+WITH newest AS (
+  SELECT product_key, category,
+         ROW_NUMBER() OVER (PARTITION BY product_key ORDER BY load_date DESC) AS rn
+  FROM sat_product
+)
+SELECT n.category, SUM(s.amount) AS total
+FROM link_sale AS l
+JOIN sat_sale AS s ON s.sale_key = l.sale_key
+JOIN hub_product AS h ON h.product_key = l.product_key
+JOIN newest AS n ON n.product_key = h.product_key AND n.rn = 1
+GROUP BY n.category
+ORDER BY n.category;
+
+ROLLBACK TO design_demo;
+RELEASE design_demo;</code></pre>
+</details>
+            <p>All three return Kitchen 12 and Paper 13. In the Data Vault, the notebook was in "Office" before, and that old row is still there. This is its strength, and also why the query is longer.</p>
+
+            <h3 id="sql-galaxy-trap">Why a galaxy keeps two fact tables</h3>
+            <p>One mug was sold for 12. Two refunds came later, 2 and 1. Look at what a direct join does to the sale:</p>
+            <p class="sql-question">Compare sales and refunds for each product, without counting a sale twice.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre id="schema-galaxy-demo"><code>WITH sales AS (
+  SELECT 'Mug' AS product, 12 AS amount
+), returns AS (
+  SELECT 'Mug' AS product, 2 AS refund
+  UNION ALL SELECT 'Mug', 1
+)
+-- Wrong: the sale matches two returns, so it is counted twice
+SELECT 'joined row by row' AS method, SUM(s.amount) AS sold, SUM(r.refund) AS returned
+FROM sales AS s
+JOIN returns AS r ON r.product = s.product
+UNION ALL
+-- Right: add up each table first
+SELECT 'added up first', s.sold, r.returned
+FROM (SELECT product, SUM(amount) AS sold FROM sales GROUP BY product) AS s
+JOIN (SELECT product, SUM(refund) AS returned FROM returns GROUP BY product) AS r
+  ON r.product = s.product;</code></pre>
+</details>
+            <p>Joined row by row, the mug sold for <strong>24</strong>, which is wrong. Added up first, it sold for <strong>12</strong>.</p>
+
+            <h3 id="sql-wrong-schema">Signs that you chose the wrong one</h3>
+            <div class="result-scroll"><table>
+                <thead><tr><th scope="col" style="min-width:7rem">You have</th><th scope="col">You notice</th><th scope="col">What to do</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Star</strong></td><td>The same detail is in two dimensions, and they don't agree</td><td>Move that detail to one shared table</td></tr>
+                    <tr><td><strong>Snowflake</strong></td><td>Every report joins the same three tables again</td><td>Join them once and save one table: a star</td></tr>
+                    <tr><td><strong>One big table</strong></td><td>There are several of them, and their totals don't agree</td><td>Build them all from the same star</td></tr>
+                    <tr><td><strong>Normalized</strong></td><td>Reports are long, and they slow down the app</td><td>Copy the data to a warehouse, as a star</td></tr>
+                    <tr><td><strong>Data Vault</strong></td><td>Report users can't find anything</td><td>Build a star on top for them</td></tr>
+                </tbody>
+            </table></div>
+
+            <p><strong>They work together.</strong> A common path is: normalized tables in the app, then a star in the warehouse, then one big table for a busy dashboard.</p>
+            <p id="sql-interview-star"><strong>Interview: star or snowflake?</strong> "I start with a star, because it needs fewer joins and is easier for report users. I split a dimension only for a clear reason, such as details that several tables share. First I decide what one row of the fact table means."</p>
+            <p><a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema" target="_blank" rel="noopener noreferrer">Star schema (Microsoft)</a> · <a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/" target="_blank" rel="noopener noreferrer">Dimensional modeling (Kimball Group)</a> · <a href="https://www.databricks.com/blog/what-is-snowflake-schema" target="_blank" rel="noopener noreferrer">Snowflake schema (Databricks)</a> · <a href="https://www.databricks.com/blog/what-is-data-vault" target="_blank" rel="noopener noreferrer">Data Vault (Databricks)</a></p>
 
             <h2>Transactions, isolation, and deadlocks</h2>
             <p id="sql-interview-acid"><strong>ACID in a transfer.</strong> Atomicity means the debit and credit succeed together. Consistency preserves rules such as a nonnegative balance. Isolation controls what concurrent sessions can observe. Durability protects committed changes through a failure.</p>

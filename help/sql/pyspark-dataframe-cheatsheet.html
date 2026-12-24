@@ -382,6 +382,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#inspect" data-search="schema shape columns types count printschema describe">Inspect schema and shape</a></th><td><code>df.printSchema()</code></td></tr>
 <tr><th scope="row"><a href="#which-read" data-search="which ingest tool spark.read auto loader jdbc lakeflow connect kafka choose source">Choose a way to bring data in</a></th><td><code>spark.read, Auto Loader, JDBC</code></td></tr>
 <tr><th scope="row"><a href="#read" data-search="read csv json parquet load file schema">Read CSV, JSON, or Parquet</a></th><td><code>spark.read.schema(...).csv(path)</code></td></tr>
+<tr><th scope="row"><a href="#schema-drift" data-search="schema drift evolution new column renamed missing type changed mergeschema rescued data contract emr auto loader">Handle schema drift</a></th><td><code>EMR check, Auto Loader</code></td></tr>
 <tr><th scope="row"><a href="#bad-records" data-search="corrupt malformed bad records permissive failfast quarantine">Catch malformed records while reading</a></th><td><code>columnNameOfCorruptRecord</code></td></tr>
 <tr><th scope="row"><a href="#which-format" data-search="csv vs json vs parquet vs delta format size choose">Choose a file format</a></th><td><code>CSV, JSON, Parquet, Delta</code></td></tr>
 <tr><th scope="row"><a href="#write" data-search="write save parquet partitionby folder overwrite append mode">Write partitioned Parquet</a></th><td><code>df.write.partitionBy(...)</code></td></tr>
@@ -2004,7 +2005,7 @@ spark.table(delta_table).where("order_id IN (101, 109)").select("order_id", "sal
 <tr><td>101</td><td>NULL</td></tr>
 </tbody></table>
 <p>Without the option, Delta stops with "A schema mismatch detected when writing to the Delta table". That is a useful alarm. Suppose someone writes <code>sales_chanel</code> by mistake: with the option always on, you would get a second, misspelled column.</p></div></details></div><!--/explain-->
-<p class="tip">Existing rows get NULL in the new column. Cast source columns to the intended types before writing, and treat type changes or renames as explicit migrations (<code>ALTER TABLE</code>), not automatic evolution.</p>
+<p class="tip">Existing rows get NULL in the new column. Cast source columns to the intended types before writing, and treat type changes or renames as explicit migrations (<code>ALTER TABLE</code>), not automatic evolution. For the whole process, see <a href="#schema-drift">schema drift</a>.</p>
 
 <h3 id="delta-cdf">Read row-level changes with Change Data Feed</h3>
 <p>Change Data Feed records inserts, updates, and deletes per version so downstream tables can process only what changed.</p>
@@ -2108,7 +2109,7 @@ spark.sql(f"OPTIMIZE {delta_table}_clustered")       # clusters data incremental
 <!-- ============================== 10. STREAMING ============================== -->
 <section id="streaming">
 <h2><span class="num">10 ·</span> Streaming &amp; incremental processing</h2>
-<nav class="section-links" aria-label="In this section"><a href="#stream-concepts">Concepts</a> · <a href="#stream-lab">Local lab</a> · <a href="#auto-loader">Auto Loader</a> · <a href="#foreach-batch">Stream + MERGE</a> · <a href="#stream-pitfalls">Pitfalls</a> · <a href="#which-batch-stream">Batch or stream?</a></nav>
+<nav class="section-links" aria-label="In this section"><a href="#stream-concepts">Concepts</a> · <a href="#stream-lab">Local lab</a> · <a href="#auto-loader">Auto Loader</a> · <a href="#foreach-batch">Stream + MERGE</a> · <a href="#schema-drift">Schema drift</a> · <a href="#stream-pitfalls">Pitfalls</a> · <a href="#which-batch-stream">Batch or stream?</a></nav>
 <div class="glance"><p><strong>In short:</strong> a stream is a <strong>table that keeps growing</strong>. Spark reads only what is new, and the <strong>checkpoint</strong> remembers where it stopped.</p><p><strong>Think of it as:</strong> a bookmark. Lose it, and you start the book again.</p></div>
 <p class="lead"><strong>Mental model:</strong> Structured Streaming treats a stream as a table that keeps growing. You write the same DataFrame code as for batch; Spark runs it repeatedly on new data in <em>micro-batches</em> and records progress in a <strong>checkpoint</strong>. With <code>trigger(availableNow=True)</code>, a stream becomes an incremental batch job: process what's new, then stop.</p>
 
@@ -2246,6 +2247,247 @@ def upsert_batch(batch_df, batch_id):
 </tbody></table>
 <p>Leave out the window, and MERGE stops with <code>DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE</code>. It may work for weeks, until the first batch that has the same order twice. The target table must exist before you start.</p></div></details></div><!--/explain-->
 <p class="tip">A batch can be retried after a failure, so the function must be idempotent; the sequence guard and deduplication make it so. Use <code>batch_df.sparkSession</code>, not the outer <code>spark</code>, inside the function.</p>
+
+<h3 id="schema-drift">Schema drift: when the source changes its columns <span class="tag">EMR + Databricks</span></h3>
+<p><strong>Schema drift</strong> means that the incoming data no longer has the columns or types you expect, and often nobody told you. <strong>Schema evolution</strong> is your answer to it: you change the table on purpose.</p>
+<div class="callout ok remember"><p><strong>The short answer:</strong></p>
+<ol>
+<li><strong>Bronze takes the data as it is.</strong> Don't fix, fill, or refuse anything there. Then nothing is lost, and you can always build Silver again.</li>
+<li><strong>Silver is where you handle the change.</strong> It has only the columns you agreed on.</li>
+<li><strong>Required columns decide if the job goes on.</strong> A required column is one that a row is useless without, such as <code>order_id</code>. All there? Go on, and report the change. One missing? Stop before Silver.</li>
+</ol></div>
+
+<h4 id="schema-drift-cases">What to do in each case</h4>
+<table>
+<thead><tr><th scope="col">What changed</th><th scope="col">What you do in Silver</th><th scope="col">Does the job stop?</th></tr></thead>
+<tbody>
+<tr><th scope="row">New column, and all required columns are there</th><td>Load the row. Add the new column when it's approved. Older rows get NULL</td><td>No. Send a message</td></tr>
+<tr><th scope="row">Optional column removed, and all required columns are there</th><td><strong>Keep the column in Silver.</strong> New rows get NULL, and old rows keep their values</td><td>No. Send a message</td></tr>
+<tr><th scope="row">Required column removed</th><td>Load nothing. Silver stays as it was yesterday: old, but correct</td><td><strong>Yes.</strong> Bronze still has the data, so run it again after the fix</td></tr>
+<tr><th scope="row">Column renamed</th><td>It looks like one column removed and one new. Ask the source, then read the new name into the old column</td><td>Only if it's required</td></tr>
+<tr><th scope="row">Type changed</th><td>Set rows that don't fit aside, in a separate table. If the change is real, make the column wider, such as <code>INT</code> to <code>BIGINT</code></td><td>No, unless most rows don't fit</td></tr>
+<tr><th scope="row">Meaning changed, such as dollars to cents</th><td>No schema check sees this. Compare totals and averages with yesterday</td><td>Yes, if the numbers jump</td></tr>
+</tbody></table>
+
+<h4 id="schema-drift-example">Follow one table for four days</h4>
+<p>The required columns are <code>order_id</code> and <code>amount</code>. One order arrives each day:</p>
+<table>
+<thead><tr><th scope="col">What the source does</th><th scope="col">The new row in Silver</th></tr></thead>
+<tbody>
+<tr><th scope="row">Day 1: nothing new</th><td>order 1, amount 10.50, city Rome</td></tr>
+<tr><th scope="row">Day 2: adds <code>coupon</code></th><td>order 2, amount 7.00, city Oslo, <strong>coupon SAVE5</strong>. You added the column, and order 1 now shows coupon NULL</td></tr>
+<tr><th scope="row">Day 3: removes <code>city</code></th><td>order 3, amount 4.00, <strong>city NULL</strong>, coupon SAVE5. Orders 1 and 2 keep their cities</td></tr>
+<tr><th scope="row">Day 4: removes <code>amount</code></th><td><strong>No new row.</strong> The job stops, and order 4 waits in Bronze</td></tr>
+</tbody></table>
+
+<h4 id="schema-drift-null">Fill the gaps with NULL, not with dummy values</h4>
+<p>NULL says "we don't know". A dummy value, such as <code>0</code> or <code>'N/A'</code>, looks like real data. Take the amounts 10, 20, and one that is missing:</p>
+<ul>
+<li>With NULL, the average is <strong>15</strong>. Spark leaves NULL out.</li>
+<li>With a dummy <code>0</code>, the average is <strong>10</strong>. This is wrong, and nobody gets an error.</li>
+</ul>
+<p>Does a report need some text there? Add it at the end, in Gold, and leave Silver as it is: <code>coalesce(coupon, 'not recorded')</code>. Never use a dummy value for a required column. It hides the problem.</p>
+
+<h4 id="schema-drift-remove">Why keep a column that the source removed?</h4>
+<ul>
+<li>Its old values are still true, and old reports need them.</li>
+<li>Dropping it breaks every query that uses its name.</li>
+<li>It may be a mistake, and the column is back tomorrow.</li>
+</ul>
+<p>Drop it later, when the source confirms the change and nobody uses the column any more.</p>
+<div class="callout warn"><p><strong>Watch out: a removed column can delete old values.</strong> Order 1 has the city Rome. Today it arrives again without <code>city</code>, and a <code>MERGE</code> that updates all columns changes Rome to NULL. Update only the columns that arrived. The code below does this.</p></div>
+
+<h4 id="schema-drift-quiet">What Spark does if you don't check</h4>
+<p>The dangerous drift is the quiet kind. The job stays green, and the numbers are wrong:</p>
+<ul>
+<li><strong>New column:</strong> with a fixed read schema, Spark drops it with no error. A plain <code>MERGE</code> does too. A Delta append stops.</li>
+<li><strong>Removed column:</strong> it becomes NULL.</li>
+<li><strong>Type changed:</strong> in text files, a value that doesn't fit becomes NULL. Parquet and Delta usually give an error.</li>
+<li><strong>Order changed:</strong> CSV with a schema, and <code>insertInto</code>, match by <em>position</em>, so values land in the wrong column. For CSV, set <code>enforceSchema</code> to <code>false</code>. Then a wrong order stops the job.</li>
+</ul>
+
+<h3 id="schema-drift-emr">Handle schema drift on EMR, step by step <span class="tag classic">EMR</span></h3>
+<p>Spark on EMR has no Auto Loader, so you write the check yourself. It's one short function.</p>
+<ol>
+<li><strong>Bronze: keep the files as they arrived</strong> in S3, one folder for each delivery. You can always load them again.</li>
+<li><strong>Write down the contract:</strong> column names, types, and which ones a row can't live without.</li>
+<li><strong>Read one delivery with its own columns</strong>, not with your schema. A fixed schema hides new columns.</li>
+<li><strong>Compare.</strong> A required column is missing? Stop here. If not, split the rows into good and bad, and list the new and removed columns.</li>
+<li><strong>Silver: save the good rows</strong>, and put the bad rows in a separate table. Send an alert if anything changed.</li>
+</ol>
+<div class="snippet"><div class="snippet-head"><span>Python · The drift check</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from functools import reduce
+
+# The contract: the columns and types you agreed with the source team
+CONTRACT = {"order_id": "int", "amount": "decimal(10,2)", "city": "string"}
+REQUIRED = {"order_id", "amount"}          # without these, a row is useless
+
+def check_drift(raw, contract, required):
+    """Return good rows, bad rows, new columns, and removed optional columns."""
+    added = sorted(set(raw.columns) - set(contract))
+    missing = set(contract) - set(raw.columns)
+    if missing &amp; required:
+        raise ValueError(f"Missing: {sorted(missing &amp; required)}. New: {added}. Renamed?")
+
+    def typed(name):                       # a value that doesn't fit becomes NULL
+        if name in missing:
+            return F.lit(None).cast(contract[name])
+        return F.expr(f"try_cast(`{name}` AS {contract[name]})")
+
+    problems = [F.col(f"`{c}`").isNotNull() &amp; typed(c).isNull()
+                for c in contract if c not in missing]
+    problems += [F.col(f"`{c}`").isNull() for c in required]
+    is_bad = reduce(lambda a, b: a | b, problems)
+
+    extra = F.lit(None).cast("string")     # new columns wait here, as JSON text
+    if added:
+        extra = F.to_json(F.struct(*[F.col(f"`{c}`") for c in added]))
+        extra = F.when(extra != "{}", extra)
+
+    good = raw.where(~is_bad).select(*[typed(c).alias(c) for c in contract], extra.alias("_extra"))
+    return good, raw.where(is_bad), added, sorted(missing)</code></pre></div>
+<p>Try it with three orders. The second has a new column, and the third has a bad amount:</p>
+<div class="snippet"><div class="snippet-head"><span>Python · Check one delivery</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">delivery = f"{lab_root}/drift/day=2025-03-02"
+spark.createDataFrame([
+    ('{"order_id": 1, "amount": 10.50, "city": "Rome"}',),
+    ('{"order_id": 2, "amount": 7.00, "city": "Oslo", "coupon": "SAVE5"}',),
+    ('{"order_id": 3, "amount": "12.x", "city": "Lima"}',),
+], "line STRING").write.mode("overwrite").text(delivery)
+
+raw = spark.read.option("primitivesAsString", True).json(delivery)   # everything as text
+good, bad, added, removed = check_drift(raw, CONTRACT, REQUIRED)
+
+good.orderBy("order_id").show()
+bad.show()
+print("New:", added, "Removed:", removed)</code></pre></div>
+<p>The good rows (real output, Spark 3.5.6 and 4.0.1):</p>
+<table>
+<thead><tr><th scope="col">order_id</th><th scope="col">amount</th><th scope="col">city</th><th scope="col">_extra</th></tr></thead>
+<tbody><tr><td>1</td><td>10.50</td><td>Rome</td><td>NULL</td></tr><tr><td>2</td><td>7.00</td><td>Oslo</td><td>{"coupon":"SAVE5"}</td></tr></tbody></table>
+<p>Order 3 is in <code>bad</code>, <code>added</code> is <code>['coupon']</code>, and <code>removed</code> is empty. Nothing was lost, and the job didn't stop for a harmless change. If <code>amount</code> arrives as <code>total</code>, the job stops with <code>Missing: ['amount']. New: ['total']. Renamed?</code></p>
+<p class="tip">JSON leaves out empty fields. So a small delivery can look as if an optional column was removed. Believe it only when it's missing for several deliveries.</p>
+<p><strong>When the new column is approved</strong>, add it to <code>CONTRACT</code> and to the table. The values that already arrived are waiting in <code>_extra</code>. This works on Delta, where <code>good</code> was saved as <code>orders_silver</code>:</p>
+<div class="snippet"><div class="snippet-head"><span>SQL · Add the approved column and fill it</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- 1. Add the column. Old rows show NULL
+ALTER TABLE orders_silver ADD COLUMNS (coupon STRING);
+
+-- 2. Fill the rows that already arrived with a coupon
+UPDATE orders_silver
+SET coupon = get_json_object(_extra, '$.coupon')
+WHERE _extra IS NOT NULL;</code></pre></div>
+<p><strong>Which table format do you write to?</strong></p>
+<table>
+<thead><tr><th scope="col">Format on EMR</th><th scope="col">Add a column</th><th scope="col">Watch out</th></tr></thead>
+<tbody>
+<tr><th scope="row">Delta</th><td><code>ALTER TABLE</code>, or <a href="#delta-schema"><code>mergeSchema</code></a> on an append</td><td>For <code>MERGE</code>, use the Python code below</td></tr>
+<tr><th scope="row">Iceberg</th><td><code>ALTER TABLE</code>. It also renames, drops, and widens columns without rewriting files</td><td><code>mergeSchema</code> works only if the table has <code>write.spark.accept-any-schema</code> set to <code>true</code></td></tr>
+<tr><th scope="row">Plain Parquet</th><td><code>ALTER TABLE … ADD COLUMNS</code></td><td>Reading a folder shows the columns of only some files. Add <a href="#watch-mergeschema"><code>mergeSchema</code></a>, which doesn't fix types</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · MERGE for new and removed columns (Delta)</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">from delta.tables import DeltaTable
+
+# Update only the columns that arrived. A removed column keeps its old values
+arrived = {c: f"s.`{c}`" for c in good.columns if c not in removed}
+
+(
+    DeltaTable.forName(spark, "orders_silver").alias("t")
+    .merge(good.alias("s"), "t.order_id = s.order_id")
+    .withSchemaEvolution()          # a column that you added to CONTRACT is added to the table
+    .whenMatchedUpdate(set=arrived)
+    .whenNotMatchedInsertAll()
+    .execute()
+)</code></pre></div>
+<div class="callout warn"><p><strong>Watch out:</strong> don't use the SQL form, <code>MERGE WITH SCHEMA EVOLUTION</code>, on EMR before you test it. In our tests, open-source Delta 4.0.1 ran it with no error and <strong>dropped the new column</strong>. Spark 3.5 didn't accept it at all. The Python form worked on both.</p></div>
+
+<h3 id="schema-drift-databricks">Handle schema drift on Databricks, step by step <span class="tag db">Databricks</span></h3>
+<p><a href="#auto-loader">Auto Loader</a> does most of the check for you.</p>
+<ol>
+<li><strong>Bronze: load everything with Auto Loader.</strong> It remembers the columns in <code>schemaLocation</code>. Give it the types you agreed on as <code>schemaHints</code>.</li>
+<li><strong>Choose what a new column does</strong> with <code>schemaEvolutionMode</code>. See the table below.</li>
+<li><strong>Give the job task a few retries.</strong> With <code>addNewColumns</code>, the stream stops once to learn the new column. The retry continues with it.</li>
+<li><strong>Look at <code>_rescued_data</code> after each load.</strong> Values that don't fit wait there as JSON.</li>
+<li><strong>Check the required columns before Silver.</strong> Auto Loader doesn't stop when a column is removed. It writes NULL.</li>
+<li><strong>Silver: name every column.</strong> A new column reaches your reports only after somebody approves it.</li>
+</ol>
+<table>
+<thead><tr><th scope="col">Mode</th><th scope="col">A new column…</th><th scope="col">Use it when</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>addNewColumns</code> (default)</th><td>Stops the stream once, and is added on restart</td><td>Bronze should follow the source. <strong>Start here</strong></td></tr>
+<tr><th scope="row"><code>rescue</code></th><td>Goes to <code>_rescued_data</code>. The stream doesn't stop</td><td>The table must not change by itself</td></tr>
+<tr><th scope="row"><code>failOnNewColumns</code></th><td>Stops the stream until you change the schema or remove the file</td><td>Every change needs approval first</td></tr>
+<tr><th scope="row"><code>none</code> (default if you give a schema)</th><td>Is ignored, and lost unless you set <code>rescuedDataColumn</code></td><td>Rarely</td></tr>
+</tbody></table>
+<div class="snippet"><div class="snippet-head"><span>Python · Bronze: accept and remember</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">landing = "/Volumes/my_catalog/my_schema/my_volume/landing/orders"
+state = "/Volumes/my_catalog/my_schema/my_volume/_state/orders_bronze"
+
+(
+    spark.readStream.format("cloudFiles")
+    .option("cloudFiles.format", "json")
+    .option("cloudFiles.schemaLocation", f"{state}/schema")
+    .option("cloudFiles.schemaHints", "order_id INT, amount DECIMAL(10,2)")   # types you agreed
+    .option("cloudFiles.schemaEvolutionMode", "addNewColumns")                # the default
+    .load(landing)
+    .withColumn("_source_file", F.col("_metadata.file_path"))
+    .withColumn("_ingested_at", F.current_timestamp())
+    .writeStream
+    .option("checkpointLocation", f"{state}/checkpoint")
+    .option("mergeSchema", "true")      # the table may get the new column too
+    .trigger(availableNow=True)
+    .toTable("my_catalog.my_schema.orders_bronze")
+    .awaitTermination()
+)</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>SQL · Which files had values that did not fit?</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">SELECT _source_file, count(*) AS bad_rows, min(_rescued_data) AS example
+FROM my_catalog.my_schema.orders_bronze
+WHERE _rescued_data IS NOT NULL
+  AND _ingested_at &gt;= current_date()
+GROUP BY _source_file;</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>Python · Stop if a required column is gone</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="python">bronze_table = "my_catalog.my_schema.orders_bronze"
+new_rows = spark.table(bronze_table).where("_ingested_at &gt;= current_date()")
+total, usable = new_rows.selectExpr(
+    "count(*)", "count_if(order_id IS NOT NULL AND amount IS NOT NULL)"
+).first()
+
+if total &gt; 0 and usable == 0:
+    raise ValueError("No new row has order_id and amount. Was a required column removed or renamed?")
+print(f"{total - usable} of {total} new rows can't be used")</code></pre></div>
+<div class="snippet"><div class="snippet-head"><span>SQL · Silver: only the agreed columns</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="sql">-- Run this line once, after you approve the column
+ALTER TABLE my_catalog.my_schema.orders_silver ADD COLUMNS (coupon STRING);
+
+-- Name every column. A new one gets in only when you add it here
+MERGE INTO my_catalog.my_schema.orders_silver AS t
+USING (
+  SELECT order_id, amount, city, coupon
+  FROM my_catalog.my_schema.orders_bronze
+  WHERE order_id IS NOT NULL AND amount IS NOT NULL
+  QUALIFY row_number() OVER (PARTITION BY order_id ORDER BY _ingested_at DESC) = 1
+) AS s
+ON t.order_id = s.order_id
+WHEN MATCHED THEN UPDATE SET
+  amount = s.amount, city = s.city, coupon = s.coupon
+WHEN NOT MATCHED THEN INSERT (order_id, amount, city, coupon)
+  VALUES (s.order_id, s.amount, s.city, s.coupon);</code></pre></div>
+<p>This query keeps the newest row for each order. <strong>Was an optional column removed?</strong> Take it out of the <code>UPDATE</code> line, so the old values stay. Leave it in the <code>INSERT</code>, and new rows get NULL.</p>
+<p>To let Silver grow by itself instead, write <code>MERGE WITH SCHEMA EVOLUTION INTO</code>. It's quicker, but a misspelled column gets in too, and it doesn't protect the old values of a removed column.</p>
+<p><strong>A number became too large for <code>INT</code>?</strong> Set the table property <code>delta.enableTypeWidening</code> to <code>true</code>, and then run <code>ALTER TABLE … ALTER COLUMN … TYPE BIGINT</code>. No files are rewritten, but older tools may not be able to read the table afterwards. Auto Loader can do it for you with <code>addNewColumnsWithTypeWidening</code> (in preview).</p>
+<div class="callout warn"><p><strong>Watch out: a renamed column doesn't fail.</strong> Auto Loader adds the new name, and the old column is NULL from that day on. So also check each day how many values are NULL in your important columns.</p></div>
+
+<h3 id="schema-drift-response">A drift alert arrived: what to do</h3>
+<ol>
+<li><strong>Find the first file</strong> with the change, and what changed. The <a href="#source-files">source file name</a> tells you.</li>
+<li><strong>Ask the source team:</strong> is it on purpose, and will it stay? What does the column mean?</li>
+<li><strong>Decide:</strong> add it, map it to an old name, or ignore it. Write the decision down in the contract.</li>
+<li><strong>Change the table first, and then the code.</strong> The other way round, the job writes to a column that doesn't exist.</li>
+<li><strong>Fill the days in between</strong> from Bronze. See <a href="./databricks-101.html#db101-s-backfill">build old days again</a>.</li>
+<li><strong>Tell the people who use the table</strong>, above all when a column is renamed or removed.</li>
+</ol>
+<table>
+<thead><tr><th scope="col">Job</th><th scope="col">EMR</th><th scope="col">Databricks</th></tr></thead>
+<tbody>
+<tr><th scope="row">Notice new columns</th><td>Your check</td><td>Auto Loader</td></tr>
+<tr><th scope="row">Keep values that don't fit</th><td>Bad rows table and <code>_extra</code></td><td><code>_rescued_data</code></td></tr>
+<tr><th scope="row">Remember the schema</th><td>The contract in your code, or the Glue Data Catalog</td><td><code>schemaLocation</code> and Unity Catalog</td></tr>
+<tr><th scope="row">Send an alert</th><td>Your code, for example with SNS</td><td>Job notifications, plus your own check of <code>_rescued_data</code></td></tr>
+</tbody></table>
+<p><strong>Interview: how do you handle schema drift?</strong> "Bronze takes the data as it is, so nothing is lost. I compare each delivery with an agreed list of columns. A new column is kept and reported. A removed optional column stays in the table, with NULL for new rows. A missing required column stops the job before Silver. Bad values go to a separate table. Silver changes only after we approve it, and then I fill the old days from Bronze."</p>
+<p class="tip"><strong>What was tested:</strong> the EMR code ran with open-source Spark 3.5.6 (Delta 3.2.1) and 4.0.1 (Delta 4.0.1) on one computer, not on an EMR cluster. The Databricks code and the Iceberg row follow the official docs and weren't run.</p>
+<p class="sources">Sources: <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema">Auto Loader schema evolution</a> · <a href="https://docs.databricks.com/aws/en/data-engineering/schema-evolution">Schema evolution on Databricks</a> · <a href="https://docs.databricks.com/aws/en/tables/update-schema">Update a table schema</a> · <a href="https://docs.databricks.com/aws/en/tables/features/type-widening">Type widening</a> · <a href="https://iceberg.apache.org/docs/latest/spark-writes/">Iceberg: Spark writes</a> · <a href="https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-delta.html">Delta Lake on EMR</a></p>
 
 <h3 id="stream-pitfalls">Streaming pitfalls</h3>
 <ul>

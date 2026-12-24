@@ -1015,6 +1015,8 @@ ALTER TABLE orders SWAP WITH orders_new;
 <nav class="section-links" aria-label="In this section"><a href="#table-types">Permanent, transient, temporary</a> · <a href="#views">Views</a> · <a href="#special-tables">Iceberg, hybrid, external</a></nav>
 <div class="glance"><p><strong>In short:</strong> Ask: if this table vanished, would I need Snowflake to bring it back? Yes → <strong>permanent</strong>. I can rebuild it → <strong>transient</strong>. Only this session needs it → <strong>temporary</strong>.</p><p><strong>Think of it as:</strong> writing in ink, in pencil, or on a whiteboard that is cleaned when you leave the room.</p></div>
 
+<p>Designing tables for reports? See <a href="./sql.html#sql-star-snowflake">star schema or snowflake schema?</a> The snowflake schema only shares its name with this product.</p>
+
 <h3 id="table-types">Permanent, transient, or temporary?</h3>
 <div class="callout" role="note"><p><strong>Not sure? Choose permanent for data you must keep, and transient for staging.</strong> Ask: "If I lost this, could I build it again?" If yes, transient saves storage cost.</p></div>
 <table>
