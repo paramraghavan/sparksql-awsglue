@@ -284,7 +284,7 @@
         .expected table { margin: 10px 0; font-size: 13px; }
         .expected th, .expected td { padding: 8px 12px; }
         .result-scroll { overflow-x: auto; }
-        @media (max-width: 700px) { .slow-table { min-width: 680px; } }
+        @media (max-width: 700px) { .slow-table { min-width: 680px; } .plan-lines { min-width: 520px; } }
         details { margin: 15px 0 25px; border-left: 3px solid #667eea; padding: 12px 16px; background: #f8fafc; }
         summary { color: #5946a5; font-weight: 600; cursor: pointer; }
 
@@ -381,6 +381,7 @@
     .sql-solution .solution-hide, .sql-solution[open] > summary .solution-show { display: none; }
     .sql-solution[open] > summary .solution-hide { display: inline; }
     .example-editor { margin-bottom: 12px; }
+    .run-here + .example-editor { margin: 10px 0 20px; }
     .databricks-note {
         margin: 6px 0 12px; padding: 10px 14px; background: #fff6ee;
         border-left: 4px solid #b84922; border-radius: 5px;
@@ -635,6 +636,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             <button type="button" class="nav-item" data-section="sql-case">CASE Expressions</button>
             <button type="button" class="nav-item" data-section="sql-sorting">Sorting & Limiting</button>
             <button type="button" class="nav-item" data-section="sql-strings">String Functions</button>
+            <button type="button" class="nav-item" data-section="sql-dates">Date Functions &amp; Age</button>
         </div>
 
         <div class="nav-section">
@@ -1066,7 +1068,7 @@ ORDER BY e.name;</code></pre>
 <pre><code>SELECT sale_id, amount, sale_date FROM sales
 WHERE sale_date &gt;= &#x27;2024-01-01&#x27; AND sale_date &lt; &#x27;2024-02-01&#x27;
 ORDER BY sale_date, sale_id;</code></pre>
-</details><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>1</td><td>15000.0</td><td>2024-01-10</td></tr><tr><td>3</td><td>8000.0</td><td>2024-01-22</td></tr></tbody></table></div></div><p>For this format, strftime('%Y', hire_date) extracts a year as text. Avoid comparing inconsistent date strings. For timestamps, agree on timezone and boundaries before filtering.</p>
+</details><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">sale_id</th><th scope="col">amount</th><th scope="col">sale_date</th></tr></thead><tbody><tr><td>1</td><td>15000.0</td><td>2024-01-10</td></tr><tr><td>3</td><td>8000.0</td><td>2024-01-22</td></tr></tbody></table></div></div><p>For this format, strftime('%Y', hire_date) extracts a year as text. Avoid comparing inconsistent date strings. For timestamps, agree on timezone and boundaries before filtering.</p><p>Need a date difference, a month start, or an age? See <a href="#sql-dates">Date Functions &amp; Age</a>.</p>
         </div>
 
         <!-- CASE -->
@@ -1254,6 +1256,337 @@ SELECT regexp_replace('(212) 555-0199', r'[^0-9]+', '') AS digits_only;</code></
                 <p>The parentheses in <code>regexp_extract</code> capture the five digits, and <code>1</code> selects that group. <code>NULLIF</code> turns the empty string returned for a failed match into <code>NULL</code>. <code>regexp_replace</code> removes all nondigits from the sample phone number and returns <code>2125550199</code>. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/rlike" target="_blank" rel="noopener noreferrer">Databricks RLIKE</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/regexp_extract" target="_blank" rel="noopener noreferrer">Databricks regexp_extract</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/regexp_replace" target="_blank" rel="noopener noreferrer">Databricks regexp_replace</a>.</p>
             </div>
             <p>Only <code>ORD-00123</code> matches. The extracted value is text, so it keeps its leading zeros. SQLite displays successful and failed checks as <code>1</code> and <code>0</code>. A <code>NULL</code> code yields <code>NULL</code>.</p>
+        </div>
+
+        <!-- DATES -->
+        <div class="content-section" id="sql-dates">
+<h1>Dates: Difference, Truncate, Compare, Age</h1>
+<p>Date functions differ from one database to another. This page shows <strong>PostgreSQL</strong> and <strong>Databricks</strong> side by side.</p>
+<p><strong>Want to run them here?</strong> The practice editor uses SQLite, so PostgreSQL and Databricks code gives errors in it. In each part, click <strong>Copy to editor</strong> to load the SQLite version, then click <strong>Run SQL</strong>.</p>
+<div class="note"><strong>The one rule to remember:</strong> turn text into a real <code>DATE</code> first. Then subtract or compare.</div>
+
+<h2>Date functions at a glance</h2>
+<p><code>a</code> is the earlier date and <code>b</code> is the later one. <code>t</code> is a text column.</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">You want</th><th scope="col">PostgreSQL</th><th scope="col">Databricks</th></tr></thead><tbody>
+<tr><td>Days between two dates</td><td><code>b - a</code></td><td><code>datediff(b, a)</code></td></tr>
+<tr><td>Text such as 2026-02-14 to date</td><td><code>CAST(t AS DATE)</code></td><td><code>CAST(t AS DATE)</code></td></tr>
+<tr><td>Text such as 02/14/2026 to date</td><td><code>to_date(t, 'MM/DD/YYYY')</code></td><td><code>to_date(t, 'MM/dd/yyyy')</code></td></tr>
+<tr><td>First day of the month</td><td><code>date_trunc('month', b)::date</code></td><td><code>trunc(b, 'MM')</code></td></tr>
+<tr><td>Age in full years</td><td><code>EXTRACT(YEAR FROM age(b, a))</code></td><td><code>timestampdiff(YEAR, a, b)</code></td></tr>
+<tr><td>Seconds between two times</td><td><code>EXTRACT(EPOCH FROM (b - a))</code>, with timestamps</td><td><code>timestampdiff(SECOND, a, b)</code></td></tr>
+<tr><td>Julian date, such as 2026060</td><td><code>to_char(b, 'YYYYDDD')</code></td><td><code>date_format(b, 'yyyyDDD')</code></td></tr>
+<tr><td>Today</td><td><code>CURRENT_DATE</code></td><td><code>current_date()</code></td></tr>
+</tbody></table></div>
+
+<h2>Sample data for the date examples</h2>
+<p>Three invented gym members. Look at the types: <code>birth_date</code> is a real date, but <code>joined_text</code> is only text that looks like one.</p>
+<div class="expected"><strong>members</strong><div class="result-scroll"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">birth_date (DATE)</th><th scope="col">joined_text (text)</th><th scope="col">last_login (TIMESTAMP)</th></tr></thead><tbody><tr><td>1</td><td>Asha</td><td>2000-02-29</td><td>2024-01-31</td><td>2026-02-28 22:30:00</td></tr><tr><td>2</td><td>Ben</td><td>2008-03-02</td><td>2025-12-15</td><td>2026-03-01 08:00:00</td></tr><tr><td>3</td><td>Chloe</td><td>1990-03-01</td><td>2026-02-27</td><td>2026-03-01 00:00:00</td></tr></tbody></table></div></div>
+<p>Run this once. The same code works in PostgreSQL and Databricks. A temporary view lasts only for your session, so run the examples in the same session.</p>
+<pre class="postgres-query" id="sql-dates-setup"><code>CREATE TEMPORARY VIEW members AS
+SELECT * FROM (VALUES
+  (1, 'Asha',  DATE '2000-02-29', '2024-01-31', TIMESTAMP '2026-02-28 22:30:00'),
+  (2, 'Ben',   DATE '2008-03-02', '2025-12-15', TIMESTAMP '2026-03-01 08:00:00'),
+  (3, 'Chloe', DATE '1990-03-01', '2026-02-27', TIMESTAMP '2026-03-01 00:00:00')
+) AS t(id, name, birth_date, joined_text, last_login);</code></pre>
+<p>The examples pretend that today is <strong>March 1, 2026</strong>, so your results match. In real work, use today's date from the table above.</p>
+
+<h2>1. Date difference: two DATE values</h2>
+<p class="sql-question">How many days old is each member?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT name,
+       DATE '2026-03-01' - birth_date AS days_old
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT name,
+       datediff(DATE '2026-03-01', birth_date) AS days_old
+FROM members
+ORDER BY id;</code></pre></details><p>In Databricks, <code>-</code> between two dates gives an interval, not a plain number. Use <code>datediff</code> to get a number. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/datediff" target="_blank" rel="noopener noreferrer">Databricks datediff</a>.</p></div>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">days_old</th></tr></thead><tbody><tr><td>Asha</td><td>9497</td></tr><tr><td>Ben</td><td>6573</td></tr><tr><td>Chloe</td><td>13149</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-1"><code>WITH members(id, name, birth_date, joined_text, last_login) AS (VALUES
+  (1, 'Asha',  '2000-02-29', '2024-01-31', '2026-02-28 22:30:00'),
+  (2, 'Ben',   '2008-03-02', '2025-12-15', '2026-03-01 08:00:00'),
+  (3, 'Chloe', '1990-03-01', '2026-02-27', '2026-03-01 00:00:00')
+)
+SELECT name,
+       CAST(julianday('2026-03-01') - julianday(birth_date) AS INTEGER) AS days_old
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<div class="note"><strong>Watch out: Databricks has two versions, and the order flips.</strong>
+<ul><li><code>datediff(end, start)</code> puts the <strong>end</strong> first.</li><li><code>datediff(DAY, start, end)</code> puts the <strong>start</strong> first.</li></ul>
+<p>If you get a negative number, the two dates are probably swapped.</p></div>
+
+<h2>2. Date difference: two text (string) values</h2>
+<p class="sql-question">Both dates are text: how many days are there from 2026-02-27 to 2026-03-01?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>-- '2026-03-01' - '2026-02-27' is an error:
+-- PostgreSQL doesn't know that the text means dates.
+SELECT CAST('2026-03-01' AS DATE)
+     - CAST('2026-02-27' AS DATE) AS days;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>-- datediff turns YYYY-MM-DD text into dates for you
+SELECT datediff('2026-03-01', '2026-02-27') AS days;</code></pre></details><p><code>'2026-03-01' - '2026-02-27'</code> is an error here too. <code>datediff</code> works because it expects dates, so it converts the text.</p></div>
+<p><strong>Result in both:</strong> 2. February 2026 has 28 days, so the days are February 28 and March 1.</p>
+<p class="sql-question">The text is in month/day/year order. How many days from 02/14/2026 to 03/01/2026?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT to_date('03/01/2026', 'MM/DD/YYYY')
+     - to_date('02/14/2026', 'MM/DD/YYYY') AS days;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT datediff(
+         to_date('03/01/2026', 'MM/dd/yyyy'),
+         to_date('02/14/2026', 'MM/dd/yyyy')
+       ) AS days;</code></pre></details><p>Capital letters matter in Databricks: <code>MM</code> is month and <code>mm</code> is minutes. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/to_date" target="_blank" rel="noopener noreferrer">Databricks to_date</a>.</p></div>
+<p><strong>Result in both:</strong> 15.</p>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-2"><code>-- SQLite has no to_date, so cut MM/DD/YYYY text apart
+-- and rebuild it as YYYY-MM-DD.
+WITH dates(start_text) AS (VALUES ('02/14/2026'))
+SELECT CAST(julianday('2026-03-01') - julianday('2026-02-27') AS INTEGER) AS iso_days,
+       CAST(julianday('2026-03-01') - julianday(
+         substr(start_text, 7, 4) || '-' ||
+         substr(start_text, 1, 2) || '-' ||
+         substr(start_text, 4, 2)
+       ) AS INTEGER) AS mdy_days
+FROM dates;</code></pre>
+</details>
+<h3 id="sql-date-text-format">Which text format can CAST read?</h3>
+<p>Use <code>CAST</code> for <code>YYYY-MM-DD</code>. It is the safe format in both databases. For any other format, use <code>to_date</code> and say what the format is.</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Text</th><th scope="col">CAST in PostgreSQL</th><th scope="col">CAST in Databricks</th><th scope="col">Safe way</th></tr></thead><tbody>
+<tr><td><code>2026-02-14</code></td><td>Works</td><td>Works</td><td><code>CAST(t AS DATE)</code></td></tr>
+<tr><td><code>02/14/2026</code></td><td>Works only if the server reads the month first</td><td>Error</td><td><code>to_date</code> with <code>MM/DD/YYYY</code>. Databricks: <code>MM/dd/yyyy</code></td></tr>
+<tr><td><code>02-14-2026</code></td><td>Works only if the server reads the month first</td><td>Error</td><td><code>to_date</code> with <code>MM-DD-YYYY</code>. Databricks: <code>MM-dd-yyyy</code></td></tr>
+<tr><td><code>14/02/2026</code></td><td>Works only if the server reads the day first</td><td>Error</td><td><code>to_date</code> with <code>DD/MM/YYYY</code>. Databricks: <code>dd/MM/yyyy</code></td></tr>
+</tbody></table></div>
+<div class="note"><strong>Watch out: <code>03/04/2026</code> can be March 4 or April 3.</strong> PostgreSQL decides with a setting. Run <code>SHOW datestyle;</code> to see it: <code>MDY</code> means month first and <code>DMY</code> means day first. If one column mixes both orders, no format can fix it. Ask where the data came from.</div>
+<p><strong>What if the text is a bad date</strong>, such as <code>2026-02-30</code>? Both databases stop with an error. To get <code>NULL</code> instead, use <code>TRY_CAST(t AS DATE)</code> in Databricks. In PostgreSQL 16 or later, <code>pg_input_is_valid(t, 'date')</code> tells you if the text is safe to convert.</p>
+
+<h2>3. Date difference: a DATE and a text column</h2>
+<p class="sql-question">How many days ago did each member join? <code>joined_text</code> is text.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>-- DATE '2026-03-01' - joined_text is an error: date - text
+SELECT name,
+       DATE '2026-03-01' - CAST(joined_text AS DATE) AS days_member
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT name,
+       datediff(DATE '2026-03-01', CAST(joined_text AS DATE)) AS days_member
+FROM members
+ORDER BY id;</code></pre></details><p>Without the <code>CAST</code>, <code>datediff</code> converts the text by itself. Write the <code>CAST</code> anyway: the next reader can see that the column is text.</p></div>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">days_member</th></tr></thead><tbody><tr><td>Asha</td><td>760</td></tr><tr><td>Ben</td><td>76</td></tr><tr><td>Chloe</td><td>2</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-3"><code>WITH members(id, name, birth_date, joined_text, last_login) AS (VALUES
+  (1, 'Asha',  '2000-02-29', '2024-01-31', '2026-02-28 22:30:00'),
+  (2, 'Ben',   '2008-03-02', '2025-12-15', '2026-03-01 08:00:00'),
+  (3, 'Chloe', '1990-03-01', '2026-02-27', '2026-03-01 00:00:00')
+)
+SELECT name,
+       CAST(julianday('2026-03-01') - julianday(joined_text) AS INTEGER) AS days_member
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<p><strong>Why does it sometimes work without a cast in PostgreSQL?</strong> In <code>DATE '2026-03-01' - '2026-02-27'</code>, the second value is typed directly in the query, so PostgreSQL can read it as a date. A text <em>column</em> already has a type, so you must cast it.</p>
+
+<h2>4. Day difference with a time: calendar days or full 24 hours?</h2>
+<p>Asha logged in on February 28 at 22:30. Now it is March 1 at 08:00. That is 9.5 hours later, but the date has changed once. So “how many days?” has two right answers.</p>
+<p class="sql-question">Show the calendar days, the full 24-hour days, and the hours since Asha’s last login.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT DATE '2026-03-01' - CAST(last_login AS DATE) AS calendar_days,
+       EXTRACT(DAY FROM TIMESTAMP '2026-03-01 08:00:00' - last_login) AS full_days,
+       EXTRACT(EPOCH FROM TIMESTAMP '2026-03-01 08:00:00' - last_login) / 3600 AS hours
+FROM members
+WHERE name = 'Asha';</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT datediff(DATE '2026-03-01', last_login) AS calendar_days,
+       timestampdiff(DAY, last_login, TIMESTAMP '2026-03-01 08:00:00') AS full_days,
+       timestampdiff(MINUTE, last_login, TIMESTAMP '2026-03-01 08:00:00') / 60 AS hours
+FROM members
+WHERE name = 'Asha';</code></pre></details><p><code>datediff(DAY, start, end)</code> with a unit is the same as <code>timestampdiff</code>, so it also gives 0 here. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/timestampdiff" target="_blank" rel="noopener noreferrer">Databricks timestampdiff</a>.</p></div>
+<div class="expected"><strong>Result (one database may show 9.5 with more zeros)</strong><div class="result-scroll"><table><thead><tr><th scope="col">calendar_days</th><th scope="col">full_days</th><th scope="col">hours</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>9.5</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-4"><code>WITH members(id, name, birth_date, joined_text, last_login) AS (VALUES
+  (1, 'Asha',  '2000-02-29', '2024-01-31', '2026-02-28 22:30:00'),
+  (2, 'Ben',   '2008-03-02', '2025-12-15', '2026-03-01 08:00:00'),
+  (3, 'Chloe', '1990-03-01', '2026-02-27', '2026-03-01 00:00:00')
+)
+SELECT CAST(julianday('2026-03-01') - julianday(date(last_login)) AS INTEGER) AS calendar_days,
+       CAST(julianday('2026-03-01 08:00:00') - julianday(last_login) AS INTEGER) AS full_days,
+       ROUND((julianday('2026-03-01 08:00:00') - julianday(last_login)) * 24, 2) AS hours
+FROM members
+WHERE name = 'Asha';</code></pre>
+</details>
+
+<h2>5. TRUNC: go back to the start of the month, quarter, or year</h2>
+<p><strong>Truncate</strong> means cut off the smaller parts. Cut February 14 to the month and you get February 1. It is useful for grouping, such as sales per month.</p>
+<p class="sql-question">Find the start of the week, month, quarter, and year for February 14, 2026.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT date_trunc('week',    DATE '2026-02-14')::date AS week_start,
+       date_trunc('month',   DATE '2026-02-14')::date AS month_start,
+       date_trunc('quarter', DATE '2026-02-14')::date AS quarter_start,
+       date_trunc('year',    DATE '2026-02-14')::date AS year_start;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT trunc(DATE '2026-02-14', 'WEEK')    AS week_start,
+       trunc(DATE '2026-02-14', 'MM')      AS month_start,
+       trunc(DATE '2026-02-14', 'QUARTER') AS quarter_start,
+       trunc(DATE '2026-02-14', 'YEAR')    AS year_start;</code></pre></details><p><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/trunc" target="_blank" rel="noopener noreferrer">Databricks trunc</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/date_trunc" target="_blank" rel="noopener noreferrer">Databricks date_trunc</a>.</p></div>
+<div class="expected"><strong>Result in both (a week starts on Monday)</strong><div class="result-scroll"><table><thead><tr><th scope="col">week_start</th><th scope="col">month_start</th><th scope="col">quarter_start</th><th scope="col">year_start</th></tr></thead><tbody><tr><td>2026-02-09</td><td>2026-02-01</td><td>2026-01-01</td><td>2026-01-01</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-5"><code>WITH d(day) AS (VALUES ('2026-02-14'))
+SELECT date(day, '-6 days', 'weekday 1') AS week_start,
+       date(day, 'start of month') AS month_start,
+       -- Go back 0, 1, or 2 months to reach the quarter
+       date(day, 'start of month',
+            '-' || ((strftime('%m', day) - 1) % 3) || ' months') AS quarter_start,
+       date(day, 'start of year') AS year_start
+FROM d;</code></pre>
+</details>
+<div class="note"><strong>Watch out: two functions, opposite order.</strong>
+<ul><li><code>trunc(date, 'MM')</code>: Databricks only. The date comes first, and you get a <code>DATE</code>. In PostgreSQL, <code>trunc</code> is only for numbers.</li>
+<li><code>date_trunc('month', date)</code>: both databases. The unit comes first, and you get a timestamp. That is why the PostgreSQL code adds <code>::date</code>.</li>
+<li>In Databricks, <code>trunc(date, 'DD')</code> gives <code>NULL</code> with no error. To remove the time, use <code>CAST(last_login AS DATE)</code>.</li></ul></div>
+
+<h2>6. Julian date: difference and conversion</h2>
+<p>People use “Julian date” for two different things. Ask which one your file has.</p>
+<ul><li><strong>Year plus day of the year:</strong> <code>2026060</code> is day 60 of 2026, which is March 1. You often see it in older mainframe files.</li>
+<li><strong>Julian day number:</strong> one running count of days, <code>2461101</code> for the same date. Subtract two of them to get the days between.</li></ul>
+<p class="sql-question">Convert March 1, 2026 to both Julian forms, and convert 2026060 back to a date.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT to_char(DATE '2026-03-01', 'YYYYDDD')        AS year_and_day,
+       to_date('2026060', 'YYYYDDD')                AS back_to_date,
+       CAST(to_char(DATE '2026-03-01', 'J') AS INT) AS julian_day;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT date_format(DATE '2026-03-01', 'yyyyDDD') AS year_and_day,
+       to_date('2026060', 'yyyyDDD')             AS back_to_date,
+       unix_date(DATE '2026-03-01') + 2440588    AS julian_day;</code></pre></details><p><code>unix_date</code> counts days from January 1, 1970, and that day is Julian day 2440588. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/unix_date" target="_blank" rel="noopener noreferrer">Databricks unix_date</a>.</p></div>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">year_and_day</th><th scope="col">back_to_date</th><th scope="col">julian_day</th></tr></thead><tbody><tr><td>2026060</td><td>2026-03-01</td><td>2461101</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-6"><code>WITH j(year_day) AS (VALUES ('2026060'))
+SELECT strftime('%Y%j', '2026-03-01') AS year_and_day,
+       -- January 1 of that year, plus 60 - 1 days
+       date(substr(year_day, 1, 4) || '-01-01',
+            '+' || (substr(year_day, 5, 3) - 1) || ' days') AS back_to_date,
+       -- julianday starts its day at noon, so midnight ends in .5
+       CAST(julianday('2026-03-01') + 0.5 AS INTEGER) AS julian_day
+FROM j;</code></pre>
+</details>
+<p class="sql-question">Two Julian dates from a file: how many days from 2025365 to 2026002?</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT to_date('2026002', 'YYYYDDD')
+     - to_date('2025365', 'YYYYDDD') AS days;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT datediff(
+         to_date('2026002', 'yyyyDDD'),
+         to_date('2025365', 'yyyyDDD')
+       ) AS days;</code></pre></details><p>The same idea: turn both into dates, then use <code>datediff</code>.</p></div>
+<p><strong>Result in both:</strong> 2, from December 31 to January 2. Don't subtract the numbers themselves: 2026002 - 2025365 is 637, because the year changed.</p>
+
+<h2>7. Compare dates with &gt;, &lt;, and =</h2>
+<p>A later date is greater. So “before” is <code>&lt;</code> and “after” is <code>&gt;</code>.</p>
+<p class="sql-question">Who is 18 or older on March 1, 2026? They were born on or before March 1, 2008.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL and Databricks solution</span><span class="solution-hide">Hide PostgreSQL and Databricks solution</span></summary>
+<pre class="postgres-query"><code>SELECT name, birth_date
+FROM members
+WHERE birth_date &lt;= DATE '2008-03-01'
+ORDER BY id;</code></pre>
+</details>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">birth_date</th></tr></thead><tbody><tr><td>Asha</td><td>2000-02-29</td></tr><tr><td>Chloe</td><td>1990-03-01</td></tr></tbody></table></div></div>
+<p>Ben was born on March 2, 2008. That is one day too late, so <code>&lt;=</code> leaves Ben out.</p>
+<p class="sql-question">Who joined after January 1, 2026? <code>joined_text</code> is text.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL and Databricks solution</span><span class="solution-hide">Hide PostgreSQL and Databricks solution</span></summary>
+<pre class="postgres-query"><code>SELECT name, joined_text
+FROM members
+WHERE CAST(joined_text AS DATE) &gt; DATE '2026-01-01';</code></pre>
+</details>
+<p><strong>Result in both:</strong> Chloe. Without the <code>CAST</code>, PostgreSQL gives an error and Databricks converts the text for you.</p>
+<p class="sql-question">Who logged in on March 1, 2026? <code>last_login</code> has a time.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL and Databricks solution</span><span class="solution-hide">Hide PostgreSQL and Databricks solution</span></summary>
+<pre class="postgres-query"><code>-- last_login = DATE '2026-03-01' finds only Chloe,
+-- because the date means exactly midnight.
+SELECT name, last_login
+FROM members
+WHERE last_login &gt;= DATE '2026-03-01'
+  AND last_login &lt;  DATE '2026-03-02'
+ORDER BY id;</code></pre>
+</details>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">last_login</th></tr></thead><tbody><tr><td>Ben</td><td>2026-03-01 08:00:00</td></tr><tr><td>Chloe</td><td>2026-03-01 00:00:00</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-7"><code>WITH members(id, name, birth_date, joined_text, last_login) AS (VALUES
+  (1, 'Asha',  '2000-02-29', '2024-01-31', '2026-02-28 22:30:00'),
+  (2, 'Ben',   '2008-03-02', '2025-12-15', '2026-03-01 08:00:00'),
+  (3, 'Chloe', '1990-03-01', '2026-02-27', '2026-03-01 00:00:00')
+)
+SELECT name,
+       birth_date &lt;= '2008-03-01' AS is_18_or_older,
+       joined_text &gt; '2026-01-01' AS joined_after_jan_1,
+       last_login &gt;= '2026-03-01' AND last_login &lt; '2026-03-02' AS logged_in_march_1
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<p>The SQLite version answers all three questions at once: <code>1</code> means yes and <code>0</code> means no.</p>
+<div class="note"><strong>Watch out: don't compare month/day/year text.</strong> Text is compared one character at a time. So <code>'9/5/2026' &gt; '10/1/2026'</code> is true, because 9 comes after 1. Convert both to dates first. Text in <code>YYYY-MM-DD</code> form sorts correctly, and <a href="#sql-text-date-comparison">this note shows why</a>.</div>
+
+<h2>8. Find age in years, days, and seconds</h2>
+<p class="sql-question">For each member, show the age in full years, in days, and in seconds on March 1, 2026.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show PostgreSQL solution</span><span class="solution-hide">Hide PostgreSQL solution</span></summary>
+<pre class="postgres-query"><code>SELECT name,
+       EXTRACT(YEAR FROM age(DATE '2026-03-01', birth_date)) AS years,
+       DATE '2026-03-01' - birth_date AS days,
+       CAST(EXTRACT(EPOCH FROM
+         TIMESTAMP '2026-03-01 00:00:00' - CAST(birth_date AS TIMESTAMP)
+       ) AS BIGINT) AS seconds
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<div class="databricks-note"><details><summary><span class="show-databricks">Show Databricks SQL</span><span class="hide-databricks">Hide Databricks SQL</span></summary><pre class="databricks-query"><code>SELECT name,
+       timestampdiff(YEAR, birth_date, DATE '2026-03-01') AS years,
+       datediff(DATE '2026-03-01', birth_date) AS days,
+       timestampdiff(SECOND, birth_date, DATE '2026-03-01') AS seconds
+FROM members
+ORDER BY id;</code></pre></details><p><code>timestampdiff</code> counts only full years, so it waits for the birthday. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/timestampdiff" target="_blank" rel="noopener noreferrer">Databricks timestampdiff</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/months_between" target="_blank" rel="noopener noreferrer">Databricks months_between</a>.</p></div>
+<div class="expected"><strong>Result in both</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">years</th><th scope="col">days</th><th scope="col">seconds</th></tr></thead><tbody><tr><td>Asha</td><td>26</td><td>9497</td><td>820540800</td></tr><tr><td>Ben</td><td>17</td><td>6573</td><td>567907200</td></tr><tr><td>Chloe</td><td>36</td><td>13149</td><td>1136073600</td></tr></tbody></table></div></div>
+<details class="sql-solution run-here"><summary><span class="solution-show">Show SQLite version</span><span class="solution-hide">Hide SQLite version</span></summary>
+<pre id="sql-dates-run-8"><code>WITH members(id, name, birth_date, joined_text, last_login) AS (VALUES
+  (1, 'Asha',  '2000-02-29', '2024-01-31', '2026-02-28 22:30:00'),
+  (2, 'Ben',   '2008-03-02', '2025-12-15', '2026-03-01 08:00:00'),
+  (3, 'Chloe', '1990-03-01', '2026-02-27', '2026-03-01 00:00:00')
+)
+SELECT name,
+       -- Subtract the years, then take 1 away before the birthday
+       strftime('%Y', '2026-03-01') - strftime('%Y', birth_date)
+         - (strftime('%m-%d', '2026-03-01') &lt; strftime('%m-%d', birth_date)) AS years,
+       CAST(julianday('2026-03-01') - julianday(birth_date) AS INTEGER) AS days,
+       strftime('%s', '2026-03-01') - strftime('%s', birth_date) AS seconds
+FROM members
+ORDER BY id;</code></pre>
+</details>
+<ul>
+<li><strong>Ben is 17, not 18.</strong> The birthday is tomorrow. Subtracting only the years, 2026 - 2008, gives 18, which is wrong.</li>
+<li><strong>Don't divide days by 365.</strong> Leap years add extra days. Ben has lived 6,573 days, and 6573 / 365 is 18.008, which is also wrong.</li>
+<li><strong>Seconds</strong> are days × 86,400 here, because a birth date has no time. We count from midnight to midnight.</li>
+<li><strong>Want years, months, and days together?</strong> In PostgreSQL, <code>age(DATE '2026-03-01', birth_date)</code> gives <code>17 years 11 mons 30 days</code> for Ben.</li>
+</ul>
+<div class="note"><strong>Watch out: born on February 29.</strong> On February 28, 2026, Asha is still 25 with <code>age</code> in PostgreSQL and <code>timestampdiff</code> in Databricks. But <code>floor(months_between(...) / 12)</code> in Databricks gives 26, because it treats two month-ends as full months. For a legal age, ask which rule to use.</div>
+<p><strong>In SQL Server and Snowflake</strong>, <code>DATEDIFF(year, ...)</code> counts how many times the year number changed. From December 31 to January 1 is 1 “year”. Don't use it alone for age.</p>
+
+<h2>Practice: date difference on the employees table</h2>
+<p>SQLite has no <code>DATE</code> type and no <code>datediff</code>. Use <code>julianday()</code>, which counts days like the Julian day number in part 6.</p>
+<p class="sql-question">For each employee, show the days and the full years worked up to March 1, 2024. Sort by hire date.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre id="sql-dates-sqlite"><code>SELECT name, hire_date,
+  CAST(julianday('2024-03-01') - julianday(hire_date) AS INTEGER) AS days,
+  -- Subtract the years, then take 1 away
+  -- if this year's work anniversary hasn't come yet
+  strftime('%Y', '2024-03-01') - strftime('%Y', hire_date)
+    - (strftime('%m-%d', '2024-03-01') &lt; strftime('%m-%d', hire_date)) AS years
+FROM employees
+ORDER BY hire_date;</code></pre>
+</details>
+<div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th><th scope="col">hire_date</th><th scope="col">days</th><th scope="col">years</th></tr></thead><tbody><tr><td>Grace</td><td>2017-08-30</td><td>2375</td><td>6</td></tr><tr><td>Carol</td><td>2018-11-20</td><td>1928</td><td>5</td></tr><tr><td>Alice</td><td>2019-03-15</td><td>1813</td><td>4</td></tr><tr><td>Bob</td><td>2020-07-01</td><td>1339</td><td>3</td></tr><tr><td>Dave</td><td>2021-01-10</td><td>1146</td><td>3</td></tr><tr><td>Eve</td><td>2022-06-01</td><td>639</td><td>1</td></tr><tr><td>Frank</td><td>2023-02-14</td><td>381</td><td>1</td></tr><tr><td>Hank</td><td>2023-09-01</td><td>182</td><td>0</td></tr></tbody></table></div></div>
+
+<h2>Explain it aloud: date difference and age</h2>
+<p><strong>“How do you find someone's age in SQL?”</strong> I make sure both values are dates, not text. Then I use a function that counts full years, so the birthday must have passed. I don't divide the days by 365. I test someone whose birthday is tomorrow, and someone born on February 29.</p>
         </div>
 
         <!-- JOINS -->
@@ -1708,6 +2041,49 @@ SELECT name FROM employees WHERE salary > 100000;</code></pre>
         <div class="content-section" id="sql-subqueries">
             <h1>Subqueries</h1>
 
+            <h3 id="sql-plan-setup">Setup for the PostgreSQL explain plans</h3>
+            <p>Four of the queries below, and the <a href="#sql-plan-recursive">recursive query</a>, have a real explain plan. To try them, run this once in a PostgreSQL editor. The practice editor on this page uses SQLite, so it can't run them.</p>
+<details><summary>Show PostgreSQL setup</summary>
+<pre class="postgres-query"><code>CREATE TEMPORARY TABLE employees (
+  emp_id     INT PRIMARY KEY,
+  name       TEXT,
+  dept_id    INT,
+  salary     INT,
+  hire_date  DATE,
+  manager_id INT
+);
+INSERT INTO employees VALUES
+  (1, 'Alice', 1, 125000, '2019-03-15', NULL),
+  (2, 'Bob',   1, 110000, '2020-07-01', 1),
+  (3, 'Carol', 2, 130000, '2018-11-20', NULL),
+  (4, 'Dave',  2,  95000, '2021-01-10', 3),
+  (5, 'Eve',   3,  88000, '2022-06-01', NULL),
+  (6, 'Frank', 3,  82000, '2023-02-14', 5),
+  (7, 'Grace', 1, 140000, '2017-08-30', NULL),
+  (8, 'Hank',  4,  78000, '2023-09-01', NULL);
+ANALYZE employees;
+
+CREATE TEMPORARY TABLE sales (
+  sale_id   INT PRIMARY KEY,
+  emp_id    INT,
+  amount    INT,
+  sale_date DATE,
+  product   TEXT
+);
+INSERT INTO sales VALUES
+  (1, 8, 15000, '2024-01-10', 'Widget A'),
+  (2, 8, 23000, '2024-02-14', 'Widget B'),
+  (3, 5,  8000, '2024-01-22', 'Widget A'),
+  (4, 5, 12000, '2024-03-05', 'Widget C');
+ANALYZE sales;</code></pre>
+<p>A temporary table lasts only for your session. <code>ANALYZE</code> counts the rows, so the planner has good numbers.</p>
+</details>
+<div class="note"><strong>Two things to look for in every plan:</strong>
+<ul><li><code>actual rows</code>: how many rows this step returned each time it ran.</li>
+<li><code>loops</code>: how many times the step ran. Total rows = <code>actual rows</code> × <code>loops</code>.</li></ul>
+<p><strong>Reading order:</strong> the tables below go from top to bottom, like the output. PostgreSQL works from the inside out: the most indented steps usually run first.</p>
+<p><code>EXPLAIN ANALYZE</code> really runs the query. <code>EXPLAIN</code> alone only shows the plan. These plans are from PostgreSQL 18. Older versions look a little different. <code>COSTS OFF</code> hides the estimates, to keep the plans short. Remove it to see them.</p></div>
+
             <h3>Subquery in WHERE</h3>
             <p class="sql-question">Show the names and salaries of employees earning more than the company-wide average.</p>
 <details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
@@ -1715,6 +2091,31 @@ SELECT name FROM employees WHERE salary > 100000;</code></pre>
 SELECT name, salary
 FROM employees
 WHERE salary > (SELECT AVG(salary) FROM employees);</code></pre>
+</details>
+<h4 id="sql-plan-where">Explain plan in PostgreSQL: subquery in WHERE</h4>
+<details class="sql-solution" open><summary><span class="solution-show">Show explain plan</span><span class="solution-hide">Hide explain plan</span></summary>
+<p>Run the <a href="#sql-plan-setup">setup</a> once, then this:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT name, salary
+FROM employees
+WHERE salary &gt; (SELECT AVG(salary) FROM employees);</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Seq Scan on employees (actual rows=4.00 loops=1)
+  Filter: ((salary)::numeric &gt; (InitPlan 1).col1)
+  Rows Removed by Filter: 4
+  InitPlan 1
+    -&gt;  Aggregate (actual rows=1.00 loops=1)
+          -&gt;  Seq Scan on employees employees_1 (actual rows=8.00 loops=1)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Seq Scan on employees (actual rows=4.00 loops=1)</code></td><td>The main query reads all 8 employees and returns 4.</td></tr>
+<tr><td><code>Filter: ((salary)::numeric &gt; (InitPlan 1).col1)</code></td><td>It keeps an employee only if the salary is more than the saved average. <code>::numeric</code> means the salary is changed to the same type as the average.</td></tr>
+<tr><td><code>Rows Removed by Filter: 4</code></td><td>The other 4 employees earn less than the average.</td></tr>
+<tr><td><code>InitPlan 1</code></td><td><strong>The key line.</strong> The subquery runs <strong>once</strong>, before the main query. PostgreSQL saves its answer.</td></tr>
+<tr><td><code>Aggregate (actual rows=1.00 loops=1)</code></td><td>It turns 8 salaries into 1 row: the average, 106,000.</td></tr>
+<tr><td><code>Seq Scan on employees employees_1 (actual rows=8.00 loops=1)</code></td><td>The subquery reads all 8 employees. PostgreSQL adds <code>_1</code> because the table is used twice.</td></tr>
+</tbody></table></div>
+<p><strong>Is it good?</strong> Yes. The table is read twice, but the average is calculated only once (<code>loops=1</code>), even for a million employees.</p>
 </details>
 
             <h3>Subquery in FROM</h3>
@@ -1732,6 +2133,38 @@ SELECT * FROM (
 ) sub
 WHERE cnt >= 2;</code></pre>
 </details>
+<h4 id="sql-plan-from">Explain plan in PostgreSQL: subquery in FROM</h4>
+<details class="sql-solution" open><summary><span class="solution-show">Show explain plan</span><span class="solution-hide">Hide explain plan</span></summary>
+<p>Run the <a href="#sql-plan-setup">setup</a> once, then this:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT * FROM (
+  SELECT dept_id, COUNT(*) AS cnt, AVG(salary) AS avg_sal
+  FROM employees
+  WHERE dept_id IS NOT NULL
+  GROUP BY dept_id
+) sub
+WHERE cnt &gt;= 2;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>HashAggregate (actual rows=3.00 loops=1)
+  Group Key: employees.dept_id
+  Filter: (count(*) &gt;= 2)
+  Batches: 1  Memory Usage: 32kB
+  Rows Removed by Filter: 1
+  -&gt;  Seq Scan on employees (actual rows=8.00 loops=1)
+        Filter: (dept_id IS NOT NULL)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>HashAggregate (actual rows=3.00 loops=1)</code></td><td>It counts and averages each department in a lookup table in memory. It returns 3 departments.</td></tr>
+<tr><td><code>Group Key: employees.dept_id</code></td><td>One group for each <code>dept_id</code>. There are 4.</td></tr>
+<tr><td><code>Filter: (count(*) &gt;= 2)</code></td><td>Your outer <code>WHERE cnt &gt;= 2</code>. It must wait until the rows are counted, just like <code>HAVING</code>.</td></tr>
+<tr><td><code>Batches: 1  Memory Usage: 32kB</code></td><td>It used 32 kB of memory and one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Rows Removed by Filter: 1</code></td><td>One department was dropped: department 4 has only one employee.</td></tr>
+<tr><td><code>Seq Scan on employees (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once.</td></tr>
+<tr><td><code>Filter: (dept_id IS NOT NULL)</code></td><td>Your inner <code>WHERE</code>. Everyone has a department, so no row is removed.</td></tr>
+</tbody></table></div>
+<p><strong>Where is the subquery?</strong> There is no line for <code>sub</code>. PostgreSQL joined the inner and outer query into one step, so this subquery costs nothing extra. The same query with <code>HAVING COUNT(*) &gt;= 2</code> does the same work.</p>
+<p><strong>Good to know:</strong> if you add <code>AND dept_id = 1</code> to the outer <code>WHERE</code>, PostgreSQL moves it down to the scan. Then it groups only 3 rows, not 8. This is called <strong>predicate pushdown</strong>.</p>
+</details>
 
             <h3>EXISTS</h3>
             <div class="note" role="note"><strong>Not sure? Choose <code>EXISTS</code> to keep rows that have a match, and <code>NOT EXISTS</code> to find rows that have none.</strong> Neither one adds rows, and a NULL doesn't break them. <code>NOT IN</code> returns nothing if the list has a NULL.</div>
@@ -1745,6 +2178,65 @@ WHERE EXISTS (
   WHERE s.emp_id = e.emp_id
 );</code></pre>
 </details><div class="expected"><strong>Expected result on the original sample data:</strong><div class="result-scroll"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Eve</td></tr><tr><td>Hank</td></tr></tbody></table></div></div><p>Row order is only guaranteed by a final ORDER BY; compare values if running an unordered example.</p>
+<h4 id="sql-plan-exists">Explain plan in PostgreSQL: EXISTS</h4>
+<details class="sql-solution" open><summary><span class="solution-show">Show explain plan</span><span class="solution-hide">Hide explain plan</span></summary>
+<p>Run the <a href="#sql-plan-setup">setup</a> once, then this:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT name
+FROM employees e
+WHERE EXISTS (
+  SELECT 1 FROM sales s
+  WHERE s.emp_id = e.emp_id
+);</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Hash Semi Join (actual rows=2.00 loops=1)
+  Hash Cond: (e.emp_id = s.emp_id)
+  -&gt;  Seq Scan on employees e (actual rows=8.00 loops=1)
+  -&gt;  Hash (actual rows=4.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        -&gt;  Seq Scan on sales s (actual rows=4.00 loops=1)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Semi Join (actual rows=2.00 loops=1)</code></td><td><strong>The key line.</strong> <strong>Semi join</strong> means “is there at least one match?” Each employee is returned at most once. The 2 rows are Eve and Hank.</td></tr>
+<tr><td><code>Hash Cond: (e.emp_id = s.emp_id)</code></td><td>How the rows are matched: the employee's <code>emp_id</code> equals the sale's <code>emp_id</code>.</td></tr>
+<tr><td><code>Seq Scan on employees e (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once, and looks up each one.</td></tr>
+<tr><td><code>Hash (actual rows=4.00 loops=1)</code></td><td>It puts the 4 sales in a lookup table (a hash), so finding a match is quick.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 9kB</code></td><td>Details of the lookup table: it used 9 kB of memory and fit in one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Seq Scan on sales s (actual rows=4.00 loops=1)</code></td><td>It reads the 4 sales once. This runs first.</td></tr>
+</tbody></table></div>
+<p><strong>Why is there no <code>SubPlan</code>?</strong> The subquery uses <code>e.emp_id</code>, so it looks like it must run once for each employee. But PostgreSQL only needs a yes or no, so it changes <code>EXISTS</code> into a join. Every step has <code>loops=1</code>.</p>
+<p><strong>What about an ordinary join?</strong> It returns 4 rows here, one for each sale: Eve twice and Hank twice. You would need <code>DISTINCT</code> to remove the repeats, which is extra work.</p>
+<p><strong>What about <code>NOT EXISTS</code>?</strong> Only the join name changes:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT name
+FROM employees e
+WHERE NOT EXISTS (
+  SELECT 1 FROM sales s
+  WHERE s.emp_id = e.emp_id
+);</code></pre>
+<pre class="plan-output"><code>Hash Anti Join (actual rows=6.00 loops=1)
+  Hash Cond: (e.emp_id = s.emp_id)
+  -&gt;  Seq Scan on employees e (actual rows=8.00 loops=1)
+  -&gt;  Hash (actual rows=4.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        -&gt;  Seq Scan on sales s (actual rows=4.00 loops=1)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Anti Join (actual rows=6.00 loops=1)</code></td><td><strong>Anti join</strong> means “keep the rows with no match”. It returns the 6 employees with no sales.</td></tr>
+<tr><td><code>Hash Cond: (e.emp_id = s.emp_id)</code></td><td>How the rows are matched: the employee's <code>emp_id</code> equals the sale's <code>emp_id</code>.</td></tr>
+<tr><td><code>Seq Scan on employees e (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once, and looks up each one.</td></tr>
+<tr><td><code>Hash (actual rows=4.00 loops=1)</code></td><td>It puts the 4 sales in a lookup table (a hash), so finding a match is quick.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 9kB</code></td><td>Details of the lookup table: it used 9 kB of memory and fit in one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Seq Scan on sales s (actual rows=4.00 loops=1)</code></td><td>It reads the 4 sales once. This runs first.</td></tr>
+</tbody></table></div>
+<p><strong>On a big table</strong>, the plan can look different. In a test with 5,000 employees and 100,000 sales, all three gave the same employees:</p>
+<div class="result-scroll"><table><thead><tr><th scope="col">Query</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><td>Join with <code>DISTINCT</code></td><td>about 17 ms</td></tr>
+<tr><td><code>EXISTS</code></td><td>about 8 ms</td></tr>
+<tr><td><code>EXISTS</code>, with an index on <code>sales.emp_id</code></td><td>about 1.5 ms</td></tr>
+</tbody></table></div>
+<p>With the index, the plan showed <code>loops=5000</code> and was still the fastest. Many loops are fine when each one is a quick index lookup. They are a problem when each one reads the whole table. Your numbers will be different.</p>
+</details>
 
             <h3>Correlated Subquery</h3>
             <p class="sql-question">Show each employee’s name and salary alongside their department’s average salary, rounded to a whole number.</p>
@@ -1758,6 +2250,75 @@ SELECT
    WHERE e2.dept_id = e1.dept_id
   ) AS dept_avg
 FROM employees e1;</code></pre>
+</details>
+<h4 id="sql-plan-correlated">Explain plan in PostgreSQL: correlated subquery</h4>
+<details class="sql-solution" open><summary><span class="solution-show">Show explain plan</span><span class="solution-hide">Hide explain plan</span></summary>
+<p>Run the <a href="#sql-plan-setup">setup</a> once, then this:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT name, salary,
+  (SELECT ROUND(AVG(e2.salary), 0)
+   FROM employees e2
+   WHERE e2.dept_id = e1.dept_id
+  ) AS dept_avg
+FROM employees e1;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Seq Scan on employees e1 (actual rows=8.00 loops=1)
+  SubPlan 1
+    -&gt;  Aggregate (actual rows=1.00 loops=8)
+          -&gt;  Seq Scan on employees e2 (actual rows=2.25 loops=8)
+                Filter: (dept_id = e1.dept_id)
+                Rows Removed by Filter: 6</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Seq Scan on employees e1 (actual rows=8.00 loops=1)</code></td><td>The main query reads the 8 employees and returns all 8.</td></tr>
+<tr><td><code>SubPlan 1</code></td><td><strong>The key line.</strong> The subquery needs a value from the current row (<code>e1.dept_id</code>), so it can't run only once.</td></tr>
+<tr><td><code>Aggregate (actual rows=1.00 loops=8)</code></td><td>It makes 1 average each time. <code>loops=8</code> means it ran <strong>8 times</strong>, once for each employee. There are only 4 departments, so some averages were calculated more than once.</td></tr>
+<tr><td><code>Seq Scan on employees e2 (actual rows=2.25 loops=8)</code></td><td>It reads the table again, 8 times. It finds about 2 people from the same department each time (2.25 is the average).</td></tr>
+<tr><td><code>Filter: (dept_id = e1.dept_id)</code></td><td>It keeps only employees from the current employee's department.</td></tr>
+<tr><td><code>Rows Removed by Filter: 6</code></td><td>Each time, about 6 of the 8 rows were read and thrown away.</td></tr>
+</tbody></table></div>
+<p><strong>Is it good?</strong> For 8 rows, yes. For a big table, no: 8 runs × 8 rows is 64 rows read, but 5,000 runs × 5,000 rows is 25 million.</p>
+<p><strong>The fix:</strong> calculate each department's average once, then join.</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+SELECT e.name, e.salary, d.dept_avg
+FROM employees e
+LEFT JOIN (
+  SELECT dept_id, ROUND(AVG(salary), 0) AS dept_avg
+  FROM employees
+  GROUP BY dept_id
+) d ON d.dept_id = e.dept_id;</code></pre>
+<p><strong>The new plan:</strong></p>
+<pre class="plan-output"><code>Hash Left Join (actual rows=8.00 loops=1)
+  Hash Cond: (e.dept_id = d.dept_id)
+  -&gt;  Seq Scan on employees e (actual rows=8.00 loops=1)
+  -&gt;  Hash (actual rows=4.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        -&gt;  Subquery Scan on d (actual rows=4.00 loops=1)
+              -&gt;  HashAggregate (actual rows=4.00 loops=1)
+                    Group Key: employees.dept_id
+                    Batches: 1  Memory Usage: 32kB
+                    -&gt;  Seq Scan on employees (actual rows=8.00 loops=1)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Left Join (actual rows=8.00 loops=1)</code></td><td>It gives each employee their department's average. <code>Left</code> keeps an employee even if there is no match.</td></tr>
+<tr><td><code>Hash Cond: (e.dept_id = d.dept_id)</code></td><td>How the rows are matched: by <code>dept_id</code>.</td></tr>
+<tr><td><code>Seq Scan on employees e (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once.</td></tr>
+<tr><td><code>Hash (actual rows=4.00 loops=1)</code></td><td>It puts the 4 averages in a lookup table.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 9kB</code></td><td>Details of the lookup table: it used 9 kB of memory and fit in one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Subquery Scan on d (actual rows=4.00 loops=1)</code></td><td>This is your subquery, named <code>d</code>. It returns 4 rows, one for each department.</td></tr>
+<tr><td><code>HashAggregate (actual rows=4.00 loops=1)</code></td><td>It calculates the 4 averages. <strong><code>loops=1</code></strong>: once, not 8 times.</td></tr>
+<tr><td><code>Group Key: employees.dept_id</code></td><td>One group for each department.</td></tr>
+<tr><td><code>Batches: 1  Memory Usage: 32kB</code></td><td>It used 32 kB of memory and one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Seq Scan on employees (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once more, to calculate the averages.</td></tr>
+</tbody></table></div>
+<p>There is no <code>SubPlan</code> now, and every step has <code>loops=1</code>.</p>
+<p><strong>Does it matter?</strong> In a test with 5,000 employees in 50 departments:</p>
+<div class="result-scroll"><table><thead><tr><th scope="col">Query</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><td>Correlated subquery</td><td>about 1,000 ms</td></tr>
+<tr><td>Correlated subquery, with an index on <code>dept_id</code></td><td>about 55 ms</td></tr>
+<tr><td>Join to the averages</td><td>about 1 ms</td></tr>
+</tbody></table></div>
+<p>Your numbers will be different. A window function, <code>AVG(salary) OVER (PARTITION BY dept_id)</code>, also avoids the repeated work.</p>
 </details>
         </div>
 
@@ -1856,9 +2417,75 @@ SELECT * FROM boss_chain;</code></pre></details><p>Requires Databricks SQL with 
 
             <div class="note" style="background: #f0fdf4; border-left: 5px solid #16a34a; margin-top: 15px; padding: 12px; border-radius: 4px;">
                 <strong>💡 Recursive CTEs:</strong> Use RECURSIVE when you have <strong>hierarchical/tree data</strong> (employee managers, file systems, org charts). The structure is: <strong>Anchor query</strong> (base case: SELECT top-level employees), <strong>UNION ALL</strong>, <strong>Recursive query</strong> (self-join: each level finds children). The result builds up level by level. Without recursion, you'd need to manually JOIN tables multiple times. Perfect for org hierarchies!.
-                <br/> adUse UNION ALL instead of UNION in recursive CTEs when emp_id is unique and each employee has one manager in an acyclic hierarchy, because duplicates are not expected and UNION ALL avoids unnecessary duplicate-removal overhead, improving performance.
+                <br/> Use UNION ALL instead of UNION in recursive CTEs when emp_id is unique and each employee has one manager in an acyclic hierarchy, because duplicates are not expected and UNION ALL avoids unnecessary duplicate-removal overhead, improving performance.
             </div>
-<p>This example assumes an acyclic hierarchy. Cycles require explicit handling or a suitable depth bound.</p></details>        </div>
+<p>This example assumes an acyclic hierarchy. Cycles require explicit handling or a suitable depth bound.</p>
+<h4 id="sql-plan-recursive">Explain plan in PostgreSQL: recursive query</h4>
+<details class="sql-solution" open><summary><span class="solution-show">Show explain plan</span><span class="solution-hide">Hide explain plan</span></summary>
+<p>Run the <a href="#sql-plan-setup">setup</a> once, then this:</p>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF, TIMING OFF, SUMMARY OFF)
+WITH RECURSIVE boss_chain AS (
+  SELECT emp_id, name, manager_id, 1 AS level
+  FROM employees
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  SELECT e.emp_id, e.name, e.manager_id, bc.level + 1
+  FROM employees e
+  JOIN boss_chain bc ON e.manager_id = bc.emp_id
+  WHERE bc.level &lt; 100
+)
+SELECT * FROM boss_chain;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>CTE Scan on boss_chain (actual rows=8.00 loops=1)
+  Storage: Memory  Maximum Storage: 17kB
+  CTE boss_chain
+    -&gt;  Recursive Union (actual rows=8.00 loops=1)
+          Storage: Memory  Maximum Storage: 33kB
+          -&gt;  Seq Scan on employees (actual rows=5.00 loops=1)
+                Filter: (manager_id IS NULL)
+                Rows Removed by Filter: 3
+          -&gt;  Hash Join (actual rows=1.50 loops=2)
+                Hash Cond: (bc.emp_id = e.manager_id)
+                -&gt;  WorkTable Scan on boss_chain bc (actual rows=4.00 loops=2)
+                      Filter: (level &lt; 100)
+                -&gt;  Hash (actual rows=3.00 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      -&gt;  Seq Scan on employees e (actual rows=8.00 loops=1)</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>CTE Scan on boss_chain (actual rows=8.00 loops=1)</code></td><td>Your last line, <code>SELECT * FROM boss_chain</code>. It reads the 8 collected rows.</td></tr>
+<tr><td><code>Storage: Memory  Maximum Storage: 17kB</code></td><td>The collected rows fit in memory: 17 kB.</td></tr>
+<tr><td><code>CTE boss_chain</code></td><td>The steps below build <code>boss_chain</code>.</td></tr>
+<tr><td><code>Recursive Union (actual rows=8.00 loops=1)</code></td><td>It repeats the join until a round finds nobody new, and collects all the rows.</td></tr>
+<tr><td><code>Storage: Memory  Maximum Storage: 33kB</code></td><td>The rows between rounds also fit in memory: 33 kB.</td></tr>
+<tr><td><code>Seq Scan on employees (actual rows=5.00 loops=1)</code></td><td><strong>The start.</strong> This is your first <code>SELECT</code>. It finds 5 employees and runs once. They are level 1.</td></tr>
+<tr><td><code>Filter: (manager_id IS NULL)</code></td><td>The rule for the start: the employee has no manager.</td></tr>
+<tr><td><code>Rows Removed by Filter: 3</code></td><td>The other 3 employees have a manager, so they are not in the start.</td></tr>
+<tr><td><code>Hash Join (actual rows=1.50 loops=2)</code></td><td><strong>One round.</strong> It finds the people who report to the last group. It ran 2 times and found 1.5 rows on average, so 3 in total.</td></tr>
+<tr><td><code>Hash Cond: (bc.emp_id = e.manager_id)</code></td><td>How the rows are matched: a person's <code>manager_id</code> equals the <code>emp_id</code> of someone found in the last round.</td></tr>
+<tr><td><code>WorkTable Scan on boss_chain bc (actual rows=4.00 loops=2)</code></td><td><strong>The key line.</strong> The work table holds only the rows found in the <strong>last round</strong>. It had 5 rows, then 3: 4 on average.</td></tr>
+<tr><td><code>Filter: (level &lt; 100)</code></td><td>Your <code>WHERE bc.level &lt; 100</code>. It stops an endless loop.</td></tr>
+<tr><td><code>Hash (actual rows=3.00 loops=1)</code></td><td>It puts employees with a manager in a lookup table. There are 3. It is built once and used in both rounds.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 9kB</code></td><td>Details of the lookup table: it used 9 kB of memory and fit in one batch, so nothing went to disk.</td></tr>
+<tr><td><code>Seq Scan on employees e (actual rows=8.00 loops=1)</code></td><td>It reads the 8 employees once to build that lookup table.</td></tr>
+</tbody></table></div>
+<p><strong>Why do the join lines say <code>loops=2</code>?</strong> There were two rounds. The plan shows the average for each round:</p>
+<div class="result-scroll"><table><thead><tr><th scope="col">Round</th><th scope="col">Rows in the work table</th><th scope="col">New rows found</th></tr></thead><tbody>
+<tr><td>Start</td><td>none yet</td><td>5: Alice, Carol, Eve, Grace, Hank</td></tr>
+<tr><td>1</td><td>5</td><td>3: Bob, Dave, Frank</td></tr>
+<tr><td>2</td><td>3</td><td>0, so it stops</td></tr>
+<tr><td><strong>Average of rounds 1 and 2</strong></td><td><strong>4</strong> (<code>rows=4.00</code>)</td><td><strong>1.5</strong> (<code>rows=1.50</code>)</td></tr>
+</tbody></table></div>
+<p><strong>What to check when it is slow:</strong></p>
+<ul>
+<li><strong>Many loops?</strong> The tree is very deep, or the data has a circle: A manages B, and B manages A. The <code>level &lt; 100</code> filter stops the circle.</li>
+<li><strong>A <code>Seq Scan</code> that repeats in every round?</strong> Try an index on <code>manager_id</code>. Here the table is read once into a hash and used again (<code>loops=1</code>), so 8 rows don't need one.</li>
+<li><strong>Estimated rows far from actual rows?</strong> That is common here. PostgreSQL can't know how many levels your data has, so it guesses. Remove <code>COSTS OFF</code> to see it: 15 rows here, but there were 8.</li>
+</ul>
+</details>
+</details>        </div>
 
         <!-- WINDOW FUNCTIONS -->
         <div class="content-section" id="sql-window">
@@ -2393,6 +3020,16 @@ WHERE customer_id = 417;</code></pre>
     <p><a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL EXPLAIN options</a></p>
 </details>
 <p>The examples show plans captured on PostgreSQL 18.7. PostgreSQL can choose different operators or report different estimates, cache counts, and timings depending on data statistics and settings.</p>
+<h2 id="sql-plan-subquery-guide">Explain plans for subqueries and recursive queries</h2>
+<p>Five short plans, each next to its query. The question is always the same: how many times did the subquery run?</p>
+<div class="result-scroll"><table><thead><tr><th scope="col">Query</th><th scope="col">Look for</th><th scope="col">It runs</th></tr></thead><tbody>
+<tr><td><a href="#sql-plan-where">Subquery in WHERE</a></td><td><code>InitPlan</code></td><td>Once</td></tr>
+<tr><td><a href="#sql-plan-from">Subquery in FROM</a></td><td>Often no extra line: it becomes part of the main query</td><td>Once</td></tr>
+<tr><td><a href="#sql-plan-exists">EXISTS</a></td><td><code>Semi Join</code>. For <code>NOT EXISTS</code>: <code>Anti Join</code></td><td>Usually once, as a join</td></tr>
+<tr><td><a href="#sql-plan-correlated">Correlated subquery</a></td><td><code>SubPlan</code> with a high <code>loops</code></td><td>Once for each row. Try a join</td></tr>
+<tr><td><a href="#sql-plan-recursive">Recursive query</a></td><td><code>Recursive Union</code> and <code>WorkTable Scan</code></td><td>Once for each round</td></tr>
+</tbody></table></div>
+
 <h2>Practice questions</h2>
 <ol>
     <li><a href="#postgres-explain-lab-1">Should a 12-row table use an index?</a></li>
@@ -8997,7 +9634,8 @@ document.querySelectorAll('.track pre:not(.databricks-query, .postgres-query, .p
         resultsArea.replaceChildren();
         if (!loadSample.disabled) showFeedback('Copied example into the editor.');
     });
-    code.parentElement.after(button);
+    // Date examples keep the button visible while the SQL is closed.
+    (code.closest('.run-here') || code.parentElement).after(button);
 });
 
 function sendToSQLite(action, payload = {}, transfer = []) {
