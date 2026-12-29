@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 446" width="760" height="446" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Lambda, Kappa, data mesh, and data fabric in four small pictures</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker></defs>
+<rect width="760" height="446" fill="#ffffff"/>
+<rect x="12" y="12" width="360" height="205" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="192" y="36" font-size="15" text-anchor="middle" font-weight="700" fill="#20283a">Lambda</text>
+<text x="192" y="54" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Two paths, two sets of logic to keep the same</text>
+<rect x="26" y="112" width="74" height="40" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="63.0" y="136.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Orders</text>
+<rect x="140" y="74" width="112" height="44" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="196.0" y="94.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Batch path</text>
+<text x="196.0" y="109.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">complete, later</text>
+<rect x="140" y="148" width="112" height="44" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="196.0" y="168.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Fast path</text>
+<text x="196.0" y="183.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">new orders, now</text>
+<rect x="288" y="112" width="70" height="40" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="323.0" y="136.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Report</text>
+<polyline points="100,124 138,100" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="100,140 138,166" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="252,100 286,124" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="252,166 286,140" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="388" y="12" width="360" height="205" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="568" y="36" font-size="15" text-anchor="middle" font-weight="700" fill="#20283a">Kappa</text>
+<text x="568" y="54" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">One path. To fix the logic, replay the events</text>
+<rect x="402" y="74" width="110" height="44" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="457.0" y="94.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Event log</text>
+<text x="457.0" y="109.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">keeps every order</text>
+<rect x="546" y="74" width="90" height="44" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="591.0" y="94.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Logic v1</text>
+<text x="591.0" y="109.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">runs now</text>
+<rect x="664" y="112" width="70" height="40" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="699.0" y="136.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Report</text>
+<rect x="546" y="148" width="90" height="44" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="591.0" y="168.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Logic v2</text>
+<text x="591.0" y="183.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">replaces v1</text>
+<polyline points="512,96 544,96" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="636,100 662,122" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="457,118 457,170 544,170" fill="none" stroke="#284586" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<polyline points="636,166 662,142" fill="none" stroke="#284586" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="498" y="187" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">replay</text>
+<rect x="12" y="229" width="360" height="205" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="192" y="253" font-size="15" text-anchor="middle" font-weight="700" fill="#20283a">Data mesh</text>
+<text x="192" y="271" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">Each team owns its data, and follows shared rules</text>
+<rect x="26" y="291" width="104" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="78.0" y="317.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Sales</text>
+<text x="78.0" y="332.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">owns its tables</text>
+<polyline points="78,379 78,349" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="140" y="291" width="104" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="192.0" y="317.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Stock</text>
+<text x="192.0" y="332.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">owns its tables</text>
+<polyline points="192,379 192,349" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="254" y="291" width="104" height="56" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="306.0" y="317.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Finance</text>
+<text x="306.0" y="332.0" font-size="10.5" text-anchor="middle" font-weight="400" fill="#4b5973">owns its tables</text>
+<polyline points="306,379 306,349" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="26" y="381" width="332" height="34" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="192.0" y="402.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Shared rules: names, access, quality</text>
+<rect x="388" y="229" width="360" height="205" rx="8" fill="#ffffff" stroke="#9fb0d0" stroke-width="1.4"/>
+<text x="568" y="253" font-size="15" text-anchor="middle" font-weight="700" fill="#20283a">Data fabric</text>
+<text x="568" y="271" font-size="11.5" text-anchor="middle" font-weight="400" fill="#4b5973">One way in, while the data stays in many places</text>
+<rect x="478" y="285" width="180" height="30" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="568.0" y="304.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">People and applications</text>
+<polyline points="568,315 568,331" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="402" y="333" width="332" height="32" rx="8" fill="#f1ebfb" stroke="#6a4bb0" stroke-width="1.4"/>
+<text x="568.0" y="353.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">One access layer: find it, get access, query it</text>
+<rect x="402" y="387" width="104" height="32" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="454.0" y="407.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">PostgreSQL</text>
+<polyline points="454,365 454,385" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="516" y="387" width="104" height="32" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="568.0" y="407.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">Snowflake</text>
+<polyline points="568,365 568,385" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="630" y="387" width="104" height="32" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="682.0" y="407.0" font-size="12" text-anchor="middle" font-weight="700" fill="#20283a">S3 files</text>
+<polyline points="682,365 682,385" fill="none" stroke="#284586" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

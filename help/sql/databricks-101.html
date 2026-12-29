@@ -121,6 +121,8 @@
 
   table.three.glossary th { white-space: normal; overflow-wrap: normal; }
   @media (max-width: 600px) {
+    table.arch th:first-child { width: 31%; overflow-wrap: normal; hyphens: manual; }
+    table.arch th, table.arch td { padding: 7px 6px; font-size: 14px; }
     #db101-practice table.three th:first-child { width: 33%; overflow-wrap: normal; hyphens: manual; }
     #db101-practice table.three th, #db101-practice table.three td { padding: 7px 6px; font-size: 14px; }
   }
@@ -365,6 +367,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row"><a href="#db101-which-ingest" data-search="which ingestion tool salesforce kafka sharepoint api zerobus source choose">Choose a tool to bring data in</a></th><td><code>Table by source</code></td></tr>
 <tr><th scope="row"><a href="#db101-connect-or-loader" data-search="lakeflow connect vs auto loader managed connector difference when to use cloudfiles">Choose Lakeflow Connect or Auto Loader</a></th><td><code>Side by side</code></td></tr>
 <tr><th scope="row"><a href="#db101-copy-or-query" data-search="lakehouse federation vs ingest copy query in place delta sharing opensharing">Choose: copy the data, or query it there</a></th><td><code>Federation</code></td></tr>
+<tr><th scope="row"><a href="#db101-architectures" data-search="data architectures lambda kappa data mesh data fabric warehouse lake lakehouse medallion cdc streaming difference">Understand an architecture name</a></th><td><code>Lambda, Kappa, mesh, fabric</code></td></tr>
 <tr><th scope="row"><a href="#db101-which-change" data-search="insert overwrite merge update replace where auto cdc snapshot which manipulate data">Choose how to change a table</a></th><td><code>INSERT, REPLACE WHERE, MERGE</code></td></tr>
 <tr><th scope="row"><a href="#db101-which-table" data-search="view vs materialized view vs streaming table difference">Choose a view, materialized view, or streaming table</a></th><td><code>Four kinds</code></td></tr>
 <tr><th scope="row"><a href="#db101-triggers" data-search="file arrival trigger schedule table update continuous">Choose when a job starts</a></th><td><code>Schedule, file, table</code></td></tr>
@@ -430,6 +433,20 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Rules for who may see what</th><td>Data warehouse</td><td>Unity Catalog</td></tr>
 <tr><th scope="row">Fast SQL for reports</th><td>Data warehouse</td><td>SQL warehouses with Photon</td></tr>
 </tbody></table>
+<h3 id="db101-layers">Data lake vs lakehouse: what is added?</h3>
+<p><strong>Two layers: a table format and a catalog.</strong> The storage underneath is the same.</p>
+<figure class="diagram"><img src="./databricks-101/lakehouse-layers.svg" width="760" height="420" loading="lazy" alt="Two stacks side by side. In a data lake, Spark, Trino, and Python each look for files in cloud storage, with no shared layer between. In a lakehouse, the same tools go through a catalog and a table format to Parquet files and a log in the same kind of storage."><figcaption>Read it from top to bottom: tools, then the shared layers, then the files.</figcaption></figure>
+<table class="three"><thead><tr><th scope="col">What happens</th><th scope="col">Data lake with plain files</th><th scope="col">Lakehouse</th></tr></thead><tbody>
+<tr><th scope="row">A load of orders fails halfway</th><td>Some new files may stay, and a report can count them</td><td>The log never lists the new files, so readers still see the old table</td></tr>
+<tr><th scope="row">The price of order 101 changes</th><td>You rewrite the file yourself. Someone may read it at the wrong moment</td><td>You run <code>UPDATE</code>. Readers see the old price or the new one, never half a change</td></tr>
+<tr><th scope="row">A bad load spoils the table</th><td>You need your own copy</td><td>You read an older version, if it is still kept</td></tr>
+<tr><th scope="row">Who may see customer emails?</th><td>Rules are for files and folders</td><td>Rules can be for tables, and often for single columns</td></tr>
+</tbody></table>
+<div class="callout warn"><p><strong>Watch out</strong></p><ul>
+  <li><strong>An <code>UPDATE</code> can still write whole files again.</strong> Parquet files are never changed in place. The table format makes the switch to the new files safe. More in <a href="#db101-acid">transactions</a>.</li>
+  <li><strong>"Any tool can read it" has a limit.</strong> The tool must support that table format, and the features your table uses. Check before you choose.</li>
+  <li><strong>A data lake can have a catalog too.</strong> AWS Glue often lists plain CSV or Parquet files as tables. That gives them names and columns, but not transactions.</li>
+</ul></div>
 <p><strong>Example: the same order, before and after.</strong> Many companies first built a lake <em>and</em> a warehouse, with a nightly copy from one to the other.</p>
 <table class="three"><thead><tr><th scope="col">The price of order 101 changes at 10:00</th><th scope="col">Separate lake and warehouse</th><th scope="col">Lakehouse</th></tr></thead><tbody>
 <tr><th scope="row">Copies of the order</th><td>Two: one in the lake, one in the warehouse</td><td>One Silver table that everyone reads</td></tr>
@@ -498,13 +515,40 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <tr><th scope="row">Secrets</th><td>Keep passwords and tokens out of your code</td></tr>
 </tbody></table>
 </details>
+<h3 id="db101-architectures">Nine data architectures: what do the names mean?</h3>
+<p><strong>They are not nine choices.</strong> They answer three different questions, so one company can use several together. The shop uses a lakehouse, with Medallion layers, and loads changes with CDC.</p>
+<table class="three arch"><thead><tr><th scope="col">Name</th><th scope="col">The idea</th><th scope="col">On Databricks</th></tr></thead><tbody>
+<tr><th colspan="3" scope="rowgroup">Where is the data kept?</th></tr>
+<tr><th scope="row">Data warehouse</th><td>Clean tables, shaped for reports</td><td>SQL warehouses, and a <a href="#db101-star">star schema</a> in Gold</td></tr>
+<tr><th scope="row">Data lake</th><td>Files of any kind, kept cheaply</td><td>Volumes: folders with access rules, in Unity Catalog</td></tr>
+<tr><th scope="row">Lakehouse</th><td>Reliable tables on lake storage</td><td><a href="#db101-layers">Delta or Iceberg tables, plus Unity Catalog</a></td></tr>
+<tr><th colspan="3" scope="rowgroup">How is it processed?</th></tr>
+<tr><th scope="row">Medallion</th><td>Raw, then clean, then ready to use</td><td><a href="#db101-medallion">Bronze, Silver, Gold</a></td></tr>
+<tr><th scope="row">Lambda</th><td>A slow, complete path and a fast path, side by side</td><td>Spark can run both, but you still look after two paths</td></tr>
+<tr><th scope="row">Kappa</th><td>One streaming path. Replay the old events when the logic changes</td><td>Structured Streaming, reading from Kafka or a Bronze table</td></tr>
+<tr><th scope="row">CDC (change data capture)</th><td>Copy only what changed in a database</td><td><a href="#db101-cdc">Lakeflow Connect, or AUTO CDC in a pipeline</a></td></tr>
+<tr><th colspan="3" scope="rowgroup">Who owns it, and how do people reach it?</th></tr>
+<tr><th scope="row">Data mesh</th><td>Each team owns its data and offers it to others as a product</td><td>A catalog for each team, with shared rules in Unity Catalog</td></tr>
+<tr><th scope="row">Data fabric</th><td>One way to find and use data that stays in many systems</td><td><a href="#db101-copy-or-query">Lakehouse Federation</a> covers the “query it there” part</td></tr>
+</tbody></table>
+<div class="callout" role="note"><p><strong>Not sure? Start with a lakehouse and Medallion layers.</strong> Add another idea only when you have the problem it solves.</p></div>
+<h3 id="db101-lambda-kappa">Lambda architecture, Kappa, data mesh, and data fabric</h3>
+<p><strong>A closer look at four of the names.</strong> The Lambda architecture has nothing to do with AWS Lambda, which runs small functions.</p>
+<figure class="diagram"><img src="./databricks-101/architecture-names.svg" width="760" height="446" loading="lazy" alt="Four small pictures. Lambda sends orders through a batch path and a fast path to one report. Kappa has one path from an event log, and replays the log through new logic. In a data mesh, sales, stock, and finance each own their tables under shared rules. In a data fabric, one access layer reaches PostgreSQL, Snowflake, and S3 files."><figcaption>Lambda and Kappa are about processing. Mesh and fabric are about people and access.</figcaption></figure>
+<table class="three arch"><thead><tr><th scope="col">Name</th><th scope="col">Think of it when</th><th scope="col">Watch out</th></tr></thead><tbody>
+<tr><th scope="row">Lambda</th><td>You need a number now, and an exact one later</td><td>The same rule lives in two places, and the two can disagree</td></tr>
+<tr><th scope="row">Kappa</th><td>Everything arrives as events, and one path is enough</td><td>You can replay only what you kept. Kafka may delete old events, so save them in Bronze</td></tr>
+<tr><th scope="row">Data mesh</th><td>One central data team can't keep up with many departments</td><td>It is mostly about people. A tool can't decide who owns the data</td></tr>
+<tr><th scope="row">Data fabric</th><td>Data must stay in several systems, but people need one way in</td><td>Companies use the name loosely, so ask what they mean. Large queries on remote systems can be slow</td></tr>
+</tbody></table>
 <div class="asked" role="note"><p class="asked-head">Check yourself</p>
 <ul>
   <li><strong>What is the control plane?</strong> The part Databricks runs to organize work: the website, APIs, and schedules. The compute plane runs the code.</li>
   <li><strong>Does stopping a cluster delete my tables?</strong> No. Tables are files in cloud storage. A file saved only on the cluster's own disk is lost, so save results to tables or volumes.</li>
+  <li><strong>Lambda or Kappa: what is the difference?</strong> Lambda has a batch path and a fast path. Kappa has one streaming path, and replays old events when the logic changes.</li>
   <li><strong>Where does my code run with serverless?</strong> On machines in Databricks' account. With classic compute, the machines are in your own cloud account.</li>
 </ul></div>
-<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/high-level-architecture">Databricks architecture</a></p>
+<p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/high-level-architecture">Databricks architecture</a> · <a href="https://docs.databricks.com/aws/en/volumes/">Volumes</a> · <a href="https://docs.databricks.com/aws/en/query-federation/">Lakehouse Federation</a>. More: <a href="https://www.oreilly.com/radar/questioning-the-lambda-architecture/">Lambda and Kappa</a> · <a href="https://martinfowler.com/articles/data-mesh-principles.html">Data mesh principles</a></p>
 
 </section>
 

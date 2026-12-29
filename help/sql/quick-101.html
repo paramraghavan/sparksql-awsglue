@@ -347,7 +347,7 @@ FROM customers c
 LEFT JOIN orders o ON o.customer = c.name
 WHERE o.customer IS NULL;</code></pre></div>
 <details class="q-ask"><summary>5 interview questions</summary><dl><dt>What is the difference between WHERE and HAVING?</dt><dd>WHERE removes rows before they are grouped. HAVING removes groups after the totals are known.</dd><dt>ROW_NUMBER, RANK or DENSE_RANK?</dt><dd>ROW_NUMBER gives each row its own number. RANK gives ties the same number and then skips. DENSE_RANK doesn't skip.</dd><dt>How do you remove duplicates and keep the newest row?</dt><dd>ROW_NUMBER, partitioned by the key and ordered by date, newest first. Keep number 1.</dd><dt>UNION or UNION ALL?</dt><dd>UNION removes duplicate rows, which costs time. UNION ALL keeps them all, so use it when duplicates can't happen or don't matter.</dd><dt>A query is slow. What do you do first?</dt><dd>Read the query plan. Then read less: fewer columns, an earlier filter, and an index or partition that fits the filter.</dd></dl></details>
-<p class="q-more"><strong>Go deeper:</strong> <a href="./sql.html">SQL cheat sheet and practice</a> · <a href="./sql.html#sql-practice-by-topic">Practice by topic</a></p>
+<p class="q-more"><strong>Go deeper:</strong> <a href="./sql.html">SQL cheat sheet and practice</a> · <a href="./sql.html#sql-slow">Slow query checklist</a> · <a href="./sql.html#sql-practice-by-topic">Practice by topic</a></p>
 </section>
 <section id="q-python">
 <h2>Python</h2>

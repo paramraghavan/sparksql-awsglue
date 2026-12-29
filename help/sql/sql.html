@@ -649,6 +649,7 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             <button type="button" class="nav-item" data-section="sql-subqueries">Subqueries & EXISTS</button>
             <button type="button" class="nav-item" data-section="sql-ctes">CTEs</button>
             <button type="button" class="nav-item" data-section="sql-window">Window Functions</button>
+            <button type="button" class="nav-item" data-section="sql-slow">Slow Query Checklist</button>
             <button type="button" class="nav-item" data-section="sql-explain">Explain Plan · PostgreSQL</button>
         </div>
 
@@ -2232,8 +2233,58 @@ ORDER BY product;</code></pre>
         </div>
 
         <!-- PRACTICE -->
+<div class="content-section" id="sql-slow">
+<h1>Slow Query? Check These 7 Things</h1>
+<p><strong>Measure, change one thing, and measure again.</strong> Check that the result is still the same, or that you know why it changed.</p>
+<div class="result-scroll"><table><thead><tr><th scope="col">You see</th><th scope="col">Try</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td><strong>1.</strong> <code>SELECT *</code></td><td>Name the columns you need</td><td>Less to read and send. This helps most in Databricks and Snowflake, which store each column separately</td></tr>
+<tr><td><strong>2.</strong> A function on the date, such as <code>YEAR(order_date) = 2026</code></td><td>Use a range: from January 1, up to but not including the next January 1</td><td>The database can go straight to those dates. With the function, it often checks every row</td></tr>
+<tr><td><strong>3.</strong> Large tables joined, then filtered</td><td>Filter each table as early as you can</td><td>Fewer rows to join. Many databases do this by themselves, so check the plan before you rewrite</td></tr>
+<tr><td><strong>4.</strong> <code>UNION</code></td><td><code>UNION ALL</code>, if repeated rows are impossible or fine</td><td><code>UNION</code> does extra work to remove repeats</td></tr>
+<tr><td><strong>5.</strong> <code>DISTINCT</code> added to hide repeated rows</td><td>Find the join that repeats them. Often <code>EXISTS</code> is what you need</td><td>It treats the symptom. Totals such as <code>SUM</code> can still be wrong</td></tr>
+<tr><td><strong>6.</strong> <code>LIKE '%word'</code> or <code>LIKE '%word%'</code></td><td><code>LIKE 'word%'</code>, if you only need “starts with”</td><td>An ordinary index is sorted from the first letter. Need “contains”? Use text search</td></tr>
+<tr><td><strong>7.</strong> You are guessing</td><td>Read the query plan</td><td>It shows which step reads too much</td></tr>
+</tbody></table></div>
+<p>Then practice with real plans in <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button>. In Databricks and Snowflake, open the <strong>query profile</strong>.</p>
+
+<h2>Use a date range</h2>
+<p class="sql-question">Who was hired in 2020? Write the filter so that an index on the date can help.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>-- Slow on a large table: the function runs on every row
+-- WHERE strftime('%Y', hire_date) = '2020'
+
+SELECT name, hire_date
+FROM employees
+WHERE hire_date &gt;= '2020-01-01'
+  AND hire_date &lt; '2021-01-01'
+ORDER BY hire_date;</code></pre>
+</details>
+<p>In a test with 400,000 orders and an index on the date, the function took about 66 ms and the range about 1 ms, with the same total. Your numbers will be different.</p>
+
+<h2>Fix the join, not the result</h2>
+<p class="sql-question">Which departments have someone who earns more than 100,000? Show each department once, without <code>DISTINCT</code>.</p>
+<details class="sql-solution"><summary><span class="solution-show">Show SQL solution</span><span class="solution-hide">Hide SQL solution</span></summary>
+<pre><code>-- A join repeats a department for each matching employee.
+-- EXISTS only asks "is there at least one?"
+SELECT d.dept_name
+FROM departments d
+WHERE EXISTS (
+  SELECT 1
+  FROM employees e
+  WHERE e.dept_id = d.dept_id
+    AND e.salary &gt; 100000
+)
+ORDER BY d.dept_name;</code></pre>
+</details>
+<p><strong>Why it matters:</strong> if each order has two items, a join from orders to items counts each order amount twice. <code>DISTINCT</code> on the final rows doesn't repair that total.</p>
+
+<h2>Explain it aloud</h2>
+<p><strong>“A query is slow. What do you do?”</strong> I measure it and read the plan, to find the step that reads or produces too many rows. I check the filter, the columns and the join keys. Then I change one thing, compare the results, and measure again.</p>
+</div>
+
 <div class="content-section" id="sql-explain">
 <h1>Explain Plan · PostgreSQL</h1>
+<p>In a hurry? Start with the <button type="button" class="index-link" data-section="sql-slow">slow query checklist</button>.</p>
 <p>An explain plan shows how the database intends to read, join, sort, and aggregate data. Use it when a query is slow, reads more data than expected, or returns unexpectedly many rows.</p>
 <ol>
     <li>Pick one symptom, such as a wide scan or a join that multiplies rows.</li>
