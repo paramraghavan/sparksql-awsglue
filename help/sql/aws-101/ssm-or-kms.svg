@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 356" width="680" height="356" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Parameter Store keeps a value, KMS locks data, and SecureString uses both</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#284586"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker></defs>
+<rect width="680" height="356" fill="#ffffff"/>
+<text x="14" y="22" font-size="14" text-anchor="start" font-weight="700" fill="#284586">1  A normal setting: Parameter Store keeps it</text>
+<g class="box"><rect x="14" y="34" width="130" height="54" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="79.0" y="66.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Your program</text>
+</g>
+<g class="box"><rect x="234" y="34" width="196" height="54" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="332.0" y="58.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Parameter Store (SSM)</text>
+<text x="332.0" y="74.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">batch_size = 500</text>
+</g>
+<g class="box"><rect x="520" y="34" width="146" height="54" rx="8" fill="#ffffff" stroke="#8a97ad" stroke-width="1.4"/>
+<text x="593.0" y="58.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">No KMS</text>
+<text x="593.0" y="74.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">nothing to hide</text>
+</g>
+<polyline points="144,61 234,61" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="189" y="53" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">save, read</text>
+<text x="14" y="130" font-size="14" text-anchor="start" font-weight="700" fill="#284586">2  A secret setting: Parameter Store keeps it, KMS locks it</text>
+<g class="box"><rect x="14" y="142" width="130" height="54" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="79.0" y="174.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Your program</text>
+</g>
+<g class="box"><rect x="234" y="142" width="196" height="54" rx="8" fill="#edf3ff" stroke="#284586" stroke-width="1.4"/>
+<text x="332.0" y="166.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Parameter Store (SSM)</text>
+<text x="332.0" y="182.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">partner_key = 🔒</text>
+</g>
+<g class="box"><rect x="520" y="142" width="146" height="54" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="593.0" y="166.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">KMS</text>
+<text x="593.0" y="182.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">locks and opens it</text>
+</g>
+<polyline points="144,169 234,169" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="189" y="161" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">save, read</text>
+<polyline points="430,169 520,169" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="475" y="161" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">lock, open</text>
+<text x="14" y="238" font-size="14" text-anchor="start" font-weight="700" fill="#284586">3  A lot of data: S3 or a database keeps it, KMS locks it</text>
+<g class="box"><rect x="14" y="250" width="130" height="54" rx="8" fill="#e9f7ef" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="79.0" y="282.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">Your program</text>
+</g>
+<g class="box"><rect x="234" y="250" width="196" height="54" rx="8" fill="#f3efff" stroke="#6b4fbb" stroke-width="1.4"/>
+<text x="332.0" y="274.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">S3 bucket</text>
+<text x="332.0" y="290.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">2 million files 🔒</text>
+</g>
+<g class="box"><rect x="520" y="250" width="146" height="54" rx="8" fill="#fff6e0" stroke="#b7791f" stroke-width="1.4"/>
+<text x="593.0" y="274.0" font-size="14" text-anchor="middle" font-weight="700" fill="#20283a">KMS</text>
+<text x="593.0" y="290.0" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">locks and opens them</text>
+</g>
+<polyline points="144,277 234,277" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="189" y="269" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">save, read</text>
+<polyline points="430,277 520,277" fill="none" stroke="#284586" stroke-width="1.7" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="475" y="269" font-size="12.5" text-anchor="middle" font-weight="400" fill="#4b5973">lock, open</text>
+<text x="340" y="344" font-size="13" text-anchor="middle" font-weight="400" fill="#4b5973">KMS never keeps your data. It only keeps the key.</text>
+</svg>
