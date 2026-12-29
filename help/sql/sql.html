@@ -284,6 +284,7 @@
         .expected table { margin: 10px 0; font-size: 13px; }
         .expected th, .expected td { padding: 8px 12px; }
         .result-scroll { overflow-x: auto; }
+        @media (max-width: 700px) { .slow-table { min-width: 680px; } }
         details { margin: 15px 0 25px; border-left: 3px solid #667eea; padding: 12px 16px; background: #f8fafc; }
         summary { color: #5946a5; font-weight: 600; cursor: pointer; }
 
@@ -2234,18 +2235,31 @@ ORDER BY product;</code></pre>
 
         <!-- PRACTICE -->
 <div class="content-section" id="sql-slow">
-<h1>Slow Query? Check These 7 Things</h1>
+<h1>Slow Query? Check These 7 Things First</h1>
 <p><strong>Measure, change one thing, and measure again.</strong> Check that the result is still the same, or that you know why it changed.</p>
-<div class="result-scroll"><table><thead><tr><th scope="col">You see</th><th scope="col">Try</th><th scope="col">Why</th></tr></thead><tbody>
-<tr><td><strong>1.</strong> <code>SELECT *</code></td><td>Name the columns you need</td><td>Less to read and send. This helps most in Databricks and Snowflake, which store each column separately</td></tr>
-<tr><td><strong>2.</strong> A function on the date, such as <code>YEAR(order_date) = 2026</code></td><td>Use a range: from January 1, up to but not including the next January 1</td><td>The database can go straight to those dates. With the function, it often checks every row</td></tr>
-<tr><td><strong>3.</strong> Large tables joined, then filtered</td><td>Filter each table as early as you can</td><td>Fewer rows to join. Many databases do this by themselves, so check the plan before you rewrite</td></tr>
-<tr><td><strong>4.</strong> <code>UNION</code></td><td><code>UNION ALL</code>, if repeated rows are impossible or fine</td><td><code>UNION</code> does extra work to remove repeats</td></tr>
-<tr><td><strong>5.</strong> <code>DISTINCT</code> added to hide repeated rows</td><td>Find the join that repeats them. Often <code>EXISTS</code> is what you need</td><td>It treats the symptom. Totals such as <code>SUM</code> can still be wrong</td></tr>
-<tr><td><strong>6.</strong> <code>LIKE '%word'</code> or <code>LIKE '%word%'</code></td><td><code>LIKE 'word%'</code>, if you only need “starts with”</td><td>An ordinary index is sorted from the first letter. Need “contains”? Use text search</td></tr>
-<tr><td><strong>7.</strong> You are guessing</td><td>Read the query plan</td><td>It shows which step reads too much</td></tr>
+<p><strong>RDBMS</strong> means a relational database, such as PostgreSQL, MySQL, SQL Server, or Oracle.</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">You see</th><th scope="col">Try</th><th scope="col">Why</th><th scope="col">Where it applies</th></tr></thead><tbody>
+<tr><td><strong>1.</strong> <code>SELECT *</code></td><td>Name the columns you need</td><td>Less to read and send. This helps most in Databricks and Snowflake, which store each column separately</td><td>All. Helps Snowflake and Databricks most</td></tr>
+<tr><td><strong>2.</strong> A function on the date, such as <code>YEAR(order_date) = 2026</code></td><td>Use a range: from January 1, up to but not including the next January 1</td><td>The database can go straight to those dates. With the function, it often checks every row</td><td>All. <strong>RDBMS:</strong> can use an index. <strong>Snowflake, Databricks:</strong> can skip files</td></tr>
+<tr><td><strong>3.</strong> Large tables joined, then filtered</td><td>Filter each table as early as you can</td><td>Fewer rows to join. Many databases do this by themselves, so check the plan before you rewrite</td><td>All</td></tr>
+<tr><td><strong>4.</strong> <code>UNION</code></td><td><code>UNION ALL</code>, if repeated rows are impossible or fine</td><td><code>UNION</code> does extra work to remove repeats</td><td>All</td></tr>
+<tr><td><strong>5.</strong> <code>DISTINCT</code> added to hide repeated rows</td><td>Find the join that repeats them. Often <code>EXISTS</code> is what you need</td><td>It treats the symptom. Totals such as <code>SUM</code> can still be wrong</td><td>All</td></tr>
+<tr><td><strong>6.</strong> <code>LIKE '%word'</code> or <code>LIKE '%word%'</code></td><td><code>LIKE 'word%'</code>, if you only need “starts with”</td><td>An ordinary index is sorted from the first letter. Need “contains”? Use text search</td><td><strong>RDBMS:</strong> an index on the text. <strong>Snowflake:</strong> for “contains”, search optimization</td></tr>
+<tr><td><strong>7.</strong> You are guessing</td><td>Read the query plan</td><td>It shows which step reads too much</td><td><strong>RDBMS:</strong> <code>EXPLAIN</code>. <strong>Snowflake, Databricks:</strong> query profile</td></tr>
 </tbody></table></div>
 <p>Then practice with real plans in <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button>. In Databricks and Snowflake, open the <strong>query profile</strong>.</p>
+
+<h2>Still slow? Check 5 more</h2>
+<p>The first seven are mostly about how the query is written. These look at what is around it: indexes, types, the program, and the server.</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">You see</th><th scope="col">Try</th><th scope="col">Why</th><th scope="col">Where it applies</th></tr></thead><tbody>
+<tr><td><strong>8.</strong> A few rows wanted, but the plan reads the whole table</td><td>Help the database find the rows, usually with an index on the filter or join column. <a href="#postgres-explain-lab-2">Lab 2</a> shows how</td><td>The database can go straight to the rows. But an index or clustering also costs work when data changes, so add only what you need</td><td><strong>RDBMS:</strong> index. <strong>Snowflake:</strong> clustering key, for very large tables. <strong>Databricks:</strong> liquid clustering</td></tr>
+<tr><td><strong>9.</strong> A text column is matched to a number, or a join mixes types</td><td>Give both sides the same type: <code>code = '777'</code>, not <code>CAST(code AS INTEGER) = 777</code></td><td>If the column must be converted on every row, a normal index on it can't help</td><td>All</td></tr>
+<tr><td><strong>10.</strong> A program runs one query for each row</td><td>Ask once, with a join or <code>GROUP BY</code></td><td>Each trip to the database takes time. 1,000 trips of 5 ms are 5 seconds</td><td>All</td></tr>
+<tr><td><strong>11.</strong> The plan expects 10 rows, and gets 1 million</td><td>Update the statistics. In PostgreSQL: <code>ANALYZE orders;</code></td><td>The database plans with these numbers. If they still look wrong, see <a href="#postgres-explain-lab-9">Lab 9</a></td><td><strong>RDBMS:</strong> <code>ANALYZE</code>. <strong>Databricks:</strong> <code>ANALYZE TABLE</code>, often automatic. <strong>Snowflake:</strong> automatic</td></tr>
+<tr><td><strong>12.</strong> Fast yesterday, slow today, same plan</td><td>Check if it is waiting: for a lock, or for a busy server or warehouse</td><td>Then the query isn't the problem, and rewriting it won't help</td><td><strong>RDBMS:</strong> often a lock. <strong>Snowflake, Databricks:</strong> often a queue for the warehouse</td></tr>
+</tbody></table></div>
+<div class="note" role="note"><strong>Index or clustering?</strong> An index is a separate, sorted list that points to rows. Clustering keeps similar rows in the same files, so a query can skip the other files. Standard Snowflake tables and Databricks tables don't have ordinary indexes. A <strong>clustered index</strong> in SQL Server is something else: it stores the table's rows in index order.</div>
+<p><strong>On Databricks or Spark</strong>, also check <a href="./databricks-101.html#db101-layout">how the table is clustered</a>, <a href="./pyspark-dataframe-cheatsheet.html#performance-small-files">too many small files</a>, and <a href="./pyspark-dataframe-cheatsheet.html#skew">skew</a> (one task gets most of the rows).</p>
 
 <h2>Use a date range</h2>
 <p class="sql-question">Who was hired in 2020? Write the filter so that an index on the date can help.</p>
