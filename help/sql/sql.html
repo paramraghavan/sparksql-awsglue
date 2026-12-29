@@ -285,6 +285,8 @@
         .expected th, .expected td { padding: 8px 12px; }
         .result-scroll { overflow-x: auto; }
         @media (max-width: 700px) { .slow-table { min-width: 680px; } .plan-lines { min-width: 520px; } }
+        .slow-step td { background: #fff1e6; }
+        .plan-lines td:nth-child(2):not(:last-child) { white-space: nowrap; }
         details { margin: 15px 0 25px; border-left: 3px solid #667eea; padding: 12px 16px; background: #f8fafc; }
         summary { color: #5946a5; font-weight: 600; cursor: pointer; }
 
@@ -391,6 +393,7 @@
     .databricks-note details { margin: 0; padding: 0; border: 0; background: transparent; }
     .databricks-note summary { color: #68321e; }
     .databricks-query { margin: 10px 0; border-left-color: #b84922; }
+    .snowflake-query { margin: 10px 0; border-left-color: #2a8fbd; }
     .databricks-note p code { background: #f5e5d8; color: #5b2b18; font-size: inherit; }
     .databricks-note details:not([open]) .databricks-query,
     .databricks-note .hide-databricks, .databricks-note details[open] .show-databricks { display: none; }
@@ -654,6 +657,8 @@ html:not(.lesson-mode) .lesson-nav { display: none; }
             <button type="button" class="nav-item" data-section="sql-window">Window Functions</button>
             <button type="button" class="nav-item" data-section="sql-slow">Slow Query Checklist</button>
             <button type="button" class="nav-item" data-section="sql-explain">Explain Plan · PostgreSQL</button>
+            <button type="button" class="nav-item" data-section="sql-explain-databricks">Explain Plan · Databricks</button>
+            <button type="button" class="nav-item" data-section="sql-explain-snowflake">Explain Plan · Snowflake</button>
         </div>
 
         <div class="nav-section">
@@ -2874,7 +2879,7 @@ ORDER BY product;</code></pre>
 <tr><td><strong>6.</strong> <code>LIKE '%word'</code> or <code>LIKE '%word%'</code></td><td><code>LIKE 'word%'</code>, if you only need “starts with”</td><td>An ordinary index is sorted from the first letter. Need “contains”? Use text search</td><td><strong>RDBMS:</strong> an index on the text. <strong>Snowflake:</strong> for “contains”, search optimization</td></tr>
 <tr><td><strong>7.</strong> You are guessing</td><td>Read the query plan</td><td>It shows which step reads too much</td><td><strong>RDBMS:</strong> <code>EXPLAIN</code>. <strong>Snowflake, Databricks:</strong> query profile</td></tr>
 </tbody></table></div>
-<p>Then practice with real plans in <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button>. In Databricks and Snowflake, open the <strong>query profile</strong>.</p>
+<p>Then practice with real plans in <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button>, <button type="button" class="index-link" data-section="sql-explain-databricks">Explain Plan · Databricks</button> or <button type="button" class="index-link" data-section="sql-explain-snowflake">Explain Plan · Snowflake</button>. In Databricks and Snowflake, open the <strong>query profile</strong>.</p>
 
 <h2>Still slow? Check 5 more</h2>
 <p>The first seven are mostly about how the query is written. These look at what is around it: indexes, types, the program, and the server.</p>
@@ -2925,7 +2930,7 @@ ORDER BY d.dept_name;</code></pre>
 
 <div class="content-section" id="sql-explain">
 <h1>Explain Plan · PostgreSQL</h1>
-<p>In a hurry? Start with the <button type="button" class="index-link" data-section="sql-slow">slow query checklist</button>.</p>
+<p>In a hurry? Start with the <button type="button" class="index-link" data-section="sql-slow">slow query checklist</button>. Have a slow plan? <a href="#sql-plan-fix">Find the slow step and fix it</a>. Using another database? See <a href="#sql-explain-databricks">Explain Plan · Databricks</a> or <a href="#sql-explain-snowflake">Explain Plan · Snowflake</a>.</p>
 <p>An explain plan shows how the database intends to read, join, sort, and aggregate data. Use it when a query is slow, reads more data than expected, or returns unexpectedly many rows.</p>
 <ol>
     <li>Pick one symptom, such as a wide scan or a join that multiplies rows.</li>
@@ -3020,6 +3025,776 @@ WHERE customer_id = 417;</code></pre>
     <p><a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL EXPLAIN options</a></p>
 </details>
 <p>The examples show plans captured on PostgreSQL 18.7. PostgreSQL can choose different operators or report different estimates, cache counts, and timings depending on data statistics and settings.</p>
+<h2 id="sql-plan-fix">Find the slow step, fix it, and check again</h2>
+<p>Nine real examples. Each one reads the plan line by line, finds the slow step (the <strong>bottleneck</strong>), fixes it, and reads the new plan to make sure the fix worked.</p>
+<ol>
+<li><strong>Run</strong> <code>EXPLAIN ANALYZE</code> on the slow query.</li>
+<li><strong>Read</strong> each line. Which step takes the most time by itself?</li>
+<li><strong>Ask why.</strong> Too many rows read? Too many loops? A wrong guess?</li>
+<li><strong>Fix one thing.</strong></li>
+<li><strong>Run it again.</strong> Is that step gone? Did another step become slow? Are the results the same?</li>
+</ol>
+<div class="note"><strong>How to find the time in one step.</strong> The plan shows <code>actual time=start..end</code> in milliseconds. Two things to know:
+<ul><li>It is the time for <strong>one loop</strong>. Multiply the end time by <code>loops</code>.</li>
+<li>It <strong>includes the steps indented below it</strong>. Subtract them.</li></ul>
+<p>Example: a join ends at 66 ms, and the two steps below it end at 30 ms and 15 ms. The join itself took about 66 - 30 - 15 = 21 ms. The tables below do this for you, in “Time in this step”. The numbers are rounded.</p></div>
+
+<h3 id="fix-list">Which problem do you have?</h3>
+<p><strong>Common.</strong> Start here. You are most likely to meet these:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the plan</th><th scope="col">Usual fix</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><td><a href="#fix-index">1. No index on the filter column</a></td><td><code>Seq Scan</code> with a huge <code>Rows Removed by Filter</code></td><td>Add an index</td><td>17 → 0.06 ms</td></tr>
+<tr><td><a href="#fix-function">2. A function on the column hides the index</a></td><td><code>Seq Scan</code>, and the <code>Filter</code> changes the column: <code>(order_date)::date</code></td><td>Compare the plain column with a range</td><td>29 → 0.14 ms</td></tr>
+<tr><td><a href="#fix-join">3. A join without an index, and a second slow step</a></td><td><code>Seq Scan</code> on a big table under a join, for only a few results</td><td>Index the join column, then check again</td><td>65 → 0.26 ms</td></tr>
+<tr><td><a href="#fix-topn">4. Sorting many rows to show only 10</a></td><td><code>Sort</code> above a big scan, with <code>Limit</code> on top</td><td>An index on the filter column, then the sort column</td><td>31 → 0.02 ms</td></tr>
+<tr><td><a href="#fix-correlated">5. A subquery that runs once for each row</a></td><td><code>SubPlan</code> with a high <code>loops</code> and a scan below it</td><td>Use a join, or add an index</td><td>801 → 27 ms</td></tr>
+<tr><td><a href="#fix-statistics">6. Old statistics lead to a bad plan</a></td><td>Estimated <code>rows=1</code>, but thousands of actual rows</td><td>Run <code>ANALYZE</code></td><td>1,666 → 20 ms</td></tr>
+</tbody></table></div>
+<p><strong>Less common</strong>, but good to know:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the plan</th><th scope="col">Usual fix</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><td><a href="#fix-offset">7. Page 20,001: a large OFFSET</a></td><td><code>Limit</code> returns 20 rows, but the step below it returns 400,020</td><td>Continue after the last id</td><td>33 → 0.01 ms</td></tr>
+<tr><td><a href="#fix-not-in">8. NOT IN with a long list</a></td><td><code>SubPlan</code> with <code>Materialize</code> under a <code>NOT (ANY ...)</code> filter</td><td>Use <code>NOT EXISTS</code></td><td>108 → 27 ms</td></tr>
+<tr><td><a href="#fix-sort-disk">9. A sort on disk, and a fix that didn't help</a></td><td><code>Sort Method: external merge  Disk</code></td><td>Sort fewer rows. More memory may not help</td><td>134 → 41 ms</td></tr>
+</tbody></table></div>
+
+<h3 id="fix-setup">Setup: run this once</h3>
+<p>It makes 20,000 customers, 500,000 orders, and 1,000,000 order items. Run everything in the same PostgreSQL session, because temporary tables disappear when you disconnect. Your times will be different from ours. Look at which step is slow, not at the exact numbers.</p>
+<details><summary>Show PostgreSQL setup</summary>
+<pre class="postgres-query"><code>-- These two settings keep the plans short and easy to read
+SET max_parallel_workers_per_gather = 0;
+SET jit = off;
+
+CREATE TEMPORARY TABLE customers AS
+SELECT n AS customer_id,
+       'Customer ' || n AS name,
+       'City ' || (n % 400) AS city
+FROM generate_series(1, 20000) AS n;
+
+CREATE TEMPORARY TABLE orders AS
+SELECT n AS order_id,
+       1 + (n * 79) % 19000 AS customer_id,
+       (ARRAY['new', 'paid', 'shipped', 'closed'])[1 + n % 4] AS status,
+       TIMESTAMP '2025-01-01' + n * INTERVAL '1 minute' AS order_date,
+       10 + (n * 37) % 500 AS amount
+FROM generate_series(1, 500000) AS n;
+
+CREATE TEMPORARY TABLE order_items AS
+SELECT n AS item_id,
+       1 + n % 500000 AS order_id,
+       'Product ' || (n % 100) AS product,
+       1 + n % 3 AS qty
+FROM generate_series(1, 1000000) AS n;
+
+ALTER TABLE customers ADD PRIMARY KEY (customer_id);
+ALTER TABLE orders ADD PRIMARY KEY (order_id);
+ANALYZE customers;
+ANALYZE orders;
+ANALYZE order_items;</code></pre>
+</details>
+<p>Each example puts things back at the end, so you can do them in any order.</p>
+
+<h2 id="fix-common">Common problems, step by step</h2>
+<h3 id="fix-index" class="fix-title">1. No index on the filter column</h3>
+<p class="sql-question">Show all orders of customer 417.</p>
+<details open><summary>Show the steps: 17 ms → 0.06 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, order_date, amount
+FROM orders
+WHERE customer_id = 417;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Seq Scan on orders (actual time=1.066..17.017 rows=26.00 loops=1)
+  Filter: (customer_id = 417)
+  Rows Removed by Filter: 499974
+Planning Time: 0.079 ms
+Execution Time: 17.026 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr class="slow-step"><td><code>Seq Scan on orders</code></td><td><strong>17 ms</strong><br>slowest step</td><td>It reads the whole table, all 500,000 orders, to return 26.</td></tr>
+<tr><td><code>Filter: (customer_id = 417)</code></td><td></td><td>The check made on every row: is this customer 417?</td></tr>
+<tr><td><code>Rows Removed by Filter: 499974</code></td><td></td><td>It read and threw away 499,974 rows.</td></tr>
+<tr><td><code>Planning Time: 0.079 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 17.026 ms</code></td><td><strong>17 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">PostgreSQL reads 500,000 orders and keeps 26. There is no list that says where the orders of customer 417 are, so it must look at every row.</div>
+<h4>Step 3. Fix it</h4>
+<p>An index is a sorted list that points to the rows.</p>
+<pre class="postgres-query"><code>CREATE INDEX orders_customer_idx ON orders (customer_id);</code></pre>
+<h4>Step 4. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Bitmap Heap Scan on orders (actual time=0.018..0.056 rows=26.00 loops=1)
+  Recheck Cond: (customer_id = 417)
+  Heap Blocks: exact=26
+  -&gt;  Bitmap Index Scan on orders_customer_idx (actual time=0.009..0.009 rows=26.00 loops=1)
+        Index Cond: (customer_id = 417)
+        Index Searches: 1
+Planning Time: 0.085 ms
+Execution Time: 0.063 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Bitmap Heap Scan on orders</code></td><td>0.05 ms</td><td>It goes to the table and gets the 26 rows.</td></tr>
+<tr><td><code>Recheck Cond: (customer_id = 417)</code></td><td></td><td>A safety check, used only when there are too many matches to remember one by one.</td></tr>
+<tr><td><code>Heap Blocks: exact=26</code></td><td></td><td>It visited 26 pages of the table. A page is a small block of rows.</td></tr>
+<tr><td><code>Bitmap Index Scan on orders_customer_idx</code></td><td>0.01 ms</td><td>It finds customer 417 in the index and notes where the 26 rows are. This runs first.</td></tr>
+<tr><td><code>Index Cond: (customer_id = 417)</code></td><td></td><td>What it looks up in the index.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Planning Time: 0.085 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 0.063 ms</code></td><td><strong>0.06 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>17 ms → 0.06 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. <code>Seq Scan</code> is gone, and no rows are thrown away.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. Every step is far below 1 ms.</td></tr>
+<tr><td>Is there a cost?</td><td>Yes, a small one: each new order must also be added to the index.</td></tr>
+</tbody></table></div>
+<p><strong>Put things back</strong> before the next example:</p>
+<pre class="postgres-query"><code>DROP INDEX orders_customer_idx;</code></pre>
+<p>Practice it yourself: <a href="#postgres-explain-lab-2">Lab 2, customer lookup</a>.</p>
+</details>
+
+<h3 id="fix-function" class="fix-title">2. A function on the column hides the index</h3>
+<p class="sql-question">How many orders were made on March 10, 2025, and what is the total? There is already an index on <code>order_date</code>.</p>
+<details><summary>Show the steps: 29 ms → 0.14 ms</summary>
+<p><strong>First, prepare the example:</strong></p>
+<pre class="postgres-query"><code>CREATE INDEX orders_date_idx ON orders (order_date);</code></pre>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT COUNT(*), SUM(amount)
+FROM orders
+WHERE CAST(order_date AS DATE) = DATE '2025-03-10';</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Aggregate (actual time=29.184..29.184 rows=1.00 loops=1)
+  -&gt;  Seq Scan on orders (actual time=6.216..29.125 rows=1440.00 loops=1)
+        Filter: ((order_date)::date = '2025-03-10'::date)
+        Rows Removed by Filter: 498560
+Planning Time: 0.089 ms
+Execution Time: 29.195 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Aggregate</code></td><td>0.06 ms</td><td>It counts the rows and adds the amounts.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders</code></td><td><strong>29 ms</strong><br>slowest step</td><td>It reads all 500,000 orders and keeps 1,440. The index is not used.</td></tr>
+<tr><td><code>Filter: ((order_date)::date = '2025-03-10'::date)</code></td><td></td><td><strong>The clue.</strong> <code>::date</code> shows that every <code>order_date</code> is converted before it is compared.</td></tr>
+<tr><td><code>Rows Removed by Filter: 498560</code></td><td></td><td>It read and threw away 498,560 rows.</td></tr>
+<tr><td><code>Planning Time: 0.089 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 29.195 ms</code></td><td><strong>29 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The index is sorted by <code>order_date</code>, not by <code>CAST(order_date AS DATE)</code>. PostgreSQL can't look up the converted value there, so it converts and checks every row.</div>
+<h4>Step 3. Fix it</h4>
+<p>Leave the column alone. Ask for everything from March 10 up to, but not including, March 11.</p>
+<h4>Step 4. Run the plan again</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT COUNT(*), SUM(amount)
+FROM orders
+WHERE order_date &gt;= DATE '2025-03-10'
+  AND order_date &lt;  DATE '2025-03-11';</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Aggregate (actual time=0.139..0.139 rows=1.00 loops=1)
+  -&gt;  Index Scan using orders_date_idx on orders (actual time=0.017..0.094 rows=1440.00 loops=1)
+        Index Cond: ((order_date &gt;= '2025-03-10'::date) AND (order_date &lt; '2025-03-11'::date))
+        Index Searches: 1
+Planning Time: 0.031 ms
+Execution Time: 0.144 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Aggregate</code></td><td>0.05 ms</td><td>It counts and adds, as before.</td></tr>
+<tr><td><code>Index Scan using orders_date_idx on orders</code></td><td>0.09 ms</td><td>It goes straight to March 10 and reads only 1,440 rows.</td></tr>
+<tr><td><code>Index Cond: ((order_date &gt;= '2025-03-10'::date) AND (order_date &lt; '2025-03-11'::date))</code></td><td></td><td><strong>The good sign.</strong> The dates are now an <code>Index Cond</code>, not a <code>Filter</code>.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Planning Time: 0.031 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 0.144 ms</code></td><td><strong>0.14 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>29 ms → 0.14 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. <code>Index Scan</code> replaced <code>Seq Scan</code>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. All steps are below 1 ms.</td></tr>
+<tr><td>Is there a cost?</td><td>No. The index was already there. Only the query changed.</td></tr>
+</tbody></table></div>
+<p><strong>Put things back</strong> before the next example:</p>
+<pre class="postgres-query"><code>DROP INDEX orders_date_idx;</code></pre>
+<p>Practice it yourself: <a href="#postgres-explain-lab-4">Lab 4, date filter</a>.</p>
+</details>
+
+<h3 id="fix-join" class="fix-title">3. A join without an index, and a second slow step</h3>
+<p class="sql-question">Show the products that customer 417 ordered.</p>
+<details><summary>Show the steps: 65 ms → 17 ms → 0.26 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT o.order_id, i.product, i.qty
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Hash Join (actual time=16.159..65.257 rows=52.00 loops=1)
+  Hash Cond: (i.order_id = o.order_id)
+  -&gt;  Seq Scan on order_items i (actual time=0.008..28.737 rows=1000000.00 loops=1)
+  -&gt;  Hash (actual time=15.575..15.579 rows=26.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 9kB
+        -&gt;  Seq Scan on orders o (actual time=0.561..15.572 rows=26.00 loops=1)
+              Filter: (customer_id = 417)
+              Rows Removed by Filter: 499974
+Planning Time: 0.148 ms
+Execution Time: 65.266 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Join</code></td><td>21 ms</td><td>It checks each of the 1,000,000 items against the lookup table and returns 52.</td></tr>
+<tr><td><code>Hash Cond: (i.order_id = o.order_id)</code></td><td></td><td>How rows are matched: by <code>order_id</code>.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on order_items i</code></td><td><strong>29 ms</strong><br>slowest step</td><td>It reads all 1,000,000 items.</td></tr>
+<tr><td><code>Hash</code></td><td>0.01 ms</td><td>It puts the 26 orders in a lookup table.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 9kB</code></td><td></td><td>The lookup table used 9 kB and stayed in memory (<code>Batches: 1</code>).</td></tr>
+<tr><td><code>Seq Scan on orders o</code></td><td>16 ms</td><td>It reads all 500,000 orders to find 26. This runs first.</td></tr>
+<tr><td><code>Filter: (customer_id = 417)</code></td><td></td><td>The check on every order.</td></tr>
+<tr><td><code>Rows Removed by Filter: 499974</code></td><td></td><td>It read and threw away 499,974 rows.</td></tr>
+<tr><td><code>Planning Time: 0.148 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 65.266 ms</code></td><td><strong>65 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The work on <code>order_items</code> is the biggest part. PostgreSQL reads 1,000,000 items, and the join checks each one, to return 52. Together, those two steps take most of the time.</div>
+<h4>Step 3. Fix it</h4>
+<p>Fix the biggest part first: index the join column of the big table.</p>
+<pre class="postgres-query"><code>CREATE INDEX items_order_idx ON order_items (order_id);</code></pre>
+<h4>Step 4. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Nested Loop (actual time=0.757..16.630 rows=52.00 loops=1)
+  -&gt;  Seq Scan on orders o (actual time=0.751..16.434 rows=26.00 loops=1)
+        Filter: (customer_id = 417)
+        Rows Removed by Filter: 499974
+  -&gt;  Index Scan using items_order_idx on order_items i (actual time=0.005..0.007 rows=2.00 loops=26)
+        Index Cond: (order_id = o.order_id)
+        Index Searches: 26
+Planning Time: 0.168 ms
+Execution Time: 16.639 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Nested Loop</code></td><td>0.01 ms</td><td>For each of the 26 orders, it gets that order's items.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders o</code></td><td><strong>16 ms</strong><br>slowest step</td><td>It still reads all 500,000 orders to find 26.</td></tr>
+<tr><td><code>Filter: (customer_id = 417)</code></td><td></td><td>The check on every order.</td></tr>
+<tr><td><code>Rows Removed by Filter: 499974</code></td><td></td><td>It read and threw away 499,974 rows.</td></tr>
+<tr><td><code>Index Scan using items_order_idx on order_items i</code></td><td>0.18 ms</td><td>It runs 26 times (<code>loops=26</code>), once for each order. Each time it finds 2 items.</td></tr>
+<tr><td><code>Index Cond: (order_id = o.order_id)</code></td><td></td><td>It looks up one <code>order_id</code> at a time.</td></tr>
+<tr><td><code>Index Searches: 26</code></td><td></td><td>It went into the index 26 times.</td></tr>
+<tr><td><code>Planning Time: 0.168 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 16.639 ms</code></td><td><strong>17 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Find the slow step</h4>
+<div class="note"><strong>The first problem is solved, but the query isn't finished.</strong> The slowest step is now <code>Seq Scan on orders</code>. It is not a new problem: it was there before, behind the bigger one.</div>
+<h4>Step 6. Fix it</h4>
+<p>The same fix as in scenario 1.</p>
+<pre class="postgres-query"><code>CREATE INDEX orders_customer_idx ON orders (customer_id);</code></pre>
+<h4>Step 7. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Nested Loop (actual time=0.023..0.249 rows=52.00 loops=1)
+  -&gt;  Bitmap Heap Scan on orders o (actual time=0.017..0.058 rows=26.00 loops=1)
+        Recheck Cond: (customer_id = 417)
+        Heap Blocks: exact=26
+        -&gt;  Bitmap Index Scan on orders_customer_idx (actual time=0.009..0.009 rows=26.00 loops=1)
+              Index Cond: (customer_id = 417)
+              Index Searches: 1
+  -&gt;  Index Scan using items_order_idx on order_items i (actual time=0.005..0.007 rows=2.00 loops=26)
+        Index Cond: (order_id = o.order_id)
+        Index Searches: 26
+Planning Time: 0.153 ms
+Execution Time: 0.257 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Nested Loop</code></td><td>0.01 ms</td><td>For each of the 26 orders, it gets that order's items.</td></tr>
+<tr><td><code>Bitmap Heap Scan on orders o</code></td><td>0.05 ms</td><td>It gets the 26 orders from the table.</td></tr>
+<tr><td><code>Recheck Cond: (customer_id = 417)</code></td><td></td><td>A safety check, used only when there are too many matches to remember one by one.</td></tr>
+<tr><td><code>Heap Blocks: exact=26</code></td><td></td><td>It visited 26 pages of the table. A page is a small block of rows.</td></tr>
+<tr><td><code>Bitmap Index Scan on orders_customer_idx</code></td><td>0.01 ms</td><td>It finds customer 417 in the index.</td></tr>
+<tr><td><code>Index Cond: (customer_id = 417)</code></td><td></td><td>It looks up the customer.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Index Scan using items_order_idx on order_items i</code></td><td>0.18 ms</td><td>As before: 26 quick lookups.</td></tr>
+<tr><td><code>Index Cond: (order_id = o.order_id)</code></td><td></td><td>It looks up one <code>order_id</code> at a time.</td></tr>
+<tr><td><code>Index Searches: 26</code></td><td></td><td>It went into the index 26 times.</td></tr>
+<tr><td><code>Planning Time: 0.153 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 0.257 ms</code></td><td><strong>0.26 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 8. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>65 ms → 17 ms → 0.26 ms</strong></td></tr>
+<tr><td>Are both slow steps gone?</td><td>Yes. There is no <code>Seq Scan</code> left.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. <code>loops=26</code> looks like more work, but each lookup takes about 0.007 ms.</td></tr>
+<tr><td>What did we learn?</td><td>Read the plan again after every fix. The next slow step may have been hiding behind the first.</td></tr>
+</tbody></table></div>
+<p><strong>Put things back</strong> before the next example:</p>
+<pre class="postgres-query"><code>DROP INDEX items_order_idx, orders_customer_idx;</code></pre>
+<p>Practice it yourself: <a href="#postgres-explain-lab-8">Lab 8, order lines</a>.</p>
+</details>
+
+<h3 id="fix-topn" class="fix-title">4. Sorting many rows to show only 10</h3>
+<p class="sql-question">Show the 10 newest shipped orders.</p>
+<details><summary>Show the steps: 31 ms → 0.02 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, order_date, amount
+FROM orders
+WHERE status = 'shipped'
+ORDER BY order_date DESC
+LIMIT 10;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Limit (actual time=30.892..30.893 rows=10.00 loops=1)
+  -&gt;  Sort (actual time=30.892..30.892 rows=10.00 loops=1)
+        Sort Key: order_date DESC
+        Sort Method: top-N heapsort  Memory: 26kB
+        -&gt;  Seq Scan on orders (actual time=0.005..23.388 rows=125000.00 loops=1)
+              Filter: (status = 'shipped'::text)
+              Rows Removed by Filter: 375000
+Planning Time: 0.046 ms
+Execution Time: 30.897 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Limit</code></td><td>almost 0</td><td>It returns the first 10 rows.</td></tr>
+<tr><td><code>Sort</code></td><td>7.5 ms</td><td>It must see all 125,000 shipped orders to know which 10 are the newest.</td></tr>
+<tr><td><code>Sort Key: order_date DESC</code></td><td></td><td>Sorted by date, newest first.</td></tr>
+<tr><td><code>Sort Method: top-N heapsort  Memory: 26kB</code></td><td></td><td>It keeps only the best 10 while it reads, so it needs little memory.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders</code></td><td><strong>23 ms</strong><br>slowest step</td><td>It reads all 500,000 orders and keeps 125,000 shipped ones.</td></tr>
+<tr><td><code>Filter: (status = 'shipped'::text)</code></td><td></td><td>The check on every order.</td></tr>
+<tr><td><code>Rows Removed by Filter: 375000</code></td><td></td><td>It read and threw away 375,000 rows.</td></tr>
+<tr><td><code>Planning Time: 0.046 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 30.897 ms</code></td><td><strong>31 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The scan takes most of the time, and the sort takes the rest. PostgreSQL prepares 125,000 rows to show 10.</div>
+<h4>Step 3. Fix it</h4>
+<p>Put the filter column first, then the sort column. Inside “shipped”, the index is then already sorted by date.</p>
+<pre class="postgres-query"><code>CREATE INDEX orders_status_date_idx
+ON orders (status, order_date DESC);</code></pre>
+<h4>Step 4. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Limit (actual time=0.014..0.015 rows=10.00 loops=1)
+  -&gt;  Index Scan using orders_status_date_idx on orders (actual time=0.013..0.014 rows=10.00 loops=1)
+        Index Cond: (status = 'shipped'::text)
+        Index Searches: 1
+Planning Time: 0.117 ms
+Execution Time: 0.022 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Limit</code></td><td>almost 0</td><td>It stops after 10 rows.</td></tr>
+<tr><td><code>Index Scan using orders_status_date_idx on orders</code></td><td>0.01 ms</td><td>It goes to “shipped” and reads the first 10 entries. They are already the newest.</td></tr>
+<tr><td><code>Index Cond: (status = 'shipped'::text)</code></td><td></td><td>It looks up the status.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Planning Time: 0.117 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 0.022 ms</code></td><td><strong>0.02 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>31 ms → 0.02 ms</strong></td></tr>
+<tr><td>Are the slow steps gone?</td><td>Yes, both. There is no <code>Seq Scan</code> and no <code>Sort</code>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. Only 10 rows are read.</td></tr>
+<tr><td>Is there a cost?</td><td>One more index to keep up to date. A separate index on only <code>status</code> would not remove the sort.</td></tr>
+</tbody></table></div>
+<p><strong>Put things back</strong> before the next example:</p>
+<pre class="postgres-query"><code>DROP INDEX orders_status_date_idx;</code></pre>
+<p>Practice it yourself: <a href="#postgres-explain-lab-3">Lab 3, latest events</a>.</p>
+</details>
+
+<h3 id="fix-correlated" class="fix-title">5. A subquery that runs once for each row</h3>
+<p class="sql-question">For each customer in City 7, show the date of their last order.</p>
+<details><summary>Show the steps: 801 ms → 27 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT c.name,
+  (SELECT MAX(o.order_date)
+   FROM orders o
+   WHERE o.customer_id = c.customer_id) AS last_order
+FROM customers c
+WHERE c.city = 'City 7';</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Seq Scan on customers c (actual time=17.061..801.177 rows=50.00 loops=1)
+  Filter: (city = 'City 7'::text)
+  Rows Removed by Filter: 19950
+  SubPlan 1
+    -&gt;  Aggregate (actual time=16.000..16.000 rows=1.00 loops=50)
+          -&gt;  Seq Scan on orders o (actual time=1.062..15.997 rows=25.26 loops=50)
+                Filter: (customer_id = c.customer_id)
+                Rows Removed by Filter: 499975
+Planning Time: 0.077 ms
+Execution Time: 801.189 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Seq Scan on customers c</code></td><td>1.2 ms</td><td>It reads 20,000 customers and keeps 50. Its total time includes the subquery.</td></tr>
+<tr><td><code>Filter: (city = 'City 7'::text)</code></td><td></td><td>Only City 7.</td></tr>
+<tr><td><code>Rows Removed by Filter: 19950</code></td><td></td><td>It read and threw away 19,950 rows.</td></tr>
+<tr><td><code>SubPlan 1</code></td><td></td><td>The subquery. It needs <code>c.customer_id</code>, so it runs again for each customer.</td></tr>
+<tr><td><code>Aggregate</code></td><td>0.15 ms</td><td>It finds the newest date. <code>loops=50</code>: once for each customer.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders o</code></td><td><strong>800 ms</strong><br>slowest step</td><td><strong>It reads all 500,000 orders, 50 times.</strong> That is 25 million rows.</td></tr>
+<tr><td><code>Filter: (customer_id = c.customer_id)</code></td><td></td><td>It keeps one customer's orders, about 25 each time.</td></tr>
+<tr><td><code>Rows Removed by Filter: 499975</code></td><td></td><td>It read and threw away 499,975 rows.</td></tr>
+<tr><td><code>Planning Time: 0.077 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 801.189 ms</code></td><td><strong>801 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">One scan of <code>orders</code> takes about 16 ms. That looks fine, until you multiply it by <code>loops=50</code>.</div>
+<h4>Step 3. Fix it</h4>
+<p>Read <code>orders</code> once: join first, then group by customer. <code>LEFT JOIN</code> keeps customers with no orders.</p>
+<h4>Step 4. Run the plan again</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT c.name, MAX(o.order_date) AS last_order
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE c.city = 'City 7'
+GROUP BY c.customer_id, c.name;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>GroupAggregate (actual time=26.711..26.789 rows=50.00 loops=1)
+  Group Key: c.customer_id
+  -&gt;  Sort (actual time=26.706..26.732 rows=1265.00 loops=1)
+        Sort Key: c.customer_id
+        Sort Method: quicksort  Memory: 108kB
+        -&gt;  Hash Right Join (actual time=1.065..26.598 rows=1265.00 loops=1)
+              Hash Cond: (o.customer_id = c.customer_id)
+              -&gt;  Seq Scan on orders o (actual time=0.009..14.713 rows=500000.00 loops=1)
+              -&gt;  Hash (actual time=1.016..1.016 rows=50.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                    -&gt;  Seq Scan on customers c (actual time=0.007..1.005 rows=50.00 loops=1)
+                          Filter: (city = 'City 7'::text)
+                          Rows Removed by Filter: 19950
+Planning Time: 0.095 ms
+Execution Time: 26.804 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>GroupAggregate</code></td><td>0.06 ms</td><td>It makes one row for each customer, with the newest date.</td></tr>
+<tr><td><code>Group Key: c.customer_id</code></td><td></td><td>One group for each customer.</td></tr>
+<tr><td><code>Sort</code></td><td>0.13 ms</td><td>It puts the rows of each customer together.</td></tr>
+<tr><td><code>Sort Key: c.customer_id</code></td><td></td><td>Sorted by customer.</td></tr>
+<tr><td><code>Sort Method: quicksort  Memory: 108kB</code></td><td></td><td>A small sort, in memory.</td></tr>
+<tr><td><code>Hash Right Join</code></td><td>11 ms</td><td>It checks each order against the 50 customers.</td></tr>
+<tr><td><code>Hash Cond: (o.customer_id = c.customer_id)</code></td><td></td><td>How rows are matched: by <code>customer_id</code>.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders o</code></td><td><strong>15 ms</strong><br>longest now</td><td>It reads all 500,000 orders, but only <strong>once</strong>.</td></tr>
+<tr><td><code>Hash</code></td><td>0.01 ms</td><td>It puts the 50 customers in a lookup table.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 11kB</code></td><td></td><td>The lookup table used 11 kB and stayed in memory (<code>Batches: 1</code>).</td></tr>
+<tr><td><code>Seq Scan on customers c</code></td><td>1.0 ms</td><td>It reads the customers and keeps City 7. This runs first.</td></tr>
+<tr><td><code>Filter: (city = 'City 7'::text)</code></td><td></td><td>Only City 7.</td></tr>
+<tr><td><code>Rows Removed by Filter: 19950</code></td><td></td><td>It read and threw away 19,950 rows.</td></tr>
+<tr><td><code>Planning Time: 0.095 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 26.804 ms</code></td><td><strong>27 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>801 ms → 27 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. <code>SubPlan</code> is gone, and <code>orders</code> is read once, not 50 times.</td></tr>
+<tr><td>Is there a new slow step?</td><td>There are new steps, <code>Hash Right Join</code> and <code>Sort</code>. The sort is tiny. The join and the scan of <code>orders</code> are now the longest steps, but they are far smaller than before.</td></tr>
+<tr><td>Can it be faster?</td><td>Yes. With an index on <code>orders (customer_id)</code>, the first query took about 3.9 ms and the join about 3.4 ms. For a few customers, the index alone fixes it. For all customers, the join is the safer choice.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="fix-statistics" class="fix-title">6. Old statistics lead to a bad plan</h3>
+<p class="sql-question">8,000 returned orders were just loaded. Show the refund for each one.</p>
+<details><summary>Show the steps: 1,666 ms → 20 ms</summary>
+<p><strong>First, prepare the example:</strong></p>
+<pre class="postgres-query"><code>CREATE TEMPORARY TABLE refunds AS
+SELECT 500000 + n AS order_id, n % 50 AS refund
+FROM generate_series(1, 5000) AS n;
+ANALYZE refunds;
+
+-- "returned" is a new status. PostgreSQL has not counted it yet.
+INSERT INTO orders
+SELECT n, 1 + n % 19000, 'returned',
+       TIMESTAMP '2025-12-15' + n * INTERVAL '1 second', 100
+FROM generate_series(500001, 508000) AS n;</code></pre>
+<p>This time we leave out <code>COSTS OFF</code>, because we need the estimates. The first <code>rows=</code> on a line is the <strong>guess</strong>. The second one, after <code>actual</code>, is what <strong>really happened</strong>.</p>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, BUFFERS OFF)
+SELECT o.order_id, r.refund
+FROM orders o
+JOIN refunds r ON r.order_id = o.order_id
+WHERE o.status = 'returned';</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Nested Loop  (cost=0.00..10283.62 rows=1 width=8) (actual time=18.964..1666.347 rows=5000.00 loops=1)
+  Join Filter: (o.order_id = r.order_id)
+  Rows Removed by Join Filter: 39995000
+  -&gt;  Seq Scan on orders o  (cost=0.00..10139.12 rows=1 width=4) (actual time=18.952..20.126 rows=8000.00 loops=1)
+        Filter: (status = 'returned'::text)
+        Rows Removed by Filter: 500000
+  -&gt;  Seq Scan on refunds r  (cost=0.00..82.00 rows=5000 width=8) (actual time=0.001..0.107 rows=5000.00 loops=8000)
+Planning Time: 0.089 ms
+Execution Time: 1666.444 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Nested Loop</code></td><td>790 ms</td><td>For each returned order, it goes through the refunds. It compares 40 million pairs.</td></tr>
+<tr><td><code>Join Filter: (o.order_id = r.order_id)</code></td><td></td><td>How rows are matched. It is a <code>Filter</code>, not an index lookup, so every pair is compared.</td></tr>
+<tr><td><code>Rows Removed by Join Filter: 39995000</code></td><td></td><td>Almost 40 million pairs did not match.</td></tr>
+<tr><td><code>Seq Scan on orders o</code></td><td>20 ms</td><td><strong>The cause.</strong> PostgreSQL guessed 1 returned order. There were 8,000.</td></tr>
+<tr><td><code>Filter: (status = 'returned'::text)</code></td><td></td><td>Only returned orders.</td></tr>
+<tr><td><code>Rows Removed by Filter: 500000</code></td><td></td><td>It read and threw away 500,000 rows.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on refunds r</code></td><td><strong>856 ms</strong><br>slowest step</td><td>It reads all 5,000 refunds, 8,000 times.</td></tr>
+<tr><td><code>Planning Time: 0.089 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 1666.444 ms</code></td><td><strong>1,666 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The join and the repeated scan of <code>refunds</code> take almost all the time. But the <strong>cause</strong> is the wrong guess. For 1 order, reading <code>refunds</code> once is a good plan. For 8,000 orders, it is a terrible one.</div>
+<h4>Step 3. Fix it</h4>
+<p>Let PostgreSQL look at the data again. The query stays the same.</p>
+<pre class="postgres-query"><code>ANALYZE orders;</code></pre>
+<h4>Step 4. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Hash Join  (cost=144.50..10304.56 rows=82 width=8) (actual time=19.635..20.395 rows=5000.00 loops=1)
+  Hash Cond: (o.order_id = r.order_id)
+  -&gt;  Seq Scan on orders o  (cost=0.00..10128.00 rows=8331 width=4) (actual time=19.183..19.501 rows=8000.00 loops=1)
+        Filter: (status = 'returned'::text)
+        Rows Removed by Filter: 500000
+  -&gt;  Hash  (cost=82.00..82.00 rows=5000 width=8) (actual time=0.425..0.425 rows=5000.00 loops=1)
+        Buckets: 8192  Batches: 1  Memory Usage: 260kB
+        -&gt;  Seq Scan on refunds r  (cost=0.00..82.00 rows=5000 width=8) (actual time=0.012..0.191 rows=5000.00 loops=1)
+Planning Time: 0.163 ms
+Execution Time: 20.488 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Join</code></td><td>0.47 ms</td><td>It looks up each returned order in the lookup table: 8,000 quick checks.</td></tr>
+<tr><td><code>Hash Cond: (o.order_id = r.order_id)</code></td><td></td><td>How rows are matched: by <code>order_id</code>.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders o</code></td><td><strong>20 ms</strong><br>longest now</td><td>The guess is now close to the real 8,000.</td></tr>
+<tr><td><code>Filter: (status = 'returned'::text)</code></td><td></td><td>Only returned orders.</td></tr>
+<tr><td><code>Rows Removed by Filter: 500000</code></td><td></td><td>It read and threw away 500,000 rows.</td></tr>
+<tr><td><code>Hash</code></td><td>0.23 ms</td><td>It puts the 5,000 refunds in a lookup table.</td></tr>
+<tr><td><code>Buckets: 8192  Batches: 1  Memory Usage: 260kB</code></td><td></td><td>The lookup table used 260 kB and stayed in memory (<code>Batches: 1</code>).</td></tr>
+<tr><td><code>Seq Scan on refunds r</code></td><td>0.19 ms</td><td>It reads the refunds <strong>once</strong>.</td></tr>
+<tr><td><code>Planning Time: 0.163 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 20.488 ms</code></td><td><strong>20 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>1,666 ms → 20 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. A better guess gave a better plan: <code>Hash Join</code> instead of <code>Nested Loop</code>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scan of <code>orders</code> is now the longest, but it took the same time before. If you run this often, an index on <code>status</code> can help.</td></tr>
+<tr><td>Does PostgreSQL do this by itself?</td><td>Usually, yes. Autovacuum runs <code>ANALYZE</code> in the background, but not right away. After a big load, run it yourself. It never does this for temporary tables, like the ones here.</td></tr>
+</tbody></table></div>
+<p><strong>Put things back</strong> before the next example:</p>
+<pre class="postgres-query"><code>DELETE FROM orders WHERE order_id &gt; 500000;
+ANALYZE orders;
+DROP TABLE refunds;</code></pre>
+<p>Practice it yourself: <a href="#postgres-explain-lab-9">Lab 9, estimates</a>.</p>
+</details>
+
+<h2 id="fix-less-common">Less common problems, step by step</h2>
+<h3 id="fix-offset" class="fix-title">7. Page 20,001: a large OFFSET</h3>
+<p class="sql-question">Show 20 orders per page. The user is far down the list.</p>
+<details><summary>Show the steps: 33 ms → 0.01 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, order_date, amount
+FROM orders
+ORDER BY order_id
+LIMIT 20 OFFSET 400000;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Limit (actual time=33.232..33.234 rows=20.00 loops=1)
+  -&gt;  Index Scan using orders_pkey on orders (actual time=0.014..27.206 rows=400020.00 loops=1)
+        Index Searches: 1
+Planning Time: 0.092 ms
+Execution Time: 33.242 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Limit</code></td><td>6.0 ms</td><td>It throws away the first 400,000 rows and returns 20.</td></tr>
+<tr class="slow-step"><td><code>Index Scan using orders_pkey on orders</code></td><td><strong>27 ms</strong><br>slowest step</td><td><strong>The clue.</strong> It reads 400,020 rows to show 20. The index gives the right order, but it can't skip ahead.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Planning Time: 0.092 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 33.242 ms</code></td><td><strong>33 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note"><code>OFFSET</code> doesn't jump. It reads all the earlier rows and throws them away. So each page is slower than the one before.</div>
+<h4>Step 3. Fix it</h4>
+<p>Remember the last <code>order_id</code> on the previous page, and continue after it. This is called <strong>keyset pagination</strong>.</p>
+<h4>Step 4. Run the plan again</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, order_date, amount
+FROM orders
+WHERE order_id &gt; 400000  -- last id on the previous page
+ORDER BY order_id
+LIMIT 20;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Limit (actual time=0.010..0.011 rows=20.00 loops=1)
+  -&gt;  Index Scan using orders_pkey on orders (actual time=0.010..0.011 rows=20.00 loops=1)
+        Index Cond: (order_id &gt; 400000)
+        Index Searches: 1
+Planning Time: 0.023 ms
+Execution Time: 0.015 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Limit</code></td><td>almost 0</td><td>It stops after 20 rows.</td></tr>
+<tr><td><code>Index Scan using orders_pkey on orders</code></td><td>0.01 ms</td><td>It jumps to 400,000 and reads only 20 rows.</td></tr>
+<tr><td><code>Index Cond: (order_id &gt; 400000)</code></td><td></td><td>Where to start in the index.</td></tr>
+<tr><td><code>Index Searches: 1</code></td><td></td><td>It went into the index once.</td></tr>
+<tr><td><code>Planning Time: 0.023 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 0.015 ms</code></td><td><strong>0.01 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>33 ms → 0.01 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. The scan reads 20 rows, not 400,020.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No, and page 20,001 is now as fast as page 1.</td></tr>
+<tr><td>Is there a cost?</td><td>Yes. You can go to the next page, but not jump straight to page 500.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="fix-not-in" class="fix-title">8. NOT IN with a long list</h3>
+<p class="sql-question">Which customers in City 7 have never ordered?</p>
+<details><summary>Show the steps: 108 ms → 27 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND c.customer_id NOT IN (SELECT o.customer_id FROM orders o);</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Seq Scan on customers c (actual time=84.443..107.492 rows=2.00 loops=1)
+  Filter: ((city = 'City 7'::text) AND (NOT (ANY (customer_id = (SubPlan 1).col1))))
+  Rows Removed by Filter: 19998
+  SubPlan 1
+    -&gt;  Materialize (actual time=0.000..1.541 rows=29205.44 loops=50)
+          Storage: Disk  Maximum Storage: 6836kB
+          -&gt;  Seq Scan on orders o (actual time=0.006..18.050 rows=500000.00 loops=1)
+Planning Time: 0.028 ms
+Execution Time: 108.404 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Seq Scan on customers c</code></td><td>30 ms</td><td>It reads the customers, keeps City 7, and compares each one with the list.</td></tr>
+<tr><td><code>Filter: ((city = 'City 7'::text) AND (NOT (ANY (customer_id = (SubPlan 1).col1))))</code></td><td></td><td><code>NOT (ANY ...)</code> is how PostgreSQL shows <code>NOT IN</code>.</td></tr>
+<tr><td><code>Rows Removed by Filter: 19998</code></td><td></td><td>It read and threw away 19,998 rows.</td></tr>
+<tr><td><code>SubPlan 1</code></td><td></td><td>The subquery that makes the list.</td></tr>
+<tr class="slow-step"><td><code>Materialize</code></td><td><strong>59 ms</strong><br>slowest step</td><td>It saves the list and reads it again for each of the 50 customers.</td></tr>
+<tr><td><code>Storage: Disk  Maximum Storage: 6836kB</code></td><td></td><td>The list was too big for memory, so it was saved on disk.</td></tr>
+<tr><td><code>Seq Scan on orders o</code></td><td>18 ms</td><td>It reads the 500,000 orders once, to make the list.</td></tr>
+<tr><td><code>Planning Time: 0.028 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 108.404 ms</code></td><td><strong>108 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">For each customer, PostgreSQL goes through the saved list from the start until it finds a match. A customer with no orders is compared with all 500,000 entries. With 50 customers this is slow. With 20,000 it is much worse.</div>
+<h4>Step 3. Fix it</h4>
+<p>Ask “is there no order?” instead of “is it not in this list?”.</p>
+<h4>Step 4. Run the plan again</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o
+    WHERE o.customer_id = c.customer_id
+  );</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Hash Right Anti Join (actual time=26.663..26.665 rows=2.00 loops=1)
+  Hash Cond: (o.customer_id = c.customer_id)
+  -&gt;  Seq Scan on orders o (actual time=0.008..15.027 rows=500000.00 loops=1)
+  -&gt;  Hash (actual time=1.039..1.039 rows=50.00 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 10kB
+        -&gt;  Seq Scan on customers c (actual time=0.006..1.037 rows=50.00 loops=1)
+              Filter: (city = 'City 7'::text)
+              Rows Removed by Filter: 19950
+Planning Time: 0.083 ms
+Execution Time: 26.718 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Hash Right Anti Join</code></td><td>11 ms</td><td><strong>Anti join</strong> keeps the customers with no match. Each order is one quick lookup.</td></tr>
+<tr><td><code>Hash Cond: (o.customer_id = c.customer_id)</code></td><td></td><td>How rows are matched: by <code>customer_id</code>.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders o</code></td><td><strong>15 ms</strong><br>longest now</td><td>It reads the orders once, as before.</td></tr>
+<tr><td><code>Hash</code></td><td>almost 0</td><td>It puts the 50 customers in a lookup table.</td></tr>
+<tr><td><code>Buckets: 1024  Batches: 1  Memory Usage: 10kB</code></td><td></td><td>The lookup table used 10 kB and stayed in memory (<code>Batches: 1</code>).</td></tr>
+<tr><td><code>Seq Scan on customers c</code></td><td>1.0 ms</td><td>It reads the customers and keeps City 7.</td></tr>
+<tr><td><code>Filter: (city = 'City 7'::text)</code></td><td></td><td>Only City 7.</td></tr>
+<tr><td><code>Rows Removed by Filter: 19950</code></td><td></td><td>It read and threw away 19,950 rows.</td></tr>
+<tr><td><code>Planning Time: 0.083 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 26.718 ms</code></td><td><strong>27 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>108 ms → 27 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. <code>Materialize</code> and the list on disk are gone.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scan of <code>orders</code> is now one of the longest steps, but it was there before. With an index on <code>orders (customer_id)</code>, this query took about 1.7 ms.</td></tr>
+<tr><td>Anything else?</td><td>Yes. <code>NOT EXISTS</code> is also safer: if the list has a <code>NULL</code>, <code>NOT IN</code> returns no rows at all.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="fix-sort-disk" class="fix-title">9. A sort on disk, and a fix that didn't help</h3>
+<p class="sql-question">Show orders from the smallest amount to the largest.</p>
+<details><summary>Show the steps: 134 ms → 139 ms → 41 ms</summary>
+<h4>Step 1. Run the plan</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Sort (actual time=108.608..125.642 rows=500000.00 loops=1)
+  Sort Key: amount, order_id
+  Sort Method: external merge  Disk: 10800kB
+  -&gt;  Seq Scan on orders (actual time=0.010..23.360 rows=500000.00 loops=1)
+Planning Time: 0.040 ms
+Execution Time: 133.614 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr class="slow-step"><td><code>Sort</code></td><td><strong>102 ms</strong><br>slowest step</td><td>It sorts all 500,000 orders.</td></tr>
+<tr><td><code>Sort Key: amount, order_id</code></td><td></td><td>Sorted by amount, then by id.</td></tr>
+<tr><td><code>Sort Method: external merge  Disk: 10800kB</code></td><td></td><td><strong>The clue.</strong> The rows didn't fit in memory, so PostgreSQL used about 11 MB on disk.</td></tr>
+<tr><td><code>Seq Scan on orders</code></td><td>23 ms</td><td>It reads all the orders. There is no filter, so this is right.</td></tr>
+<tr><td><code>Planning Time: 0.040 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 133.614 ms</code></td><td><strong>134 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The sort is the slow step, and it uses the disk. The usual advice is “give it more memory”. Let's test that.</div>
+<h4>Step 3. Fix it</h4>
+<p><code>work_mem</code> is the memory one step can use.</p>
+<pre class="postgres-query"><code>SET work_mem = '64MB';</code></pre>
+<h4>Step 4. Run the plan again</h4>
+<p>Run the same <code>EXPLAIN</code> command again.</p>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Sort (actual time=121.492..131.205 rows=500000.00 loops=1)
+  Sort Key: amount, order_id
+  Sort Method: quicksort  Memory: 27914kB
+  -&gt;  Seq Scan on orders (actual time=0.011..22.808 rows=500000.00 loops=1)
+Planning Time: 0.030 ms
+Execution Time: 139.364 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr class="slow-step"><td><code>Sort</code></td><td><strong>108 ms</strong><br>slowest step</td><td>It still sorts all 500,000 orders.</td></tr>
+<tr><td><code>Sort Key: amount, order_id</code></td><td></td><td>As before.</td></tr>
+<tr><td><code>Sort Method: quicksort  Memory: 27914kB</code></td><td></td><td>Now it sorts in memory, with no disk.</td></tr>
+<tr><td><code>Seq Scan on orders</code></td><td>23 ms</td><td>As before.</td></tr>
+<tr><td><code>Planning Time: 0.030 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 139.364 ms</code></td><td><strong>139 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 5. Find the slow step</h4>
+<div class="note"><strong>The disk is gone, but the query is not faster.</strong> Sorting 500,000 rows is still the slow step. This computer has a fast disk, so the disk was never the real problem. On a server with a slow or busy disk, more memory can help. The sign in the plan changed, but the time did not, so this fix failed here.</div>
+<h4>Step 6. Fix it</h4>
+<p>Put the memory back, and ask a better question: does anyone read 500,000 rows? Show the first 100.</p>
+<pre class="postgres-query"><code>RESET work_mem;</code></pre>
+<h4>Step 7. Run the plan again</h4>
+<pre class="postgres-query"><code>EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF)
+SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id
+LIMIT 100;</code></pre>
+<p><strong>The output:</strong></p>
+<pre class="plan-output"><code>Limit (actual time=41.231..41.236 rows=100.00 loops=1)
+  -&gt;  Sort (actual time=41.231..41.233 rows=100.00 loops=1)
+        Sort Key: amount, order_id
+        Sort Method: top-N heapsort  Memory: 31kB
+        -&gt;  Seq Scan on orders (actual time=0.013..22.285 rows=500000.00 loops=1)
+Planning Time: 0.027 ms
+Execution Time: 41.244 ms</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">Time in this step</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Limit</code></td><td>almost 0</td><td>It returns 100 rows.</td></tr>
+<tr><td><code>Sort</code></td><td>19 ms</td><td>It keeps only the best 100 while it reads.</td></tr>
+<tr><td><code>Sort Key: amount, order_id</code></td><td></td><td>As before.</td></tr>
+<tr><td><code>Sort Method: top-N heapsort  Memory: 31kB</code></td><td></td><td><code>top-N</code> means it only remembers the best 100 rows. That needs very little memory.</td></tr>
+<tr class="slow-step"><td><code>Seq Scan on orders</code></td><td><strong>22 ms</strong><br>longest now</td><td>It still reads all the orders.</td></tr>
+<tr><td><code>Planning Time: 0.027 ms</code></td><td></td><td>Time to choose this plan.</td></tr>
+<tr><td><code>Execution Time: 41.244 ms</code></td><td><strong>41 ms</strong></td><td><strong>The total time.</strong></td></tr>
+</tbody></table></div>
+<h4>Step 8. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time</td><td><strong>134 ms → 139 ms → 41 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. The sort is much shorter, and it uses no disk.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scan is now the longest step, but it was there before. With an index on <code>(amount, order_id)</code>, this query took about 0.26 ms, because it needs no scan and no sort.</td></tr>
+<tr><td>What did we learn?</td><td>Compare the <strong>time</strong>, not only the words in the plan. Also, <code>work_mem</code> is for each sort in each connection. A large value for everyone can use up the server's memory.</td></tr>
+</tbody></table></div>
+<p>Practice it yourself: <a href="#postgres-explain-lab-12">Lab 12, sort on disk</a>.</p>
+</details>
+
 <h2 id="sql-plan-subquery-guide">Explain plans for subqueries and recursive queries</h2>
 <p>Five short plans, each next to its query. The question is always the same: how many times did the subquery run?</p>
 <div class="result-scroll"><table><thead><tr><th scope="col">Query</th><th scope="col">Look for</th><th scope="col">It runs</th></tr></thead><tbody>
@@ -3769,7 +4544,677 @@ Execution Time: 12.343 ms</code></pre>
 </details>
 </article>
 
-<h2>Databricks SQL</h2>
+</div>
+<div class="content-section" id="sql-explain-databricks">
+<h1>Explain Plan · Databricks</h1>
+<p>These are the same nine problems as on the <a href="#sql-plan-fix">PostgreSQL page</a>. Some need a different fix here, and two are already solved for you. New to Databricks plans? Read the <a href="#dbx-plan-basics">basics</a> first.</p>
+
+<h2 id="dbx-plan-fix">Find the slow step on Databricks, fix it, and check again</h2>
+<div class="note"><strong>What is different from PostgreSQL?</strong>
+<ul><li><strong>No ordinary indexes.</strong> Databricks saves time by <strong>skipping files</strong>. It knows the smallest and largest value of a column in each file.</li>
+<li><strong>Many workers share the job.</strong> Moving rows between them, called a <strong>shuffle</strong>, is often the slow part. In the plan it is <code>Exchange</code>.</li>
+<li><strong>The plan can change while the query runs.</strong> This is <strong>AQE</strong>, adaptive query execution.</li></ul></div>
+<ol>
+<li><strong>Run the query.</strong> Below the result, click the time, then <strong>See query profile</strong>. It shows the time, rows, and files for each step.</li>
+<li><strong>Look for three things:</strong> a scan that reads many files for few rows, a big <code>Exchange</code>, and a big <code>BroadcastExchange</code>.</li>
+<li><strong>Fix one thing.</strong></li>
+<li><strong>Run it again</strong> and compare the files, the rows, and the MB moved. Are the results the same?</li>
+</ol>
+<p><code>EXPLAIN FORMATTED</code> shows the plan <em>before</em> the query runs. The query profile shows what <em>really</em> happened. Use the profile to find the slow step.</p>
+
+<h3 id="dbx-fix-list">Which problem do you have on Databricks?</h3>
+<p><strong>Common.</strong> Start here:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the plan</th><th scope="col">Usual fix</th><th scope="col">Same fix as PostgreSQL?</th><th scope="col">Time in our test</th></tr></thead><tbody>
+<tr><td><a href="#dbx-fix-scan">1. Every file is read to find a few rows</a></td><td><code>FileScan</code> reads all files, and the <code>Filter</code> keeps very few rows</td><td>Cluster the table by that column</td><td>No. Databricks has no ordinary indexes. Clustering does this job</td><td>131 → 67 ms</td></tr>
+<tr><td><a href="#dbx-fix-function">2. A function on the column stops file skipping</a></td><td>The <code>Filter</code> has a function around the column, and all files are read</td><td>Compare the plain column with a range</td><td>Yes, but <code>CAST(... AS DATE)</code> is fine here</td><td>151 → 70 ms</td></tr>
+<tr><td><a href="#dbx-fix-join">3. A join that moves a big table</a></td><td><code>Exchange</code> with millions of rows, on the way to a join</td><td>Broadcast the small side</td><td>No. The problem is moving rows, not a missing index</td><td>415 → 128 ms</td></tr>
+<tr><td><a href="#dbx-fix-topn">4. Top 10: the sort is fine, the scan is not</a></td><td><code>TakeOrderedAndProject</code> above a scan of all files</td><td>Add a date range</td><td>No. The sort is already handled well</td><td>91 → 62 ms</td></tr>
+<tr><td><a href="#dbx-fix-correlated">5. A correlated subquery: already fixed for you</a></td><td>No <code>SubPlan</code>. The subquery is already a join</td><td>Nothing. Keep the query</td><td>No. The PostgreSQL fix made it slower here</td><td>177 → 314 ms</td></tr>
+<tr><td><a href="#dbx-fix-statistics">6. Missing or old statistics</a></td><td><code>SortMergeJoin</code> in <code>EXPLAIN</code>, but a broadcast in the final plan</td><td>Run <code>ANALYZE TABLE</code></td><td>Yes, the same idea</td><td>323 → 62 ms</td></tr>
+</tbody></table></div>
+<p><strong>Less common</strong>, but good to know:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the plan</th><th scope="col">Usual fix</th><th scope="col">Same fix as PostgreSQL?</th><th scope="col">Time in our test</th></tr></thead><tbody>
+<tr><td><a href="#dbx-fix-offset">7. A large OFFSET</a></td><td><code>TakeOrderedAndProject</code> with a very large <code>limit</code></td><td>Continue after the last id</td><td>Yes</td><td>1,376 → 81 ms</td></tr>
+<tr><td><a href="#dbx-fix-not-in">8. NOT IN with a long list</a></td><td><code>BroadcastExchange</code> with millions of rows under a <code>LeftAnti</code> join</td><td>Use <code>NOT EXISTS</code></td><td>Yes</td><td>544 → 295 ms</td></tr>
+<tr><td><a href="#dbx-fix-sort">9. Sorting the whole table</a></td><td><code>Exchange rangepartitioning</code> and a <code>Sort</code> of all rows</td><td>Sort fewer rows</td><td>Yes. Sorting fewer rows is the best fix</td><td>623 → 95 ms</td></tr>
+</tbody></table></div>
+<div class="note"><strong>Where do these plans come from?</strong> We ran them on one computer with open-source Spark 4.0.1 and Delta Lake 4.0.1, not in Databricks. Databricks may show other names, often starting with <code>Photon</code>, and your times will be different. The tables are small, so look at the <strong>files, rows, and MB</strong> more than the time. To keep the plans short, we removed column numbers and file paths.</div>
+
+<h3 id="dbx-fix-setup">Databricks setup: run this once</h3>
+<p>It makes 20,000 customers, 5,000,000 orders, and 10,000,000 order items in a new schema called <code>plan_lab</code>. Use a test workspace. It uses compute time, so it costs a little. Databricks may make a different number of files than we show.</p>
+<details><summary>Show Databricks setup</summary>
+<pre class="databricks-query"><code>CREATE SCHEMA IF NOT EXISTS plan_lab;
+USE plan_lab;
+
+CREATE TABLE customers AS
+SELECT CAST(id AS INT) AS customer_id,
+       concat('Customer ', id) AS name,
+       concat('City ', id % 400) AS city
+FROM range(1, 20001);
+
+CREATE TABLE orders AS
+SELECT /*+ REPARTITION(20) */
+       CAST(id AS INT) AS order_id,
+       CAST(1 + (id * 79) % 19000 AS INT) AS customer_id,
+       element_at(array('new', 'paid', 'shipped', 'closed'), CAST(1 + id % 4 AS INT)) AS status,
+       timestampadd(SECOND, CAST(id * 6 AS INT), TIMESTAMP '2025-01-01') AS order_date,
+       CAST(10 + (id * 37) % 500 AS INT) AS amount
+FROM range(1, 5000001);
+
+CREATE TABLE order_items AS
+SELECT /*+ REPARTITION(20) */
+       CAST(id AS INT) AS item_id,
+       CAST(1 + id % 5000000 AS INT) AS order_id,
+       concat('Product ', id % 100) AS product,
+       CAST(1 + id % 3 AS INT) AS qty
+FROM range(1, 10000001);</code></pre>
+<p>When you are finished, this deletes the schema <strong>and everything in it</strong>:</p>
+<pre class="databricks-query"><code>DROP SCHEMA plan_lab CASCADE;</code></pre>
+</details>
+<p>Do example 1 before example 3, and example 2 before example 4. They share a table.</p>
+
+<h2 id="dbx-fix-common">Common problems on Databricks, step by step</h2>
+<h3 id="dbx-fix-scan" class="fix-title">1. Every file is read to find a few rows</h3>
+<p class="sql-question">Show all orders of customer 417.</p>
+<details open><summary>Show the steps: 131 ms → 67 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, order_date, amount]
++- Filter (isnotnull(customer_id) AND (customer_id = 417))
+   +- FileScan parquet orders [order_id,customer_id,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(customer_id) AND (customer_id = 417))</code></td><td>263 rows</td><td>It checks 5,000,000 orders and keeps 263.</td></tr>
+<tr class="slow-step"><td><code>FileScan parquet orders</code></td><td><strong>20 files (89 MB)<br>5,000,000 rows</strong><br>slow step</td><td>It reads every file. Customer 417 has orders in all of them.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Databricks reads 20 files to find 263 orders. For each file it knows the smallest and the largest <code>customer_id</code>. But here each file has customers from 1 to 19,000, so it can't skip any.</div>
+<h4>Step 3. Fix it</h4>
+<p>Keep the orders of each customer together. <code>CLUSTER BY</code> chooses the column, and <code>OPTIMIZE</code> rewrites the files. Our sample is small, so we also ask for small 4 MB files. For real tables, leave the file size to Databricks.</p>
+<pre class="databricks-query"><code>CREATE TABLE orders_by_customer (
+  order_id INT, customer_id INT, status STRING,
+  order_date TIMESTAMP, amount INT
+)
+CLUSTER BY (customer_id)
+TBLPROPERTIES ('delta.targetFileSize' = '4mb');
+
+INSERT INTO orders_by_customer SELECT * FROM orders;
+OPTIMIZE orders_by_customer;</code></pre>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders_by_customer
+WHERE customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, order_date, amount]
++- Filter (isnotnull(customer_id) AND (customer_id = 417))
+   +- FileScan parquet orders_by_customer [order_id,customer_id,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(customer_id) AND (customer_id = 417))</code></td><td>263 rows</td><td>It checks the rows of that one file.</td></tr>
+<tr><td><code>FileScan parquet orders_by_customer</code></td><td>1 file (3 MB)<br>226,467 rows</td><td>It opens only 1 file. All the others were skipped, because customer 417 can't be in them.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>131 ms → 67 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. It reads 1 file, not 20.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The steps are the same, with far less data.</td></tr>
+<tr><td>Is there a cost?</td><td>Yes. <code>OPTIMIZE</code> rewrites files, and the table helps only filters on the clustering column. On managed tables, predictive optimization can run it for you.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-function" class="fix-title">2. A function on the column stops file skipping</h3>
+<p class="sql-question">How many orders were made on March 10, 2025, and what is the total? The table is already clustered by date.</p>
+<details><summary>Show the steps: 151 ms → 70 ms</summary>
+<p><strong>First, prepare the example:</strong></p>
+<pre class="databricks-query"><code>CREATE TABLE orders_by_date (
+  order_id INT, customer_id INT, status STRING,
+  order_date TIMESTAMP, amount INT
+)
+CLUSTER BY (order_date)
+TBLPROPERTIES ('delta.targetFileSize' = '4mb');
+
+INSERT INTO orders_by_date SELECT * FROM orders;
+OPTIMIZE orders_by_date;</code></pre>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT COUNT(*), SUM(amount)
+FROM orders_by_date
+WHERE date_format(order_date, 'yyyy-MM-dd') = '2025-03-10';</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>HashAggregate(keys=[], functions=[count(1), sum(amount)])
++- Exchange SinglePartition
+   +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(amount)])
+      +- Project [amount]
+         +- Filter (isnotnull(order_date) AND (date_format(order_date, yyyy-MM-dd) = 2025-03-10))
+            +- FileScan parquet orders_by_date [order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>HashAggregate (final)</code></td><td>1 row</td><td>It adds the small totals together.</td></tr>
+<tr><td><code>Exchange SinglePartition</code></td><td>8 rows<br>1 KB moved</td><td>It brings the small totals to one place.</td></tr>
+<tr><td><code>HashAggregate (partial)</code></td><td>8 rows</td><td>Each worker makes its own small total first.</td></tr>
+<tr><td><code>Project</code></td><td>14,400 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(order_date) AND (date_format(order_date, yyyy-MM-dd) = 2025-03-10))</code></td><td>14,400 rows</td><td><strong>The clue.</strong> <code>date_format</code> runs on every <code>order_date</code>.</td></tr>
+<tr class="slow-step"><td><code>FileScan parquet orders_by_date</code></td><td><strong>23 files (89 MB)<br>5,000,000 rows</strong><br>slow step</td><td>It reads every file, even though the table is clustered by date.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Databricks knows the first and last <code>order_date</code> in each file. It doesn't know the results of <code>date_format</code>. So it must open every file.</div>
+<h4>Step 3. Fix it</h4>
+<p>Leave the column alone, and ask for a range.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT COUNT(*), SUM(amount)
+FROM orders_by_date
+WHERE order_date &gt;= '2025-03-10'
+  AND order_date &lt;  '2025-03-11';</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>HashAggregate(keys=[], functions=[count(1), sum(amount)])
++- Exchange SinglePartition
+   +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(amount)])
+      +- Project [amount]
+         +- Filter ((isnotnull(order_date) AND (order_date &gt;= 2025-03-10 00:00:00)) AND (order_date &lt; 2025-03-11 00:00:00))
+            +- FileScan parquet orders_by_date [order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>HashAggregate (final)</code></td><td>1 row</td><td>As before.</td></tr>
+<tr><td><code>Exchange SinglePartition</code></td><td>2 rows<br>1 KB moved</td><td>As before.</td></tr>
+<tr><td><code>HashAggregate (partial)</code></td><td>2 rows</td><td>As before.</td></tr>
+<tr><td><code>Project</code></td><td>14,400 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(order_date) AND (order_date &gt;= 2025-03-10 00:00:00)) AND (order_date &lt; 2025-03-11 00:00:00))</code></td><td>14,400 rows</td><td>Now it is a plain range on <code>order_date</code>.</td></tr>
+<tr><td><code>FileScan parquet orders_by_date</code></td><td>1 file (4 MB)<br>239,616 rows</td><td>It opens only the 1 file that has March 10.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>151 ms → 70 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. 1 file is read.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Is this the same as PostgreSQL?</td><td>Almost. In PostgreSQL, <code>CAST(order_date AS DATE)</code> was the problem. In our Spark 4 test, that cast was turned into a range automatically and read only 1 file. <code>date_format</code> was not. A range works everywhere, so use it.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-join" class="fix-title">3. A join that moves a big table</h3>
+<p class="sql-question">Show the products that customer 417 ordered.</p>
+<details><summary>Show the steps: 415 ms → 147 ms → 128 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT o.order_id, i.product, i.qty
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, product, qty]
++- BroadcastHashJoin [order_id], [order_id], Inner, BuildLeft, false
+   +- BroadcastExchange
+      +- AQEShuffleRead local
+         +- Exchange hashpartitioning(order_id, 8)
+            +- Project [order_id]
+               +- Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))
+                  +- FileScan parquet orders [order_id,customer_id]
+   +- AQEShuffleRead local
+      +- Exchange hashpartitioning(order_id, 8)
+         +- Filter isnotnull(order_id)
+            +- FileScan parquet order_items [order_id,product,qty]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>526 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin Inner</code></td><td>526 rows</td><td>It joins the two sides.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>263 rows<br>1 MB in memory</td><td>It sends the 263 orders to every worker.</td></tr>
+<tr><td><code>AQEShuffleRead local</code></td><td>263 rows</td><td>It reads the moved rows.</td></tr>
+<tr><td><code>Exchange hashpartitioning(order_id, 8)</code></td><td>263 rows<br>6 KB moved</td><td>It moves the 263 orders, grouped by <code>order_id</code>.</td></tr>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))</code></td><td>263 rows</td><td>It keeps the orders of customer 417.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads all the orders.</td></tr>
+<tr><td><code>AQEShuffleRead local</code></td><td>10,000,000 rows</td><td>It reads the moved rows.</td></tr>
+<tr class="slow-step"><td><code>Exchange hashpartitioning(order_id, 8)</code></td><td><strong>10,000,000 rows<br>132 MB moved</strong><br>slow step</td><td><strong>It moves all 10,000,000 items</strong> between workers, also by <code>order_id</code>.</td></tr>
+<tr><td><code>Filter isnotnull(order_id)</code></td><td>10,000,000 rows</td><td>It checks that there is an <code>order_id</code>.</td></tr>
+<tr><td><code>FileScan parquet order_items</code></td><td>40 files (92 MB)<br>10,000,000 rows</td><td>It reads all the items.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The slow step is the big <code>Exchange</code>, also called a <strong>shuffle</strong>. Databricks first planned a <code>SortMergeJoin</code>, because it didn't know that only 263 orders would be left. So it started to move both tables. When it saw that one side was tiny, it changed to a broadcast join. This is <strong>AQE</strong> (adaptive query execution). But the items had already been moved.</div>
+<h4>Step 3. Fix it</h4>
+<p>Tell Databricks from the start that the orders side is small. A <strong>broadcast</strong> sends a copy of the small side to every worker, so the big side stays where it is.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT /*+ BROADCAST(o) */ o.order_id, i.product, i.qty
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, product, qty]
++- BroadcastHashJoin [order_id], [order_id], Inner, BuildLeft, false
+   +- BroadcastExchange
+      +- Project [order_id]
+         +- Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))
+            +- FileScan parquet orders [order_id,customer_id]
+   +- Filter isnotnull(order_id)
+      +- FileScan parquet order_items [order_id,product,qty]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>526 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin Inner</code></td><td>526 rows</td><td>Each worker joins its own items with the copy of the orders.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>263 rows<br>1 MB in memory</td><td>It sends the 263 orders to every worker.</td></tr>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))</code></td><td>263 rows</td><td>It keeps the orders of customer 417.</td></tr>
+<tr class="slow-step"><td><code>FileScan parquet orders</code></td><td><strong>20 files (89 MB)<br>5,000,000 rows</strong><br>fix this next</td><td>It still reads all 20 files to find 263 orders.</td></tr>
+<tr><td><code>Filter isnotnull(order_id)</code></td><td>10,000,000 rows</td><td>It checks that there is an <code>order_id</code>.</td></tr>
+<tr><td><code>FileScan parquet order_items</code></td><td>40 files (92 MB)<br>10,000,000 rows</td><td>It reads all the items, but doesn't move them.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Find the slow step</h4>
+<div class="note"><strong>The shuffle is gone.</strong> The two scans are what is left. For <code>orders</code>, we already know the fix from example 1.</div>
+<h4>Step 6. Fix it</h4>
+<p>Use <code>orders_by_customer</code> from example 1. It is clustered by <code>customer_id</code>.</p>
+<h4>Step 7. Run it again</h4>
+<pre class="databricks-query"><code>SELECT /*+ BROADCAST(o) */ o.order_id, i.product, i.qty
+FROM orders_by_customer o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, product, qty]
++- BroadcastHashJoin [order_id], [order_id], Inner, BuildLeft, false
+   +- BroadcastExchange
+      +- Project [order_id]
+         +- Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))
+            +- FileScan parquet orders_by_customer [order_id,customer_id]
+   +- Filter isnotnull(order_id)
+      +- FileScan parquet order_items [order_id,product,qty]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>526 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin Inner</code></td><td>526 rows</td><td>As before.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>263 rows<br>1 MB in memory</td><td>As before.</td></tr>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))</code></td><td>263 rows</td><td>It keeps the orders of customer 417.</td></tr>
+<tr><td><code>FileScan parquet orders_by_customer</code></td><td>1 file (3 MB)<br>226,467 rows</td><td>It opens only 1 file.</td></tr>
+<tr><td><code>Filter isnotnull(order_id)</code></td><td>10,000,000 rows</td><td>As before.</td></tr>
+<tr><td><code>FileScan parquet order_items</code></td><td>40 files (92 MB)<br>10,000,000 rows</td><td>It still reads all the items. This is now the biggest step.</td></tr>
+</tbody></table></div>
+<h4>Step 8. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>415 ms → 147 ms → 128 ms</strong></td></tr>
+<tr><td>Are the slow steps gone?</td><td>The big shuffle is gone, and <code>orders</code> needs 1 file. All the items are still read.</td></tr>
+<tr><td>Can that be fixed too?</td><td>On Databricks, yes, for big tables. Cluster <code>order_items</code> by <code>order_id</code>. Then <strong>dynamic file pruning</strong> can skip item files during the join. By default it starts when the big table is at least 10 GB. We could not test it here.</td></tr>
+<tr><td>Be careful</td><td>Broadcast only a side that is really small. A big one can fill up the memory. Example 6 shows how to avoid the hint.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-topn" class="fix-title">4. Top 10: the sort is fine, the scan is not</h3>
+<p class="sql-question">Show the 10 newest shipped orders.</p>
+<details><summary>Show the steps: 91 ms → 62 ms</summary>
+<p>Use <code>orders_by_date</code> from example 2.</p>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders_by_date
+WHERE status = 'shipped'
+ORDER BY order_date DESC
+LIMIT 10;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>TakeOrderedAndProject(limit=10, orderBy=[order_date DESC], output=[order_id,order_date,amount])
++- Project [order_id, order_date, amount]
+   +- Filter (isnotnull(status) AND (status = shipped))
+      +- FileScan parquet orders_by_date [order_id,status,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>TakeOrderedAndProject</code></td><td>10 rows</td><td><strong>Good news.</strong> It doesn't sort everything. Each worker keeps only its best 10.</td></tr>
+<tr><td><code>Project</code></td><td>1,250,000 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(status) AND (status = shipped))</code></td><td>1,250,000 rows</td><td>It keeps the shipped orders.</td></tr>
+<tr class="slow-step"><td><code>FileScan parquet orders_by_date</code></td><td><strong>23 files (89 MB)<br>5,000,000 rows</strong><br>slow step</td><td>It reads every file.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The sort is not the problem. The slow step is the scan: nothing in the query says which dates we need, so all files are read.</div>
+<h4>Step 3. Fix it</h4>
+<p>If you know the newest orders are from the last few days, say so. The table is clustered by date, so old files can be skipped.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders_by_date
+WHERE status = 'shipped'
+  AND order_date &gt;= '2025-12-10'
+ORDER BY order_date DESC
+LIMIT 10;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>TakeOrderedAndProject(limit=10, orderBy=[order_date DESC], output=[order_id,order_date,amount])
++- Project [order_id, order_date, amount]
+   +- Filter (((isnotnull(status) AND isnotnull(order_date)) AND (status = shipped)) AND (order_date &gt;= 2025-12-10 00:00:00))
+      +- FileScan parquet orders_by_date [order_id,status,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>TakeOrderedAndProject</code></td><td>10 rows</td><td>As before.</td></tr>
+<tr><td><code>Project</code></td><td>15,200 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (((isnotnull(status) AND isnotnull(order_date)) AND (status = shipped)) AND (order_date &gt;= 2025-12-10 00:00:00))</code></td><td>15,200 rows</td><td>It checks the status and the date.</td></tr>
+<tr><td><code>FileScan parquet orders_by_date</code></td><td>1 file (4 MB)<br>235,181 rows</td><td>It opens only the 1 newest file.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>91 ms → 62 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. 1 file is read.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Be careful</td><td>If fewer than 10 orders were shipped in that time, you get fewer than 10 rows. Choose a range that is long enough.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-correlated" class="fix-title">5. A correlated subquery: already fixed for you</h3>
+<p class="sql-question">For each customer in City 7, show the date of their last order.</p>
+<details><summary>Show the steps: 177 ms → 314 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT c.name,
+  (SELECT MAX(o.order_date)
+   FROM orders o
+   WHERE o.customer_id = c.customer_id) AS last_order
+FROM customers c
+WHERE c.city = 'City 7';</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [name, max(order_date) AS last_order]
++- BroadcastHashJoin [customer_id], [customer_id], LeftOuter, BuildRight, false
+   +- AQEShuffleRead local
+      +- Exchange hashpartitioning(customer_id, 8)
+         +- Project [customer_id, name]
+            +- Filter (isnotnull(city) AND (city = City 7))
+               +- FileScan parquet customers [customer_id,name,city]
+   +- BroadcastExchange
+      +- HashAggregate(keys=[customer_id], functions=[max(order_date)])
+         +- AQEShuffleRead coalesced
+            +- Exchange hashpartitioning(customer_id, 8)
+               +- HashAggregate(keys=[customer_id], functions=[partial_max(order_date)])
+                  +- Filter isnotnull(customer_id)
+                     +- FileScan parquet orders [customer_id,order_date]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>50 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin LeftOuter</code></td><td>50 rows</td><td>It joins the 50 customers with the finished list of last orders.</td></tr>
+<tr><td><code>AQEShuffleRead local</code></td><td>50 rows</td><td>It reads the moved rows.</td></tr>
+<tr><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td>50 rows<br>3 KB moved</td><td>It moves the 50 customers. That is tiny.</td></tr>
+<tr><td><code>Project</code></td><td>50 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(city) AND (city = City 7))</code></td><td>50 rows</td><td>It keeps City 7.</td></tr>
+<tr><td><code>FileScan parquet customers</code></td><td>8 files (208 KB)<br>20,000 rows</td><td>It reads the customers.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>19,000 rows<br>1 MB in memory</td><td>It sends the list of last orders to every worker.</td></tr>
+<tr><td><code>HashAggregate (final)</code></td><td>19,000 rows</td><td>It makes one row for each customer: the last order.</td></tr>
+<tr><td><code>AQEShuffleRead coalesced</code></td><td>190,000 rows</td><td>It reads the moved rows.</td></tr>
+<tr><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td>190,000 rows<br>2 MB moved</td><td>It moves the small results, not all the orders.</td></tr>
+<tr><td><code>HashAggregate (partial)</code></td><td>190,000 rows</td><td>Each worker finds the last order in its own part first.</td></tr>
+<tr><td><code>Filter isnotnull(customer_id)</code></td><td>5,000,000 rows</td><td>It checks that there is a <code>customer_id</code>.</td></tr>
+<tr class="slow-step"><td><code>FileScan parquet orders</code></td><td><strong>20 files (89 MB)<br>5,000,000 rows</strong><br>slow step</td><td>It reads the orders <strong>once</strong>. In PostgreSQL, this ran 50 times.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">There is no big problem here. Databricks turned the subquery into a join and reads <code>orders</code> once. That scan is the largest step, but it is needed.</div>
+<h4>Step 3. Try the PostgreSQL fix</h4>
+<p>Let's test the PostgreSQL fix anyway: join first, then group.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT c.name, MAX(o.order_date) AS last_order
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE c.city = 'City 7'
+GROUP BY c.customer_id, c.name;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>HashAggregate(keys=[customer_id, name], functions=[max(order_date)])
++- HashAggregate(keys=[customer_id, name], functions=[partial_max(order_date)])
+   +- Project [customer_id, name, order_date]
+      +- SortMergeJoin [customer_id], [customer_id], LeftOuter
+         +- Sort [customer_id ASC]
+            +- Exchange hashpartitioning(customer_id, 8)
+               +- Project [customer_id, name]
+                  +- Filter (isnotnull(city) AND (city = City 7))
+                     +- FileScan parquet customers [customer_id,name,city]
+         +- Sort [customer_id ASC]
+            +- Exchange hashpartitioning(customer_id, 8)
+               +- Filter isnotnull(customer_id)
+                  +- FileScan parquet orders [customer_id,order_date]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>HashAggregate (final)</code></td><td>50 rows</td><td>It finishes the last order for each customer.</td></tr>
+<tr><td><code>HashAggregate (partial)</code></td><td>50 rows</td><td>It starts to find the last order.</td></tr>
+<tr><td><code>Project</code></td><td>12,632 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>SortMergeJoin LeftOuter</code></td><td>12,632 rows</td><td>It joins the two sorted sides.</td></tr>
+<tr><td><code>Sort</code></td><td>50 rows</td><td>It sorts the 50 customers.</td></tr>
+<tr><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td>50 rows<br>3 KB moved</td><td>It moves the 50 customers.</td></tr>
+<tr><td><code>Project</code></td><td>50 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(city) AND (city = City 7))</code></td><td>50 rows</td><td>It keeps City 7.</td></tr>
+<tr><td><code>FileScan parquet customers</code></td><td>8 files (208 KB)<br>20,000 rows</td><td>It reads the customers.</td></tr>
+<tr><td><code>Sort</code></td><td>5,000,000 rows</td><td>It sorts all 5,000,000 orders.</td></tr>
+<tr class="slow-step"><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td><strong>5,000,000 rows<br>56 MB moved</strong><br>slow step</td><td><strong>A new slow step.</strong> It moves every order between workers.</td></tr>
+<tr><td><code>Filter isnotnull(customer_id)</code></td><td>5,000,000 rows</td><td>It checks that there is a <code>customer_id</code>.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads the orders once, as before.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>177 ms → 314 ms</strong></td></tr>
+<tr><td>Did the fix help?</td><td><strong>No. It made the query slower.</strong> The first query made small results before moving them. This one moves and sorts every order.</td></tr>
+<tr><td>What should you do?</td><td>Keep the first query.</td></tr>
+<tr><td>What did we learn?</td><td>A good fix in one database can be a bad fix in another. Always read the new plan.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-statistics" class="fix-title">6. Missing or old statistics</h3>
+<p class="sql-question">The same join as in example 3, but without a hint.</p>
+<details><summary>Show the steps: 323 ms → 62 ms</summary>
+<p>We ran this one on Parquet tables, because the open-source version can't run <code>ANALYZE TABLE</code> on Delta tables. Databricks can. If Databricks has already collected statistics for you, your first plan may already be the good one.</p>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT o.order_id, i.product, i.qty
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, product, qty]
++- BroadcastHashJoin [order_id], [order_id], Inner, BuildLeft, false
+   +- BroadcastExchange
+      +- AQEShuffleRead local
+         +- Exchange hashpartitioning(order_id, 8)
+            +- Project [order_id]
+               +- Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))
+                  +- FileScan parquet orders [order_id,customer_id]
+   +- AQEShuffleRead local
+      +- Exchange hashpartitioning(order_id, 8)
+         +- Filter isnotnull(order_id)
+            +- FileScan parquet order_items [order_id,product,qty]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>526 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin Inner</code></td><td>526 rows</td><td>It joins the two sides. The first plan was a <code>SortMergeJoin</code>; it changed while running.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>263 rows<br>1 MB in memory</td><td>It sends the 263 orders to every worker.</td></tr>
+<tr><td><code>AQEShuffleRead local</code></td><td>263 rows</td><td>It reads the moved rows.</td></tr>
+<tr><td><code>Exchange hashpartitioning(order_id, 8)</code></td><td>263 rows<br>6 KB moved</td><td>It moves the 263 orders.</td></tr>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))</code></td><td>263 rows</td><td>It keeps the orders of customer 417.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads all the orders.</td></tr>
+<tr><td><code>AQEShuffleRead local</code></td><td>10,000,000 rows</td><td>It reads the moved rows.</td></tr>
+<tr class="slow-step"><td><code>Exchange hashpartitioning(order_id, 8)</code></td><td><strong>10,000,000 rows<br>132 MB moved</strong><br>slow step</td><td>It moves all 10,000,000 items, because of the first plan.</td></tr>
+<tr><td><code>Filter isnotnull(order_id)</code></td><td>10,000,000 rows</td><td>It checks that there is an <code>order_id</code>.</td></tr>
+<tr><td><code>FileScan parquet order_items</code></td><td>40 files (92 MB)<br>10,000,000 rows</td><td>It reads all the items.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The shuffle is the slow step. But the <strong>cause</strong> is a missing number: Databricks didn't know how many orders customer 417 has. So it planned for a big result.</div>
+<h4>Step 3. Fix it</h4>
+<p>Let Databricks count. The query stays the same.</p>
+<pre class="databricks-query"><code>ANALYZE TABLE orders COMPUTE STATISTICS FOR ALL COLUMNS;
+ANALYZE TABLE order_items COMPUTE STATISTICS FOR ALL COLUMNS;</code></pre>
+<h4>Step 4. Run it again</h4>
+<p>Run the same query again.</p>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Project [order_id, product, qty]
++- BroadcastHashJoin [order_id], [order_id], Inner, BuildLeft, false
+   +- BroadcastExchange
+      +- Project [order_id]
+         +- Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))
+            +- FileScan parquet orders [order_id,customer_id]
+   +- Filter isnotnull(order_id)
+      +- FileScan parquet order_items [order_id,product,qty]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Project</code></td><td>526 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>BroadcastHashJoin Inner</code></td><td>526 rows</td><td>It was planned this way <strong>from the start</strong>.</td></tr>
+<tr><td><code>BroadcastExchange</code></td><td>263 rows<br>1 MB in memory</td><td>It sends the 263 orders to every worker.</td></tr>
+<tr><td><code>Project</code></td><td>263 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter ((isnotnull(customer_id) AND (customer_id = 417)) AND isnotnull(order_id))</code></td><td>263 rows</td><td>It keeps the orders of customer 417. The new guess was 281, and the real number is 263.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads all the orders.</td></tr>
+<tr><td><code>Filter isnotnull(order_id)</code></td><td>10,000,000 rows</td><td>It checks that there is an <code>order_id</code>.</td></tr>
+<tr><td><code>FileScan parquet order_items</code></td><td>40 files (92 MB)<br>10,000,000 rows</td><td>It reads all the items, but doesn't move them.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>323 ms → 62 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. There is no big <code>Exchange</code>, and we needed no hint.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scans were there before.</td></tr>
+<tr><td>Does Databricks do this by itself?</td><td>Yes, on Unity Catalog managed tables with predictive optimization. For other tables, run it after a big load.</td></tr>
+</tbody></table></div>
+</details>
+
+<h2 id="dbx-fix-less-common">Less common problems on Databricks, step by step</h2>
+<h3 id="dbx-fix-offset" class="fix-title">7. A large OFFSET</h3>
+<p class="sql-question">Show 20 orders per page. The user is far down the list.</p>
+<details><summary>Show the steps: 1,376 ms → 81 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders
+ORDER BY order_id
+LIMIT 20 OFFSET 4000000;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>TakeOrderedAndProject(limit=4000020, offset=4000000, orderBy=[order_id ASC], output=[order_id,order_date,amount])
++- FileScan parquet orders [order_id,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr class="slow-step"><td><code>TakeOrderedAndProject</code></td><td><strong>20 rows</strong><br>slow step</td><td><strong>The clue: <code>limit=4000020</code>.</strong> To show 20 rows, it sorts and collects 4,000,020.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads all the orders.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note"><code>OFFSET</code> doesn't jump. The skipped rows are still read, sorted, and thrown away.</div>
+<h4>Step 3. Fix it</h4>
+<p>Remember the last <code>order_id</code> of the previous page, and continue after it.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE order_id &gt; 4000000  -- last id on the previous page
+ORDER BY order_id
+LIMIT 20;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>TakeOrderedAndProject(limit=20, orderBy=[order_id ASC], output=[order_id,order_date,amount])
++- Filter (isnotnull(order_id) AND (order_id &gt; 4000000))
+   +- FileScan parquet orders [order_id,order_date,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>TakeOrderedAndProject</code></td><td>20 rows</td><td>It keeps only 20 rows.</td></tr>
+<tr><td><code>Filter (isnotnull(order_id) AND (order_id &gt; 4000000))</code></td><td>1,000,000 rows</td><td>It keeps the ids after 4,000,000.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>1,400,000 rows</td><td>It still opens all the files, because our ids are mixed across them. It could skip parts inside the files.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>1,376 ms → 81 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. <code>limit=20</code>, not 4,000,020.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scan is now the largest step. If you page through a table often, cluster it by <code>order_id</code>.</td></tr>
+<tr><td>Is there a cost?</td><td>You can go to the next page, but not jump straight to page 500.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-not-in" class="fix-title">8. NOT IN with a long list</h3>
+<p class="sql-question">Which customers in City 7 have never ordered?</p>
+<details><summary>Show the steps: 544 ms → 295 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND c.customer_id NOT IN (SELECT o.customer_id FROM orders o);</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>BroadcastHashJoin [customer_id], [customer_id], LeftAnti, BuildRight, true
++- Project [customer_id]
+   +- Filter (isnotnull(city) AND (city = City 7))
+      +- FileScan parquet customers [customer_id,city]
++- BroadcastExchange
+   +- FileScan parquet orders [customer_id]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>BroadcastHashJoin LeftAnti</code></td><td>2 rows</td><td><code>LeftAnti</code> keeps the customers with no match. The last word, <code>true</code>, means it also has to follow the special <code>NULL</code> rule of <code>NOT IN</code>.</td></tr>
+<tr><td><code>Project</code></td><td>50 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(city) AND (city = City 7))</code></td><td>50 rows</td><td>It keeps City 7.</td></tr>
+<tr><td><code>FileScan parquet customers</code></td><td>8 files (208 KB)<br>20,000 rows</td><td>It reads the customers.</td></tr>
+<tr class="slow-step"><td><code>BroadcastExchange</code></td><td><strong>5,000,000 rows<br>134 MB in memory</strong><br>slow step</td><td><strong>It copies 5,000,000 values to every worker.</strong></td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads the <code>customer_id</code> of every order.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">A broadcast is good for a small list. This list is not small. <code>NOT IN</code> returns nothing if the list has a <code>NULL</code>, so every worker needs to see the whole list.</div>
+<h4>Step 3. Fix it</h4>
+<p>Ask “is there no order?” instead. Then Databricks can use an ordinary join.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o
+    WHERE o.customer_id = c.customer_id
+  );</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>SortMergeJoin [customer_id], [customer_id], LeftAnti
++- Sort [customer_id ASC]
+   +- Exchange hashpartitioning(customer_id, 8)
+      +- Project [customer_id]
+         +- Filter (isnotnull(city) AND (city = City 7))
+            +- FileScan parquet customers [customer_id,city]
++- Sort [customer_id ASC]
+   +- Exchange hashpartitioning(customer_id, 8)
+      +- FileScan parquet orders [customer_id]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>SortMergeJoin LeftAnti</code></td><td>2 rows</td><td>It keeps the customers with no match.</td></tr>
+<tr><td><code>Sort</code></td><td>50 rows</td><td>It sorts the 50 customers.</td></tr>
+<tr><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td>50 rows<br>2 KB moved</td><td>It moves the 50 customers.</td></tr>
+<tr><td><code>Project</code></td><td>50 rows</td><td>It keeps only the columns it needs.</td></tr>
+<tr><td><code>Filter (isnotnull(city) AND (city = City 7))</code></td><td>50 rows</td><td>It keeps City 7.</td></tr>
+<tr><td><code>FileScan parquet customers</code></td><td>8 files (208 KB)<br>20,000 rows</td><td>It reads the customers.</td></tr>
+<tr><td><code>Sort</code></td><td>5,000,000 rows</td><td>It sorts the order rows.</td></tr>
+<tr class="slow-step"><td><code>Exchange hashpartitioning(customer_id, 8)</code></td><td><strong>5,000,000 rows<br>25 MB moved</strong><br>slow step</td><td><strong>A new step.</strong> It moves the order rows, split between the workers.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>As before.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>544 ms → 295 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. The big broadcast is gone.</td></tr>
+<tr><td>Is there a new slow step?</td><td>There is a new shuffle, and it is now the largest step. But it moves less data, and each worker gets only its own part. The total time is much lower.</td></tr>
+<tr><td>Anything else?</td><td><code>NOT EXISTS</code> is also safer if the list can have a <code>NULL</code>.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="dbx-fix-sort" class="fix-title">9. Sorting the whole table</h3>
+<p class="sql-question">Show orders from the smallest amount to the largest.</p>
+<details><summary>Show the steps: 623 ms → 95 ms</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="databricks-query"><code>SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>Sort [amount ASC, order_id ASC]
++- Exchange rangepartitioning(amount ASC, order_id ASC, 8)
+   +- FileScan parquet orders [order_id,customer_id,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr class="slow-step"><td><code>Sort</code></td><td><strong>5,000,000 rows</strong><br>slow step</td><td>Each worker sorts its part.</td></tr>
+<tr><td><code>Exchange rangepartitioning(amount ASC, order_id ASC, 8)</code></td><td>5,000,000 rows<br>65 MB moved</td><td>It moves every row, so that the first worker gets the smallest amounts, the next worker gets the next ones, and so on.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>10,000,000 rows</td><td>It reads the table twice: first a quick look to split the amounts evenly, then the real work.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Every row is moved, and then every row is sorted. For 5,000,000 rows that nobody will read, this is wasted work.</div>
+<h4>Step 3. Fix it</h4>
+<p>Ask for the rows you need. A bigger warehouse has more memory, but it would still move and sort everything.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="databricks-query"><code>SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id
+LIMIT 100;</code></pre>
+<p><strong>The plan that ran:</strong></p>
+<pre class="plan-output"><code>TakeOrderedAndProject(limit=100, orderBy=[amount ASC,order_id ASC], output=[order_id,customer_id,amount])
++- FileScan parquet orders [order_id,customer_id,amount]</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>TakeOrderedAndProject</code></td><td>100 rows</td><td>Each worker keeps only its best 100, and those are combined.</td></tr>
+<tr><td><code>FileScan parquet orders</code></td><td>20 files (89 MB)<br>5,000,000 rows</td><td>It reads the table once.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Total time in our test</td><td><strong>623 ms → 95 ms</strong></td></tr>
+<tr><td>Is the slow step gone?</td><td>Yes. There is no big <code>Exchange</code> and no full <code>Sort</code>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. Only the scan is left.</td></tr>
+<tr><td>Good to know</td><td>Don't use <code>ORDER BY</code> when you save a table, just to make reading faster. Use <code>CLUSTER BY</code> on the table.</td></tr>
+</tbody></table></div>
+</details>
+
+<p>Read more: <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query profile</a> · <a href="https://docs.databricks.com/aws/en/tables/clustering" target="_blank" rel="noopener noreferrer">Liquid clustering</a> · <a href="https://docs.databricks.com/aws/en/tables/data-skipping" target="_blank" rel="noopener noreferrer">Data skipping</a> · <a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive query execution</a> · <a href="https://docs.databricks.com/aws/en/optimizations/dynamic-file-pruning" target="_blank" rel="noopener noreferrer">Dynamic file pruning</a></p>
+
+<h2 id="dbx-plan-basics">Databricks plan basics</h2>
 <p>Run these examples in a Databricks SQL warehouse. Use the plan to see how Databricks intends to process the query, then use the profile to find where the actual run spent time.</p>
 <h3>Choose the right way to inspect the query</h3>
 <div class="result-scroll"><table>
@@ -3888,6 +5333,631 @@ JOIN employees e ON e.emp_id = s.emp_id;</code></pre>
     <li>If <code>EXPLAIN</code> shows <code>AdaptiveSparkPlan isFinalPlan=false</code>, you are looking at the initial plan. Query Profile shows the work of the actual run. A planned sort-merge join may become a broadcast hash join after the optimizer learns the real input sizes.</li>
 </ol>
 <p><a href="https://docs.databricks.com/aws/en/optimizations/aqe" target="_blank" rel="noopener noreferrer">Adaptive Query Execution</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile" target="_blank" rel="noopener noreferrer">Query Profile</a></p>
+</div>
+<div class="content-section" id="sql-explain-snowflake">
+<h1>Explain Plan · Snowflake</h1>
+<p>These are the same nine problems as for <a href="#sql-plan-fix">PostgreSQL</a> and <a href="#dbx-plan-fix">Databricks</a>, plus one more that is common on Snowflake.</p>
+<div class="note"><strong>These plans are examples. We did not run them in Snowflake.</strong> The step names and rules come from the Snowflake documentation. The results and the rows that each filter keeps are real: we calculated them from the sample data. The <strong>partitions</strong>, the rows read after skipping, and the <strong>spilled GB</strong> are made up, to show what to look for. Your plan may have more steps or other names. <a href="#snow-own-numbers">See your own numbers</a>.</div>
+
+<h2 id="snow-plan-fix">Find the slow step on Snowflake, fix it, and check again</h2>
+<p><strong>What is different from PostgreSQL?</strong></p>
+<ul><li><strong>No ordinary indexes.</strong> Snowflake saves time by skipping pieces of the table, called <strong>micro-partitions</strong>.</li>
+<li><strong>No statistics to update.</strong> Snowflake does it.</li>
+<li><strong>No join hints to learn first.</strong> Snowflake usually chooses the join well. Your job is to give it less data.</li></ul>
+<ol>
+<li><strong>Run the query</strong>, then open its <strong>query profile</strong>: Monitoring → Query History → your query → Query Profile.</li>
+<li><strong>Find the step with the highest share of the time.</strong></li>
+<li><strong>Look for three things:</strong> partitions scanned close to partitions total, a join with more rows out than in, and spilling.</li>
+<li><strong>Fix one thing, and run it again.</strong> Compare the partitions, the rows, and the time. Are the results the same?</li>
+</ol>
+<p><code>EXPLAIN</code> shows the plan <em>before</em> the query runs. It doesn't need a warehouse, and <code>partitionsAssigned</code> tells you how much might be read. The query profile shows what <em>really</em> happened.</p>
+
+<h3 id="snow-fix-list">Which problem do you have on Snowflake?</h3>
+<p><strong>Common.</strong> Start here:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the profile</th><th scope="col">Usual fix</th><th scope="col">Same fix as PostgreSQL?</th><th scope="col">What changes</th></tr></thead><tbody>
+<tr><td><a href="#snow-fix-scan">1. Every partition is read to find a few rows</a></td><td><code>TableScan</code>: partitions scanned is close to partitions total</td><td>Keep the rows sorted by that column</td><td>No. Standard tables have no indexes</td><td>100 → 1 partition read</td></tr>
+<tr><td><a href="#snow-fix-function">2. A function on the column stops pruning</a></td><td>The <code>Filter</code> has a function around the column, and all partitions are read</td><td>Compare the plain column with a range</td><td>Yes, the same idea</td><td>100 → 1 partition read</td></tr>
+<tr><td><a href="#snow-fix-join">3. A join that reads a big table</a></td><td>A <code>Join</code> with a large <code>TableScan</code> below it</td><td>Filter early, so both scans can skip partitions</td><td>No. No index and no join hint</td><td>300 → about 11 partitions read</td></tr>
+<tr><td><a href="#snow-fix-topn">4. Top 10 reads the whole table</a></td><td><code>SortWithLimit</code> above a scan of all partitions</td><td>Add <code>NULLS LAST</code>, or a date range</td><td>No. In PostgreSQL we added an index</td><td>100 → 2 partitions read</td></tr>
+<tr><td><a href="#snow-fix-correlated">5. A correlated subquery: usually already fixed</a></td><td>A <code>Join</code> and an <code>Aggregate</code>, and only one scan of the table</td><td>Usually nothing</td><td>No. Snowflake makes it a join by itself</td><td>No change needed</td></tr>
+<tr><td><a href="#snow-fix-statistics">6. Old statistics: nothing to run</a></td><td><code>Metadata-based Result</code>: the answer comes without reading the table</td><td>Nothing. There is no <code>ANALYZE</code></td><td>No. Snowflake updates them by itself</td><td>No change needed</td></tr>
+</tbody></table></div>
+<p><strong>Less common</strong>, but good to know:</p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the profile</th><th scope="col">Usual fix</th><th scope="col">Same fix as PostgreSQL?</th><th scope="col">What changes</th></tr></thead><tbody>
+<tr><td><a href="#snow-fix-offset">7. A large OFFSET</a></td><td><code>SortWithLimit</code> with a very large offset</td><td>Continue after the last id</td><td>Yes</td><td>Millions of skipped rows → none</td></tr>
+<tr><td><a href="#snow-fix-not-in">8. NOT IN and NULL</a></td><td>An anti-<code>Join</code>, or no rows at all in the result</td><td>Use <code>NOT EXISTS</code></td><td>Yes. Here the main reason is correct results</td><td>Safe with <code>NULL</code></td></tr>
+<tr><td><a href="#snow-fix-sort">9. Sorting the whole table</a></td><td><code>Sort</code> with bytes spilled to local or remote storage</td><td>Sort fewer rows, then try a larger warehouse</td><td>Yes. Sorting fewer rows is the best fix</td><td>Spilling → none</td></tr>
+</tbody></table></div>
+<p><strong>One more, common on Snowflake:</strong></p>
+<div class="result-scroll"><table class="slow-table"><thead><tr><th scope="col">Problem</th><th scope="col">What you see in the profile</th><th scope="col">Usual fix</th><th scope="col">Same fix as PostgreSQL?</th><th scope="col">What changes</th></tr></thead><tbody>
+<tr><td><a href="#snow-fix-exploding">10. A join that makes too many rows</a></td><td><code>Join</code>: more rows come out than went in</td><td>Fix the join, or use <code>EXISTS</code></td><td>Not on that page. It happens in every database</td><td>172,800 → 86,400 rows, and a correct total</td></tr>
+</tbody></table></div>
+
+<h3 id="snow-fix-setup">Snowflake setup: run this once</h3>
+<p>It makes 200,000 customers, 50,000,000 orders, and 100,000,000 order items in a new schema called <code>plan_lab</code>. Use a test database and a small warehouse. <strong>It uses credits.</strong> The third line turns off saved results, so that every run is a real run.</p>
+<details><summary>Show Snowflake setup</summary>
+<pre class="snowflake-query"><code>CREATE SCHEMA IF NOT EXISTS plan_lab;
+USE SCHEMA plan_lab;
+ALTER SESSION SET USE_CACHED_RESULT = FALSE;
+
+CREATE TABLE customers AS
+SELECT id::INT AS customer_id,
+       'Customer ' || id AS name,
+       'City ' || MOD(id, 400) AS city
+FROM (SELECT ROW_NUMBER() OVER (ORDER BY SEQ8()) AS id
+      FROM TABLE(GENERATOR(ROWCOUNT =&gt; 200000)));
+
+CREATE TABLE orders AS
+SELECT id::INT AS order_id,
+       (1 + MOD(id * 79, 190000))::INT AS customer_id,
+       DECODE(MOD(id, 4), 0, 'new', 1, 'paid', 2, 'shipped', 'closed') AS status,
+       DATEADD(SECOND, id, '2025-01-01'::TIMESTAMP_NTZ) AS order_date,
+       (10 + MOD(id * 37, 500))::INT AS amount
+FROM (SELECT ROW_NUMBER() OVER (ORDER BY SEQ8()) AS id
+      FROM TABLE(GENERATOR(ROWCOUNT =&gt; 50000000)))
+ORDER BY order_id;
+
+CREATE TABLE order_items AS
+SELECT id::INT AS item_id,
+       (1 + MOD(id, 50000000))::INT AS order_id,
+       'Product ' || MOD(id, 100) AS product,
+       (1 + MOD(id, 3))::INT AS qty
+FROM (SELECT ROW_NUMBER() OVER (ORDER BY SEQ8()) AS id
+      FROM TABLE(GENERATOR(ROWCOUNT =&gt; 100000000)))
+ORDER BY order_id;</code></pre>
+<p>When you are finished, this deletes the schema <strong>and everything in it</strong>:</p>
+<pre class="snowflake-query"><code>DROP SCHEMA plan_lab;</code></pre>
+</details>
+<p>Do example 1 before example 3. They share a table.</p>
+
+<h3 id="snow-own-numbers">See your own numbers with GET_QUERY_OPERATOR_STATS</h3>
+<p>Run this right after a query, in the same worksheet. It gives one row for each step, with the same numbers as the query profile.</p>
+<pre class="snowflake-query"><code>SELECT operator_id,
+       operator_type,
+       operator_statistics:input_rows::INT AS input_rows,
+       operator_statistics:output_rows::INT AS output_rows,
+       operator_statistics:pruning:partitions_scanned::INT AS partitions_scanned,
+       operator_statistics:pruning:partitions_total::INT AS partitions_total,
+       operator_statistics:spilling:bytes_spilled_local_storage::INT AS spilled_local,
+       operator_statistics:spilling:bytes_spilled_remote_storage::INT AS spilled_remote,
+       execution_time_breakdown:overall_percentage::FLOAT AS share_of_time
+FROM TABLE(GET_QUERY_OPERATOR_STATS(LAST_QUERY_ID()))
+ORDER BY operator_id;</code></pre>
+<p><code>share_of_time</code> is the part of the total time. The largest one is your slow step.</p>
+
+<h2 id="snow-fix-common">Common problems on Snowflake, step by step</h2>
+<h3 id="snow-fix-scan" class="fix-title">1. Every partition is read to find a few rows</h3>
+<p class="sql-question">Show all orders of customer 417.</p>
+<details open><summary>Show the steps: 100 → 1 partition read</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE customer_id = 417;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Filter ORDERS.CUSTOMER_ID = 417
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>263 rows</td><td>It returns the answer.</td></tr>
+<tr><td><code>Filter ORDERS.CUSTOMER_ID = 417</code></td><td>50,000,000 rows in<br>263 rows out</td><td>It checks every order and keeps 263.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It reads the whole table.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Snowflake stores a table in small pieces called <strong>micro-partitions</strong>. For each one, it knows the smallest and largest <code>customer_id</code>. If 417 can't be inside, it skips that piece. This is called <strong>pruning</strong>. Our orders are stored by date, so every piece has customers from 1 to 190,000, and nothing can be skipped.</div>
+<h4>Step 3. Fix it</h4>
+<p>Make a copy that is sorted by customer. Now the orders of each customer are stored together.</p>
+<pre class="snowflake-query"><code>CREATE TABLE orders_by_customer AS
+SELECT * FROM orders
+ORDER BY customer_id;</code></pre>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders_by_customer
+WHERE customer_id = 417;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Filter ORDERS_BY_CUSTOMER.CUSTOMER_ID = 417
+   +- TableScan ORDERS_BY_CUSTOMER</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>263 rows</td><td>The same 263 orders.</td></tr>
+<tr><td><code>Filter ORDERS_BY_CUSTOMER.CUSTOMER_ID = 417</code></td><td>500,000 rows in<br>263 rows out</td><td>It checks far fewer rows.</td></tr>
+<tr><td><code>TableScan ORDERS_BY_CUSTOMER</code></td><td>1 of 100 partitions<br>500,000 rows</td><td>It reads only the piece that can hold customer 417.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes. 1 partition is read, not 100.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The steps are the same, with far less data.</td></tr>
+<tr><td>What about new orders?</td><td>The copy doesn't follow the first table. For a real, very large table there are two services: <code>CLUSTER BY</code> keeps it sorted, and <strong>search optimization</strong> (Enterprise Edition) finds a few rows by exact value. Both cost credits all the time. See <a href="./snowflake-guide.html#keys">when to use them</a>.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-function" class="fix-title">2. A function on the column stops pruning</h3>
+<p class="sql-question">How many orders were made on March 10, 2025, and what is the total?</p>
+<details><summary>Show the steps: 100 → 1 partition read</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT COUNT(*), SUM(amount)
+FROM orders
+WHERE TO_CHAR(order_date, 'YYYY-MM-DD') = '2025-03-10';</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Aggregate COUNT(*), SUM(ORDERS.AMOUNT)
+   +- Filter TO_CHAR(ORDERS.ORDER_DATE, 'YYYY-MM-DD') = '2025-03-10'
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>1 row</td><td>It returns the answer.</td></tr>
+<tr><td><code>Aggregate COUNT(*), SUM(ORDERS.AMOUNT)</code></td><td>86,400 rows in<br>1 row out</td><td>It counts and adds.</td></tr>
+<tr><td><code>Filter TO_CHAR(ORDERS.ORDER_DATE, 'YYYY-MM-DD') = '2025-03-10'</code></td><td>50,000,000 rows in<br>86,400 rows out</td><td><strong>The clue.</strong> <code>TO_CHAR</code> has to run on every date.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It reads everything, even though the table is stored by date.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Snowflake knows the first and last <code>order_date</code> in each partition. It doesn't know the results of <code>TO_CHAR</code>. So it can't tell which partitions to skip.</div>
+<h4>Step 3. Fix it</h4>
+<p>Leave the column alone, and ask for a range.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT COUNT(*), SUM(amount)
+FROM orders
+WHERE order_date &gt;= '2025-03-10'
+  AND order_date &lt;  '2025-03-11';</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Aggregate COUNT(*), SUM(ORDERS.AMOUNT)
+   +- Filter ORDERS.ORDER_DATE &gt;= '2025-03-10' AND ORDERS.ORDER_DATE &lt; '2025-03-11'
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>1 row</td><td>The same answer.</td></tr>
+<tr><td><code>Aggregate COUNT(*), SUM(ORDERS.AMOUNT)</code></td><td>86,400 rows in<br>1 row out</td><td>As before.</td></tr>
+<tr><td><code>Filter ORDERS.ORDER_DATE &gt;= '2025-03-10' AND ORDERS.ORDER_DATE &lt; '2025-03-11'</code></td><td>500,000 rows in<br>86,400 rows out</td><td>Now it is a plain range.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>1 of 100 partitions<br>500,000 rows</td><td>It reads only the piece that has March 10.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes. 1 partition is read.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Did we need a clustering key?</td><td>No. The data was loaded in date order, and that is enough. This is true for many real tables.</td></tr>
+<tr><td>Can I check without running it?</td><td>Yes. Put <code>EXPLAIN</code> before each query and compare <code>partitionsAssigned</code>. It doesn't need a warehouse.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-join" class="fix-title">3. A join that reads a big table</h3>
+<p class="sql-question">Show the products that customer 417 ordered.</p>
+<details><summary>Show the steps: 300 → about 11 partitions read</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT o.order_id, i.product, i.qty
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (inner) I.ORDER_ID = O.ORDER_ID
+   +- Filter O.CUSTOMER_ID = 417
+      +- TableScan ORDERS
+   +- JoinFilter
+      +- TableScan ORDER_ITEMS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>526 rows</td><td>It returns the answer.</td></tr>
+<tr><td><code>Join (inner) I.ORDER_ID = O.ORDER_ID</code></td><td>526 rows out</td><td>It joins the 263 orders with their items.</td></tr>
+<tr><td><code>Filter O.CUSTOMER_ID = 417</code></td><td>50,000,000 rows in<br>263 rows out</td><td>It keeps the orders of customer 417.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>also large</td><td>It reads all the orders to find 263.</td></tr>
+<tr><td><code>JoinFilter</code></td><td>100,000,000 rows in</td><td><strong>Good news.</strong> It uses the 263 order ids to throw away most items before the join.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDER_ITEMS</code></td><td><strong>200 of 200 partitions<br>100,000,000 rows</strong><br>largest step</td><td>It reads all the items.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The join itself is fine. Snowflake chose the method and added the <code>JoinFilter</code> by itself. The slow steps are the <strong>two scans</strong>. We start with <code>orders</code>, because we know that fix from example 1. The items are harder: customer 417 ordered every few days, from the first day to the last, so the ids are in almost every partition.</div>
+<h4>Step 3. Fix it</h4>
+<p>Use <code>orders_by_customer</code> from example 1. Then ask yourself if you need <strong>all</strong> the orders. Here we need only July 2026, so we say so.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT o.order_id, i.product, i.qty
+FROM orders_by_customer o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.customer_id = 417
+  AND o.order_date &gt;= '2026-07-01'
+  AND o.order_date &lt;  '2026-08-01';</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (inner) I.ORDER_ID = O.ORDER_ID
+   +- Filter O.CUSTOMER_ID = 417 AND O.ORDER_DATE ...
+      +- TableScan ORDERS_BY_CUSTOMER
+   +- JoinFilter
+      +- TableScan ORDER_ITEMS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>28 rows</td><td>Only July, so fewer rows than before.</td></tr>
+<tr><td><code>Join (inner) I.ORDER_ID = O.ORDER_ID</code></td><td>28 rows out</td><td>It joins 14 orders with their items.</td></tr>
+<tr><td><code>Filter O.CUSTOMER_ID = 417 AND O.ORDER_DATE ...</code></td><td>500,000 rows in<br>14 rows out</td><td>It keeps the July orders of customer 417.</td></tr>
+<tr><td><code>TableScan ORDERS_BY_CUSTOMER</code></td><td>1 of 100 partitions<br>500,000 rows</td><td>Fixed, as in example 1.</td></tr>
+<tr><td><code>JoinFilter</code></td><td>5,000,000 rows in</td><td>It throws away the items of other orders.</td></tr>
+<tr><td><code>TableScan ORDER_ITEMS</code></td><td>10 of 200 partitions<br>5,000,000 rows</td><td>July orders have ids close to each other. So Snowflake can skip the other partitions <strong>while the query runs</strong>. This is called join pruning.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Are the slow steps gone?</td><td>Yes, for July. If you really need all the orders, the items are still read in full.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Will EXPLAIN show it?</td><td>Not all of it. <code>EXPLAIN</code> may still say 200 partitions for the items, because join pruning happens later. Look at the query profile.</td></tr>
+<tr><td>Be careful</td><td>This is a <strong>different question</strong>: July only. Add a date filter only if the users agree.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-topn" class="fix-title">4. Top 10 reads the whole table</h3>
+<p class="sql-question">Show the 10 newest shipped orders.</p>
+<details><summary>Show the steps: 100 → 2 partitions read</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE status = 'shipped'
+ORDER BY order_date DESC
+LIMIT 10;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- SortWithLimit ORDERS.ORDER_DATE DESC, limit 10
+   +- Filter ORDERS.STATUS = 'shipped'
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>10 rows</td><td>It returns the answer.</td></tr>
+<tr><td><code>SortWithLimit ORDERS.ORDER_DATE DESC, limit 10</code></td><td>12,500,000 rows in<br>10 rows out</td><td>It keeps only the best 10. It doesn't sort everything.</td></tr>
+<tr><td><code>Filter ORDERS.STATUS = 'shipped'</code></td><td>50,000,000 rows in<br>12,500,000 rows out</td><td>It keeps the shipped orders.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It reads all the orders, old ones too.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The sort is fine. The scan is the problem. Snowflake can stop early when it already has the 10 newest rows. This is called <strong>Top-K pruning</strong>. But in <code>DESC</code> order, <code>NULL</code> dates come <strong>first</strong>. Our column may have <code>NULL</code>s, so Snowflake has to look everywhere.</div>
+<h4>Step 3. Fix it</h4>
+<p>Put the <code>NULL</code>s at the end.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE status = 'shipped'
+ORDER BY order_date DESC NULLS LAST
+LIMIT 10;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- SortWithLimit ORDERS.ORDER_DATE DESC NULLS LAST, limit 10
+   +- Filter ORDERS.STATUS = 'shipped'
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>10 rows</td><td>The same 10 orders.</td></tr>
+<tr><td><code>SortWithLimit ORDERS.ORDER_DATE DESC NULLS LAST, limit 10</code></td><td>250,000 rows in<br>10 rows out</td><td>It keeps the best 10.</td></tr>
+<tr><td><code>Filter ORDERS.STATUS = 'shipped'</code></td><td>1,000,000 rows in<br>250,000 rows out</td><td>It keeps the shipped orders.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>2 of 100 partitions<br>1,000,000 rows</td><td>It starts with the newest pieces, then stops.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes, if Snowflake uses Top-K pruning. It decides by itself. Check the partitions scanned.</td></tr>
+<tr><td>Still reading everything?</td><td>Add a date range as well, for example <code>AND order_date &gt;= '2026-07-25'</code>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Be careful</td><td>If the column does have <code>NULL</code>s, <code>NULLS LAST</code> can change which 10 rows you get. That is usually what you want.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-correlated" class="fix-title">5. A correlated subquery: usually already fixed</h3>
+<p class="sql-question">For each customer in City 7, show the date of their last order.</p>
+<details><summary>Show the steps: No change needed</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT c.name,
+  (SELECT MAX(o.order_date)
+   FROM orders o
+   WHERE o.customer_id = c.customer_id) AS last_order
+FROM customers c
+WHERE c.city = 'City 7';</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (left outer) C.CUSTOMER_ID = O.CUSTOMER_ID
+   +- Filter C.CITY = 'City 7'
+      +- TableScan CUSTOMERS
+   +- Aggregate MAX(O.ORDER_DATE), group by O.CUSTOMER_ID
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>500 rows</td><td>One row for each customer.</td></tr>
+<tr><td><code>Join (left outer) C.CUSTOMER_ID = O.CUSTOMER_ID</code></td><td>500 rows out</td><td>It adds the last order to each customer.</td></tr>
+<tr><td><code>Filter C.CITY = 'City 7'</code></td><td>200,000 rows in<br>500 rows out</td><td>It keeps City 7.</td></tr>
+<tr><td><code>TableScan CUSTOMERS</code></td><td>1 of 1 partitions<br>200,000 rows</td><td>It reads the customers. It is a small table.</td></tr>
+<tr><td><code>Aggregate MAX(O.ORDER_DATE), group by O.CUSTOMER_ID</code></td><td>50,000,000 rows in<br>190,000 rows out</td><td>It finds the last order of each customer.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It reads the orders <strong>once</strong>, not 500 times. It is the largest step, but it is needed.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The word <code>Join</code> in the plan is the important part. The subquery didn't run again for each customer. So the problem we had in PostgreSQL isn't here.</div>
+<h4>Step 3. Try the PostgreSQL fix</h4>
+<p>Let's look at the PostgreSQL fix anyway: join first, then group.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT c.name, MAX(o.order_date) AS last_order
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE c.city = 'City 7'
+GROUP BY c.customer_id, c.name;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Aggregate MAX(O.ORDER_DATE), group by C.CUSTOMER_ID, C.NAME
+   +- Join (left outer) C.CUSTOMER_ID = O.CUSTOMER_ID
+      +- Filter C.CITY = 'City 7'
+         +- TableScan CUSTOMERS
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>500 rows</td><td>The same 500 rows.</td></tr>
+<tr><td><code>Aggregate MAX(O.ORDER_DATE), group by C.CUSTOMER_ID, C.NAME</code></td><td>125,025 rows in<br>500 rows out</td><td>It finds the last order of each customer.</td></tr>
+<tr><td><code>Join (left outer) C.CUSTOMER_ID = O.CUSTOMER_ID</code></td><td>125,025 rows out</td><td>It finds all the orders of the 500 customers.</td></tr>
+<tr><td><code>Filter C.CITY = 'City 7'</code></td><td>200,000 rows in<br>500 rows out</td><td>It keeps City 7.</td></tr>
+<tr><td><code>TableScan CUSTOMERS</code></td><td>1 of 1 partitions<br>200,000 rows</td><td>It reads the customers.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>The same scan as before.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Did the rewrite help?</td><td>Not with the big step. Both queries read all the orders once.</td></tr>
+<tr><td>Which one should I use?</td><td>The one that is easier to read. If speed matters, run both and compare the times.</td></tr>
+<tr><td>Can the scan be smaller?</td><td>Yes, if you need only recent orders. Add a date range inside the subquery.</td></tr>
+<tr><td>Good to know</td><td>Snowflake can't run every correlated subquery. If you see “unsupported subquery type”, rewrite it as a join.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-statistics" class="fix-title">6. Old statistics: nothing to run</h3>
+<p class="sql-question">How many orders are there, and what are the first and last dates?</p>
+<details><summary>Show the steps: No change needed</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT COUNT(*), MIN(order_date), MAX(order_date)
+FROM orders;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Metadata-based Result</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Metadata-based Result</code></td><td>1 row<br>0 partitions</td><td>Snowflake already knows the answer. It read no table data and needed no warehouse.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">There is no slow step. Each time data is loaded or changed, Snowflake saves the number of rows and the smallest and largest values. So these numbers can't get old, as they did in PostgreSQL.</div>
+<h4>Step 3. What to do instead</h4>
+<p>You can't update statistics by hand, and you don't need to. But Snowflake can still guess wrong in a large query with many joins. Then help it: save the small result first, and join that. This helps most when a filter is hard to guess. Here is the idea with example 3.</p>
+<pre class="snowflake-query"><code>CREATE TEMPORARY TABLE few_orders AS
+SELECT order_id
+FROM orders
+WHERE customer_id = 417;</code></pre>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT f.order_id, i.product, i.qty
+FROM few_orders f
+JOIN order_items i ON i.order_id = f.order_id;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (inner) I.ORDER_ID = F.ORDER_ID
+   +- TableScan FEW_ORDERS
+   +- JoinFilter
+      +- TableScan ORDER_ITEMS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>526 rows</td><td>The same rows as in example 3, step 1.</td></tr>
+<tr><td><code>Join (inner) I.ORDER_ID = F.ORDER_ID</code></td><td>526 rows out</td><td>It joins the small table with the items.</td></tr>
+<tr><td><code>TableScan FEW_ORDERS</code></td><td>1 of 1 partitions<br>263 rows</td><td>Now Snowflake <strong>knows</strong> that there are 263 rows. It doesn't have to guess.</td></tr>
+<tr><td><code>JoinFilter</code></td><td>100,000,000 rows in</td><td>It throws away the items of other orders.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDER_ITEMS</code></td><td><strong>200 of 200 partitions<br>100,000,000 rows</strong><br>largest step</td><td>It still reads all the items.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Did it help here?</td><td>No. Snowflake had already chosen a good plan in example 3. We show it so that you know the method.</td></tr>
+<tr><td>When does it help?</td><td>When the profile shows a join with the <strong>large</strong> table first, or many more rows than you expected in the middle of a long query.</td></tr>
+<tr><td>Is there a cost?</td><td>Yes. It writes a small table first, so measure both ways.</td></tr>
+</tbody></table></div>
+</details>
+
+<h2 id="snow-fix-less-common">Less common problems on Snowflake, step by step</h2>
+<h3 id="snow-fix-offset" class="fix-title">7. A large OFFSET</h3>
+<p class="sql-question">Show 20 orders per page. The user is far down the list.</p>
+<details><summary>Show the steps: Millions of skipped rows → none</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders
+ORDER BY order_id
+LIMIT 20 OFFSET 40000000;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- SortWithLimit ORDERS.ORDER_ID, limit 20, offset 40000000
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>20 rows</td><td>It returns the answer.</td></tr>
+<tr class="slow-step"><td><code>SortWithLimit ORDERS.ORDER_ID, limit 20, offset 40000000</code></td><td><strong>50,000,000 rows in<br>20 rows out</strong><br>largest step</td><td><strong>The clue.</strong> To show 20 rows, it has to put 40,000,020 in order.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>100 of 100 partitions<br>50,000,000 rows</td><td>It reads the orders.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note"><code>OFFSET</code> doesn't jump. The skipped rows are still read, put in order, and thrown away.</div>
+<h4>Step 3. Fix it</h4>
+<p>Remember the last <code>order_id</code> of the previous page, and continue after it.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT order_id, order_date, amount
+FROM orders
+WHERE order_id &gt; 40000000  -- last id on the previous page
+ORDER BY order_id
+LIMIT 20;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- SortWithLimit ORDERS.ORDER_ID, limit 20
+   +- Filter ORDERS.ORDER_ID &gt; 40000000
+      +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>20 rows</td><td>The same 20 orders.</td></tr>
+<tr><td><code>SortWithLimit ORDERS.ORDER_ID, limit 20</code></td><td>10,000,000 rows in, or fewer<br>20 rows out</td><td>It keeps only 20 rows.</td></tr>
+<tr><td><code>Filter ORDERS.ORDER_ID &gt; 40000000</code></td><td>10,000,000 rows out, or fewer</td><td>It keeps the later orders.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>20 of 100 partitions, or fewer</td><td>The first 80 partitions are skipped. With Top-K pruning, it may stop even earlier.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes. It no longer puts 40 million rows in order.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Is there a cost?</td><td>You can go to the next page, but not jump straight to page 500.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-not-in" class="fix-title">8. NOT IN and NULL</h3>
+<p class="sql-question">Which customers in City 7 have never ordered?</p>
+<details><summary>Show the steps: Safe with NULL</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND c.customer_id NOT IN (SELECT o.customer_id FROM orders o);</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (anti) C.CUSTOMER_ID = O.CUSTOMER_ID, with a NULL check
+   +- Filter C.CITY = 'City 7'
+      +- TableScan CUSTOMERS
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>25 rows</td><td>It returns the answer.</td></tr>
+<tr><td><code>Join (anti) C.CUSTOMER_ID = O.CUSTOMER_ID, with a NULL check</code></td><td>25 rows out</td><td>It keeps the customers with no order. It also has to follow the special <code>NULL</code> rule of <code>NOT IN</code>.</td></tr>
+<tr><td><code>Filter C.CITY = 'City 7'</code></td><td>200,000 rows in<br>500 rows out</td><td>It keeps City 7.</td></tr>
+<tr><td><code>TableScan CUSTOMERS</code></td><td>1 of 1 partitions<br>200,000 rows</td><td>It reads the customers.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It reads the <code>customer_id</code> of every order.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">The scan is the largest step, and it is needed. The bigger danger is a <strong>wrong answer</strong>. If only one order has a <code>NULL</code> customer, <code>NOT IN</code> returns <strong>no rows</strong>, with no error. To respect that rule, Snowflake must also do extra checks.</div>
+<h4>Step 3. Fix it</h4>
+<p>Ask “is there no order?” instead. A <code>NULL</code> can't break this one.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT c.customer_id
+FROM customers c
+WHERE c.city = 'City 7'
+  AND NOT EXISTS (
+    SELECT 1 FROM orders o
+    WHERE o.customer_id = c.customer_id
+  );</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Join (anti) C.CUSTOMER_ID = O.CUSTOMER_ID
+   +- Filter C.CITY = 'City 7'
+      +- TableScan CUSTOMERS
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>25 rows</td><td>The same 25 customers.</td></tr>
+<tr><td><code>Join (anti) C.CUSTOMER_ID = O.CUSTOMER_ID</code></td><td>25 rows out</td><td>An ordinary join, without the <code>NULL</code> rule.</td></tr>
+<tr><td><code>Filter C.CITY = 'City 7'</code></td><td>200,000 rows in<br>500 rows out</td><td>It keeps City 7.</td></tr>
+<tr><td><code>TableScan CUSTOMERS</code></td><td>1 of 1 partitions<br>200,000 rows</td><td>It reads the customers.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>The same scan as before.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is it faster?</td><td>It can be, because the join is simpler. Compare the join in both profiles.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No. The scan was there before.</td></tr>
+<tr><td>What did we win?</td><td>The answer stays right, even if a <code>NULL</code> gets into the table.</td></tr>
+</tbody></table></div>
+</details>
+
+<h3 id="snow-fix-sort" class="fix-title">9. Sorting the whole table</h3>
+<p class="sql-question">Show orders from the smallest amount to the largest.</p>
+<details><summary>Show the steps: Spilling → none</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Sort ORDERS.AMOUNT, ORDERS.ORDER_ID
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>50,000,000 rows</td><td>It also has to save and send all these rows.</td></tr>
+<tr class="slow-step"><td><code>Sort ORDERS.AMOUNT, ORDERS.ORDER_ID</code></td><td><strong>50,000,000 rows<br>2 GB spilled to local storage</strong><br>largest step</td><td><strong>It didn't fit in memory</strong>, so it wrote part of the work to disk. Disk is slower.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>100 of 100 partitions<br>50,000,000 rows</td><td>It reads all the orders.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">Look for <strong>Spilling</strong> in the profile. “Local” is the disk of the warehouse. “Remote” is much slower. Your result may show no spilling, because this table is not very large.</div>
+<h4>Step 3. Fix it</h4>
+<p>First ask if anyone will read 50 million rows. Ask only for the rows you need.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT order_id, customer_id, amount
+FROM orders
+ORDER BY amount, order_id
+LIMIT 100;</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- SortWithLimit ORDERS.AMOUNT, ORDERS.ORDER_ID, limit 100
+   +- TableScan ORDERS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>100 rows</td><td>The first 100 rows of the same list.</td></tr>
+<tr><td><code>SortWithLimit ORDERS.AMOUNT, ORDERS.ORDER_ID, limit 100</code></td><td>50,000,000 rows in<br>100 rows out</td><td>It keeps only the best 100, so it needs very little memory.</td></tr>
+<tr class="slow-step"><td><code>TableScan ORDERS</code></td><td><strong>100 of 100 partitions<br>50,000,000 rows</strong><br>largest step</td><td>It still reads the orders. The table isn't stored by amount.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes. There is no full sort and no spilling.</td></tr>
+<tr><td>Is there a new slow step?</td><td>The scan is now the largest step, but it was there before.</td></tr>
+<tr><td>What if I need every row?</td><td>Try one size larger. A larger warehouse has more memory. It costs twice as much per hour, so compare the cost of the whole run.</td></tr>
+</tbody></table></div>
+</details>
+
+<h2 id="snow-fix-extra">One more that is common on Snowflake</h2>
+<h3 id="snow-fix-exploding" class="fix-title">10. A join that makes too many rows</h3>
+<p class="sql-question">What is the total amount of the orders from March 10, 2025 that have items?</p>
+<details><summary>Show the steps: 172,800 → 86,400 rows, and a correct total</summary>
+<h4>Step 1. Run the query</h4>
+<pre class="snowflake-query"><code>SELECT SUM(o.amount)
+FROM orders o
+JOIN order_items i ON i.order_id = o.order_id
+WHERE o.order_date &gt;= '2025-03-10'
+  AND o.order_date &lt;  '2025-03-11';</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Aggregate SUM(O.AMOUNT)
+   +- Join (inner) I.ORDER_ID = O.ORDER_ID
+      +- Filter O.ORDER_DATE ...
+         +- TableScan ORDERS
+      +- JoinFilter
+         +- TableScan ORDER_ITEMS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>1 row: 44,840,200</td><td><strong>This total is wrong.</strong></td></tr>
+<tr><td><code>Aggregate SUM(O.AMOUNT)</code></td><td>172,800 rows in<br>1 row out</td><td>It adds each order twice.</td></tr>
+<tr class="slow-step"><td><code>Join (inner) I.ORDER_ID = O.ORDER_ID</code></td><td><strong>86,400 orders in<br>172,800 rows out</strong><br>largest step</td><td><strong>The clue.</strong> We had 86,400 orders, and now there are twice as many rows. Each order has two items.</td></tr>
+<tr><td><code>Filter O.ORDER_DATE ...</code></td><td>86,400 rows out</td><td>It keeps March 10.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>1 of 100 partitions<br>500,000 rows</td><td>It reads one piece.</td></tr>
+<tr><td><code>JoinFilter</code></td><td>500,000 rows in</td><td>It throws away the items of other days.</td></tr>
+<tr><td><code>TableScan ORDER_ITEMS</code></td><td>1 of 200 partitions<br>500,000 rows</td><td>It reads one piece.</td></tr>
+</tbody></table></div>
+<h4>Step 2. Find the slow step</h4>
+<div class="note">This is often called an <strong>exploding join</strong>. Here the rows only doubled. In real tables, 1 million rows can become 1 billion, and then the join and every step after it are slow. A larger warehouse only hides it.</div>
+<h4>Step 3. Fix it</h4>
+<p>We only need to know if an order <strong>has</strong> items. So don't join them. Ask with <code>EXISTS</code>.</p>
+<h4>Step 4. Run it again</h4>
+<pre class="snowflake-query"><code>SELECT SUM(o.amount)
+FROM orders o
+WHERE o.order_date &gt;= '2025-03-10'
+  AND o.order_date &lt;  '2025-03-11'
+  AND EXISTS (
+    SELECT 1 FROM order_items i
+    WHERE i.order_id = o.order_id
+  );</code></pre>
+<p><strong>Example plan:</strong></p>
+<pre class="plan-output"><code>Result
++- Aggregate SUM(O.AMOUNT)
+   +- Join (semi) I.ORDER_ID = O.ORDER_ID
+      +- Filter O.ORDER_DATE ...
+         +- TableScan ORDERS
+      +- JoinFilter
+         +- TableScan ORDER_ITEMS</code></pre>
+<p><strong>What each line means:</strong></p>
+<div class="result-scroll"><table class="plan-lines"><thead><tr><th scope="col">Plan line</th><th scope="col">How much it handled</th><th scope="col">What it means</th></tr></thead><tbody>
+<tr><td><code>Result</code></td><td>1 row: 22,420,100</td><td>The correct total.</td></tr>
+<tr><td><code>Aggregate SUM(O.AMOUNT)</code></td><td>86,400 rows in<br>1 row out</td><td>It adds each order once.</td></tr>
+<tr><td><code>Join (semi) I.ORDER_ID = O.ORDER_ID</code></td><td>86,400 orders in<br>86,400 rows out</td><td>It only checks that an item exists. It can't make more rows.</td></tr>
+<tr><td><code>Filter O.ORDER_DATE ...</code></td><td>86,400 rows out</td><td>As before.</td></tr>
+<tr><td><code>TableScan ORDERS</code></td><td>1 of 100 partitions<br>500,000 rows</td><td>As before.</td></tr>
+<tr><td><code>JoinFilter</code></td><td>500,000 rows in</td><td>As before.</td></tr>
+<tr><td><code>TableScan ORDER_ITEMS</code></td><td>1 of 200 partitions<br>500,000 rows</td><td>As before.</td></tr>
+</tbody></table></div>
+<h4>Step 5. Check the result</h4>
+<div class="result-scroll"><table><tbody>
+<tr><td>Is the slow step gone?</td><td>Yes. 86,400 orders go in, and 86,400 come out.</td></tr>
+<tr><td>Is the result the same?</td><td>No, and that is the point. The first total was <strong>wrong</strong>.</td></tr>
+<tr><td>Is there a new slow step?</td><td>No.</td></tr>
+<tr><td>Other causes</td><td>A missing join condition, or a key that isn't unique. Count the keys: <code>GROUP BY key HAVING COUNT(*) &gt; 1</code>.</td></tr>
+</tbody></table></div>
+</details>
+
+<p>Read more: <a href="https://docs.snowflake.com/en/user-guide/ui-snowsight-activity" target="_blank" rel="noopener noreferrer">Query profile</a> · <a href="https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats" target="_blank" rel="noopener noreferrer">GET_QUERY_OPERATOR_STATS</a> · <a href="https://docs.snowflake.com/en/sql-reference/sql/explain" target="_blank" rel="noopener noreferrer">EXPLAIN</a> · <a href="https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions" target="_blank" rel="noopener noreferrer">Micro-partitions</a> · <a href="https://docs.snowflake.com/en/user-guide/querying-top-k-pruning-optimization" target="_blank" rel="noopener noreferrer">Top-K pruning</a> · <a href="https://docs.snowflake.com/en/user-guide/query-insights" target="_blank" rel="noopener noreferrer">Query insights</a></p>
 </div>
 <div class="content-section" id="sql-practice"><h1>Interview Practice</h1>
 <p>For hands-on query tuning, open <button type="button" class="index-link" data-section="sql-explain">Explain Plan · PostgreSQL</button> to practice with PostgreSQL.</p>
@@ -9460,6 +11530,8 @@ function openGuideSearchResult() {
         if (panel.id === 'advanced-panel') setAdvancedTabVisible(true);
         activateTab(byId(panel.getAttribute('aria-labelledby')));
     }
+    // A link to a worked example also opens its steps.
+    if (destination.matches('.fix-title')) destination.parentElement.querySelector(`#${id} ~ details`).open = true;
     showTopic(panel, section, destination === section ? undefined : destination);
 }
 
@@ -9618,7 +11690,7 @@ for (const puzzle of byId('advanced-panel').querySelectorAll('.puzzle')) {
     });
 }
 
-document.querySelectorAll('.track pre:not(.databricks-query, .postgres-query, .plan-output) > code').forEach((code) => {
+document.querySelectorAll('.track pre:not(.databricks-query, .snowflake-query, .postgres-query, .plan-output) > code').forEach((code) => {
     const sql = code.textContent.trim();
     if (!/^(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*(SELECT|WITH|CREATE|DROP|ALTER|INSERT|UPDATE|DELETE|PRAGMA|BEGIN|SAVEPOINT|RELEASE|ROLLBACK|EXPLAIN)\b/i.test(sql)) return;
     const button = document.createElement('button');
