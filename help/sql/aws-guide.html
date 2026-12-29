@@ -5542,7 +5542,7 @@ def replication_rules(s3, bucket):
         if err.response[&quot;Error&quot;][&quot;Code&quot;] == &quot;ReplicationConfigurationNotFoundError&quot;:
             return []
         raise</code></pre></div>
-<p class="err-foot">See: <a href="#failover-replication">S3 replication around a failover</a> · <a href="#s3-replication">Replicate a bucket</a> · From: <a href="https://github.com/paramraghavan/123ofaws/blob/main/region_failover/notes.md">123ofaws: region failover notes</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
+<p class="err-foot">See: <a href="#failover-replication">S3 replication around a failover</a> · <a href="#s3-replication">Replicate a bucket</a> · Reproduced with boto3 1.45 against moto 5.2 (an in-memory AWS); real AWS returns the same error code</p></article>
 <article class="err" data-g="limits">
 <h3 id="err-throttling" class="err-msg"><code>An error occurred (ThrottlingException) when calling the DescribeLogGroups operation (reached max retries: 2): Rate exceeded</code></h3>
 <p class="err-also">Also appears as: <code>SlowDown (S3, HTTP 503)</code>; <code>ProvisionedThroughputExceededException (DynamoDB)</code>; <code>TooManyRequestsException: Rate Exceeded. (Lambda)</code>; <code>RequestLimitExceeded (EC2)</code></p>
