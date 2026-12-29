@@ -412,7 +412,8 @@ Go deeper: <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databrick
 </tr>
 </tbody>
 </table></div>
-<p>Full step-by-step guides, including LocalStack, are in <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-mac-local-spark.md">setup-mac-local-spark.md</a> and <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-windows-local-spark.md">setup-windows-local-spark.md</a>.</p>
+<p>Follow the three steps below. The optional AWS part has its own setup, in <a href="#aws-setup">section 15</a>.</p>
+<p><strong>Is there a newer Spark?</strong> Yes, Spark 4, and AWS Glue 6.1 uses it. This course stays on 3.5.6, because its examples were run with that version. The ideas are the same, but Spark 4 stops on some bad data that 3.5 turned into NULL. See <a href="./pyspark-dataframe-cheatsheet.html#err-cast-after-upgrade">New errors after Spark 4</a>.</p>
 <h3 id="step-1">Step 1: install Java 17 and Python 3.11</h3>
 <p><strong>macOS (Terminal).</strong> New to Homebrew? Install it from <a href="https://brew.sh/">brew.sh</a> first.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install openjdk@17 python@3.11</span>
@@ -545,7 +546,7 @@ Setup OK</code></pre>
 </tr>
 <tr>
 <td>Windows: <code>winutils.exe</code> or Hadoop errors when writing</td>
-<td>See the <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-windows-local-spark.md#hadoop-utility-note-only-if-needed">Windows Hadoop note</a>.</td>
+<td>Many simple setups work without it. If you see this error, put a <code>winutils.exe</code> for Hadoop 3.3 in <code>C:\hadoop\bin</code>, set <code>HADOOP_HOME</code> to <code>C:\hadoop</code>, add <code>C:\hadoop\bin</code> to your <code>Path</code>, and open a new window. See the <a href="https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems">Hadoop page about Windows</a>. Or run the lab in WSL (Linux inside Windows), which doesn't need this file.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1631,7 +1632,14 @@ orders + a duplicate: [&#39;1 duplicated order_id values&#39;]</code></pre>
 </section>
 <section>
 <h2 id="aws">15. AWS: LocalStack S3 and the Glue Data Catalog</h2>
-<p>This part is optional. It shows how the same code works against S3, using <strong>LocalStack</strong>: a local AWS simulator that runs in Docker on <code>http://localhost:4566</code>, so no AWS account or cost is involved. You need a LocalStack account. The free plan is for non-commercial use. Install Docker and LocalStack’s <code>lstk</code> CLI with the <a href="https://github.com/paramraghavan/spark_workbook/blob/main/notes/setup-mac-local-spark.md">setup guide</a>, and run <code>lstk login</code> once. Then create a bucket and upload the input file:</p>
+<p>This part is optional. It shows how the same code works against S3, using <strong>LocalStack</strong>: a local AWS simulator that runs in Docker on <code>http://localhost:4566</code>, so no AWS account or cost is involved. You need a LocalStack account. The free plan is for non-commercial use.</p>
+<h3 id="aws-setup">Set up LocalStack, once</h3>
+<ol>
+<li>Install and start <a href="https://docs.docker.com/desktop/">Docker Desktop</a>.</li>
+<li>Install the AWS CLI and LocalStack’s <code>lstk</code> tool. On a Mac: <code>brew install localstack/tap/lstk awscli</code>. On Windows, use the <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLI installer</a> and the <a href="https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/"><code>lstk</code> instructions</a>.</li>
+<li>Open a new terminal, and run <code>lstk login</code>. No account yet? <a href="https://app.localstack.cloud/sign-up?plan=free">Sign up for the free plan</a> first.</li>
+</ol>
+<p>Then start LocalStack, create a bucket and upload the input file:</p>
 <div class="sourceCode" id="cb66"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> start</span>
 <span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> aws s3 mb s3://de-lab</span>
 <span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lstk</span> aws s3 cp data/input/orders.csv s3://de-lab/raw/orders/orders.csv</span></code></pre></div>

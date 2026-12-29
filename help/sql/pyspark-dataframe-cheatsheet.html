@@ -1587,7 +1587,7 @@ print(psdf["amount"].sum())</code></pre></div>
 </aside>
 
 <div class="callout ok remember"><p><strong>Remember:</strong> built-in functions first, pandas UDFs second, Python UDFs last. Handle <code>None</code> inside UDFs, declare return types, and only bring small results into pandas.</p></div>
-<p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/user_guide/sql/arrow_pandas.html">Arrow and pandas UDFs</a> · <a href="https://docs.databricks.com/aws/en/udf/">Databricks UDFs</a></p>
+<p class="sources">Sources: <a href="https://spark.apache.org/docs/latest/api/python/tutorial/sql/arrow_pandas.html">Arrow and pandas UDFs</a> · <a href="https://docs.databricks.com/aws/en/udf/">Databricks UDFs</a></p>
 <div class="check"><p class="check-head">Check yourself</p><p class="check-how">Say your answer first. Then open it.</p>
 <details><summary>A UDF is declared as <code>"int"</code> and returns text. What do you get?</summary><p>NULL in every row, and no error. If a UDF column is all NULL, check the declared type first.</p></details>
 <details><summary>You need a Python library for each group of rows. What do you use?</summary><p><code>groupBy(…).applyInPandas(…)</code>. Each group arrives as one pandas table. It must fit in the memory of one executor.</p></details>
