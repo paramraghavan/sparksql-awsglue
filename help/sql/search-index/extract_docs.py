@@ -11,11 +11,13 @@ PAGES_DIR = HERE.parent          # help/sql
 from bs4 import BeautifulSoup
 
 PAGES = {  # file → (page label shown in results)
-    "aws-guide.html": "AWS",
+    "quick-101.html": "Quick 101",
+    "aws-guide.html": "AWS Guide",
     "aws-101.html": "AWS 101",
     "snowflake-guide.html": "Snowflake",
-    "pyspark-dataframe-cheatsheet.html": "PySpark & Databricks",
+    "pyspark-dataframe-cheatsheet.html": "PySpark Guide",
     "python-101.html": "Python 101",
+    "llm-101.html": "LLM 101",
     "pyspark-101.html": "PySpark 101",
     "databricks-101.html": "Databricks 101",
     "ml-101.html": "ML 101",

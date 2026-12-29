@@ -319,7 +319,7 @@ The script reads these pages in `help/sql`:
 | `ml-101.html` | ML 101 |
 | `graph-101.html` | Graph 101 |
 | `snowflake-guide.html` | Snowflake |
-| `pyspark-dataframe-cheatsheet.html` | PySpark & Databricks |
+| `pyspark-dataframe-cheatsheet.html` | PySpark Guide |
 | `python-101.html` | Python 101 |
 | `pyspark-101.html` | PySpark 101 |
 | `sql.html` | SQL |
