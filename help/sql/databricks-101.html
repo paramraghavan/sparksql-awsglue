@@ -303,6 +303,8 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
     <a href="#explain-aloud">17 · Explain it aloud</a>
     <p>Full example</p>
     <a href="#db101-incremental">18 · Incremental load: S3 to Bronze, Silver, and Gold</a>
+    <p>Simulator</p>
+    <a href="#db101-simulator">19 · Practise without an account: sim_bricks</a>
     <p>More</p>
     <a href="./pyspark-101.html">PySpark 101 →</a>
     <a href="./pyspark-dataframe-cheatsheet.html">PySpark &amp; Databricks Guide →</a>
@@ -350,6 +352,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <p class="tip"><strong>Go deeper</strong> boxes are for later. You can skip every one of them, and still understand the rest. In a hurry? Press <strong>Short explanations</strong> at the top.</p>
 <h3 id="db101-free">Try it for free</h3>
 <p><strong>Databricks Free Edition</strong> costs nothing and is meant for learning. It is serverless only, with daily limits, one small SQL warehouse, and up to five job tasks at the same time. It doesn't include the database change connectors, R, or Scala, and you can't use it for commercial work. When you have an account, <a href="#db101-first-query">run your first query</a>, then <a href="#db101-usecases">build the small project</a>.</p>
+<p><strong>No account, or no internet?</strong> <a href="#db101-simulator">Practise with sim_bricks</a>, a small simulator that runs on your own computer.</p>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/getting-started/free-edition">Free Edition</a> · <a href="https://docs.databricks.com/aws/en/getting-started/free-edition-limitations">its limits</a></p>
 <div class="callout"><p><strong>How far can you trust the code?</strong> Each example has a label. All the data is invented.</p>
 <ul>
@@ -361,6 +364,7 @@ p.tagline { margin-top: .2rem; font-size: 1.02rem; color: var(--muted); }
 <thead><tr><th scope="col">I need to…</th><th scope="col">Look for</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#db101-first-query" data-search="first query notebook sql editor start">Run my first query</a></th><td><code>SELECT … FROM catalog.schema.table</code></td></tr>
+<tr><th scope="row"><a href="#db101-simulator" data-search="simulator sim_bricks sim_databricks offline install practise practice without account interview">Practise without an account</a></th><td><code>sim_bricks, on my own computer</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc1" data-search="load csv json file create table upload">Turn a file into a table</a></th><td><code>read_files</code></td></tr>
 <tr><th scope="row"><a href="#db101-uc2" data-search="incremental load new files cloudfiles">Load only the new files</a></th><td><code>Auto Loader, COPY INTO</code></td></tr>
 <tr><th scope="row"><a href="#db101-starter" data-search="starter template own data project implementation copy notebook python first load">Load my own files, with code to copy</a></th><td><code>Five parts to change</code></td></tr>
@@ -3458,6 +3462,41 @@ WHERE try_cast(order_id AS INT) IS NULL
 </details>
 <p><strong>How this was tested:</strong> steps 1 to 3 ran on Spark 4.0.1 and Delta Lake 4.0.0, with both files, a late file, a corrected file, bad rows, and Silver built again. The numbers are real. Auto Loader and volumes exist only on Databricks, so a normal file stream and a local folder took their place.</p>
 <p class="sources">Docs: <a href="https://docs.databricks.com/aws/en/volumes/">Volumes</a> · <a href="https://docs.databricks.com/aws/en/volumes/managed-vs-external">Managed and external volumes</a> · <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/unity-catalog">Auto Loader and Unity Catalog</a> · <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production">Auto Loader checkpoints</a> · <a href="https://docs.databricks.com/aws/en/delta/merge">MERGE</a> · <a href="https://docs.databricks.com/aws/en/notebooks/schedule-notebook-jobs">Schedule a notebook</a></p>
+</section>
+
+<section id="db101-simulator">
+<h2><span class="num">19 ·</span> Practise without an account: sim_bricks</h2>
+<div class="glance"><p><strong>In short:</strong> sim_bricks is a small copy of the Databricks workspace that runs on your own computer. You need no Databricks account, and after the first start no internet.</p><p><strong>Think of it as:</strong> a flight simulator. You practise the most common situations, and nothing breaks.</p></div>
+<h3 id="db101-sim-who">Who is it for?</h3>
+<p>It teaches developers the ideas of Databricks, and how to use it well at work. It covers the small part of the features that people use most of the time, and not everything.</p>
+<table><thead><tr><th scope="col">You are…</th><th scope="col">Begin with</th></tr></thead><tbody>
+<tr><th scope="row">New to Databricks</th><td>The first lesson on the page Learn. Then follow the lessons in order</td></tr>
+<tr><th scope="row">Experienced</th><td>The lesson that you need, such as skewed joins, streaming, or SCD2</td></tr>
+<tr><th scope="row">Preparing for an interview</th><td>The lesson Refresher: the whole training on one page, with questions to answer aloud</td></tr>
+</tbody></table>
+<h3 id="db101-sim-install">Install it</h3>
+<p>You need a Mac or Linux, Git, <strong>Java 17 or 21</strong>, and <strong>Python 3.10 to 3.13</strong>. Check the last two:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Check Java and Python</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">java -version
+python3 --version</code></pre></div>
+<p>Copy the project from GitHub, and start it:</p>
+<div class="snippet"><div class="snippet-head"><span>Terminal · Install and start sim_bricks</span><button type="button" class="copy" hidden>Copy</button></div><pre tabindex="0"><code data-language="shell">git clone https://github.com/paramraghavan/sim_databricks.git sim_bricks
+cd sim_bricks
+./run.sh</code></pre></div>
+<p>The first start downloads about 500 MB, so it takes some minutes and needs the internet. Later starts take about 15 seconds, and work offline. When you see the address in the terminal, open <code>http://localhost:8050</code> in your browser. To stop it, press Ctrl+C.</p>
+<p>Does something not work? The <a href="https://github.com/paramraghavan/sim_databricks#readme">README of the project</a> has the settings, and the tutorial in the project has a list of problems and answers.</p>
+<h3 id="db101-sim-use">Use it</h3>
+<ol>
+  <li>Click <strong>Learn</strong>, and open a lesson. Read <strong>The idea</strong> first.</li>
+  <li>Do the steps. Each one says what happens, why, and where you find the result.</li>
+  <li>Click <strong>Check my work</strong>, if the lesson has this button. It looks at your tables.</li>
+  <li>Try the small experiments, and answer the questions at the end.</li>
+</ol>
+<p>Would you like pictures of each click? Open <code>sim-bricks-tutorial.html</code> from the project folder in your browser. Your tables and notebooks stay in the folder <code>data</code>, also after you stop the simulator.</p>
+<h3 id="db101-sim-limits">What it can't do</h3>
+<table><thead><tr><th scope="col">Real</th><th scope="col">Rebuilt for the training</th><th scope="col">Not there</th></tr></thead><tbody>
+<tr><td>Spark SQL, PySpark, Delta tables, streaming</td><td>Unity Catalog, volumes, Auto Loader, pipelines, jobs, dashboards</td><td>Clusters, real cost, S3, Lakeflow Connect, bundles, machine learning</td></tr>
+</tbody></table>
+<p>It is only for learning, with small data. Don't use it for real work, and don't put it on a server. It isn't a Databricks product. When you know the ideas, try the real one with <a href="#db101-free">Free Edition</a>.</p>
 </section>
 
   </main>
